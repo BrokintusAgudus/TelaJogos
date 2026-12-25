@@ -59,10 +59,11 @@ static class Saude {
 
 // Junta as leituras da placa durante um jogo e resume quando ele fecha.
 class Partida {
-  readonly string titulo; readonly DateTime ini; int n, soma, quente, magro; double mem, tot = 1;
+  readonly string titulo; readonly DateTime ini; int n, soma, quente, magro, cheio; double mem, tot = 1;
   public Partida(string t, DateTime i) { titulo = t; ini = i; }
+  public bool NoLimite { get { return n >= 30 && cheio * 2 >= n; } } // 5 minutos ou mais, e na metade do tempo a placa estava no maximo
   public void Ler(int temp, int uso, int memMB, int totMB, int larg) {
-    n++; soma += uso; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (uso >= 30 && larg < 8) magro++;
+    n++; soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (uso >= 30 && larg < 8) magro++;
   }
   public string Fim(DateTime f) {
     int min = (int)(f - ini).TotalMinutes; if (min < 3 || n < 3) return null; // abriu e fechou: nao conta
@@ -95,6 +96,7 @@ class JanelaSaude : Form {
     g.ResumeLayout();
     try { jogos.Text = File.Exists(arq) ? string.Join("\r\n", File.ReadAllLines(arq, Encoding.UTF8).Reverse().Take(5).ToArray()) : "Nenhuma ainda. O resumo aparece aqui depois que você jogar por alguns minutos."; } catch (IOException) { }
   }
+  protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); }
   protected override void OnShown(EventArgs e) {
     base.OnShown(e); Placa.Atualizar();
     ThreadPool.QueueUserWorkItem(_ => { Thread.Sleep(600); var l = Saude.Ver(); try { BeginInvoke((Action)(() => Encher(l))); } catch (InvalidOperationException) { } });

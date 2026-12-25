@@ -42,6 +42,18 @@ Test-That 'aspas duplas: ajusta e volta igual' ($ql -match 'name="ResolutionWidt
 $pt="$t\perfis\NoMansSky.$TV.txt"; $ph=(Get-FileHash $pt).Hash; $guarda=[IO.File]::ReadAllBytes($nm); [IO.File]::WriteAllText($nm,'<outro formato/>'); Invoke-Step $LG
 Test-That 'formato desconhecido: nao mexe nem perde o perfil' ([IO.File]::ReadAllText($nm) -eq '<outro formato/>' -and (Get-FileHash $pt).Hash -eq $ph)
 [IO.File]::WriteAllBytes($nm,$guarda); Invoke-Step $TV
+# baixar graficos sozinho: um ajuste por vez, so nos jogos com limite de FPS
+$tv0=[IO.File]::ReadAllBytes($nm); $cy=$f.Cyberpunk2077; $c0=[IO.File]::ReadAllBytes($cy)
+[IO.File]::WriteAllText($nm,([IO.File]::ReadAllText($nm) -replace '(name="MaxframeRate" value=)"[^"]*"','$1"60"'))
+Start-Process $exe -ArgumentList '--aliviar',$t,$TV,'NoMansSky',"$t\al.txt" -Wait; $al=@(Get-Content "$t\al.txt" -Encoding utf8); $x1=[IO.File]::ReadAllText($nm); [xml]$null3=$x1
+Test-That "No Man's Sky: $($al.Count) degraus, um por vez" ($al.Count -ge 5 -and $x1 -match 'VolumetricsQuality" value="TkGraphicsDetailTypes">\s*<Property name="GraphicDetail" value="Low"' -and $x1 -match 'name="ResolutionWidth" value="3840"')
+Start-Process $exe -ArgumentList '--aliviar',$t,$LG,'NoMansSky',"$t\al.txt" -Wait; Test-That 'tela errada: nao baixa nada' (@(Get-Content "$t\al.txt").Count -eq 0)
+[IO.File]::WriteAllText($cy,([IO.File]::ReadAllText($cy) -replace '("name": "MaximumFPS_OnOff",[^{}]*?"value": )\w+','$1false')); $s0=(Get-FileHash -LiteralPath $cy).Hash
+Start-Process $exe -ArgumentList '--aliviar',$t,$TV,'Cyberpunk2077',"$t\al.txt" -Wait; Test-That 'sem limite de FPS: nao baixa nada' ((Get-FileHash -LiteralPath $cy).Hash -eq $s0)
+[IO.File]::WriteAllText($cy,([IO.File]::ReadAllText($cy) -replace '("name": "MaximumFPS_OnOff",[^{}]*?"value": )\w+','$1true' -replace '("name": "MaximumFPS_Value",[^{}]*?"value": )\d+','${1}60'))
+Start-Process $exe -ArgumentList '--aliviar',$t,$TV,'Cyberpunk2077',"$t\al.txt" -Wait; $j1=[IO.File]::ReadAllText($cy)|ConvertFrom-Json; $fora=@($j1.data.options | Where-Object { $_.name -in 'VolumetricCloudsQuality','CascadedShadowsResolution','MaxDynamicDecals','SubsurfaceScatteringQuality' -and -not ($_.value -eq 'Low' -and $_.index -eq 0) })
+Test-That "Cyberpunk: $(@(Get-Content "$t\al.txt").Count) degraus, nome e numero batem" (@(Get-Content "$t\al.txt").Count -ge 4 -and $fora.Count -eq 0)
+[IO.File]::WriteAllBytes($nm,$tv0); [IO.File]::WriteAllBytes($cy,$c0)
 function Get-Caixa($linha){ [IO.File]::WriteAllText("$t\sessao.txt",$linha); Start-Process $exe -ArgumentList '--caixa',$t,'2026-12-24T10:00:00' -Wait; [IO.File]::ReadAllText("$t\caixa.txt") }
 Test-That 'congelamento e percebido' ((Get-Caixa 'ABERTO|2026-12-24 09:40:00|Overwatch aberto') -match '09:40 - Overwatch')
 Test-That 'desligamento normal nao gera alarme' ((Get-Caixa 'FIM|2026-12-24 09:40:00|') -eq 'nada')
@@ -49,9 +61,9 @@ Test-That 'so reabrir o app nao gera alarme' ((Get-Caixa 'ABERTO|2026-12-24 10:2
 Remove-Item "$t\quedas.txt"
 function Show-Parte($titulo,$arq){ "-- $titulo"; if(Test-Path "$t\$arq"){ Get-Content "$t\$arq" -Encoding utf8 } else { "FALHOU  $titulo nao respondeu" } }
 # partes que nao dependem uma da outra rodam juntas
-$ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
+$ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--placa',"$t\placa.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
 $ps | Wait-Process -Timeout 90
-Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
+Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'placa de video' 'placa.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
 Test-That 'imagem da janela' (Test-Path "$t\janela.png"); Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
 # um "jogo" de verdade: copia do app dormindo dentro de uma pasta igual a da Steam (o app em uso ignora o nome JogoTeste)
 $fj="$t\steamapps\common\JogoTeste"; New-Item -ItemType Directory $fj | Out-Null; Copy-Item $exe "$fj\jogoteste.exe"

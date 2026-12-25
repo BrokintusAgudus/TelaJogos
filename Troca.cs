@@ -68,25 +68,56 @@ static class Troca {
 
 static class Placa {
   public static volatile string Texto = "Placa de vídeo: lendo...";
-  public static volatile bool Ruim;
+  public static volatile bool Ruim, Termico; // Termico = a placa esta baixando a velocidade por calor
   public static volatile int Temp, Uso, Mem, MemTotal, Larg, Leitura; // Leitura sobe a cada leitura boa
   static int lendo, seguidas;
+  // Biblioteca do proprio driver da NVIDIA: le em menos de um milesimo, sem abrir programa no meio do jogo.
+  [StructLayout(LayoutKind.Sequential)] struct USO { public uint placa, mem; }
+  [StructLayout(LayoutKind.Sequential)] struct MEM2 { public uint versao; public ulong total, reservada, livre, usada; }
+  [DllImport("nvml.dll")] static extern int nvmlInit_v2();
+  [DllImport("nvml.dll")] static extern int nvmlDeviceGetHandleByIndex_v2(uint i, out IntPtr d);
+  [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr d, uint s, out uint t);
+  [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr d, out USO u);
+  [DllImport("nvml.dll")] static extern int nvmlDeviceGetMemoryInfo_v2(IntPtr d, ref MEM2 m);
+  [DllImport("nvml.dll")] static extern int nvmlDeviceGetCurrPcieLinkWidth(IntPtr d, out uint l);
+  [DllImport("nvml.dll")] static extern int nvmlDeviceGetCurrentClocksThrottleReasons(IntPtr d, out ulong r);
+  static IntPtr placa; static bool semDriver;
+  // temperatura, uso, largura, memoria usada e total em MB; null = nao deu
+  public static int[] PeloDriver() {
+    if (semDriver) return null;
+    try {
+      if (placa == IntPtr.Zero && (nvmlInit_v2() != 0 || nvmlDeviceGetHandleByIndex_v2(0, out placa) != 0)) { placa = IntPtr.Zero; return null; }
+      uint t, l; USO u; var m = new MEM2 { versao = (uint)Marshal.SizeOf(typeof(MEM2)) | 2u << 24 }; ulong r;
+      if (nvmlDeviceGetTemperature(placa, 0, out t) != 0 || nvmlDeviceGetUtilizationRates(placa, out u) != 0 || nvmlDeviceGetCurrPcieLinkWidth(placa, out l) != 0 || nvmlDeviceGetMemoryInfo_v2(placa, ref m) != 0) { placa = IntPtr.Zero; return null; } // driver reiniciou: abre de novo na proxima
+      Termico = nvmlDeviceGetCurrentClocksThrottleReasons(placa, out r) == 0 && (r & 0x60) != 0;
+      return new[] { (int)t, (int)u.placa, (int)l, (int)(m.usada >> 20), (int)(m.total >> 20) };
+    } catch (DllNotFoundException) { semDriver = true; } catch (EntryPointNotFoundException) { semDriver = true; }
+    return null;
+  }
+  // Reserva, para driver antigo: o programa nvidia-smi.
+  public static int[] PeloPrograma() {
+    var i = new ProcessStartInfo("nvidia-smi.exe", "--query-gpu=temperature.gpu,utilization.gpu,pcie.link.width.current,memory.used,memory.total --format=csv,noheader,nounits") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+    using (var p = Process.Start(i)) {
+      var v = p.StandardOutput.ReadToEnd().Trim().Split(',').Select(x => (int)Math.Round(double.Parse(x.Trim(), System.Globalization.CultureInfo.InvariantCulture))).ToArray(); p.WaitForExit(5000); return v; // a temperatura vem com casas decimais
+    }
+  }
   // Le em segundo plano. Ruim = 3 leituras seguidas com a placa trabalhando em menos de x8.
   public static void Atualizar() {
     if (Interlocked.Exchange(ref lendo, 1) == 1) return;
     ThreadPool.QueueUserWorkItem(_ => {
       try {
-        var i = new ProcessStartInfo("nvidia-smi.exe", "--query-gpu=temperature.gpu,utilization.gpu,pcie.link.width.current,memory.used,memory.total --format=csv,noheader,nounits") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
-        using (var p = Process.Start(i)) {
-          var v = p.StandardOutput.ReadToEnd().Trim().Split(',').Select(x => x.Trim()).ToArray(); p.WaitForExit(5000);
-          Func<int, int> num = k => (int)Math.Round(double.Parse(v[k], System.Globalization.CultureInfo.InvariantCulture)); // a temperatura vem com casas decimais
-          int uso = num(1), larg = num(2);
-          Texto = string.Format("Placa: {0} °C   |   uso {1}%   |   memória {2:0.0} de {3:0.0} GB   |   conexão x{4}{5}", num(0), uso, num(3) / 1024.0, num(4) / 1024.0, larg, larg >= 8 ? " (ok)" : "");
-          Temp = num(0); Uso = uso; Mem = num(3); MemTotal = num(4); Larg = larg; Leitura++;
-          seguidas = uso >= 30 && larg < 8 ? seguidas + 1 : 0; Ruim = seguidas >= 3;
-        }
+        var v = PeloDriver() ?? PeloPrograma(); int uso = v[1], larg = v[2];
+        Texto = string.Format("Placa: {0} °C   |   uso {1}%   |   memória {2:0.0} de {3:0.0} GB   |   conexão x{4}{5}", v[0], uso, v[3] / 1024.0, v[4] / 1024.0, larg, larg >= 8 ? " (ok)" : "");
+        Temp = v[0]; Uso = uso; Mem = v[3]; MemTotal = v[4]; Larg = larg; Leitura++;
+        seguidas = uso >= 30 && larg < 8 ? seguidas + 1 : 0; Ruim = seguidas >= 3;
       } catch (Exception) { Texto = "Placa de vídeo: não consegui ler"; }
       finally { Interlocked.Exchange(ref lendo, 0); }
     });
+  }
+  public static string[] Testar() {
+    var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
+    PeloDriver(); var w = Stopwatch.StartNew(); var a = PeloDriver(); double ta = w.Elapsed.TotalMilliseconds; w.Restart(); var b2 = PeloPrograma(); double tb = w.Elapsed.TotalMilliseconds;
+    ok("placa: le direto do driver", a != null); if (a != null) ok("placa: driver e programa concordam", Math.Abs(a[0] - b2[0]) <= 4 && a[2] == b2[2] && Math.Abs(a[3] - b2[3]) < 400 && a[4] == b2[4]);
+    o.Add(string.Format("driver: {0} em {1:0.00} ms | programa: {2} em {3:0} ms", a == null ? "-" : string.Join(",", a), ta, string.Join(",", b2), tb)); return o.ToArray();
   }
 }

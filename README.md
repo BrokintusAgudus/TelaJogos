@@ -8,7 +8,8 @@ App para Windows que deixa o PC com jeito de console: percebe o jogo que abriu, 
 
 - **Tela certa para cada jogo.** Cada jogo tem a sua tela. O som vai junto para a TV.
 - **Gráficos por tela.** Guarda um perfil de gráficos por tela e aplica com o jogo fechado. Jogos com ajuste: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem. Os outros jogos da Steam só trocam de tela.
-- **Modo console.** Tela de início cheia, controlada pelo DualSense ou por um controle de Xbox. Fecha quando o jogo abre e volta quando ele termina.
+- **Modo console.** Tela de início cheia, controlada pelo DualSense ou por um controle de Xbox. Fecha quando o jogo abre e volta quando ele termina. Também abre Stremio, Steam e Xbox, muda o volume e escurece quando fica parada.
+- **Gráficos que se ajustam.** Se um jogo com limite de FPS passar a partida com a placa no máximo, o app baixa um ajuste para a próxima vez. Vale para No Man's Sky e Cyberpunk 2077.
 - **Turbo.** Durante o jogo, programas de fundo conhecidos cedem a vez no processador e a tela não apaga.
 - **Botão PS.** Evita que a Steam e a Game Bar abram juntas em controles que mandam Windows+G.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
