@@ -62,8 +62,10 @@ class Partida {
   readonly string titulo; readonly DateTime ini; int n, soma, quente, magro, cheio; double mem, tot = 1;
   public Partida(string t, DateTime i) { titulo = t; ini = i; }
   public bool NoLimite { get { return n >= 30 && cheio * 2 >= n; } } // 5 minutos ou mais, e na metade do tempo a placa estava no maximo
+  readonly List<int> usos = new List<int>();
+  public bool Folga { get { return n >= 60 && mem > 0 && mem / tot < 0.85 && usos.OrderBy(x => x).ElementAt(n * 9 / 10) < 70; } } // 10 minutos ou mais, e em 90% do tempo sobrou placa
   public void Ler(int temp, int uso, int memMB, int totMB, int larg) {
-    n++; soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (larg > 0 && uso >= 30 && larg < 8) magro++;
+    n++; usos.Add(uso); soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (larg > 0 && uso >= 30 && larg < 8) magro++;
   }
   public string Fim(DateTime f) {
     int min = (int)(f - ini).TotalMinutes; if (min < 3 || n < 3) return null; // abriu e fechou: nao conta

@@ -51,7 +51,7 @@ class PaginaBaixar : Panel {
   public PaginaBaixar(Action<string> l, Action a) {
     log = l; adicionou = a; BackColor = Janela.Fundo; Size = new Size(924, 720);
     Controls.Add(new Label { Text = "Baixar jogos", Bounds = new Rectangle(26, 22, 600, 42), Font = new Font("Segoe UI Semibold", 20) });
-    Controls.Add(new Label { Text = "Abra a sua loja ou cole um link. A conta e a senha ficam só na loja.", Bounds = new Rectangle(28, 64, 800, 22), ForeColor = Janela.Claro });
+    Controls.Add(new Label { Text = "Seus jogos da Steam e da Epic estão em Jogos > Para baixar. Aqui ficam as lojas e os links.", Bounds = new Rectangle(28, 64, 800, 22), ForeColor = Janela.Claro });
     var c = new Cartao { Bounds = new Rectangle(28, 104, 868, 132), BackColor = Janela.Linha }; c.Controls.Add(new Label { Text = "Link ou torrent", Bounds = new Rectangle(18, 14, 400, 24), Font = new Font("Segoe UI Semibold", 11.5f) });
     var cx = new Cartao { Bounds = new Rectangle(18, 46, 560, 40), BackColor = Janela.Fundo }; link = new TextBox { Bounds = new Rectangle(12, 10, 536, 24), BorderStyle = BorderStyle.None, BackColor = Janela.Fundo, ForeColor = Color.White, Font = new Font("Segoe UI", 11) }; link.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Baixar(link.Text); } }; cx.Controls.Add(link); c.Controls.Add(cx);
     var b = Janela.Botao("Baixar", new Rectangle(590, 46, 120, 40), Janela.Azul); b.Click += (s, e) => Baixar(link.Text); c.Controls.Add(b);

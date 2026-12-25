@@ -73,7 +73,7 @@ class Ficha { // um jogo na tela de inicio
   public static string Abre(string id) { var d = Tela.De(id); return "Abre n" + Tela.Frase(id) + (d != null && d.Hz >= 90 ? " de " + d.Hz + " Hz" : ""); }
   public static string Tempo(int min) { return min < 60 ? min + " min" : min < 600 && min % 60 > 0 ? min / 60 + " h " + min % 60 + " min" : min / 60 + " h"; }
   // Minutos que a Steam contou para cada jogo, em todas as contas deste PC.
-  static Dictionary<string, int> Horas(string steam) {
+  public static Dictionary<string, int> Horas(string steam) {
     var r = new Dictionary<string, int>();
     try { var u = IOPath.Combine(steam, "userdata"); if (Directory.Exists(u)) foreach (var c in Directory.GetDirectories(u)) { var f = IOPath.Combine(c, @"config\localconfig.vdf"); if (File.Exists(f)) Minutos(File.ReadAllLines(f), r); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
     return r;

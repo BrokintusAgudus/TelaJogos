@@ -129,18 +129,23 @@ class Motor {
     var b = File.ReadAllBytes(g.Arquivo); var t = Trocar(g, E.GetString(b), o);
     File.WriteAllBytes(P("originais\\" + g.Nome + "-ultimo.bak"), b); Gravar(g.Arquivo, E.GetBytes(t.Key));
     foreach (var f in Directory.GetFiles(P("perfis"), g.Nome + ".*")) File.Delete(f);
-    Log(g.Nome + ": ajustes originais restaurados"); Passo(g, tela, false);
+    new Busca(dir).Esquecer(g.Nome); Log(g.Nome + ": ajustes originais restaurados"); Passo(g, tela, false);
   }
   // O jogo tem limite de FPS e mesmo assim a placa ficou no maximo: baixa UM ajuste para a proxima vez. So com o jogo fechado.
   static readonly string[] niveis = { "Low", "Medium", "High" };
-  public string Aliviar(Jogo g, string tela) {
+  public string Aliviar(Jogo g, string tela) { return Mexer(g, tela, false); }
+  // A placa sobrou a partida inteira: sobe UM ajuste, menos os que ja nao aguentaram.
+  public string Subir(Jogo g, string tela) { return Mexer(g, tela, true); }
+  string Mexer(Jogo g, string tela, bool subir) {
     if (g.Limitado == null || tela == null || !File.Exists(g.Arquivo) || !File.Exists(Estado(g)) || File.ReadAllText(Estado(g)) != tela + "|0") return null;
     var b = File.ReadAllBytes(g.Arquivo); var t = E.GetString(b); var v = Ler(g, t); if (!g.Limitado(v)) return null;
-    foreach (var d in g.Degraus) {
+    var busca = new Busca(dir); var quem = g.Nome + "|" + tela;
+    foreach (var d0 in subir ? g.Degraus.AsEnumerable().Reverse().Select(z => new[] { z[0], z[2], z[1], z[3] }) : g.Degraus) {
+      var d = d0; if (subir && (d[2] == "Ultra" || busca.Barrado(quem, d[0] + "=" + d[2]))) continue;
       string x; if (!v.TryGetValue(d[0], out x) || x != d[1]) continue; var novo = new Dictionary<string, string> { { d[0], d[2] } };
       if (g.Chaves.Any(c => c.Id == d[0] + ".idx")) { if (v[d[0] + ".idx"] != Array.IndexOf(niveis, d[1]).ToString()) continue; novo[d[0] + ".idx"] = Array.IndexOf(niveis, d[2]).ToString(); }
       File.WriteAllBytes(P("originais\\" + g.Nome + "-ultimo.bak"), b); Gravar(g.Arquivo, E.GetBytes(Trocar(g, t, novo).Key));
-      Log(g.Nome + ": " + d[0] + " " + d[1] + " -> " + d[2] + " em " + Tela.NomeDe(tela) + " (placa no limite)"); return d[3];
+      Log(g.Nome + ": " + d[0] + " " + d[1] + " -> " + d[2] + " em " + Tela.NomeDe(tela) + (subir ? " (placa com folga)" : " (placa no limite)")); if (!subir) busca.Barrar(quem, d[0] + "=" + d[1]); return d[3];
     }
     return null;
   }
@@ -361,9 +366,9 @@ static class Programa {
       new Motor(a[1], lr).Restaurar(lr.First(g => g.Nome == a[3]), a[2]); return 0;
     }
     // --aliviar <pasta de teste> <tela> <jogo> <arquivo>: baixa todos os degraus, um por um, nas copias
-    if (a.Length == 5 && a[0] == "--aliviar") {
+    if (a.Length == 5 && (a[0] == "--aliviar" || a[0] == "--subir")) {
       var lr = Lista(); foreach (var g in lr) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo)); var o = new List<string>(); var mo = new Motor(a[1], lr); var j = lr.First(g => g.Nome == a[3]);
-      for (string r; o.Count < 40 && (r = mo.Aliviar(j, a[2])) != null;) o.Add(r); File.WriteAllLines(a[4], o.ToArray()); return 0;
+      for (string r; o.Count < 40 && (r = a[0] == "--subir" ? mo.Subir(j, a[2]) : mo.Aliviar(j, a[2])) != null;) o.Add(r); File.WriteAllLines(a[4], o.ToArray()); return 0;
     }
     // --caixa <pasta> <inicio do Windows>: confere se a ultima sessao acabou mal
     if (a.Length == 3 && a[0] == "--caixa") {
@@ -400,12 +405,13 @@ static class Programa {
       var d0 = new DateTime(2026, 1, 1); Func<int, int, int, int, string> pt = (temp, uso, mem, larg) => { var q = new Partida("X", d0); for (int i = 0; i < 9; i++) q.Ler(temp, uso, mem, 8188, larg); return q.Fim(d0.AddMinutes(30)); };
       ok("partida normal", pt(65, 70, 5000, 8).EndsWith("Tudo normal.")); ok("placa no limite", pt(65, 97, 5000, 8).Contains("no limite")); ok("memoria cheia", pt(65, 70, 8000, 8).Contains("texturas"));
       Func<int, int, bool> cheia = (uso, k) => { var q = new Partida("X", d0); for (int i = 0; i < k; i++) q.Ler(60, uso, 1, 2, 8); return q.NoLimite; }; ok("placa no limite so com tempo suficiente", cheia(98, 40) && !cheia(98, 10) && !cheia(80, 40));
+      Func<int, int, int, bool> sobra = (uso, mem, k) => { var q = new Partida("X", d0); for (int i = 0; i < k; i++) q.Ler(60, i % 20 == 0 ? 99 : uso, mem, 8188, 8); return q.Folga; }; ok("placa com folga so com tempo, uso baixo e memoria livre", sobra(50, 4000, 80) && !sobra(50, 4000, 30) && !sobra(85, 4000, 80) && !sobra(50, 7600, 80));
       ok("conexao caiu", pt(65, 70, 5000, 2).Contains("conexão")); ok("partida curta nao conta", new Partida("X", d0).Fim(d0.AddMinutes(1)) == null);
       File.WriteAllLines(a[1], o.ToArray()); return 0;
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Verifica.Testar(a[1]) };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
@@ -477,7 +483,7 @@ static class Programa {
       var li = Lista(); foreach (var g in li) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo));
       Placa.Atualizar(); Thread.Sleep(2500);
       using (var j = new Janela(new Motor(a[1], li), a[1])) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); j.Exemplo(a[2]); Application.DoEvents();
-        using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 4; i++) { j.Pagina(i); if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
+        using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 5; i++) { j.Pagina(i % 4); if (i == 4) j.ExemploBaixar(); if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
         using (var w = new BoasVindas()) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], "boasvindas.png")); } } }
       return 0;
     }

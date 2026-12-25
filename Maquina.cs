@@ -72,18 +72,23 @@ static class Unreal {
   static string Copia(string dir, string nome) { return Path.Combine(dir, "originais", "unreal-" + nome + ".ini"); }
   static void Gravar(string dir, JogoUnreal j, byte[] antes, string t) { var c = Copia(dir, j.Nome); Directory.CreateDirectory(Path.GetDirectoryName(c)); if (!File.Exists(c)) File.WriteAllBytes(c, antes); Motor.Gravar(j.Arquivo, E.GetBytes(t)); }
   public static bool Ajustar(string dir, JogoUnreal j, int teto, int textura, int hz) { var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); var n = Ajustado(t, teto, textura, hz); if (n == t) return false; Gravar(dir, j, b, n); return true; }
-  // A placa passou a partida no maximo: baixa um grupo, um nivel.
+  static bool Limitado(string t) { double v; var f = fps.Match(t); return f.Success && double.TryParse(f.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) && v > 0 && v <= 165 || Regex.IsMatch(t, @"^bUseVSync=True", RegexOptions.Multiline); }
+  static Dictionary<string, int> Niveis(string t) { return ordem.Select(g => new { g, m = Rx(g).Match(t) }).Where(x => x.m.Success).ToDictionary(x => x.g, x => int.Parse(x.m.Groups[1].Value)); }
+  // A placa passou a partida no maximo: baixa um grupo, um nivel, e anota para nao subir de novo.
   public static string Aliviar(string dir, JogoUnreal j) {
-    var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); double v; var f = fps.Match(t);
-    bool limite = f.Success && double.TryParse(f.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) && v > 0 && v <= 165 || Regex.IsMatch(t, @"^bUseVSync=True", RegexOptions.Multiline); if (!limite) return null;
-    var alto = ordem.Select(g => new { g, m = Rx(g).Match(t) }).Where(x => x.m.Success).Select(x => new { x.g, n = int.Parse(x.m.Groups[1].Value) }).Where(x => x.n > 0).OrderByDescending(x => x.n).FirstOrDefault(); // do mais alto para o mais baixo; empate segue a ordem
-    if (alto == null) return null; Gravar(dir, j, b, Por(t, Rx(alto.g), (alto.n - 1).ToString())); return nomes[alto.g];
+    var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); if (!Limitado(t)) return null; var n = Niveis(t); var g = ordem.Where(n.ContainsKey).Where(x => n[x] > 0).OrderByDescending(x => n[x]).FirstOrDefault(); if (g == null) return null; // do mais alto para o mais baixo; empate segue a ordem
+    Gravar(dir, j, b, Por(t, Rx(g), (n[g] - 1).ToString())); new Busca(dir).Barrar("unreal-" + j.Nome, g + "=" + n[g]); return nomes[g];
+  }
+  // Sobrou placa a partida inteira: sobe o que esta mais baixo, ate o epico, menos o que ja nao aguentou.
+  public static string Subir(string dir, JogoUnreal j) {
+    var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); if (!Limitado(t)) return null; var n = Niveis(t); var c = new Busca(dir); var g = ordem.Reverse().Where(n.ContainsKey).Where(x => n[x] < 3 && !c.Barrado("unreal-" + j.Nome, x + "=" + (n[x] + 1))).OrderBy(x => n[x]).FirstOrDefault(); if (g == null) return null;
+    Gravar(dir, j, b, Por(t, Rx(g), (n[g] + 1).ToString())); return nomes[g];
   }
   // Volta so os graficos; o resto do arquivo fica como esta.
   public static bool Voltar(string dir, string nome) {
     var c = Copia(dir, nome); var j = De(nome); if (j == null || !File.Exists(c)) return false; var o = E.GetString(File.ReadAllBytes(c)); var t = E.GetString(File.ReadAllBytes(j.Arquivo));
     foreach (var r in ordem.Concat(new[] { "Texture" }).Select(Rx).Concat(new[] { fps })) { var m = r.Match(o); if (m.Success) t = Por(t, r, m.Groups[1].Value); }
-    Motor.Gravar(j.Arquivo, E.GetBytes(t)); File.Delete(c); return true;
+    Motor.Gravar(j.Arquivo, E.GetBytes(t)); File.Delete(c); new Busca(dir).Esquecer("unreal-" + nome); return true;
   }
   public static string[] Testar(string pasta) {
     var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n); var antes = Pasta; Pasta = Path.Combine(pasta, "local");
@@ -95,6 +100,7 @@ static class Unreal {
       ok("unreal: sem limite de FPS nao baixa sozinho", Aliviar(pasta, l[0]) == null);
       ok("unreal: ajusta para o PC", Pesado(l[0], 2, 2, 60) && Ajustar(pasta, l[0], 2, 2, 60) && !Pesado(l[0], 2, 2, 60)); var t = File.ReadAllText(a); ok("unreal: baixa o alto e nao sobe o baixo", t.Contains("ShadowQuality=2") && t.Contains("TextureQuality=2") && t.Contains("EffectsQuality=1") && t.Contains("FrameRateLimit=60.000000") && t.Contains("ResolutionQuality=100") && t.Contains("SizeX=3840"));
       ok("unreal: placa no limite baixa um por vez", Aliviar(pasta, l[0]) == "sombras" && File.ReadAllText(a).Contains("ShadowQuality=1") && File.ReadAllText(a).Contains("GlobalIlluminationQuality=2"));
+      ok("unreal: sobe o mais baixo e nao repete o que nao aguentou", Subir(pasta, l[0]) == "efeitos" && Subir(pasta, l[0]) != null && Enumerable.Range(0, 30).Select(i => Subir(pasta, l[0])).Last() == null && File.ReadAllText(a).Contains("ShadowQuality=1") && File.ReadAllText(a).Contains("EffectsQuality=3"));
       File.AppendAllText(a, "novo=1\r\n"); ok("unreal: desfazer volta os graficos e preserva o resto", Voltar(pasta, "JogoU") && File.ReadAllText(a) == ini + "novo=1\r\n" && !Voltar(pasta, "JogoU"));
       Func<string, double, int> fo = (n, gb) => new Maquina { Placa = n, VideoGB = gb }.Forca; ok("meta: cada placa no seu nivel", fo("GeForce RTX 4090", 24) == 5 && fo("GeForce RTX 4060", 8) == 3 && fo("GeForce GTX 1650", 4) == 0 && fo("Radeon RX 580 Series", 8) == 2 && fo("UHD Graphics", 0.5) == 0);
       var eu = Maquina.Atual; ok("meta: leu este PC", eu.Placa != "" && eu.VideoGB > 0 && eu.RamGB > 0); o.Add(eu.Resumo + " | video " + eu.VideoGB.ToString("0.0") + " GB, forca " + eu.Forca); foreach (var h in new[] { 2160, 1440, 1080 }) o.Add("meta " + h + ": " + eu.Meta(h, h == 2160 ? 60 : 100));

@@ -47,6 +47,8 @@ $tv0=[IO.File]::ReadAllBytes($nm); $cy=$f.Cyberpunk2077; $c0=[IO.File]::ReadAllB
 [IO.File]::WriteAllText($nm,([IO.File]::ReadAllText($nm) -replace '(name="MaxframeRate" value=)"[^"]*"','$1"60"'))
 Start-Process $exe -ArgumentList '--aliviar',$t,$TV,'NoMansSky',"$t\al.txt" -Wait; $al=@(Get-Content "$t\al.txt" -Encoding utf8); $x1=[IO.File]::ReadAllText($nm); [xml]$null3=$x1
 Test-That "No Man's Sky: $($al.Count) degraus, um por vez" ($al.Count -ge 5 -and $x1 -match 'VolumetricsQuality" value="TkGraphicsDetailTypes">\s*<Property name="GraphicDetail" value="Low"' -and $x1 -match 'name="ResolutionWidth" value="3840"')
+Start-Process $exe -ArgumentList '--subir',$t,$TV,'NoMansSky',"$t\al.txt" -Wait; $n1=@(Get-Content "$t\al.txt").Count; Remove-Item "$t\busca.txt"; Start-Process $exe -ArgumentList '--subir',$t,$TV,'NoMansSky',"$t\al.txt" -Wait; $n2=@(Get-Content "$t\al.txt").Count; $x2=[IO.File]::ReadAllText($nm); [xml]$null4=$x2
+Test-That "graficos com folga: nao repete o que falhou ($n1) e sobe o resto ($n2)" ($n1 -eq 0 -and $n2 -ge 5 -and $x2 -match 'ShadowQuality" value="TkGraphicsDetailTypes">\s*<Property name="GraphicDetail" value="High"')
 Start-Process $exe -ArgumentList '--aliviar',$t,$LG,'NoMansSky',"$t\al.txt" -Wait; Test-That 'tela errada: nao baixa nada' (@(Get-Content "$t\al.txt").Count -eq 0)
 [IO.File]::WriteAllText($cy,([IO.File]::ReadAllText($cy) -replace '("name": "MaximumFPS_OnOff",[^{}]*?"value": )\w+','$1false')); $s0=(Get-FileHash -LiteralPath $cy).Hash
 Start-Process $exe -ArgumentList '--aliviar',$t,$TV,'Cyberpunk2077',"$t\al.txt" -Wait; Test-That 'sem limite de FPS: nao baixa nada' ((Get-FileHash -LiteralPath $cy).Hash -eq $s0)
@@ -64,7 +66,7 @@ function Show-Parte($titulo,$arq){ "-- $titulo"; if(Test-Path "$t\$arq"){ Get-Co
 $ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--geral',$t),('--placa',"$t\placa.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
 $ps | Wait-Process -Timeout 90
 Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'qualquer PC' 'geral.txt'; Show-Parte 'placa de video' 'placa.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
-Test-That 'imagens da janela' (-not ('janela','pagina1','pagina2','pagina3','boasvindas' | ?{ -not (Test-Path "$t\$_.png") })); Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
+Test-That 'imagens da janela' (-not ('janela','pagina1','pagina2','pagina3','pagina4','boasvindas' | ?{ -not (Test-Path "$t\$_.png") })); Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
 # um "jogo" de verdade: copia do app dormindo dentro de uma pasta igual a da Steam (o app em uso ignora o nome JogoTeste)
 $fj="$t\steamapps\common\JogoTeste"; New-Item -ItemType Directory $fj | Out-Null; Copy-Item $exe "$fj\jogoteste.exe"
 $fake=Start-Process "$fj\jogoteste.exe" -ArgumentList '--dormir' -PassThru

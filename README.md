@@ -8,12 +8,13 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 
 - **Conhece o PC.** Na primeira vez, pede para verificar peças, telas, Windows e jogos. Mostra o que atrapalha, ajusta com um clique e sabe desfazer.
 - **Acha os jogos.** Steam, Epic, GOG, Xbox e os que você adicionar.
+- **Seus jogos das lojas.** Mostra os jogos da Steam e da Epic que a pessoa tem e não instalou. O botão Baixar pede a instalação à própria loja. Lê só as listas que já estão no PC, sem senha.
 - **Jogos na Unreal.** Muitos guardam os gráficos num formato comum: o app baixa o que passa da meta do PC. Jogos online de competição ficam de fora.
 - **Baixar.** Abre as lojas e entrega links ao navegador ou ao programa de torrent da pessoa. O app não procura jogos nem indica sites. Quem usa responde pela origem dos arquivos.
 - **Tela certa para cada jogo.** Cada jogo tem a sua tela. O som vai junto para a TV.
 - **Gráficos por tela.** Guarda um perfil de gráficos por tela e aplica com o jogo fechado. Jogos com ajuste: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem. Os outros ganham tela certa, turbo e resumo da partida.
 - **Modo console.** Tela de início cheia, controlada pelo DualSense ou por um controle de Xbox. Fecha quando o jogo abre e volta quando ele termina. Também abre Stremio, Steam e Xbox, muda o volume e escurece quando fica parada.
-- **Gráficos que se ajustam.** Se um jogo com limite de FPS passar a partida com a placa no máximo, o app baixa um ajuste para a próxima vez. Vale para No Man's Sky, Cyberpunk 2077 e jogos na Unreal.
+- **Gráficos que se ajustam.** Em jogos com limite de FPS, o app procura a melhor combinação: placa no máximo, baixa um ajuste; placa sobrando, sobe um. O que não aguentou fica anotado. Vale para No Man's Sky, Cyberpunk 2077 e jogos na Unreal.
 - **Turbo.** Durante o jogo, programas de fundo conhecidos cedem a vez no processador e a tela não apaga.
 - **Botão PS.** Evita que a Steam e a Game Bar abram juntas em controles que mandam Windows+G.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
