@@ -1,0 +1,62 @@
+﻿# Compila e testa o app so com COPIAS dos arquivos dos jogos.
+param([string]$Saida='TelaJogos_novo.exe')
+$ErrorActionPreference='Stop'
+$app=$PSScriptRoot; $exe="$app\$Saida"
+& "$app\compilar.ps1" -Saida $Saida
+$t=Join-Path $env:TEMP "telajogos_$(Get-Random)"; $j="$t\jogos"; New-Item -ItemType Directory $j | Out-Null
+# o proprio app diz onde esta a configuracao de cada jogo
+Start-Process $exe -ArgumentList '--diagnostico',"$t\onde.txt" -Wait
+$src=[ordered]@{}; foreach($x in Get-Content "$t\onde.txt"){ $c=$x -split ' \| '; if($c.Count -ge 3){ $src[$c[0]]=$c[2] } }
+# usa os originais guardados na instalacao, quando existirem
+foreach($k in @($src.Keys)){ $o="$app\originais\$k-$(Split-Path $src[$k] -Leaf)"; if(Test-Path -LiteralPath $o){ $src[$k]=$o } }
+$f=@{}; foreach($k in $src.Keys){ $leaf=(Split-Path $src[$k] -Leaf) -replace ('^'+$k+'-'),''; $f[$k]="$j\$k-$leaf"; Copy-Item -LiteralPath $src[$k] $f[$k] }
+function Get-Hashes { $h=@{}; foreach($k in $src.Keys){ $h[$k]=(Get-FileHash -LiteralPath $f[$k]).Hash }; $h }
+function Invoke-Step($tela,$aberto){ $a=@('--teste',$t,$tela); if($aberto){$a+=$aberto}; $p=Start-Process $exe -ArgumentList $a -Wait -PassThru; if($p.ExitCode){throw 'app falhou'} }
+function Test-That($nome,$ok){ "$(if($ok){'PASSOU'}else{'FALHOU'})  $nome" }
+$TV='EPL0102';$LG='GSM5C8D'; $h0=Get-Hashes
+Invoke-Step $LG; $h1=Get-Hashes
+"-- diferencas TV -> LG"
+foreach($k in $src.Keys){ $o=@(Get-Content -LiteralPath $src[$k]); $n=@(Get-Content -LiteralPath $f[$k]); for($i=0;$i -lt $o.Count;$i++){ if($o[$i] -cne $n[$i]){ "$k $($i+1): $($o[$i].Trim()) => $($n[$i].Trim())" } } }
+Invoke-Step $LG; $h=Get-Hashes; Test-That 'mesma tela nao muda nada' (-not ($src.Keys|?{$h[$_] -ne $h1[$_]}))
+Invoke-Step $TV; $h=Get-Hashes; Test-That 'voltar para TV devolve arquivos identicos' (-not ($src.Keys|?{$h[$_] -ne $h0[$_]}))
+# ajuste do usuario na TV deve ser lembrado
+$l=$f.LeagueOfLegends; [IO.File]::WriteAllText($l,([IO.File]::ReadAllText($l) -replace 'EffectsQuality=4','EffectsQuality=1'))
+Invoke-Step $LG; $a=[IO.File]::ReadAllText($l); Invoke-Step $TV; $b=[IO.File]::ReadAllText($l)
+Test-That 'ajuste feito na TV fica so na TV' ($a -match 'EffectsQuality=4' -and $b -match 'EffectsQuality=1')
+# jogo aberto: nao mexe; ao fechar, aplica
+$x=(Get-FileHash -LiteralPath $f.NoMansSky).Hash; Invoke-Step $LG 'NoMansSky'; $y=(Get-FileHash -LiteralPath $f.NoMansSky).Hash
+Invoke-Step $LG; $z=(Get-FileHash -LiteralPath $f.NoMansSky).Hash
+Test-That 'jogo aberto nao e tocado' ($x -eq $y); Test-That 'ao fechar o jogo, aplica' ($z -eq $h1.NoMansSky)
+$null=Get-Content -LiteralPath $f.Cyberpunk2077 -Raw|ConvertFrom-Json; [xml]$null2=Get-Content -LiteralPath $f.NoMansSky -Raw; Test-That 'JSON e XML validos' $true
+# restaurar: LoL esta com ajuste mudado na TV; deve voltar ao original
+Invoke-Step $TV; [IO.File]::AppendAllText($l,"`r`n; atalho novo do usuario")
+$p=Start-Process $exe -ArgumentList '--restaurar',$t,$TV,'LeagueOfLegends' -Wait -PassThru; $r=[IO.File]::ReadAllText($l)
+Test-That 'restaurar volta os graficos e preserva o resto' ($p.ExitCode -eq 0 -and $r -match 'EffectsQuality=4' -and $r -match 'Width=3840' -and $r -match 'atalho novo')
+# anotacao estragada por queda de energia: refaz sozinho
+$rl="$t\perfis\NoMansSky.estado"; [IO.File]::WriteAllBytes($rl,(New-Object byte[] 9)); Invoke-Step $TV
+Test-That 'anotacao estragada se conserta' ([IO.File]::ReadAllText($rl) -eq "$TV|0" -and (Get-FileHash -LiteralPath $f.NoMansSky).Hash -eq $h0.NoMansSky)
+# No Man's Sky regravado com aspas duplas (o jogo fez isso em 24/12/2026)
+$nm=$f.NoMansSky; [IO.File]::WriteAllText($nm,([IO.File]::ReadAllText($nm) -replace "'",'"')); $q0=(Get-FileHash -LiteralPath $nm).Hash
+Invoke-Step $LG; $ql=[IO.File]::ReadAllText($nm); Invoke-Step $TV
+Test-That 'aspas duplas: ajusta e volta igual' ($ql -match 'name="ResolutionWidth" value="1920"' -and $ql -match 'name="MaxframeRate" value="100"' -and (Get-FileHash -LiteralPath $nm).Hash -eq $q0)
+$pt="$t\perfis\NoMansSky.$TV.txt"; $ph=(Get-FileHash $pt).Hash; $guarda=[IO.File]::ReadAllBytes($nm); [IO.File]::WriteAllText($nm,'<outro formato/>'); Invoke-Step $LG
+Test-That 'formato desconhecido: nao mexe nem perde o perfil' ([IO.File]::ReadAllText($nm) -eq '<outro formato/>' -and (Get-FileHash $pt).Hash -eq $ph)
+[IO.File]::WriteAllBytes($nm,$guarda); Invoke-Step $TV
+function Get-Caixa($linha){ [IO.File]::WriteAllText("$t\sessao.txt",$linha); Start-Process $exe -ArgumentList '--caixa',$t,'2026-12-24T10:00:00' -Wait; [IO.File]::ReadAllText("$t\caixa.txt") }
+Test-That 'congelamento e percebido' ((Get-Caixa 'ABERTO|2026-12-24 09:40:00|Overwatch aberto') -match '09:40 - Overwatch')
+Test-That 'desligamento normal nao gera alarme' ((Get-Caixa 'FIM|2026-12-24 09:40:00|') -eq 'nada')
+Test-That 'so reabrir o app nao gera alarme' ((Get-Caixa 'ABERTO|2026-12-24 10:20:00|x') -eq 'nada')
+Remove-Item "$t\quedas.txt"
+function Show-Parte($titulo,$arq){ "-- $titulo"; if(Test-Path "$t\$arq"){ Get-Content "$t\$arq" -Encoding utf8 } else { "FALHOU  $titulo nao respondeu" } }
+# partes que nao dependem uma da outra rodam juntas
+$ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
+$ps | Wait-Process -Timeout 90
+Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
+Test-That 'imagem da janela' (Test-Path "$t\janela.png"); Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
+# um "jogo" de verdade: copia do app dormindo dentro de uma pasta igual a da Steam (o app em uso ignora o nome JogoTeste)
+$fj="$t\steamapps\common\JogoTeste"; New-Item -ItemType Directory $fj | Out-Null; Copy-Item $exe "$fj\jogoteste.exe"
+$fake=Start-Process "$fj\jogoteste.exe" -ArgumentList '--dormir' -PassThru
+Start-Process $exe -ArgumentList '--outros',"$t\outros.txt" -Wait; Show-Parte 'outros jogos' 'outros.txt'
+if(-not $fake.HasExited){ Stop-Process -Id $fake.Id }
+"-- registro"; Get-Content "$t\registro.txt" | ?{$_ -match 'reconhecidos|ERRO'}
+"pasta de teste: $t"

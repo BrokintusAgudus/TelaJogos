@@ -1,0 +1,8 @@
+# So o codigo vai para o GitHub. Perfis, registros, copias dos jogos e programas prontos ficam no PC.
+*
+!.gitignore
+!README.md
+!*.cs
+!*.ps1
+!docs/
+!docs/janela.png
