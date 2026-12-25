@@ -10,7 +10,45 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
+// O ritmo de tudo no console: sai parado, pega velocidade e pousa macio, como uma mola sem balanco.
+class Seda : EasingFunctionBase {
+  const double K = 7; static readonly double FIM = 1 - (1 + K) * Math.Exp(-K);
+  public Seda() { EasingMode = EasingMode.EaseIn; } protected override double EaseInCore(double t) { return (1 - (1 + K * t) * Math.Exp(-K * t)) / FIM; } protected override Freezable CreateInstanceCore() { return new Seda(); }
+  public static IEasingFunction Pronta() { var s = new Seda(); s.Freeze(); return s; }
+}
+// Uma coisa que anda na tela. Se o destino muda no meio do caminho, ela segue com a velocidade que tinha: segurar a direcao vira um deslize so.
+class Mola {
+  public double X, V, Alvo; public Action<double> Por; public bool Parada { get { return Math.Abs(X - Alvo) < 0.0005 * Escala && Math.Abs(V) < 0.01 * Escala; } } public double Escala = 100, Forca = 15;
+  public void Passo(double dt) { double d = X - Alvo, e = Math.Exp(-Forca * dt), n = (V + Forca * d) * dt; X = Alvo + (d + n) * e; V = (V - Forca * n) * e; if (Parada) { X = Alvo; V = 0; } }
+}
+
 partial class Inicio {
+  // ---- Molas: um passo por quadro da tela, e nada roda quando tudo parou.
+  readonly List<Mola> molas = new List<Mola>(); bool molando; TimeSpan molaR; readonly Mola mRola = new Mola(), mAnda = new Mola(), mAnelX = new Mola { Forca = 20 }, mAnelY = new Mola { Forca = 20 };
+  void Levar(Mola m, double alvo, bool ja = false) { m.Alvo = alvo; if (ja || Calmo) { m.X = alvo; m.V = 0; m.Por(alvo); return; } if (m.Parada) return; if (!molas.Contains(m)) molas.Add(m); if (!molando) { molando = true; molaR = TimeSpan.Zero; CompositionTarget.Rendering += Molas; } }
+  void Molas(object s, EventArgs e) {
+    var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == molaR) return; double dt = molaR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.034, (rt - molaR).TotalSeconds); molaR = rt;
+    for (int i = molas.Count - 1; i >= 0; i--) { var m = molas[i]; m.Passo(dt); m.Por(m.X); if (m.Parada) molas.RemoveAt(i); } if (molas.Count == 0) { molando = false; CompositionTarget.Rendering -= Molas; }
+  }
+  // A tela que sai continua visivel por cima, sumindo e deslizando, enquanto a nova chega por baixo: nunca um corte seco.
+  readonly List<Canvas> saidas = new List<Canvas>();
+  void Largar(double dx, double dy, int ms = 300) {
+    foreach (var v in saidas) casa.Children.Remove(v); saidas.Clear(); if (Calmo || telaApps.Children.Count == 0 || telaApps.Visibility != Visibility.Visible || telaApps.Opacity < 0.05) return; var c = new Canvas { Width = 1920, Height = 1080, IsHitTestVisible = false, Opacity = telaApps.Opacity }; var l = telaApps.Children.Cast<UIElement>().ToList(); telaApps.Children.Clear(); var t = new TranslateTransform(); var firme = new TranslateTransform(); foreach (var x in l) { if (Fixo(x)) x.RenderTransform = firme; c.Children.Add(x); }
+    c.RenderTransform = t; casa.Children.Insert(casa.Children.IndexOf(telaApps) + 1, c); saidas.Add(c); if (dx != 0) { Anima(t, TranslateTransform.XProperty, dx, ms + 80); Anima(firme, TranslateTransform.XProperty, -dx, ms + 80); } if (dy != 0) { Anima(t, TranslateTransform.YProperty, dy, ms + 80); Anima(firme, TranslateTransform.YProperty, -dy, ms + 80); }
+    var some = new DoubleAnimation(0, TimeSpan.FromMilliseconds(ms)) { EasingFunction = freia }; some.Completed += (s, e) => { casa.Children.Remove(c); saidas.Remove(c); }; c.BeginAnimation(OpacityProperty, some);
+  }
+  // As abas, a hora, os filtros e as dicas do pe nao andam: recebem o movimento ao contrario e ficam parados.
+  readonly TranslateTransform contra = new TranslateTransform();
+  static bool Fixo(UIElement e) { if (e is System.Windows.Shapes.Rectangle || e is Image) return false; double y = Canvas.GetTop(e); return y < 170 || y > 980; }
+  void Segurar() { foreach (UIElement e in telaApps.Children) if (Fixo(e)) e.RenderTransform = contra; }
+  void Deslizar(double dx, double dy, int ms) { telaApps.RenderTransform = vem; foreach (var z in new[] { 1, -1 }) { var t = z > 0 ? vem : contra; Entra(t, TranslateTransform.XProperty, dx * z, 0, 0, ms); Entra(t, TranslateTransform.YProperty, dy * z, 0, 0, ms); } }
+  // Some devagar e so depois sai da tela. Se voltou a ser usado no caminho, fica.
+  readonly Dictionary<UIElement, int> vezes = new Dictionary<UIElement, int>();
+  int Vez(UIElement e) { int n; vezes.TryGetValue(e, out n); return vezes[e] = n + 1; }
+  void Sumir(FrameworkElement e, int ms) {
+    int v = Vez(e); if (Calmo || e.Visibility != Visibility.Visible) { e.Visibility = Visibility.Collapsed; return; } e.IsHitTestVisible = false; var a = new DoubleAnimation(0, TimeSpan.FromMilliseconds(ms)) { EasingFunction = freia }; a.Completed += (s, x) => { if (vezes[e] != v) return; e.Visibility = Visibility.Collapsed; e.IsHitTestVisible = true; }; e.BeginAnimation(OpacityProperty, a);
+  }
+  void Surgir(FrameworkElement e, int ms) { Vez(e); e.IsHitTestVisible = true; if (e.Visibility != Visibility.Visible) { e.BeginAnimation(OpacityProperty, null); e.Opacity = 0; e.Visibility = Visibility.Visible; } Anima(e, OpacityProperty, 1, ms); }
   static readonly bool Calmo = !SystemParameters.ClientAreaAnimation;
   // Sai de um valor e chega em outro depois de esperar a vez, sem piscar antes.
   static void Entra(IAnimatable e, DependencyProperty p, double de, double ate, int espera, int ms) {
@@ -28,7 +66,7 @@ partial class Inicio {
     for (int i = 0; i < atalhos.Count; i++) { var b = atalhos[i].B; Entra(De(b).T, TranslateTransform.YProperty, 46, 0, 260 + i * 42, 480); Entra(b, OpacityProperty, 0, 1, 260 + i * 42, 380); } Entra(moldura, OpacityProperty, 0, andar == 1 ? 1 : 0, 430, 300);
   }
   // Chegou no fim da fila: ela da um tranquinho e volta.
-  double rolagemAlvo; void Limite(int lado) { if (Calmo) return; double v = rolagemAlvo; var k = new DoubleAnimationUsingKeyFrames(); k.KeyFrames.Add(new EasingDoubleKeyFrame(v - lado * 20, TimeSpan.FromMilliseconds(80), freia)); k.KeyFrames.Add(new EasingDoubleKeyFrame(v, TimeSpan.FromMilliseconds(380), freia)); rolagem.BeginAnimation(TranslateTransform.XProperty, k); Toque.Tocar("limite"); }
+  double rolagemAlvo; void Limite(int lado) { if (Calmo) return; mRola.V -= lado * 700; Levar(mRola, rolagemAlvo); Toque.Tocar("limite"); }
   // A moldura do jogo escolhido respira devagar.
   void Respirar() { var b = new SolidColorBrush(Colors.White); moldura.BorderBrush = b; if (!Calmo) b.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(1500)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); }
   ScaleTransform zoomAgora; // o da arte que esta na tela
@@ -36,8 +74,8 @@ partial class Inicio {
   int linhaNova = -1; void Linha(FrameworkElement b) { if (linhaNova < 0 || Calmo) return; int v = 40 + linhaNova++ * 34; Entra(De(b).T, TranslateTransform.YProperty, 18, 0, v, 340); Entra(b, OpacityProperty, 0, 1, v, 260); }
   // Aplicativos e capturas chegam pelo lado em que a aba esta.
   // Mais largo que a tela: ao deslizar, a tela de tras nao aparece na beirada.
-  static System.Windows.Shapes.Rectangle FundoLargo() { var r = new System.Windows.Shapes.Rectangle { Width = 2160, Height = 1080, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }; Canvas.SetLeft(r, -120); return r; }
-  readonly TranslateTransform vem = new TranslateTransform(); void Chegar(int aba, int antes) { telaApps.RenderTransform = vem; Entra(vem, TranslateTransform.XProperty, aba >= antes ? 90 : -90, 0, 0, 420); }
+  static System.Windows.Shapes.Rectangle FundoLargo() { var r = new System.Windows.Shapes.Rectangle { Width = 2160, Height = 1320, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }; Canvas.SetLeft(r, -120); Canvas.SetTop(r, -120); return r; }
+  readonly TranslateTransform vem = new TranslateTransform(); void Chegar(int aba, int antes) { Deslizar(aba >= antes ? 60 : -60, 0, 460); }
 
   // ---- Vitrine: parado 5 minutos, passa devagar pela arte dos jogos. A logo muda de lugar e tudo fica escuro, para nao marcar a TV.
   Canvas vitrine; Image vitA, vitB; StackPanel vitTexto; Image vitLogo; TextBlock vitHora; bool vitUsaA; int vitVez, vitJogo; DateTime vitTroca, vitDesde; const int TROCA = 14;

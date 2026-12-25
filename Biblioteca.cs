@@ -31,12 +31,12 @@ class Livro {
 }
 
 partial class Inicio {
-  const int BCOL = 8, BPAG = 16; List<Livro> livros, estante = new List<Livro>(); int livro, filtro; string procura = ""; bool lendoLivros, daBib, solta; DateTime leuLivros; readonly List<Border> aneis = new List<Border>(); readonly List<Grid> lombadas = new List<Grid>(); TextBlock livroNome, livroInfo; readonly Random dado = new Random(); Action<string> busca;
+  const int BCOL = 8, BPAG = 16; List<Livro> livros, estante = new List<Livro>(); int livro, filtro; string procura = ""; bool lendoLivros, daBib, solta; DateTime leuLivros; readonly List<Point> cantosL = new List<Point>(); Border anelL; readonly TranslateTransform lugarL = new TranslateTransform(); readonly List<Grid> lombadas = new List<Grid>(); TextBlock livroNome, livroInfo; readonly Random dado = new Random(); Action<string> busca;
   // Em qual aba esta: para as telas chegarem do lado certo.
   int Onde { get { return modo == "biblioteca" ? 1 : modo == "apps" ? 2 : modo == "capturas" || modo == "foto" ? 3 : 0; } }
 
   void VerBiblioteca() {
-    Toque.Tocar("aba"); int antes = Onde; LerLivros(); Arrumar(); if (antes != 1) Chegar(1, antes); modo = "biblioteca"; opcoes.Clear(); telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220);
+    Toque.Tocar("aba"); int antes = Onde; LerLivros(); if (antes > 1) Largar(60, 0); Arrumar(); if (antes != 1) Chegar(1, antes); modo = "biblioteca"; opcoes.Clear(); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220);
   }
   void LerLivros() {
     if (lendoLivros || livros != null && (DateTime.Now - leuLivros).TotalSeconds < 30) return; lendoLivros = true;
@@ -45,7 +45,7 @@ partial class Inicio {
   void Arrumar() { estante = livros == null ? new List<Livro>() : Livro.Ver(livros, filtro, procura); livro = Math.Max(0, Math.Min(livro, estante.Count - 1)); MontarLivros(); }
 
   void MontarLivros() {
-    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); aneis.Clear(); lombadas.Clear(); livroNome = livroInfo = null; telaApps.Children.Add(FundoLargo()); Abas(telaApps, 1); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
+    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); cantosL.Clear(); lombadas.Clear(); livroNome = livroInfo = null; telaApps.Children.Add(FundoLargo()); Abas(telaApps, 1); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
     var fi = Lado(); for (int i = 0; i < Livro.FILTROS.Length; i++) { int k = i; bool s = i == filtro; var t = Texto(Livro.FILTROS[i], 19, FontWeights.SemiBold, s ? CHAO : Colors.White); t.VerticalAlignment = VerticalAlignment.Center; var b = new Border { Height = 42, CornerRadius = new CornerRadius(21), Padding = new Thickness(20, 0, 20, 2), Margin = new Thickness(0, 0, 10, 0), Background = s ? Brushes.White : Branco(0.08), Child = t }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; Filtrar(k); }; fi.Children.Add(b); }
     if (procura != "") { var c = Lado(); var ic = Desenho("Lupa", 20); ic.Margin = new Thickness(0, 2, 10, 0); c.Children.Add(ic); var t = Texto(20, FontWeights.SemiBold); t.Text = procura; t.MaxWidth = 420; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; c.Children.Add(t); fi.Children.Add(new Border { Height = 42, CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1), BorderBrush = Branco(0.35), Padding = new Thickness(18, 0, 20, 2), Margin = new Thickness(12, 0, 0, 0), Child = c }); }
     Por(fi, X0, 138); telaApps.Children.Add(fi); int pag = livro / BPAG, pags = Math.Max(1, (estante.Count + BPAG - 1) / BPAG);
@@ -56,37 +56,41 @@ partial class Inicio {
       var nome = Texto(22, FontWeights.SemiBold); nome.Text = z.Nome; nome.TextWrapping = TextWrapping.Wrap; nome.TextAlignment = TextAlignment.Center; nome.VerticalAlignment = VerticalAlignment.Center; nome.Margin = new Thickness(14); nome.MaxHeight = h - 40; nome.TextTrimming = TextTrimming.CharacterEllipsis; nome.Opacity = 0; q.Children.Add(nome);
       var im = new Image { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; q.Children.Add(im); if (z.F != null && filtro != 1) { var e = Texto("No PC", 15, FontWeights.SemiBold, CHAO); q.Children.Add(new Border { Background = Brushes.White, CornerRadius = new CornerRadius(6), Padding = new Thickness(9, 2, 9, 4), Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Child = e }); }
       Por(q, x, y); telaApps.Children.Add(q); lombadas.Add(q); q.MouseLeftButtonUp += (s, e) => { e.Handled = true; livro = k; MarcarLivros(); AbrirLivro(); };
-      var an = new Border { Width = w + 12, Height = h + 12, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = Brushes.White, IsHitTestVisible = false }; Por(an, x - 6, y - 6); telaApps.Children.Add(an); aneis.Add(an); CapaDoLivro(z, b => { if (vez != montagem) return; if (b == null) { nome.Opacity = 0.85; return; } im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))); });
+      cantosL.Add(new Point(x - 6, y - 6)); CapaDoLivro(z, b => { if (vez != montagem) return; if (b == null) { nome.Opacity = 0.85; return; } im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))); });
     }
+    if (lombadas.Count > 0) { anelL = new Border { Width = w + 12, Height = h + 12, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = Brushes.White, IsHitTestVisible = false, RenderTransform = lugarL }; telaApps.Children.Add(anelL); mAnelX.Por = v => lugarL.X = v; mAnelY.Por = v => lugarL.Y = v; anelJa = true; }
     foreach (var z in estante.Skip(pag * BPAG + BPAG).Take(BPAG)) CapaDoLivro(z, b => { }); // a proxima pagina ja fica pronta
     if (estante.Count > 0) { livroNome = Texto(32, FontWeights.SemiBold); livroNome.MaxWidth = 1300; livroNome.TextTrimming = TextTrimming.CharacterEllipsis; Por(livroNome, X0, 858); telaApps.Children.Add(livroNome); livroInfo = Texto("", 21, FontWeights.Normal, CLARO); Por(livroInfo, X0, 902); telaApps.Children.Add(livroInfo); }
     if (pags > 1) { var n = Texto((pag + 1) + " de " + pags, 20, FontWeights.Normal, CLARO); n.Width = 200; n.TextAlignment = TextAlignment.Right; Por(n, 1920 - X0 - 200, 868); telaApps.Children.Add(n); }
-    var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right; if (estante.Count > 0) Dica(d, Tecla.Ok, "Abrir"); Dica(d, Tecla.Quadrado, "Filtrar"); Dica(d, Tecla.Triangulo, "Buscar"); if (estante.Count > 1) Dica(d, Tecla.Opcoes, "Sortear"); Dica(d, Tecla.Voltar, procura != "" ? "Limpar busca" : "Jogos", true); g.Children.Add(d); Por(g, X0, 996); telaApps.Children.Add(g); MarcarLivros();
+    var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right; if (estante.Count > 0) Dica(d, Tecla.Ok, "Abrir"); Dica(d, Tecla.Quadrado, "Filtrar"); Dica(d, Tecla.Triangulo, "Buscar"); if (estante.Count > 1) Dica(d, Tecla.Opcoes, "Sortear"); Dica(d, Tecla.Voltar, procura != "" ? "Limpar busca" : "Jogos", true); g.Children.Add(d); Por(g, X0, 996); telaApps.Children.Add(g); Segurar(); MarcarLivros();
   }
   // A capa vem da pasta da Steam deste PC, fora da linha da tela.
   void CapaDoLivro(Livro z, Action<ImageSource> pronto) {
     ThreadPool.QueueUserWorkItem(_ => { if (!z.Olhou) { if (z.Loja == "Steam" && z.Id != "") z.Capa = Ficha.CapaDe(new Jogo("", "") { Titulo = z.Nome, Abrir = "steam://rungameid/" + z.Id }); z.Olhou = true; } System.Windows.Media.Imaging.BitmapSource b = null; if (z.Capa != null) { var k = z.Capa + "|200"; lock (minis) minis.TryGetValue(k, out b); if (b == null) { b = Abre(z.Capa, 200); if (b != null) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[k] = b; } } } Dispatcher.BeginInvoke((Action)(() => pronto(b))); });
   }
-  void MarcarLivros() { for (int i = 0; i < aneis.Count; i++) { bool s = i == livro % BPAG; aneis[i].Opacity = s ? 1 : 0; Anima(lombadas[i], OpacityProperty, s ? 1 : 0.72, 160); } DizerLivro(); }
+  // Uma moldura so, que desliza de uma capa para a outra.
+  bool anelJa; void MarcarLivros() { int q = livro % BPAG; if (q < cantosL.Count) { Levar(mAnelX, cantosL[q].X, anelJa); Levar(mAnelY, cantosL[q].Y, anelJa); } for (int i = 0; i < lombadas.Count; i++) Anima(lombadas[i], OpacityProperty, i == q ? 1 : 0.72, anelJa ? 0 : 220); anelJa = false; DizerLivro(); }
   void DizerLivro() { if (livroNome == null || livro >= estante.Count) return; var z = estante[livro]; livroNome.Text = z.Nome; livroInfo.Text = string.Join("  ·  ", Sobre(z)); }
   List<string> Sobre(Livro z) {
     var l = new List<string>(); int a = z.F != null || z.Loja != "Steam" ? -1 : baixando != null && baixando.Id == z.Id ? Math.Max(0, baixando.Feito) : Contas.Andamento(z.Id); l.Add(z.F != null ? "Instalado" : a >= 0 && a < 100 ? "Baixando: " + a + "%" : "Fora do PC"); if (z.Loja != "Steam") l.Add(z.Loja); l.Add(z.Min > 0 ? Ficha.Tempo(z.Min) + " jogados" : z.F != null && z.F.Jogado > 0 ? "Já jogado" : "Nunca jogado");
     var s = z.Id != "" && z.Loja == "Steam" ? Contas.Suporte(z.Id) : null; if (s != null) l.Add(s == "full" ? "Feito para controle" : s == "partial" ? "Aceita controle em parte" : "Controle não indicado"); return l;
   }
-  void Filtrar(int k) { filtro = (k + Livro.FILTROS.Length) % Livro.FILTROS.Length; livro = 0; Toque.Tocar("trocar"); Arrumar(); }
+  void Filtrar(int k) { filtro = (k + Livro.FILTROS.Length) % Livro.FILTROS.Length; livro = 0; Toque.Tocar("trocar"); Largar(0, 0); Arrumar(); }
+  // Virou a pagina: a nova vem de baixo ou de cima.
+  void Virar(int lado) { Deslizar(0, lado > 0 ? 70 : -70, 420); }
 
   void NosLivros(Tecla t) {
     if (t == Tecla.Voltar) { Toque.Tocar("voltar"); if (procura != "") { procura = ""; livro = 0; Arrumar(); } else SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 0 : 2); return; }
     if (t == Tecla.Quadrado) { Filtrar(filtro + 1); return; } if (t == Tecla.Triangulo) { AbrirTeclado(procura, s => { procura = s.Trim(); livro = 0; Arrumar(); }); return; } if (estante.Count == 0) return;
     if (t == Tecla.Ok) { Toque.Tocar("escolher"); AbrirLivro(); return; } int n = livro;
     if (t == Tecla.Opcoes) { if (estante.Count > 1) while (n == livro) n = dado.Next(estante.Count); Toque.Tocar("sortear"); } else { n = Passo(livro, t, estante.Count); if (n == livro) return; Toque.Tocar("mover"); }
-    bool outra = n / BPAG != livro / BPAG; livro = n; if (outra) MontarLivros(); else MarcarLivros();
+    int vira = n / BPAG - livro / BPAG; livro = n; if (vira != 0) { Largar(0, vira > 0 ? -70 : 70); MontarLivros(); Virar(vira); } else MarcarLivros();
   }
   // Para os lados anda na fila; para baixo da ultima linha, vira a pagina na mesma coluna.
   static int Passo(int i, Tecla t, int total) { int n = i + (t == Tecla.Esq ? -1 : t == Tecla.Dir ? 1 : t == Tecla.Cima ? -BCOL : t == Tecla.Baixo ? BCOL : 0); if (t == Tecla.Baixo && n >= total && i / BCOL < (total - 1) / BCOL) n = total - 1; return n < 0 || n >= total ? i : n; }
   void AbrirLivro() {
     var z = estante[livro]; if (z.F != null) { int k = fichas.IndexOf(z.F); if (k < 0) return; andar = 1; SairApps(); Ir(k); return; }
-    montagem++; telaApps.Children.Clear(); telaApps.Children.Add(FundoLargo()); // atras do painel, a arte do jogo escolhido
+    montagem++; Largar(0, 0); telaApps.Children.Clear(); telaApps.Children.Add(FundoLargo()); // atras do painel, a arte do jogo escolhido
     var arte = z.Loja == "Steam" ? Img(Ficha.FundoDe(z.Id), 1920) : null; if (arte != null) { var im = Arte(); im.Source = arte; im.Opacity = 1; Encaixar(im); telaApps.Children.Add(im); } telaApps.Children.Add(Sombra(new Point(0, 0), new Point(0, 1), new[] { 0, 1.0 }, new byte[] { 40, 200 })); Painel("livro", z.Nome, string.Join("  ·  ", Sobre(z)));
     if (baixando != null && baixando.Id == z.Id) Por("Ver o download", () => { SairApps(); VerStandby(); }, "Baixar", baixando.Porcento); else Por("Baixar", () => Instalar(z), "Baixar", z.Loja == "Steam" ? "Confirme na janela da Steam, com o controle" : "Continua na janela da " + z.Loja);
     if (z.Loja == "Steam" && Web.Navegador() != null) Por("Ver na loja", () => { daBib = true; AbrirSite("https://store.steampowered.com/app/" + z.Id + "/"); }, "Loja", "Vídeos, nota e tamanho do jogo"); PeDoPainel();
