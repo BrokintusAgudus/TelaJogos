@@ -210,7 +210,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 20)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 21)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -341,7 +341,7 @@ class Janela : Form {
       if (daVez == null || !ab.Contains(daVez)) daVez = ab.FirstOrDefault() ?? daVez;
       auto.Destino = ligado && daVez != null ? daVez.Casa : null;
       var av = auto.Passo(t, ab.Count > 0, pausa.Checked); if (av != null) Avisar("Troca de tela", av, ToolTipIcon.Warning);
-      Partidas(ab); bool noConsole = doConsole != null || NoConsole(); turbo.Passo((ab.Count > 0 || noConsole) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab, t); if (!pausa.Checked || ab.Count == 0) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
+      Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab, t); if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
       if (!pausa.Checked) {
         foreach (var g in ab) if (abertosAntes != null && !abertosAntes.Contains(g) && motor.Pendente(g, Alvo(g))) {
           motor.Log(g.Nome + " abriu antes do ajuste");
@@ -410,9 +410,11 @@ class Janela : Form {
       var r = Preparo.Corrigir(dir, Verifica.Ver(dir), () => doConsole != null || pausa.Checked, motor.Log); Preparo.Por(dir, "windows", Preparo.Windows(r), r[1] == 0); motor.Log("PC preparado: " + string.Join("; ", Preparo.Ler(dir).Select(x => x.Value.Key).ToArray()));
     } catch (Exception x) { motor.Log("ERRO no preparo: " + x.Message); } Preparo.Por(dir, Preparo.FIM, "PC pronto"); });
   }
+  bool usandoApp;
   void Atender() {
     var p = Pedido.Pegar(dir); if (p == null) return;
-    if (p[0] == "alternar") Alternar(); else if (p[0] == "desistir") doConsole = null;
+    if (p[0] == "alternar") Alternar(); else if (p[0] == "app") usandoApp = p.Length > 1 && p[1] == "1"; // navegador ou Discord na tela: nada deles pode ficar lento ou fechar
+    else if (p[0] == "desistir") doConsole = null;
     else if (p.Length > 1) {
       var g = motor.Jogos.FirstOrDefault(x => x.Nome == p[1]) ?? (Programa.Instalados().Any(x => x.Nome == p[1]) ? Outro(p[1]) : null); if (g == null) { motor.Log("Pedido desconhecido: " + p[1]); return; }
       if (p[0] == "casa") TrocarCasa(g);

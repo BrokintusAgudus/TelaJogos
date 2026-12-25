@@ -37,10 +37,19 @@ class Controle {
   // Create + Options juntos (View + Menu no Xbox).
   public bool Combo() { INFO i; if (!Ler(out i)) return false; int m = Sony ? 0x300 : 0xC0; return (i.botoes & m) == m; }
 
+  // Controle como mouse: alavancas de -1 a 1, com folga no meio, e botoes segurados.
+  public struct Agora { public bool Tem, Mexeu, Ok, Voltar, L2, R2; public double Lx, Ly, Rx, Ry; }
+  public bool SoSetas; // a alavanca esquerda move o ponteiro, entao so as setas contam como direcao
+  public Agora Olhar() { INFO i; return Ler(out i) ? Traduzir(Sony, i.botoes, i.pov, i.x, i.y, i.z, i.r, i.u) : new Agora(); }
+  public static Agora Traduzir(bool sony, int b, int pov, int x, int y, int z, int r, int u) {
+    var a = new Agora { Tem = true, Ok = (b & (sony ? 2 : 1)) != 0, Voltar = (b & (sony ? 4 : 2)) != 0, L2 = sony ? (b & 64) != 0 : z > 45000, R2 = sony ? (b & 128) != 0 : z < 20000 }; Alavanca(x, y, out a.Lx, out a.Ly); Alavanca(sony ? z : u, r, out a.Rx, out a.Ry); a.Mexeu = b != 0 || pov >= 0 && pov < 36000 || a.Lx != 0 || a.Ly != 0 || a.Rx != 0 || a.Ry != 0; return a;
+  }
+  static void Alavanca(int x, int y, out double ox, out double oy) { double a = (x - 32768) / 32768.0, b = (y - 32768) / 32768.0, f = Math.Sqrt(a * a + b * b); if (f < 0.14) { ox = oy = 0; return; } double g = Math.Min(1, (f - 0.14) / 0.82) / f; ox = a * g; oy = b * g; }
+
   public List<Tecla> Interpretar(int b, int pov, int x, int y, DateTime t) {
     var r = new List<Tecla>(); var dir = Tecla.Nada;
     if (pov >= 0 && pov < 36000) dir = pov >= 31500 || pov < 4500 ? Tecla.Cima : pov < 13500 ? Tecla.Dir : pov < 22500 ? Tecla.Baixo : Tecla.Esq;
-    else { int dx = x - 32768, dy = y - 32768; if (Math.Max(Math.Abs(dx), Math.Abs(dy)) > 19000) dir = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? Tecla.Dir : Tecla.Esq) : (dy > 0 ? Tecla.Baixo : Tecla.Cima); }
+    else if (!SoSetas) { int dx = x - 32768, dy = y - 32768; if (Math.Max(Math.Abs(dx), Math.Abs(dy)) > 19000) dir = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? Tecla.Dir : Tecla.Esq) : (dy > 0 ? Tecla.Baixo : Tecla.Cima); }
     var ordem = Sony ? new[] { Tecla.Quadrado, Tecla.Ok, Tecla.Voltar, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Nada, Tecla.Nada, Tecla.Criar, Tecla.Opcoes }
                      : new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Criar, Tecla.Opcoes };
     if (primeira) { primeira = false; antes = b; presa = dir; repetir = t.AddMilliseconds(420); return r; } // botao que ja estava apertado ao abrir nao conta
@@ -60,6 +69,8 @@ class Controle {
     ok("controle: analogico, com folga no meio", f(0, P, 65000, M, 700) == "Dir" && f(0, P, 40000, M, 750) == "" && f(0, P, M, 500, 800) == "Cima" && f(0, P, M, M, 850) == "");
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");
     ok("controle: sabe quando esta em uso", Mexido(2, P, M, M) && Mexido(0, 0, M, M) && Mexido(0, P, 65000, M) && !Mexido(0, P, M + 900, M - 900));
+    var e1 = Traduzir(true, 2 | 128, P, 65535, M, M, 0, M); var e2 = Traduzir(false, 1, P, M + 2000, M, 60000, M, 65535); ok("controle: vira mouse no PlayStation e no Xbox", e1.Ok && e1.R2 && !e1.L2 && e1.Lx > 0.99 && e1.Ry < -0.99 && e1.Rx == 0 && e2.Ok && e2.L2 && !e2.R2 && e2.Lx == 0 && e2.Rx > 0.99 && !Traduzir(true, 0, P, M, M, M, M, M).Mexeu);
+    c = new Controle { SoSetas = true }; f(0, P, M, M, 0); ok("controle: com ponteiro, so as setas contam", f(0, P, 65000, M, 50) == "" && f(0, 9000, M, M, 100) == "Dir");
     var z = new Controle(); z.Novas(); o.Add("controle agora: " + z.Nome + (z.Ligado ? "" : " (desligado ou dormindo)")); return o.ToArray();
   }
 }
