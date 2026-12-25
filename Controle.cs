@@ -19,7 +19,7 @@ class Controle {
   // Todos os controles ligados ficam de ouvido aberto; vale o ultimo que a pessoa usou.
   class Fonte { public int Id; public bool X, Sony, Usando; public INFO I; public DateTime Usado; }
   List<Fonte> fontes = new List<Fonte>(); Fonte atual; DateTime procurar; Tecla presa; DateTime repetir; int antes; bool primeira = true;
-  public int Espera = 3; public bool Sony = true; public bool Ligado { get { return atual != null; } }
+  public int Espera = 3; public bool Sony = true; public bool Ligado { get { return atual != null; } } public int Numero { get { return atual == null ? 0 : atual.Id; } }
   public string Nome { get { return atual == null ? "Nenhum controle" : Sony ? "Controle PlayStation" : "Controle Xbox"; } }
   public string Todos { get { return string.Join(" + ", fontes.ConvertAll(f => (f.Sony ? "PlayStation" : "Xbox") + (f == atual ? " (em uso)" : "")).ToArray()); } }
 

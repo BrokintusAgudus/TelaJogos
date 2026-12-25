@@ -73,7 +73,7 @@ class Janela : Form {
     opcoes.Add(new Opcao { Texto = "Turbo durante o jogo e o modo console", Sub = "Programas de fundo cedem a vez. Os pesados, como exportar vídeo, ficam com 1/4 do processador.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
     opcoes.Add(new Opcao { Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
     opcoes.Add(new Opcao { Texto = "Menu por cima do jogo", Sub = "No jogo, segure Create + Options (View + Menu no Xbox) ou aperte Ctrl+Shift+F11.", Valor = () => menuLigado, Muda = () => { menuLigado = !menuLigado; Guardar(Path.Combine(dir, "menu.txt"), menuLigado); } });
-    opcoes.Add(new Opcao { Texto = "Ligar o PC no modo console", Sub = "Abre direto na tela cheia, feita para o controle.", Valor = () => direto, Muda = () => { direto = !direto; Guardar(arqDireto, direto); } });
+    opcoes.Add(new Opcao { Texto = "Ligar o PC no modo console", Sub = "Abre direto na tela cheia. Vale também quando o controle acorda o PC da suspensão.", Valor = () => direto, Muda = () => { direto = !direto; Guardar(arqDireto, direto); } });
     opcoes.Add(new Opcao { Texto = "Abrir junto com o Windows", Sub = "Fica ao lado do relógio, sem atrapalhar.", Valor = ComWindows, Muda = () => { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (ComWindows()) k.DeleteValue("TelaJogos", false); else k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado"); } });
     ClientSize = new Size(LARGURA, ALTURA); var dica = new ToolTip(); var peq = new Font("Segoe UI", 9); var titulo = new Font("Segoe UI Semibold", 18);
     // menu lateral
@@ -202,9 +202,9 @@ class Janela : Form {
     if (!RegisterHotKey(h, 3, 0x4000 | 2 | 4, 0x7A)) motor.Log("AVISO: atalho Ctrl+Shift+F11 ja usado por outro programa");
     var ped = new EventWaitHandle(false, EventResetMode.AutoReset, Pedido.SINAL); Pedido.Pegar(dir); // joga fora pedido velho
     ThreadPool.RegisterWaitForSingleObject(ped, (o, t) => { try { BeginInvoke((Action)Atender); } catch (InvalidOperationException) { } }, null, -1, false);
-    tc.Tick += (s, e) => { if (abertosAntes == null || abertosAntes.Count > 0 || NoConsole()) { combo = 0; return; } combo = ctl.Combo() ? combo + 1 : 0; if (combo == 3) AbrirConsole(); }; tc.Start();
+    standby = new Standby(motor.Log, Dormir); tc.Tick += (s, e) => { if (standby.Ativo) { standby.Passo(ctl.EmUso(), jogando); return; } if (abertosAntes == null || abertosAntes.Count > 0 || NoConsole()) { combo = 0; return; } combo = ctl.Combo() ? combo + 1 : 0; if (combo == 3) AbrirConsole(); }; tc.Start(); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) acordou = DateTime.Now; };
     VisibleChanged += (s, e) => { if (!Visible) TopMost = false; };
-    var menu = new ContextMenuStrip(); menu.Items.Add("Abrir TelaJogos", null, (s, e) => Mostrar()); menu.Items.Add("Modo console", null, (s, e) => AbrirConsole()); menu.Items.Add("Abrir Game Bar", null, (s, e) => GameBar()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add(pausa);
+    var menu = new ContextMenuStrip(); menu.Items.Add("Abrir TelaJogos", null, (s, e) => Mostrar()); menu.Items.Add("Modo console", null, (s, e) => AbrirConsole()); menu.Items.Add("Baixar e suspender", null, (s, e) => standby.Comecar(Handle)); menu.Items.Add("Abrir Game Bar", null, (s, e) => GameBar()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add(pausa);
     foreach (var o in opcoes) { var x = o; var mi = new ToolStripMenuItem(x.Texto); mi.Click += (s, e) => { x.Muda(); Mostra(); }; menu.Opening += (s, e) => mi.Checked = x.Valor(); menu.Items.Add(mi); }
     if (direto && comWindows && (DateTime.Now - Caixa.Boot()).TotalMinutes < 5) { var td = new System.Windows.Forms.Timer { Interval = 6000 }; td.Tick += (s, e) => { td.Dispose(); AbrirConsole(); }; td.Start(); } // so quando o PC acabou de ligar
     menu.Items.Add("Ver registro", null, (s, e) => Process.Start("notepad.exe", "\"" + Path.Combine(dir, "registro.txt") + "\""));
@@ -214,7 +214,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 27)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 28)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -351,7 +351,7 @@ class Janela : Form {
       Jogo la = null; var idLa = iniciador.Passo(x => ab.Any(g => NumeroDe(g) == x)); if (idLa != null && ab.Count == 0) { la = DoNumero(idLa); if (la != null) { if (daVez != la) motor.Log("Iniciador aberto: " + la.Titulo); daVez = la; auto.Destino = ligado ? la.Casa : null; } }
       if (ab.Count == 0 && la == null ? DateTime.Now > modoAte : pausa.Checked || !ligado) Modo.Voltar(motor.Log); else if (ab.Count > 0 || la != null) { modoAte = DateTime.Now.AddSeconds(3); if (n % 10 == 0 || modoDe != daVez.Nome + t) { modoDe = daVez.Nome + t; Modo.Ajustar(daVez.Res == null ? null : motor.Resolucao(daVez), t, motor.Log); } }
       var av = auto.Passo(t, ab.Count > 0 || la != null, pausa.Checked); if (av != null) Avisar("Troca de tela", av, ToolTipIcon.Warning);
-      MenuDoJogo(ab); Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab); VoltarAJanela(ab); if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
+      MenuDoJogo(ab); Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab); VoltarAJanela(ab); Pilha(ab); jogando = ab.Count > 0; if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
       if (!pausa.Checked) {
         foreach (var g in ab) if (abertosAntes != null && !abertosAntes.Contains(g) && motor.Pendente(g, Alvo(g))) {
           motor.Log(g.Nome + " abriu antes do ajuste");
@@ -388,7 +388,7 @@ class Janela : Form {
     Txt(bPS, "Botão PS abre: " + (PSnaGameBar() ? "Game Bar" : "só a Steam"));
     var q = caixa.Ultima(); Txt(queda, q == null ? "Nenhum congelamento registrado pelo app até agora." : "Último desligamento inesperado: " + q);
     Txt(placa, Placa.Leitura == 0 ? "" : "Placa   " + string.Join(" · ", new[] { Placa.Temp > 0 ? Placa.Temp + " °C" : "", Placa.Uso + "%", Placa.MemTotal > 0 ? string.Format("{0:0.0} GB", Placa.Mem / 1024.0) : "" }.Where(x => x != "").ToArray()));
-    Txt(giro, Placa.Ruim ? "Conexão fraca: veja Meu PC" : Placa.Temp >= 85 ? "Placa quente: confira a poeira" : turbo.Ativo ? "Turbo ligado" : ""); giro.ForeColor = Placa.Ruim || Placa.Temp >= 85 ? Color.White : Claro;
+    Txt(giro, Placa.Ruim ? "Conexão fraca: veja Meu PC" : Placa.Temp >= 85 ? "Placa quente: confira a poeira" : turbo.Ativo ? "Turbo ligado" : Bateria.Agora.Nivel >= 0 ? "Controle   " + Bateria.Agora.Texto : ""); giro.ForeColor = Placa.Ruim || Placa.Temp >= 85 ? Color.White : Claro;
   }
   string Situacao(Jogo g, bool longa) {
     var alvo = Alvo(g); int fps; string medido = ultimoFps.TryGetValue(g.Nome + "|" + alvo, out fps) ? fps + " FPS" : null, na = longa ? "" : Tela.NomeDe(alvo) + "  ·  ";
@@ -428,11 +428,19 @@ class Janela : Form {
   // Fechou o jogo aberto pela janela: ela volta para a frente, depois da troca de tela.
   Jogo daJanela; bool janelaViu; int janelaSem;
   void VoltarAJanela(HashSet<Jogo> ab) { if (daJanela == null) return; if (ab.Count > 0) { if (ab.Contains(daJanela)) janelaViu = true; janelaSem = 0; } else if (janelaViu && ++janelaSem >= 14) { daJanela = null; Mostrar(); } }
+  // Bateria do controle, e o modo console quando o controle acorda o PC da suspensao.
+  bool jogando; int cargaDita = -1; bool avisouBat; DateTime acordou;
+  void Pilha(HashSet<Jogo> ab) {
+    Bateria.Atualizar(ctl); var c = Bateria.Agora; if (c.Nivel >= 0 && (cargaDita < 0 || Math.Abs(c.Nivel - cargaDita) >= 10)) { cargaDita = c.Nivel; motor.Log("Bateria do controle: " + c.Texto); }
+    if (c.Baixa && !avisouBat) { avisouBat = true; if (ab.Count == 0 && !NoConsole()) Avisar("Bateria do controle em " + c.Nivel + "%", "Ligue o cabo quando puder.", ToolTipIcon.Info); } else if (c.Nivel > 25 || c.Carregando) avisouBat = false;
+    if (acordou == DateTime.MinValue) return; if ((DateTime.Now - acordou).TotalSeconds > 90) { acordou = DateTime.MinValue; return; } if (direto && ab.Count == 0 && !NoConsole() && (c.Nivel >= 0 || ctl.Ligado && !ctl.Sony)) { acordou = DateTime.MinValue; motor.Log("PC acordou com o controle: modo console"); AbrirConsole(); }
+  }
+  Standby standby; void Dormir() { Application.SetSuspendState(PowerState.Suspend, false, false); }
   bool usandoApp;
   void Atender() {
     var p = Pedido.Pegar(dir); if (p == null) return;
     if (p[0] == "alternar") Alternar(); else if (p[0] == "app") usandoApp = p.Length > 1 && p[1] == "1"; // navegador ou Discord na tela: nada deles pode ficar lento ou fechar
-    else if (p[0] == "desistir") doConsole = null;
+    else if (p[0] == "standby") standby.Comecar(Handle); else if (p[0] == "desistir") doConsole = null;
     else if (p.Length > 1) {
       var g = motor.Jogos.FirstOrDefault(x => x.Nome == p[1]) ?? (Programa.Instalados().Any(x => x.Nome == p[1]) ? Outro(p[1]) : null); if (g == null) { motor.Log("Pedido desconhecido: " + p[1]); return; }
       if (p[0] == "casa") TrocarCasa(g);
