@@ -1,96 +1,87 @@
-// Abertura do modo console: uma cidade a noite em que cada torre e um jogo da pessoa. Mais horas jogadas, torre mais alta.
-// Enquanto as torres sobem, a faixa de baixo mostra o preparo do PC, com o que aconteceu de verdade. Desenho e sons proprios.
+// Abertura do modo console: cada torre e um jogo da pessoa, mais alta quanto mais horas jogadas.
+// As torres sobem, se juntam, viram o simbolo de quatro barras e ele vai para o canto da tela de inicio.
+// A linha de baixo mostra o preparo do PC com o que aconteceu de verdade. Desenho e sons proprios.
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 using System.Windows.Shapes;
-using Path = System.Windows.Shapes.Path;
 
-class Torre { public string Nome; public ImageSource Capa; public Color Cor; public int Min; public double Alt, Comeca; public TranslateTransform3D Sobe; }
+class Torre { public string Nome; public Color Cor; public int Min; public double Alt, Comeca, X, Z, L; public int Barra; public Peca Corpo, Topo, Chao; }
+class Peca { // uma caixa que muda de lugar e de tamanho
+  public readonly ScaleTransform3D E = new ScaleTransform3D(1, 1, 1); public readonly TranslateTransform3D P = new TranslateTransform3D();
+  public Peca(Model3DGroup cena, MeshGeometry3D m, Material a) { var t = new Transform3DGroup(); t.Children.Add(E); t.Children.Add(P); cena.Children.Add(new GeometryModel3D(m, a) { Transform = t }); }
+  public void Em(double x, double y, double z, double l, double h, double f) { P.OffsetX = x; P.OffsetY = y; P.OffsetZ = z; E.ScaleX = l; E.ScaleY = Math.Max(0.0001, h); E.ScaleZ = f; }
+}
 
 class Abertura : Canvas {
-  public const double SOBEM = 4.5, LOGO = 1.5, SAI = 1.0, DEMORA = 16; const double SUBIDA = 1.15, BAIXA = 4, ALTA = 10.4; static readonly Color PRETO = Color.FromRgb(4, 4, 6);
-  // x, z e largura de cada torre; a primeira e o jogo mais recente
-  static readonly double[][] lugares = { new[] { 0, 0, 1.9 }, new[] { -2.9, -1.4, 1.75 }, new[] { 3.0, -1.1, 1.75 }, new[] { -1.6, 3.0, 1.65 }, new[] { 2.6, 2.8, 1.65 }, new[] { -4.9, 1.5, 1.6 }, new[] { 5.4, 1.0, 1.6 }, new[] { -0.4, -4.2, 1.65 }, new[] { 4.0, -4.3, 1.55 }, new[] { -4.1, -4.6, 1.55 } };
-  readonly PerspectiveCamera cam = new PerspectiveCamera { FieldOfView = 71, NearPlaneDistance = 0.3, FarPlaneDistance = 120, UpDirection = new Vector3D(0, 1, 0) }; readonly List<Torre> torres; readonly List<ScaleTransform> barras = new List<ScaleTransform>();
-  readonly Rectangle escuro = Cheio(PRETO), cortina = Cheio(Colors.Black); readonly StackPanel logo = new StackPanel { Width = 1920 }; readonly TextBlock palavra, sub; readonly TranslateTransform anda = new TranslateTransform(); readonly Grid faixa = new Grid { Width = 1744 };
-  class Linha { public string Id; public FrameworkElement Tudo; public Ellipse Bola; public Path Certo; public TextBlock Valor; public bool Feita; } readonly List<Linha> linhas = new List<Linha>();
-  double tLogo = -1, ultima; bool acorde; public bool Acabou { get; private set; } public bool Pronta { get { return linhas.All(x => x.Feita); } }
-  static Rectangle Cheio(Color c) { return new Rectangle { Width = 1920, Height = 1080, Fill = new SolidColorBrush(c), Opacity = 0, IsHitTestVisible = false }; }
+  public const double SOBEM = 3.8, LOGO = 1.9, SAI = 1.0, DEMORA = 16, CANTOX = 96, CANTOY = 70, CANTO = 36; const double SUBIDA = 1.5, BAIXA = 1.1, ALTA = 4.3, GRANDE = 150, TOPO = 440, DENTRO = 0.05; static readonly Color PRETO = Color.FromRgb(4, 4, 6), CINZA = Color.FromRgb(172, 175, 186);
+  static readonly double PX = 960 / Math.Tan(57 * Math.PI / 360) / (11.8 - DENTRO / 2); // pontos da tela por unidade, no fim da camera
+  // x, z e largura de cada torre; a primeira e a mais alta
+  static readonly double[][] lugares = { new[] { 0.45, 0.18, 0.46 }, new[] { -0.85, -0.26, 0.44 }, new[] { 1.55, -0.34, 0.42 }, new[] { -1.85, 0.22, 0.42 }, new[] { -0.2, -0.85, 0.4 }, new[] { 1.02, 0.62, 0.4 }, new[] { -1.34, -0.7, 0.38 }, new[] { 2.3, 0.1, 0.38 }, new[] { -2.65, -0.3, 0.36 }, new[] { 3.0, -0.4, 0.36 } };
+  static readonly double[][] simbolo = { new[] { 8, 48.0 }, new[] { 32, 68.0 }, new[] { 56, 86.0 }, new[] { 80, 58.0 } }; // x e altura, em um quadrado de 104 com chao em 96
+  readonly PerspectiveCamera cam = new PerspectiveCamera { FieldOfView = 57, NearPlaneDistance = 0.3, FarPlaneDistance = 60, UpDirection = new Vector3D(0, 1, 0) }; readonly List<Torre> torres; readonly DirectionalLight luz = new DirectionalLight(Color.FromRgb(214, 212, 208), new Vector3D(0.75, -0.25, -0.45));
+  readonly Canvas cena = new Canvas { Width = 1920, Height = 1080 }, marca = new Canvas(); readonly Viewport3D vista; readonly Peca risco; readonly Brush corRisco, corChao; readonly Rectangle cortina = new Rectangle { Width = 1920, Height = 1080, Fill = Brushes.Black }; readonly TextBlock palavra, linha; readonly ScaleTransform tam = new ScaleTransform(1, 1); readonly TranslateTransform lugar = new TranslateTransform(); readonly double esq;
+  readonly List<string> feitas = new List<string>(); double tLogo = -1, ultima, mudou; bool acorde, fim; public bool Acabou { get; private set; } public bool Pronta { get { return fim || feitas.Count == Preparo.Etapas.Length; } } public bool Saindo { get; private set; }
 
   public static double Altura(int min, int maior) { return maior <= 0 ? BAIXA : BAIXA + (ALTA - BAIXA) * Math.Pow((double)Math.Min(min, maior) / maior, 0.6); }
-  static double Lim(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; } static double Freia(double t) { return 1 - Math.Pow(1 - Lim(t), 5); } static double Suave(double t) { t = Lim(t); return t * t * (3 - 2 * t); }
-  static Color Vezes(Color c, double k) { return Color.FromRgb((byte)Math.Min(255, c.R * k), (byte)Math.Min(255, c.G * k), (byte)Math.Min(255, c.B * k)); }
-  static Color Mistura(Color a, Color b, double k) { return Color.FromRgb((byte)(a.R + (b.R - a.R) * k), (byte)(a.G + (b.G - a.G) * k), (byte)(a.B + (b.B - a.B) * k)); }
+  static double Lim(double v) { return v < 0 ? 0 : v > 1 ? 1 : v; } static double Freia(double t) { return 1 - Math.Pow(1 - Lim(t), 4); } static double Suave(double t) { t = Lim(t); return t * t * t * (t * (6 * t - 15) + 10); } static double Entre(double a, double b, double k) { return a + (b - a) * k; }
 
-  // Simbolo da marca: quatro torres. Serve aqui e no alto da tela de inicio.
-  public static Canvas Marca(double tam, Color viva, List<ScaleTransform> sobe) {
-    var c = new Canvas { Width = tam, Height = tam }; double k = tam / 104; var b = new[] { new[] { 8, 48, 48.0 }, new[] { 32, 28, 68.0 }, new[] { 56, 10, 86.0 }, new[] { 80, 38, 58.0 } }; var cores = new[] { Color.FromRgb(154, 157, 168), Color.FromRgb(213, 215, 224), Colors.White, viva };
-    for (int i = 0; i < 4; i++) { var s = new ScaleTransform(1, 1); var r = new Rectangle { Width = 18 * k, Height = b[i][2] * k, RadiusX = 3 * k, RadiusY = 3 * k, Fill = new SolidColorBrush(cores[i]), RenderTransformOrigin = new Point(0.5, 1), RenderTransform = s }; SetLeft(r, b[i][0] * k); SetTop(r, b[i][1] * k); c.Children.Add(r); if (sobe != null) sobe.Add(s); } return c;
+  // Simbolo da marca: quatro torres. Serve aqui e no canto da tela de inicio.
+  public static Canvas Marca(double tam) {
+    var c = new Canvas { Width = tam, Height = tam }; double k = tam / 104; foreach (var b in simbolo) { var r = new Rectangle { Width = 18 * k, Height = b[1] * k, RadiusX = 2 * k, RadiusY = 2 * k, Fill = Brushes.White }; SetLeft(r, b[0] * k); SetTop(r, (96 - b[1]) * k); c.Children.Add(r); } return c;
   }
 
-  static GeometryModel3D Face(Material m, Point3D a, Point3D b, Point3D c, Point3D d) { // de baixo na esquerda, no sentido contrario ao relogio
-    var g = new MeshGeometry3D { Positions = new Point3DCollection { a, b, c, d }, TextureCoordinates = new PointCollection { new Point(0, 1), new Point(1, 1), new Point(1, 0), new Point(0, 0) }, TriangleIndices = new Int32Collection { 0, 1, 2, 0, 2, 3 } }; g.Freeze(); return new GeometryModel3D(g, m);
+  // Caixa de 1 x 1 x 1 em pe no chao, com os quatro cantos cortados: a luz pega neles e desenha a borda.
+  static MeshGeometry3D Caixa(bool lados, bool tampa) {
+    double h = 0.5, d = 0.42; var p = new[] { new Point(-d, h), new Point(d, h), new Point(h, d), new Point(h, -d), new Point(d, -h), new Point(-d, -h), new Point(-h, -d), new Point(-h, d) }; var g = new MeshGeometry3D();
+    Action<Point3D, Vector3D, Point> v = (a, n, t) => { g.Positions.Add(a); g.Normals.Add(n); g.TextureCoordinates.Add(t); };
+    if (lados) for (int i = 0; i < 8; i++) { var a = p[i]; var b = p[(i + 1) % 8]; var n = new Vector3D(-(b.Y - a.Y), 0, b.X - a.X); n.Normalize(); int k = g.Positions.Count; v(new Point3D(a.X, 0, a.Y), n, new Point(0, 1)); v(new Point3D(b.X, 0, b.Y), n, new Point(1, 1)); v(new Point3D(b.X, 1, b.Y), n, new Point(1, 0)); v(new Point3D(a.X, 1, a.Y), n, new Point(0, 0)); foreach (var j in new[] { 0, 1, 2, 0, 2, 3 }) g.TriangleIndices.Add(k + j); }
+    if (tampa) { int k = g.Positions.Count; var n = new Vector3D(0, 1, 0); v(new Point3D(0, 1, 0), n, new Point(0.5, 0)); foreach (var a in p) v(new Point3D(a.X, 1, a.Y), n, new Point(0.5, 0)); for (int i = 0; i < 8; i++) { g.TriangleIndices.Add(k); g.TriangleIndices.Add(k + 1 + i); g.TriangleIndices.Add(k + 1 + (i + 1) % 8); } } g.Freeze(); return g;
   }
-  static void Lados(Model3DGroup g, Material m, double x, double z, double w, double y0, double y1) {
-    double r = w / 2; var p = new[] { new Point(x - r, z + r), new Point(x + r, z + r), new Point(x + r, z - r), new Point(x - r, z - r) };
-    for (int i = 0; i < 4; i++) { var a = p[i]; var b = p[(i + 1) % 4]; g.Children.Add(Face(m, new Point3D(a.X, y0, a.Y), new Point3D(b.X, y0, b.Y), new Point3D(b.X, y1, b.Y), new Point3D(a.X, y1, a.Y))); }
-  }
-  static void Topo(Model3DGroup g, Material m, double x, double z, double w, double d, double y) { g.Children.Add(Face(m, new Point3D(x - w / 2, y, z + d / 2), new Point3D(x + w / 2, y, z + d / 2), new Point3D(x + w / 2, y, z - d / 2), new Point3D(x - w / 2, y, z - d / 2))); }
-  static Material Tinta(Brush b, double luz) { b.Freeze(); var g = new MaterialGroup(); g.Children.Add(new DiffuseMaterial(b)); if (luz > 0) { var e = b.Clone(); e.Opacity = luz; e.Freeze(); g.Children.Add(new EmissiveMaterial(e)); } g.Freeze(); return g; }
+  static Brush Descida(params object[] v) { var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) }; for (int i = 0; i < v.Length; i += 2) g.GradientStops.Add(new GradientStop((Color)v[i], Convert.ToDouble(v[i + 1]))); return g; }
+  static Material Aceso(Color c) { var g = new MaterialGroup(); g.Children.Add(new DiffuseMaterial(Brushes.Black)); g.Children.Add(new EmissiveMaterial(new SolidColorBrush(c))); return g; }
 
   public Abertura(IEnumerable<Torre> jogos) {
-    Width = 1920; Height = 1080; Background = new SolidColorBrush(PRETO); ClipToBounds = true; torres = jogos.Take(lugares.Length).ToList(); int maior = torres.Count == 0 ? 0 : torres.Max(x => x.Min); var cena = new Model3DGroup();
-    cena.Children.Add(new AmbientLight(Color.FromRgb(74, 74, 80))); cena.Children.Add(new DirectionalLight(Color.FromRgb(200, 197, 192), new Vector3D(-0.45, -0.85, -0.35))); cena.Children.Add(new DirectionalLight(Color.FromRgb(74, 78, 88), new Vector3D(0.6, -0.3, 0.7)));
-    Topo(cena, Tinta(new SolidColorBrush(PRETO), 0), 0, 0, 240, 240, 0);
-    var sorte = new Random(2026); // cidade em volta: longe do centro, some no escuro
-    for (int i = 0; i < 110; i++) { double an = sorte.NextDouble() * Math.PI * 2, ds = 8.2 + 25 * Math.Pow(sorte.NextDouble(), 0.72), w = 0.9 + 1.5 * sorte.NextDouble(), h = 0.6 + 2.8 * sorte.NextDouble(), some = Lim(1.15 - ds / 34); var c = Mistura(PRETO, Color.FromRgb(46, 49, 60), some * (0.7 + 0.5 * sorte.NextDouble()));
-      double x = Math.Cos(an) * ds, z = Math.Sin(an) * ds; Lados(cena, Tinta(new LinearGradientBrush(c, PRETO, 90), 0), x, z, w, 0, h); Topo(cena, Tinta(new SolidColorBrush(Vezes(c, 1.25)), 0), x, z, w, w, h); }
-    for (int i = 0; i < torres.Count; i++) {
-      var t = torres[i]; var l = lugares[i]; double x = l[0], z = l[1], w = l[2], capa = w * 1.5; t.Alt = Altura(t.Min, maior); t.Comeca = 0.9 + i * (SOBEM - 0.9 - SUBIDA) / Math.Max(1, lugares.Length - 1); var g = new Model3DGroup(); t.Sobe = new TranslateTransform3D(0, -t.Alt - 0.1, 0); g.Transform = t.Sobe;
-      if (t.Capa != null) Lados(g, Tinta(new ImageBrush(t.Capa) { Stretch = Stretch.UniformToFill }, 0.42), x, z, w, t.Alt - capa, t.Alt); else Lados(g, Tinta(new LinearGradientBrush(t.Cor, Vezes(t.Cor, 0.5), 90), 0.3), x, z, w, t.Alt - capa, t.Alt);
-      var corpo = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) }; corpo.GradientStops.Add(new GradientStop(Vezes(t.Cor, 0.62), 0)); corpo.GradientStops.Add(new GradientStop(PRETO, 0.92)); if (t.Alt > capa) Lados(g, Tinta(corpo, 0.2), x, z, w, 0, t.Alt - capa);
-      Topo(g, Tinta(new LinearGradientBrush(Vezes(t.Cor, 0.95), Vezes(t.Cor, 0.6), 45), 0.12), x, z, w, w, t.Alt); cena.Children.Add(g);
-    }
-    var vista = new Viewport3D { Width = 1920, Height = 1080, Camera = cam, IsHitTestVisible = false }; vista.Children.Add(new ModelVisual3D { Content = cena }); Children.Add(vista);
-    // nevoa: bordas e chao somem no escuro
-    var nev = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.45), Center = new Point(0.5, 0.45), RadiusX = 0.72, RadiusY = 0.8 }; nev.GradientStops.Add(new GradientStop(Color.FromArgb(0, 4, 4, 6), 0.45)); nev.GradientStops.Add(new GradientStop(Color.FromArgb(235, 4, 4, 6), 1)); Children.Add(new Rectangle { Width = 1920, Height = 1080, Fill = nev });
-    var pe = new Rectangle { Width = 1920, Height = 300, Fill = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0, 4, 4, 6), 0), new GradientStop(Color.FromArgb(236, 4, 4, 6), 0.5), new GradientStop(Color.FromArgb(250, 4, 4, 6), 1) }, 90) }; SetTop(pe, 780); Children.Add(pe); Children.Add(escuro);
-    var lin = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }; lin.Children.Add(Marca(108, Color.FromRgb(216, 167, 58), barras)); palavra = Inicio.Texto(94, FontWeights.Bold); palavra.Text = "TelaJogos"; palavra.Margin = new Thickness(36, -14, 0, 0); palavra.RenderTransform = anda; lin.Children.Add(palavra); logo.Children.Add(lin);
-    sub = Inicio.Texto(30, FontWeights.SemiBold); sub.Text = "PC pronto para jogar"; sub.Foreground = new SolidColorBrush(Color.FromRgb(200, 201, 210)); sub.HorizontalAlignment = HorizontalAlignment.Center; sub.Margin = new Thickness(0, 24, 0, 0); logo.Children.Add(sub); logo.Opacity = 0; SetTop(logo, 432); Children.Add(logo);
-    foreach (var e in Preparo.Etapas) Etapa(e[0], e[1]); SetLeft(faixa, 88); SetTop(faixa, 948); Children.Add(faixa); Children.Add(cortina); Quadro(0);
+    Width = 1920; Height = 1080; ClipToBounds = true; torres = jogos.Take(lugares.Length).OrderByDescending(x => x.Min).ToList(); int maior = torres.Count == 0 ? 0 : torres[0].Min;
+    var fundo = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.45), Center = new Point(0.5, 0.45), RadiusX = 0.62, RadiusY = 0.7 }; foreach (var x in new[] { new[] { 58, 0.0 }, new[] { 40, 0.3 }, new[] { 18, 0.65 }, new[] { 5, 1.0 } }) { byte b = (byte)x[0]; fundo.GradientStops.Add(new GradientStop(Color.FromRgb(b, b, (byte)(b * 1.13)), x[1])); } cena.Background = fundo;
+    var m = new Model3DGroup(); m.Children.Add(new AmbientLight(Color.FromRgb(62, 63, 70))); m.Children.Add(luz); m.Children.Add(new DirectionalLight(Color.FromRgb(40, 42, 50), new Vector3D(-0.8, -0.2, -0.2)));
+    var lados = Caixa(true, false); var inteira = Caixa(true, true); corChao = Descida(Color.FromArgb(62, CINZA.R, CINZA.G, CINZA.B), 0, Color.FromArgb(0, CINZA.R, CINZA.G, CINZA.B), 1); corRisco = new SolidColorBrush(Color.FromRgb(214, 214, 220));
+    foreach (var t in torres) t.Chao = new Peca(m, lados, new DiffuseMaterial(corChao)); var r = new MaterialGroup(); r.Children.Add(new DiffuseMaterial(corRisco)); risco = new Peca(m, inteira, r);
+    var corpo = Descida(CINZA, 0, Color.FromRgb(140, 143, 154), 0.6, Color.FromRgb(52, 53, 60), 1); corpo.Freeze(); var ordem = torres.Select((t, i) => i).OrderBy(i => lugares[i][0]).ToList();
+    for (int i = 0; i < torres.Count; i++) { var t = torres[i]; t.X = lugares[i][0]; t.Z = lugares[i][1]; t.L = lugares[i][2]; t.Alt = Altura(t.Min, maior) + 0.12 * ((i * 7) % 5) / 4; int vez = ordem.IndexOf(i); t.Comeca = 0.75 + vez * (SOBEM - 0.75 - SUBIDA) / Math.Max(1, torres.Count - 1); t.Barra = torres.Count < 4 ? i : vez * 4 / torres.Count; t.Corpo = new Peca(m, inteira, new DiffuseMaterial(corpo)); t.Topo = new Peca(m, inteira, Aceso(t.Cor)); }
+    vista = new Viewport3D { Width = 1920, Height = 1080, Camera = cam, IsHitTestVisible = false }; vista.Children.Add(new ModelVisual3D { Content = m }); cena.Children.Add(vista);
+    linha = Inicio.Texto(25, FontWeights.Normal); linha.Width = 1920; linha.TextAlignment = TextAlignment.Center; linha.Foreground = new SolidColorBrush(Color.FromRgb(188, 189, 198)); linha.Text = "Preparando o PC"; SetTop(linha, 958); cena.Children.Add(linha); cena.Children.Add(cortina); Children.Add(cena);
+    palavra = Inicio.Texto(112, FontWeights.Bold); palavra.Inlines.Add(new Run("Tela")); palavra.Inlines.Add(new Run("Jogos") { FontFamily = new FontFamily("Segoe UI"), FontWeight = FontWeights.Light }); palavra.Measure(new Size(2000, 400)); esq = (1920 - GRANDE - 40 - palavra.DesiredSize.Width) / 2; SetLeft(palavra, GRANDE + 40); SetTop(palavra, 96 * GRANDE / 104 - palavra.BaselineOffset);
+    marca.Children.Add(Marca(GRANDE)); marca.Children.Add(palavra); var tg = new TransformGroup(); tg.Children.Add(tam); tg.Children.Add(lugar); marca.RenderTransform = tg; Children.Add(marca); Quadro(0);
   }
-  void Etapa(string id, string nome) {
-    faixa.ColumnDefinitions.Add(new ColumnDefinition()); var p = new StackPanel { Orientation = Orientation.Horizontal, Opacity = 0.4 }; var g = new Grid { Width = 30, Height = 30, Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
-    var l = new Linha { Id = id, Tudo = p, Bola = new Ellipse { Stroke = new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)), StrokeThickness = 2 }, Certo = new Path { StrokeThickness = 3, Stroke = new SolidColorBrush(PRETO), StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round, Opacity = 0 }, Valor = Inicio.Texto(21, FontWeights.SemiBold) };
-    g.Children.Add(l.Bola); g.Children.Add(l.Certo); p.Children.Add(g); var t = new StackPanel(); var a = Inicio.Texto(18, FontWeights.Normal); a.Text = nome; a.Foreground = new SolidColorBrush(Color.FromRgb(170, 172, 182)); t.Children.Add(a); l.Valor.Text = "..."; l.Valor.MaxWidth = 295; l.Valor.TextTrimming = TextTrimming.CharacterEllipsis; t.Children.Add(l.Valor); p.Children.Add(t); Grid.SetColumn(p, linhas.Count); faixa.Children.Add(p); linhas.Add(l);
-  }
-  // Mostra uma etapa por vez, na ordem em que terminaram. Se o preparo acabou, o que sobrou sai da tela em vez de fingir que foi feito.
+  // Mostra uma etapa por vez, na ordem em que terminaram, sempre em uma linha so.
   public void Etapas(Dictionary<string, KeyValuePair<string, bool>> v, double t) {
-    if (t - ultima < 0.35 || t < 1) return; var l = linhas.FirstOrDefault(x => !x.Feita && v.ContainsKey(x.Id));
-    if (l != null) { ultima = t; l.Feita = true; var r = v[l.Id]; l.Valor.Text = r.Key; l.Bola.Fill = l.Bola.Stroke = new SolidColorBrush(r.Value ? Inicio.BOM : Inicio.AVISO); l.Certo.Data = Geometry.Parse(r.Value ? "M8.5,15.5 L13,20 L21.5,10.5" : "M15,8 L15,16 M15,21.5 L15,21.6"); l.Certo.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(220))); l.Tudo.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(280))); }
-    else if (v.ContainsKey(Preparo.FIM)) { if (v[Preparo.FIM].Key != "PC pronto") sub.Text = v[Preparo.FIM].Key; foreach (var x in linhas.Where(y => !y.Feita)) { x.Feita = true; x.Tudo.Visibility = Visibility.Collapsed; } }
+    if (fim || t - ultima < 0.55 || t < 0.7) return; var e = Preparo.Etapas.Select(x => x[0]).FirstOrDefault(x => !feitas.Contains(x) && v.ContainsKey(x));
+    if (e != null) { feitas.Add(e); Dizer((e == "placa" || e == "espaco" ? Preparo.Etapas.First(x => x[0] == e)[1] + ": " : "") + v[e].Key, t); } else if (v.ContainsKey(Preparo.FIM)) { fim = true; Dizer(v[Preparo.FIM].Key, t); }
   }
+  void Dizer(string s, double t) { ultima = mudou = t; linha.Text = s; }
   public Action TocarLogo;
-  // Desenha o instante t. A camera nunca para: se o preparo demorar, segue girando no mesmo passo.
+  // Desenha o instante t. Se o preparo demorar, a luz passeia devagar pelas torres ate ele terminar.
   public void Quadro(double t) {
-    if (Acabou) return; if (tLogo < 0 && t >= SOBEM && (Pronta || t > DEMORA)) { if (!Pronta) sub.Text = "Pode jogar, o preparo continua"; tLogo = t; } double s = tLogo < 0 ? -1 : t - tLogo;
-    double e = Suave(t / SOBEM), an = (-28 + 7.5 * t + 62 * e) * Math.PI / 180, desce = Freia(t / 5.2), r = 29 - 9.6 * desce + (s > 0 ? 2.4 * Suave(s / 2.5) : 0), y = 24 - 14.6 * desce, olha = 1.6 + 2.4 * desce; var pos = new Point3D(Math.Sin(an) * r, y, Math.Cos(an) * r); cam.Position = pos; cam.LookDirection = new Point3D(0, olha, 0) - pos;
-    foreach (var x in torres) x.Sobe.OffsetY = -(x.Alt + 0.1) * (1 - Freia((t - x.Comeca) / SUBIDA));
-    double saida = s < LOGO ? 0 : Suave((s - LOGO - 0.4) / (SAI - 0.4)); cortina.Opacity = Math.Max(1 - Suave(t / 1.0), saida); faixa.Opacity = Suave((t - 0.7) / 0.6) * (1 - saida); escuro.Opacity = s < 0 ? 0 : 0.8 * Suave(s / 0.9); logo.Opacity = s < 0 ? 0 : Freia(s / 0.6);
-    for (int i = 0; i < barras.Count; i++) barras[i].ScaleY = s < 0 ? 0 : Freia((s - i * 0.09) / 0.55); double p = Freia((s - 0.24) / 0.7); palavra.Opacity = p; anda.X = -26 * (1 - p); sub.Opacity = Suave((s - 0.9) / 0.4);
-    if (s >= 0 && !acorde) { acorde = true; if (TocarLogo != null) TocarLogo(); } if (s >= LOGO + SAI) Acabou = true;
+    if (Acabou) return; if (tLogo < 0 && t >= SOBEM && (Pronta || t > DEMORA)) { if (!Pronta) Dizer("Pode jogar, o preparo continua", t); tLogo = t; } double s = tLogo < 0 ? -1 : t - tLogo;
+    double junta = Suave(s / 1.15), k = 0.8 * (1 - Math.Exp(-t / 1.7)); k += (1 - k) * junta; var pos = new Point3D(Entre(-3.4, 0, k), Entre(2.55, 1.85, k), Entre(11.2, 11.8, k)); cam.Position = pos; cam.LookDirection = new Point3D(Entre(0.15, 0, k), Entre(1.5, 1.85, k), 0) - pos;
+    double espera = Math.Max(0, (tLogo < 0 ? t : tLogo) - SOBEM); luz.Direction = new Vector3D(0.75 * Math.Cos(espera * 0.9), -0.25, -0.45); double g = GRANDE / 104;
+    foreach (var x in torres) {
+      var b = simbolo[x.Barra]; double bx = (esq + (b[0] + 9) * g - 960) / PX, by = 1.85 - (TOPO + 96 * g - 540) / PX, sobe = Freia((t - x.Comeca) / SUBIDA), h = Entre(x.Alt * sobe, b[1] * g / PX, junta), cx = Entre(x.X, bx, junta), cy = Entre(0, by, junta), cz = Entre(x.Z, 0, junta), l = Entre(x.L, 18 * g / PX, junta), f = Entre(x.L, DENTRO, junta); if (sobe <= 0) { l = f = 0.0001; }
+      x.Corpo.Em(cx, cy, cz, l, h, f); x.Topo.Em(cx, cy + h, cz, l, 0.036 * (1 - junta) * Lim(sobe * 4), f); double ch = Math.Min(h, 1.3) * (1 - junta); x.Chao.Em(cx, cy - ch - 0.004, cz, l, ch, f);
+    }
+    double cresce = Freia((t - 0.1) / 1.1); risco.Em(0, -0.006, 0, 7.6 * cresce + 0.001, 0.012, 0.024); corRisco.Opacity = (1 - 0.7 * Suave((t - 1.2) / 2.2)) * (1 - Lim(junta * 2)); corChao.Opacity = 1 - Lim(junta * 3);
+    double troca = Suave((s - 0.95) / 0.35), sai = Suave((s - LOGO) / SAI); vista.Opacity = 1 - troca; marca.Opacity = troca; palavra.Opacity = Suave((s - 1.0) / 0.45) * (1 - Lim(sai * 2.6)); double q = Entre(1, CANTO / GRANDE, sai); tam.ScaleX = tam.ScaleY = q; lugar.X = Entre(esq, CANTOX, sai); lugar.Y = Entre(TOPO, CANTOY, sai);
+    cortina.Opacity = 1 - Suave(t / 0.8); linha.Opacity = Suave((t - 0.4) / 0.5) * Suave((t - mudou) / 0.35 + 0.15) * (1 - Lim(sai * 3)); Saindo = s >= LOGO; cena.Opacity = 1 - Suave((s - LOGO) / (SAI * 0.9));
+    if (s >= 0.8 && !acorde) { acorde = true; if (TocarLogo != null) TocarLogo(); } if (s >= LOGO + SAI) Acabou = true;
   }
-  public double[] Sinos() { return torres.Select(x => x.Comeca).ToArray(); }
+  public double[] Sinos() { return torres.OrderBy(x => x.Comeca).Select(x => x.Comeca).ToArray(); }
 }
 
 // Sons da abertura, somados na hora. Cada som usa a propria saida, entao o acorde entra sem cortar o fundo.
