@@ -1,4 +1,4 @@
-// Modo console: tela de inicio cheia, feita para a TV e para o controle.
+﻿// Modo console: tela de inicio cheia, feita para a TV e para o controle.
 // Roda como programa separado (--console) e fecha quando o jogo abre, entao nao gasta nada do jogo.
 // Quem troca de tela, ajusta graficos e abre o jogo continua sendo o app da bandeja, por meio de pedidos.
 using System;
@@ -38,8 +38,9 @@ class Ficha { // um jogo na tela de inicio
   static string Achar(string pasta, string filtro, string fora) {
     try { return Directory.Exists(pasta) ? Directory.GetFiles(pasta, filtro, SearchOption.AllDirectories).Where(f => fora == null || !f.Contains(fora)).OrderBy(f => f.Contains("_brazilian") ? 0 : 1).FirstOrDefault() : null; } catch (IOException) { return null; }
   }
-  public static string CapaDe(Jogo g) { var id = Regex.Match(g.Abrir ?? "", @"rungameid/(\d+)").Groups[1].Value; if (id == "") return null; var p = IOPath.Combine(Programa.PastaSteam(), @"appcache\librarycache\" + id); return Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); }
-  public static string CapaLarga(Jogo g) { var id = Regex.Match(g.Abrir ?? "", @"rungameid/(\d+)").Groups[1].Value; if (id == "") return null; var p = IOPath.Combine(Programa.PastaSteam(), @"appcache\librarycache\" + id); return Achar(p, "library_header*.jpg", "_blur") ?? Achar(p, "header*.jpg", null) ?? Achar(p, "library_hero*.jpg", "_blur") ?? CapaDe(g); }
+  static string Numero(Jogo g) { var id = Regex.Match(g.Abrir ?? "", @"rungameid/(\d+)").Groups[1].Value; return id != "" ? id : Contas.NumeroDe(g.Titulo); } // outra loja: usa a arte do mesmo jogo na Steam
+  public static string CapaDe(Jogo g) { var id = Numero(g); if (id == "") return null; var p = IOPath.Combine(Programa.PastaSteam(), @"appcache\librarycache\" + id); return Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); }
+  public static string CapaLarga(Jogo g) { var id = Numero(g); if (id == "") return null; var p = IOPath.Combine(Programa.PastaSteam(), @"appcache\librarycache\" + id); return Achar(p, "library_header*.jpg", "_blur") ?? Achar(p, "header*.jpg", null) ?? Achar(p, "library_hero*.jpg", "_blur") ?? CapaDe(g); }
   public static List<Ficha> Todas(Motor m, string dir) {
     var steam = Programa.PastaSteam(); var horas = Horas(steam);
     var quando = new Dictionary<string, long>(); var nomes = new Dictionary<string, string[]>();
@@ -61,6 +62,7 @@ class Ficha { // um jogo na tela de inicio
     foreach (var x in r) {
       string c; if (telas.TryGetValue(x.G.Nome, out c)) x.G.Casa = c;
       if (x.Id != "") { var p = IOPath.Combine(steam, @"appcache\librarycache\" + x.Id); x.Capa = Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); x.Fundo = Achar(p, "library_hero*.jpg", "_blur"); x.Logo = Achar(p, "logo*.png", null); quando.TryGetValue(x.Id, out x.Jogado); }
+      else { var p = IOPath.Combine(steam, @"appcache\librarycache\" + Numero(x.G)); if (Numero(x.G) != "") { x.Capa = Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); x.Fundo = Achar(p, "library_hero*.jpg", "_blur"); x.Logo = Achar(p, "logo*.png", null); } }
       long q; if (meus.TryGetValue(x.G.Nome, out q) && q > x.Jogado) x.Jogado = q;
       var res = m.Jogos.Contains(x.G) ? m.Resolucao(x.G) : null; x.Info = Abre(x.G.Casa) + (res == null ? "" : "   •   " + res.Replace("x", " x "));
       var u = part.LastOrDefault(l => l.Contains("  " + x.G.Titulo + ": ")); x.Ultima = u == null ? "" : "Última partida: " + Regex.Match(u, @": (.*?), uso").Groups[1].Value;
@@ -197,7 +199,7 @@ class Inicio : Window {
   }
   string Diz(Tecla t) {
     if (modo != "") return t == Tecla.Ok ? "Escolher" : "Voltar";
-    return t == Tecla.Ok ? (sel < fichas.Count && fichas[sel].App != null ? "Abrir" : "Jogar") : t == Tecla.Cima ? "Volume" : t == Tecla.Triangulo ? "Mudar tela do jogo" : t == Tecla.Quadrado ? "Saúde do PC" : t == Tecla.L1 ? "Ir para " + Tela.Curto(Tela.Atual() == Tela.TV ? Tela.LG : Tela.TV) : t == Tecla.Opcoes ? "Energia" : "Windows";
+    return t == Tecla.Ok ? (sel < fichas.Count && fichas[sel].App != null ? "Abrir" : "Jogar") : t == Tecla.Cima ? "Volume" : t == Tecla.Triangulo ? "Mudar tela do jogo" : t == Tecla.Quadrado ? "Saúde do PC" : t == Tecla.L1 ? "Ir para " + Tela.NomeDe(Tela.Atual() == Tela.TV ? Tela.LG : Tela.TV) : t == Tecla.Opcoes ? "Energia" : "Windows";
   }
   void Dicas(params Tecla[] q) { mostradas = q; dicas.Children.Clear(); foreach (var t in q) Dica(dicas, t, Diz(t)); }
   void Dica(Panel p, Tecla t, string s) { p.Children.Add(Botao(t)); var x = Texto(22, FontWeights.Normal); x.Text = s; x.VerticalAlignment = VerticalAlignment.Center; x.Margin = new Thickness(0, 0, 38, 2); p.Children.Add(x); }

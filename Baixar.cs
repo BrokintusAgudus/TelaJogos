@@ -1,4 +1,4 @@
-// Pagina Baixar: abre as lojas da pessoa e entrega links ao navegador ou ao programa de torrent dela.
+﻿// Pagina Baixar: abre as lojas da pessoa e entrega links ao navegador ou ao programa de torrent dela.
 // O app nao procura jogos, nao indica sites, nao baixa por conta propria e nao mexe no antivirus.
 using System;
 using System.Collections.Generic;
@@ -13,6 +13,10 @@ using Microsoft.Win32;
 class Loja {
   public string Nome, Protocolo, Biblioteca, Site; public Color Cor;
   public bool Tem { get { using (var k = Registry.ClassesRoot.OpenSubKey(Protocolo)) return k != null && k.GetValue("URL Protocol") != null; } }
+  // Icone do proprio programa da loja, quando instalada.
+  public Image Icone() {
+    try { using (var k = Registry.ClassesRoot.OpenSubKey(Protocolo + @"\shell\open\command")) { var m = Regex.Match(k == null ? "" : k.GetValue(null) as string ?? "", "^\"([^\"]+)\"|^(.+?\\.exe)", RegexOptions.IgnoreCase); var f = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value; if (File.Exists(f)) using (var i = System.Drawing.Icon.ExtractAssociatedIcon(f)) return i.ToBitmap(); } } catch (Exception) { } return null; // sem icone: fica a letra
+  }
   public static readonly Loja[] Todas = {
     new Loja { Nome = "Steam", Protocolo = "steam", Biblioteca = "steam://open/games", Site = "https://store.steampowered.com/about/", Cor = Color.FromArgb(38, 92, 140) },
     new Loja { Nome = "Epic Games", Protocolo = "com.epicgames.launcher", Biblioteca = "com.epicgames.launcher://store/library", Site = "https://store.epicgames.com/download", Cor = Color.FromArgb(86, 86, 96) },
@@ -65,9 +69,9 @@ class PaginaBaixar : Panel {
     var p = Torrent.Programa(); bTor.Visible = p == null; aviso.ForeColor = Janela.Claro; aviso.Text = p == null ? "Para torrent, instale um programa como o qBittorrent, que é grátis e sem anúncios." : "Torrents abrem no " + Path.GetFileNameWithoutExtension(p) + ". Páginas abrem no navegador.";
     foreach (Control c in lojas.Controls.Cast<Control>().ToArray()) c.Dispose(); lojas.Controls.Clear(); int i = 0;
     foreach (var x in Loja.Todas.OrderBy(x => x.Tem ? 0 : 1)) {
-      var l = x; bool tem = l.Tem; var c = new Cartao { Bounds = new Rectangle(i % 4 * 220, i / 4 * 136, 208, 124), BackColor = Janela.Linha, Faixa = tem ? l.Cor : Janela.Cinza }; i++;
-      c.Controls.Add(new Label { Text = l.Nome, Bounds = new Rectangle(16, 18, 180, 24), Font = new Font("Segoe UI Semibold", 11.5f) }); c.Controls.Add(new Label { Text = tem ? "Instalada" : "Não instalada", Bounds = new Rectangle(16, 42, 180, 20), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9f) });
-      var b = Janela.Botao(tem ? "Abrir loja" : "Baixar loja", new Rectangle(14, 76, 180, 34), Janela.Cinza); b.Click += (s, e) => Abrir(tem ? l.Biblioteca : l.Site, null); c.Controls.Add(b); lojas.Controls.Add(c);
+      var l = x; bool tem = l.Tem; var c = new Cartao { Bounds = new Rectangle(i % 4 * 220, i / 4 * 130, 206, 118), BackColor = Janela.Linha, SeloCor = tem ? l.Cor : Janela.Cinza, Letra = l.Nome.Substring(0, 1), Selo = tem ? l.Icone() : null }; i++;
+      c.Controls.Add(new Label { Text = l.Nome, Bounds = new Rectangle(64, 13, 138, 22), Font = new Font("Segoe UI Semibold", 10.5f) }); c.Controls.Add(new Label { Text = tem ? "Instalada" : "Não instalada", Bounds = new Rectangle(64, 34, 138, 20), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9f) });
+      var b = Janela.Botao(tem ? "Abrir loja" : "Baixar loja", new Rectangle(14, 70, 178, 34), Janela.Cinza); b.Click += (s, e) => Abrir(tem ? l.Biblioteca : l.Site, null); c.Controls.Add(b); lojas.Controls.Add(c);
     }
   }
   bool Abrir(string alvo, string arg) { try { Process.Start(new ProcessStartInfo(alvo, arg ?? "") { UseShellExecute = true }); return true; } catch (Exception x) { log("ERRO ao abrir download: " + x.Message); Diz("Não consegui abrir: " + x.Message); return false; } }

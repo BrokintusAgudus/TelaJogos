@@ -1,4 +1,4 @@
-// Jogos que a pessoa ja tem nas lojas e ainda nao instalou. Le so as listas que a Steam e a Epic deixam neste PC:
+﻿// Jogos que a pessoa ja tem nas lojas e ainda nao instalou. Le so as listas que a Steam e a Epic deixam neste PC:
 // nao pede senha, nao usa a internet e quem baixa e a propria loja.
 using System;
 using System.Collections;
@@ -48,10 +48,19 @@ static class Contas {
     return r;
   }
   static byte[] Bytes(string f) { using (var s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { var b = new byte[s.Length]; int n = 0, k; while (n < b.Length && (k = s.Read(b, n, b.Length - n)) > 0) n += k; return b; } } // a Steam pode estar com ele aberto
+  static void LerNomes(string raiz, Dictionary<uint, string> nomes) {
+    var pasta = Path.Combine(raiz, @"appcache\appinfo"); var um = pasta + ".vdf";
+      foreach (var f in Directory.Exists(pasta) ? Directory.GetFiles(pasta, "*.vdf") : File.Exists(um) ? new[] { um } : new string[0]) try { Nomes(Bytes(f), nomes); } catch (Exception e) { if (!Estragado(e) && !(e is IOException)) throw; }
+  }
+  static Dictionary<string, string> numeros;
+  // Numero do jogo na Steam pelo nome, para achar a arte. Vazio se nao houver.
+  public static string NumeroDe(string titulo) {
+    if (numeros == null) { var d = new Dictionary<string, string>(); try { var n = new Dictionary<uint, string>(); LerNomes(Programa.PastaSteam(), n); foreach (var x in n.OrderBy(x => x.Key)) d[Lojas.Simples(x.Value)] = x.Key.ToString(); } catch (IOException) { } catch (UnauthorizedAccessException) { } numeros = d; }
+    string r; var s = Lojas.Simples(titulo); return s != "" && numeros.TryGetValue(s, out r) ? r : "";
+  }
   public static List<Titulo> Steam(string raiz) {
     var r = new List<Titulo>(); try {
-      var pk = Path.Combine(raiz, @"appcache\packageinfo.vdf"); if (!File.Exists(pk)) return r; var lic = Licencas(Bytes(pk)); var nomes = new Dictionary<uint, string>(); var pasta = Path.Combine(raiz, @"appcache\appinfo"); var um = pasta + ".vdf";
-      foreach (var f in Directory.Exists(pasta) ? Directory.GetFiles(pasta, "*.vdf") : File.Exists(um) ? new[] { um } : new string[0]) try { Nomes(Bytes(f), nomes); } catch (Exception e) { if (!Estragado(e) && !(e is IOException)) throw; }
+      var pk = Path.Combine(raiz, @"appcache\packageinfo.vdf"); if (!File.Exists(pk)) return r; var lic = Licencas(Bytes(pk)); var nomes = new Dictionary<uint, string>(); LerNomes(raiz, nomes);
       var horas = Ficha.Horas(raiz); foreach (var x in nomes.Where(x => x.Value != "" && lic.Contains(x.Key))) { int m; horas.TryGetValue(x.Key.ToString(), out m); r.Add(new Titulo { Nome = x.Value, Id = x.Key.ToString(), Loja = "Steam", Instalar = "steam://install/" + x.Key, Min = m }); }
     } catch (Exception e) { if (!Estragado(e) && !(e is IOException) && !(e is UnauthorizedAccessException)) throw; } return r;
   }

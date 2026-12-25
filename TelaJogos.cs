@@ -34,16 +34,15 @@ static class Tela {
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Key; }
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevicesW(string d, uint i, ref DD x, uint f);
   // TV = tela grande; LG = tela rapida. Os codigos sao so um valor inicial: Telas.Reconhecer descobre os deste PC.
-  public class Dados { public string Id, Nome, Curto; public int W, H, Hz; }
-  public static Dados Grande = new Dados { Id = "EPL0102", Nome = "TV", Curto = "TV", W = 3840, H = 2160, Hz = 60 }, Rapida = new Dados { Id = "GSM5C8D", Nome = "Monitor LG", Curto = "LG", W = 1920, H = 1080, Hz = 100 };
+  public class Dados { public string Id, Nome; public int W, H, Hz; }
+  public static Dados Grande = new Dados { Id = "EPL0102", Nome = "Tela grande", W = 3840, H = 2160, Hz = 60 }, Rapida = new Dados { Id = "GSM5C8D", Nome = "Tela rápida", W = 1920, H = 1080, Hz = 100 };
   public static string TV { get { return Grande.Id; } }
   public static string LG { get { return Rapida.Id; } }
   public static bool Uma { get { return Grande.Id == Rapida.Id; } }
-  static Dados Linha(string[] p) { return new Dados { Id = p[0], Nome = p[1], Curto = p[2], W = int.Parse(p[3]), H = int.Parse(p[4]), Hz = int.Parse(p[5]) }; }
+  static Dados Linha(string[] p) { return new Dados { Id = p[0], Nome = p[1], W = int.Parse(p[3]), H = int.Parse(p[4]), Hz = int.Parse(p[5]) }; }
   public static void Usar(string[] g, string[] r) { var a = Linha(g); var b = Linha(r); Grande = a; Rapida = b; }
   public static Dados De(string id) { return id == TV ? Grande : id == LG ? Rapida : null; }
-  public static string Curto(string id) { var d = De(id); return d == null ? "Tela" : d.Curto; }
-  public static string Frase(string id) { var n = NomeDe(id); return n.StartsWith("Monitor") ? "o m" + n.Substring(1) : "a " + (n.StartsWith("Tela") ? "t" + n.Substring(1) : n); }
+  public static string Frase(string id) { var n = NomeDe(id); return n.StartsWith("Monitor") ? "o m" + n.Substring(1) : n.StartsWith("Tela") ? "a t" + n.Substring(1) : n.StartsWith("TV") ? "a " + n : "a tela " + n; }
   // Valor de resolucao ou limite de FPS para a tela. Placa fraca nao comeca em 4K.
   public static string Valor(string id, string que) {
     var d = De(id); if (d == null) return null; int w = d.W, h = d.H; if (h > 1440 && w * 9 == h * 16 && Maquina.Atual.Forca < 3) { w = 1920; h = 1080; }
@@ -480,11 +479,12 @@ static class Programa {
     Application.EnableVisualStyles();
     // --imagem <pasta de teste> <tela> <png>: desenha a janela num arquivo, sem mostrar
     if (a.Length == 4 && a[0] == "--imagem") {
+      if (File.Exists(Path.Combine(a[1], "telas_do_pc.txt"))) Telas.Reconhecer(a[1], x => { });
       var li = Lista(); foreach (var g in li) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo));
       Placa.Atualizar(); Thread.Sleep(2500);
       using (var j = new Janela(new Motor(a[1], li), a[1])) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); j.Exemplo(a[2]); Application.DoEvents();
         using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 5; i++) { j.Pagina(i % 4); if (i == 4) j.ExemploBaixar(); if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
-        using (var w = new BoasVindas()) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], "boasvindas.png")); } } }
+        foreach (var w in new Form[] { new BoasVindas(), new NomesTelas() }) using (w) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], w is BoasVindas ? "boasvindas.png" : "nomes.png")); } } }
       return 0;
     }
     bool nova; var mx = new Mutex(true, "TelaJogos_unico", out nova);

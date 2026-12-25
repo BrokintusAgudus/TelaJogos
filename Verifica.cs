@@ -1,4 +1,4 @@
-// Verificacao do PC: olha o que costuma tirar desempenho dos jogos, corrige o que e seguro e sabe desfazer.
+﻿// Verificacao do PC: olha o que costuma tirar desempenho dos jogos, corrige o que e seguro e sabe desfazer.
 // So usa ajustes normais do Windows. Nao desliga protecao, nao apaga arquivos e nao pede administrador.
 using System;
 using System.Collections.Generic;
@@ -111,13 +111,14 @@ static class Verifica {
 }
 
 class PaginaPC : Panel {
-  readonly string dir; readonly Action<string> log; readonly Panel lista = new Panel { AutoScroll = true, Bounds = new Rectangle(28, 196, 880, 500) }; readonly Label titulo, sub, pecas, meta; readonly Button tudo, denovo, par; List<Ponto> pontos = new List<Ponto>(); public bool Lido;
+  readonly string dir; readonly Action<string> log; readonly Panel lista = new Panel { AutoScroll = true, Bounds = new Rectangle(28, 224, 890, 496) }; readonly Label titulo, sub, meta; readonly Label[] pecas = new Label[3]; readonly Button tudo, denovo, par; List<Ponto> pontos = new List<Ponto>(); public bool Lido;
   public PaginaPC(string d, Action<string> l) {
     dir = d; log = l; BackColor = Janela.Fundo; Size = new Size(924, 720);
     titulo = new Label { Text = "Meu PC", Bounds = new Rectangle(26, 22, 460, 42), Font = new Font("Segoe UI Semibold", 20) }; sub = new Label { Text = "Verifique o PC para começar.", Bounds = new Rectangle(28, 64, 500, 22), ForeColor = Janela.Claro };
     par = Janela.Botao("Partidas", new Rectangle(540, 34, 100, 42), Janela.Cinza); par.Click += (s, e) => { using (var f = new JanelaSaude(dir)) f.ShowDialog(this); };
     denovo = Janela.Botao("Verificar", new Rectangle(648, 34, 100, 42), Janela.Cinza); denovo.Click += (s, e) => Ler(); tudo = Janela.Botao("Otimizar tudo", new Rectangle(756, 34, 140, 42), Janela.Azul); tudo.Visible = false; denovo.Left = 796; par.Left = 688; tudo.Click += (s, e) => Tudo();
-    var c = new Cartao { Bounds = new Rectangle(28, 104, 868, 78), BackColor = Janela.Linha, Faixa = Janela.Azul }; pecas = new Label { Bounds = new Rectangle(20, 14, 830, 24), Font = new Font("Segoe UI Semibold", 11), AutoEllipsis = true }; meta = new Label { Bounds = new Rectangle(20, 42, 830, 24), ForeColor = Janela.Claro, AutoEllipsis = true }; c.Controls.Add(pecas); c.Controls.Add(meta);
+    var c = new Cartao { Bounds = new Rectangle(28, 104, 866, 104), BackColor = Janela.Linha }; var n = new[] { "Placa de vídeo", "Processador", "Memória" };
+    for (int i = 0; i < 3; i++) { c.Controls.Add(Forma.Texto(n[i], new Rectangle(20 + i * 284, 12, 260, 20), new Font("Segoe UI", 9), Janela.Claro)); pecas[i] = Forma.Texto("-", new Rectangle(18 + i * 284, 31, 266, 28), new Font("Segoe UI Semibold", 13), Color.White); c.Controls.Add(pecas[i]); } meta = Forma.Texto("", new Rectangle(20, 70, 830, 24), new Font("Segoe UI", 10), Color.FromArgb(150, 188, 255)); c.Controls.Add(meta);
     Controls.AddRange(new Control[] { titulo, sub, par, denovo, tudo, c, lista });
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.RolagemEscura(lista); }
@@ -128,14 +129,18 @@ class PaginaPC : Panel {
   public void Encher(List<Ponto> l) {
     Lido = true; pontos = l; denovo.Enabled = tudo.Enabled = true; int mal = l.Count(x => x.Nivel > 0), da = l.Count(x => x.Corrigir != null); var feitas = Verifica.Feitas(dir); var eu = Maquina.Atual;
     try { File.WriteAllText(Path.Combine(dir, "verificado.txt"), DateTime.Now.ToString("dd/MM/yyyy HH:mm")); } catch (IOException) { }
-    pecas.Text = eu.Resumo; meta.Text = "Meta n" + Tela.Frase(Tela.TV) + ": " + eu.Meta(Tela.Grande.H, Tela.Grande.Hz) + ".";
+    pecas[0].Text = eu.Placa; pecas[1].Text = eu.Processador; pecas[2].Text = eu.RamGB > 0 ? eu.RamGB + " GB" : "-"; meta.Text = "Meta n" + Tela.Frase(Tela.TV) + ": " + eu.Meta(Tela.Grande.H, Tela.Grande.Hz) + ".";
     titulo.Text = mal == 0 ? "Tudo certo com o PC" : mal == 1 ? "1 ponto para olhar" : mal + " pontos para olhar"; sub.Text = (l.Count - mal) + " de " + l.Count + " itens em ordem." + (da > 0 ? " Posso ajustar " + da + " agora." : ""); tudo.Visible = da > 0; denovo.Left = da > 0 ? 648 : 796; par.Left = denovo.Left - 108;
-    lista.SuspendLayout(); lista.AutoScrollPosition = Point.Empty; foreach (Control c in lista.Controls.Cast<Control>().ToArray()) c.Dispose(); lista.Controls.Clear(); int y = 0;
-    foreach (var x in l.OrderByDescending(x => x.Corrigir != null ? 3 : x.Nivel)) {
-      var p = x; bool volta = feitas.ContainsKey(p.Id) && p.Nivel == 0, bot = p.Corrigir != null || p.Link != null || volta; var c = new Cartao { Bounds = new Rectangle(0, y, 856, 50), BackColor = Janela.Linha, Ponto = p.Nivel == 0 ? Color.FromArgb(70, 190, 120) : p.Nivel == 1 ? Color.FromArgb(255, 178, 84) : Color.FromArgb(240, 96, 88) }; y += 56;
+    lista.SuspendLayout(); lista.AutoScrollPosition = Point.Empty; foreach (Control c in lista.Controls.Cast<Control>().ToArray()) c.Dispose(); lista.Controls.Clear(); int y = 0; Func<Ponto, bool> quieto = x => x.Nivel == 0 && x.Corrigir == null && x.Link == null && !feitas.ContainsKey(x.Id);
+    foreach (var x in l.Where(x => !quieto(x)).OrderByDescending(x => x.Corrigir != null ? 3 : x.Nivel)) {
+      var p = x; bool volta = feitas.ContainsKey(p.Id) && p.Nivel == 0, bot = p.Corrigir != null || p.Link != null || volta; var c = new Cartao { Bounds = new Rectangle(0, y, 866, 50), BackColor = Janela.Linha, Ponto = p.Nivel == 0 ? Color.FromArgb(70, 190, 120) : p.Nivel == 1 ? Color.FromArgb(255, 178, 84) : Color.FromArgb(240, 96, 88) }; y += 56;
       c.Controls.Add(new Label { Text = p.Nome, Bounds = new Rectangle(40, 0, 190, 50), Font = new Font("Segoe UI Semibold", 10), TextAlign = ContentAlignment.MiddleLeft }); c.Controls.Add(new Label { Text = p.Texto, Bounds = new Rectangle(232, 0, bot ? 500 : 612, 50), ForeColor = p.Nivel == 0 ? Janela.Claro : Color.White, Font = new Font("Segoe UI", 9.5f), TextAlign = ContentAlignment.MiddleLeft });
-      if (bot) { var b = Janela.Botao(volta ? "Desfazer" : p.Corrigir != null ? "Ajustar" : p.Botao, new Rectangle(746, 9, 98, 32), p.Corrigir != null ? Janela.Azul : Janela.Cinza); b.Click += (s, e) => { if (volta) { Verifica.Desfazer(dir, p.Id, log); Ler(); } else if (p.Corrigir != null) { Um(p); Ler(); } else try { Process.Start(new ProcessStartInfo(p.Link) { UseShellExecute = true }); } catch (Exception q) { log("ERRO: " + q.Message); } }; c.Controls.Add(b); }
+      if (bot) { var b = Janela.Botao(volta ? "Desfazer" : p.Corrigir != null ? "Ajustar" : p.Botao, new Rectangle(756, 9, 98, 32), p.Corrigir != null ? Janela.Azul : Janela.Cinza); b.Click += (s, e) => { if (volta) { Verifica.Desfazer(dir, p.Id, log); Ler(); } else if (p.Corrigir != null) { Um(p); Ler(); } else try { Process.Start(new ProcessStartInfo(p.Link) { UseShellExecute = true }); } catch (Exception q) { log("ERRO: " + q.Message); } }; c.Controls.Add(b); }
       lista.Controls.Add(c);
+    }
+    var certos = l.Where(quieto).ToList(); if (certos.Count > 0) { lista.Controls.Add(Forma.Texto("Em ordem", new Rectangle(0, y + (y > 0 ? 6 : 0), 400, 26), new Font("Segoe UI Semibold", 11.5f), Color.White)); y += y > 0 ? 38 : 32; }
+    for (int i = 0; i < certos.Count; i++) { // duas colunas, para caber sem rolar
+      var c = new Cartao { Bounds = new Rectangle(i % 2 * 437, y + i / 2 * 58, 429, 50), BackColor = Color.FromArgb(19, 23, 35), Ponto = Color.FromArgb(70, 190, 120) }; c.Controls.Add(Forma.Texto(certos[i].Nome, new Rectangle(40, 6, 380, 20), new Font("Segoe UI Semibold", 9.5f), Color.White)); c.Controls.Add(Forma.Texto(certos[i].Texto, new Rectangle(40, 25, 380, 20), new Font("Segoe UI", 9), Janela.Claro)); lista.Controls.Add(c);
     }
     lista.ResumeLayout();
   }
@@ -152,7 +157,7 @@ class BoasVindas : Form {
   public BoasVindas() {
     Text = "TelaJogos"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10.5f); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; ShowIcon = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(620, 440);
     Controls.Add(new Label { Text = "Vamos conhecer o seu PC", Bounds = new Rectangle(36, 32, 550, 46), Font = new Font("Segoe UI Semibold", 22) }); Controls.Add(new Label { Text = "O TelaJogos olha as peças, as telas e os jogos instalados e monta os ajustes para esta máquina.", Bounds = new Rectangle(38, 82, 540, 46), ForeColor = Janela.Claro });
-    int y = 142; foreach (var t in new[] { "Peças e telas\tPlaca de vídeo, processador, memória e Hz", "Windows\tO que costuma tirar FPS e deixar o jogo travando", "Jogos\tSteam, Epic, GOG, Xbox e os que você adicionar" }) { var p = t.Split('\t'); var c = new Cartao { Bounds = new Rectangle(38, y, 544, 56), BackColor = Janela.Linha, Ponto = Janela.Azul }; c.Controls.Add(new Label { Text = p[0], Bounds = new Rectangle(42, 0, 130, 56), Font = new Font("Segoe UI Semibold", 10.5f), TextAlign = ContentAlignment.MiddleLeft }); c.Controls.Add(new Label { Text = p[1], Bounds = new Rectangle(172, 0, 366, 56), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9.5f), TextAlign = ContentAlignment.MiddleLeft }); Controls.Add(c); y += 64; }
+    int y = 142; foreach (var t in new[] { "Peças e telas\tPlaca de vídeo, processador, memória e Hz\t\uE977", "Windows\tO que costuma tirar FPS e deixar o jogo travando\t\uE9D9", "Jogos\tSteam, Epic, GOG, Xbox e os que você adicionar\t\uE7FC" }) { var p = t.Split('\t'); var c = new Cartao { Bounds = new Rectangle(38, y, 544, 56), BackColor = Janela.Linha, Glifo = p[2], SeloCor = Color.FromArgb(34, 58, 108) }; c.Controls.Add(new Label { Text = p[0], Bounds = new Rectangle(68, 0, 124, 56), Font = new Font("Segoe UI Semibold", 10.5f), TextAlign = ContentAlignment.MiddleLeft }); c.Controls.Add(new Label { Text = p[1], Bounds = new Rectangle(194, 0, 346, 56), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9.5f), TextAlign = ContentAlignment.MiddleLeft }); Controls.Add(c); y += 64; }
     Controls.Add(new Label { Text = "Nada sai do seu PC. O Windows só muda quando você clicar, e dá para desfazer.", Bounds = new Rectangle(38, 340, 540, 24), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9.5f) });
     var ok = Janela.Botao("Verificar meu PC", new Rectangle(38, 372, 360, 46), Janela.Azul); ok.Font = new Font("Segoe UI Semibold", 11.5f); ok.DialogResult = DialogResult.OK; var no = Janela.Botao("Agora não", new Rectangle(410, 372, 172, 46), Janela.Cinza); no.DialogResult = DialogResult.Cancel; Controls.Add(ok); Controls.Add(no); AcceptButton = ok; CancelButton = no;
   }

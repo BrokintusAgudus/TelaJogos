@@ -1,4 +1,4 @@
-// O som acompanha a tela: TV em uso, som na TV; saiu da TV, volta para a saida de antes.
+﻿// O som acompanha a tela: TV em uso, som na TV; saiu da TV, volta para a saida de antes.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,9 +57,9 @@ class Som {
     if (!ligado) { falta = 0; antes = null; tv = null; return null; }
     if (falta > 0) { // indo para a TV
       falta--; var nome = monitor(Tela.TV); var a = ativas(); var id = string.IsNullOrEmpty(nome) ? null : a.Where(x => string.Equals(x.Value, nome.Trim(), StringComparison.OrdinalIgnoreCase)).Select(x => x.Key).FirstOrDefault();
-      if (id == null) { if (falta > 0) return null; log("SOM: nao achei a saida de som da TV"); return "Não achei a saída de som da TV. O som ficou onde estava."; }
+      if (id == null) { if (falta > 0) return null; log("SOM: nao achei a saida de som da TV"); return "Não achei a saída de som d" + Tela.Frase(Tela.TV) + ". O som ficou onde estava."; }
       falta = 0; tv = id; var p = padrao(); if (p != id && antes == null) antes = p;
-      bool ok = p == id || usar(id); ultimo = padrao(); log("SOM: na TV: " + (ok ? "ok" : "FALHOU")); return ok ? null : "Não consegui passar o som para a TV.";
+      bool ok = p == id || usar(id); ultimo = padrao(); log("SOM: na TV: " + (ok ? "ok" : "FALHOU")); return ok ? null : "Não consegui passar o som para " + Tela.Frase(Tela.TV) + ".";
     }
     if (falta < 0) { // saindo da TV: a saida de antes pode demorar a responder
       falta++; if (ativas().ContainsKey(antes)) { bool ok = padrao() == antes || usar(antes); log("SOM: de volta para " + Audio.Nome(antes) + ": " + (ok ? "ok" : "FALHOU")); falta = 0; antes = null; } else if (falta == 0) { log("SOM: a saida de antes nao esta ligada"); antes = null; }

@@ -8,6 +8,7 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 
 - **Conhece o PC.** Na primeira vez, pede para verificar peças, telas, Windows e jogos. Mostra o que atrapalha, ajusta com um clique e sabe desfazer.
 - **Acha os jogos.** Steam, Epic, GOG, Xbox e os que você adicionar.
+- **Nomes das telas.** Lidos do próprio monitor ou TV, e a pessoa pode mudar em Ajustes.
 - **Seus jogos das lojas.** Mostra os jogos da Steam e da Epic que a pessoa tem e não instalou. O botão Baixar pede a instalação à própria loja. Lê só as listas que já estão no PC, sem senha.
 - **Jogos na Unreal.** Muitos guardam os gráficos num formato comum: o app baixa o que passa da meta do PC. Jogos online de competição ficam de fora.
 - **Baixar.** Abre as lojas e entrega links ao navegador ou ao programa de torrent da pessoa. O app não procura jogos nem indica sites. Quem usa responde pela origem dos arquivos.
