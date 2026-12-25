@@ -39,6 +39,7 @@ class Ficha { // um jogo na tela de inicio
     try { return Directory.Exists(pasta) ? Directory.GetFiles(pasta, filtro, SearchOption.AllDirectories).Where(f => fora == null || !f.Contains(fora)).OrderBy(f => f.Contains("_brazilian") ? 0 : 1).FirstOrDefault() : null; } catch (IOException) { return null; }
   }
   public static string CapaDe(Jogo g) { var id = Regex.Match(g.Abrir ?? "", @"rungameid/(\d+)").Groups[1].Value; if (id == "") return null; var p = IOPath.Combine(Programa.PastaSteam(), @"appcache\librarycache\" + id); return Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); }
+  public static string CapaLarga(Jogo g) { var id = Regex.Match(g.Abrir ?? "", @"rungameid/(\d+)").Groups[1].Value; if (id == "") return null; var p = IOPath.Combine(Programa.PastaSteam(), @"appcache\librarycache\" + id); return Achar(p, "library_header*.jpg", "_blur") ?? Achar(p, "header*.jpg", null) ?? Achar(p, "library_hero*.jpg", "_blur") ?? CapaDe(g); }
   public static List<Ficha> Todas(Motor m, string dir) {
     var steam = Programa.PastaSteam(); var horas = Horas(steam);
     var quando = new Dictionary<string, long>(); var nomes = new Dictionary<string, string[]>();
@@ -51,16 +52,17 @@ class Ficha { // um jogo na tela de inicio
       f = IOPath.Combine(dir, "partidas.txt"); if (File.Exists(f)) part = File.ReadAllLines(f); } catch (IOException) { }
     var r = new List<Ficha>();
     foreach (var g in m.Jogos.Where(x => x.Abrir != null)) {
-      var id = Regex.Match(g.Abrir, @"rungameid/(\d+)").Groups[1].Value; if (id != "" ? !nomes.ContainsKey(id) : !File.Exists(g.Abrir)) continue;
+      var id = Regex.Match(g.Abrir, @"rungameid/(\d+)").Groups[1].Value; if (id != "" ? !nomes.ContainsKey(id) : !g.Abrir.Contains("://") && !File.Exists(g.Abrir)) continue;
       r.Add(new Ficha { G = g, Id = id });
     }
     foreach (var n in nomes) if (r.All(x => x.Id != n.Key) && Vigia.EhJogo(n.Value[1]) && !m.Jogos.Any(j => (j.Abrir ?? "").EndsWith("/" + n.Key)))
       r.Add(new Ficha { G = new Jogo(n.Value[1], "") { Titulo = Regex.Replace(n.Value[0], "[®™]", ""), Abrir = "steam://rungameid/" + n.Key }, Id = n.Key });
+    foreach (var j in Programa.Instalados().Where(x => x.Loja != "Steam")) r.Add(new Ficha { G = new Jogo(j.Nome, "") { Titulo = j.Titulo, Abrir = j.Abrir }, Id = "", Icone = File.Exists(j.Abrir) ? j.Abrir : null });
     foreach (var x in r) {
       string c; if (telas.TryGetValue(x.G.Nome, out c)) x.G.Casa = c;
       if (x.Id != "") { var p = IOPath.Combine(steam, @"appcache\librarycache\" + x.Id); x.Capa = Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); x.Fundo = Achar(p, "library_hero*.jpg", "_blur"); x.Logo = Achar(p, "logo*.png", null); quando.TryGetValue(x.Id, out x.Jogado); }
       long q; if (meus.TryGetValue(x.G.Nome, out q) && q > x.Jogado) x.Jogado = q;
-      var res = m.Jogos.Contains(x.G) ? m.Resolucao(x.G) : null; x.Info = "Abre " + (x.G.Casa == Tela.TV ? "na TV" : "no monitor LG de 100 Hz") + (res == null ? "" : "   •   " + res.Replace("x", " x "));
+      var res = m.Jogos.Contains(x.G) ? m.Resolucao(x.G) : null; x.Info = Abre(x.G.Casa) + (res == null ? "" : "   •   " + res.Replace("x", " x "));
       var u = part.LastOrDefault(l => l.Contains("  " + x.G.Titulo + ": ")); x.Ultima = u == null ? "" : "Última partida: " + Regex.Match(u, @": (.*?), uso").Groups[1].Value;
       int min; if (horas.TryGetValue(x.Id, out min) && min > 0) // so a Steam sabe o total de verdade
         x.Ultima += (x.Ultima == "" ? "" : "   •   ") + "Você já jogou " + Tempo(min);
@@ -68,6 +70,7 @@ class Ficha { // um jogo na tela de inicio
     }
     return r.OrderByDescending(x => x.Jogado).ThenBy(x => x.G.Titulo).Concat(Aplicativos(steam)).ToList();
   }
+  public static string Abre(string id) { var d = Tela.De(id); return "Abre n" + Tela.Frase(id) + (d != null && d.Hz >= 90 ? " de " + d.Hz + " Hz" : ""); }
   public static string Tempo(int min) { return min < 60 ? min + " min" : min < 600 && min % 60 > 0 ? min / 60 + " h " + min % 60 + " min" : min / 60 + " h"; }
   // Minutos que a Steam contou para cada jogo, em todas as contas deste PC.
   static Dictionary<string, int> Horas(string steam) {
@@ -84,7 +87,7 @@ class Ficha { // um jogo na tela de inicio
   static List<Ficha> Aplicativos(string steam) {
     var r = new List<Ficha>(); var la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); Action<string, string, string, string> por = (n, app, ico, info) => r.Add(new Ficha { G = new Jogo("app:" + n, "") { Titulo = n }, Id = "", App = app, Icone = ico, Info = info, Ultima = "" });
     var st = IOPath.Combine(la, @"Programs\Stremio\stremio-shell-ng.exe"); if (File.Exists(st)) por("Stremio", st, st, "Filmes e séries");
-    var se = IOPath.Combine(steam, "steam.exe"); if (File.Exists(se)) por("Steam na TV", "steam://open/bigpicture", se, "Loja, amigos e biblioteca, feita para o controle");
+    var se = IOPath.Combine(steam, "steam.exe"); if (File.Exists(se)) por("Steam em tela cheia", "steam://open/bigpicture", se, "Loja, amigos e biblioteca, feita para o controle");
     if (Directory.Exists(IOPath.Combine(la, @"Packages\Microsoft.GamingApp_8wekyb3d8bbwe"))) por("Xbox", @"shell:AppsFolder\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App", null, "Aplicativo do Xbox");
     return r;
   }
@@ -194,14 +197,14 @@ class Inicio : Window {
   }
   string Diz(Tecla t) {
     if (modo != "") return t == Tecla.Ok ? "Escolher" : "Voltar";
-    return t == Tecla.Ok ? (sel < fichas.Count && fichas[sel].App != null ? "Abrir" : "Jogar") : t == Tecla.Cima ? "Volume" : t == Tecla.Triangulo ? "Mudar tela do jogo" : t == Tecla.Quadrado ? "Saúde do PC" : t == Tecla.L1 ? (Tela.Atual() == Tela.TV ? "Ir para o LG" : "Ir para a TV") : t == Tecla.Opcoes ? "Energia" : "Windows";
+    return t == Tecla.Ok ? (sel < fichas.Count && fichas[sel].App != null ? "Abrir" : "Jogar") : t == Tecla.Cima ? "Volume" : t == Tecla.Triangulo ? "Mudar tela do jogo" : t == Tecla.Quadrado ? "Saúde do PC" : t == Tecla.L1 ? "Ir para " + Tela.Curto(Tela.Atual() == Tela.TV ? Tela.LG : Tela.TV) : t == Tecla.Opcoes ? "Energia" : "Windows";
   }
   void Dicas(params Tecla[] q) { mostradas = q; dicas.Children.Clear(); foreach (var t in q) Dica(dicas, t, Diz(t)); }
   void Dica(Panel p, Tecla t, string s) { p.Children.Add(Botao(t)); var x = Texto(22, FontWeights.Normal); x.Text = s; x.VerticalAlignment = VerticalAlignment.Center; x.Margin = new Thickness(0, 0, 38, 2); p.Children.Add(x); }
 
   void Relogio() {
     hora.Text = DateTime.Now.ToString("HH:mm"); var t = Tela.Atual();
-    estado.Text = (t == null ? "" : (t == Tela.TV ? "TV" : t == Tela.LG ? "Monitor LG" : "Tela") + "   •   ") + ctl.Nome + (Placa.Leitura > 0 ? "   •   Placa " + Placa.Temp + " °C" : "");
+    estado.Text = (t == null ? "" : Tela.NomeDe(t) + "   •   ") + ctl.Nome + (Placa.Leitura > 0 ? "   •   Placa " + (Placa.Temp > 0 ? Placa.Temp + " °C" : Placa.Uso + "%") : "");
   }
   void Tique() {
     if (tique++ % 60 == 0) { Relogio(); if (sonyAntes != ctl.Sony || ligadoAntes != ctl.Ligado) { sonyAntes = ctl.Sony; ligadoAntes = ctl.Ligado; if (mostradas != null) Dicas(mostradas); } }
@@ -225,7 +228,7 @@ class Inicio : Window {
     if (t == Tecla.Cima || t == Tecla.Baixo) { byte v = (byte)(t == Tecla.Cima ? 0xAF : 0xAE); keybd_event(v, 0, 1, UIntPtr.Zero); keybd_event(v, 0, 3, UIntPtr.Zero); Som(520, 40); return; }
     if (fichas.Count == 0) return;
     if (t == Tecla.Esq && sel > 0) { Som(440, 28); Ir(sel - 1); } else if (t == Tecla.Dir && sel < fichas.Count - 1) { Som(440, 28); Ir(sel + 1); }
-    else if (t == Tecla.Triangulo && fichas[sel].App == null) { var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Som(520, 60); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; fichas[sel].Info = Regex.Replace(fichas[sel].Info, "^Abre .*?(?=   •|$)", "Abre " + (g.Casa == Tela.TV ? "na TV" : "no monitor LG de 100 Hz")); info.Text = fichas[sel].Info; } else SemApp(); }
+    else if (t == Tecla.Triangulo && fichas[sel].App == null) { var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Som(520, 60); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; fichas[sel].Info = Regex.Replace(fichas[sel].Info, "^Abre .*?(?=   •|$)", Ficha.Abre(g.Casa)); info.Text = fichas[sel].Info; } else SemApp(); }
     else if (t == Tecla.Ok) Jogar(fichas[sel]);
   }
 

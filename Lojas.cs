@@ -1,0 +1,114 @@
+// Reconhece as telas do PC e os jogos de fora da Steam (Epic, GOG, Xbox e os que a pessoa adicionar).
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
+
+// O que o proprio monitor informa sobre ele (EDID). Funciona mesmo com a tela desligada no Windows.
+class Edid {
+  public string Id, Marca; public int LargCm, AltCm, W, H, Hz;
+  public double Polegadas { get { return Math.Sqrt(LargCm * LargCm + AltCm * AltCm) / 2.54; } }
+  public bool EhTV { get { return Polegadas >= 38; } }
+  static readonly Dictionary<string, string> marcas = new Dictionary<string, string> { { "GSM", "LG" }, { "SAM", "Samsung" }, { "SEC", "Samsung" }, { "DEL", "Dell" }, { "AUS", "Asus" }, { "ACR", "Acer" }, { "AOC", "AOC" }, { "PHL", "Philips" }, { "BNQ", "BenQ" }, { "SNY", "Sony" }, { "HPN", "HP" }, { "HWP", "HP" }, { "LEN", "Lenovo" }, { "MSI", "MSI" }, { "GBT", "Gigabyte" }, { "XMI", "Xiaomi" }, { "TCL", "TCL" }, { "HEC", "Hisense" }, { "VSC", "ViewSonic" }, { "PNR", "Positivo" }, { "PHC", "Philco" } };
+  public static Edid Ler(byte[] b) {
+    if (b == null || b.Length < 128 || b[0] != 0 || b[1] != 255) return null;
+    int f = b[8] << 8 | b[9]; var cod = "" + (char)(64 + (f >> 10 & 31)) + (char)(64 + (f >> 5 & 31)) + (char)(64 + (f & 31)); string marca; marcas.TryGetValue(cod, out marca);
+    var e = new Edid { Id = cod + (b[11] << 8 | b[10]).ToString("X4"), Marca = marca, LargCm = b[21], AltCm = b[22] };
+    for (int i = 54; i <= 108; i += 18) if ((b[i] | b[i + 1]) != 0) { int w, h, hz; Tempo(b, i, out w, out h, out hz); e.W = w; e.H = h; e.Hz = hz; break; } // o primeiro e o modo preferido
+    for (int k = 128; k + 127 < b.Length; k += 128) if (b[k] == 2 && b[k + 2] >= 4) for (int i = k + b[k + 2]; i + 18 <= k + 127 && (b[i] | b[i + 1]) != 0; i += 18) { int w, h, hz; Tempo(b, i, out w, out h, out hz); if (w == e.W && h == e.H && hz > e.Hz && hz <= 600) e.Hz = hz; }
+    // TVs 4K anunciam 60 e 120 Hz por codigo, fora dos modos detalhados
+    for (int k = 128; k + 127 < b.Length; k += 128) if (b[k] == 2) for (int i = k + 4, fim = Math.Min(k + b[k + 2], k + 127); i < fim; i += (b[i] & 31) + 1) { int tipo = b[i] >> 5, n = b[i] & 31, ini = tipo == 2 ? 1 : tipo == 7 && n > 1 && b[i + 1] == 14 ? 2 : 99;
+      for (int j = ini; j <= n && i + j < fim; j++) { int c = b[i + j]; if (tipo == 2 && c > 128 && c <= 192) c &= 127; int hz = e.H == 2160 && e.W == 3840 ? (c == 97 || c == 107 ? 60 : c == 118 || c == 119 ? 120 : 0) : e.H == 1080 && e.W == 1920 ? (c == 16 ? 60 : c == 63 ? 120 : 0) : 0; if (hz > e.Hz) e.Hz = hz; } }
+    return e;
+  }
+  static void Tempo(byte[] b, int i, out int w, out int h, out int hz) {
+    int c = b[i] | b[i + 1] << 8; w = b[i + 2] | (b[i + 4] & 0xF0) << 4; h = b[i + 5] | (b[i + 7] & 0xF0) << 4; long t = (long)(w + (b[i + 3] | (b[i + 4] & 15) << 8)) * (h + (b[i + 6] | (b[i + 7] & 15) << 8)); hz = t == 0 ? 0 : (int)Math.Round(c * 10000.0 / t);
+  }
+  public static Edid DoWindows(string id) {
+    try { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\DISPLAY\" + id)) if (k != null) foreach (var s in k.GetSubKeyNames()) using (var p = k.OpenSubKey(s + @"\Device Parameters")) { var e = p == null ? null : Ler(p.GetValue("EDID") as byte[]); if (e != null) { e.Id = id; return e; } } } catch (System.Security.SecurityException) { }
+    return null;
+  }
+}
+
+static class Telas {
+  // Tela grande = a maior; tela rapida = entre as outras, a de mais Hz. Com uma tela so, as duas sao a mesma.
+  public static void Escolher(List<Edid> l, out Edid grande, out Edid rapida) {
+    var g = grande = l.OrderByDescending(x => x.LargCm * x.AltCm).ThenByDescending(x => x.W).FirstOrDefault(); rapida = l.Where(x => x != g).OrderByDescending(x => x.Hz).ThenByDescending(x => x.W).FirstOrDefault() ?? g;
+  }
+  public static string Nome(Edid e) { return (e.EhTV ? "TV" : "Monitor") + (e.Marca == null ? "" : " " + e.Marca); }
+  static string Arq(string dir) { return Path.Combine(dir, "telas_do_pc.txt"); }
+  public static void Esquecer(string dir) { File.Delete(Arq(dir)); }
+  // Guarda a escolha num arquivo simples: codigo, nome, curto, largura, altura, Hz. A primeira linha e a tela grande.
+  public static void Reconhecer(string dir, Action<string> log) {
+    try {
+      var lig = Troca.Conectadas();
+      if (File.Exists(Arq(dir))) { var l = File.ReadAllLines(Arq(dir), Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 6).ToArray(); if (l.Length == 2 && (lig.Count == 0 || l.Any(x => lig.Contains(x[0]))) && (l[0][0] != l[1][0] || lig.Count < 2)) { Tela.Usar(l[0], l[1]); return; } }
+      var e = lig.Select(Edid.DoWindows).Where(x => x != null && x.W > 0).ToList(); if (e.Count == 0) return;
+      Edid g, r; Escolher(e, out g, out r); string ng = Nome(g), nr = Nome(r); if (g != r && ng == nr) { ng += " 1"; nr += " 2"; }
+      Func<Edid, string, string[]> linha = (x, n) => new[] { x.Id, n, x.EhTV && !(g != r && g.EhTV && r.EhTV) ? "TV" : n.Replace("Monitor ", ""), x.W.ToString(), x.H.ToString(), x.Hz.ToString() };
+      var a = linha(g, ng); var b = linha(r, nr); File.WriteAllLines(Arq(dir), new[] { string.Join("\t", a), string.Join("\t", b) }, Encoding.UTF8); Tela.Usar(a, b); log("Telas reconhecidas: " + ng + (g == r ? "" : " e " + nr));
+    } catch (Exception x) { log("AVISO: nao reconheci as telas: " + x.Message); }
+  }
+}
+
+class JogoLoja { public string Nome, Titulo, Pasta, Abrir, Loja; }
+
+static class Lojas {
+  public static readonly HashSet<string> Conhecidos = new HashSet<string>(); // jogos que o app ja tem na lista propria
+  public static string Simples(string s) { return Regex.Replace((s ?? "").ToLowerInvariant(), "[^a-z0-9]", ""); }
+  public static bool Igual(string a, string b) { return Simples(a) != "" && Simples(a) == Simples(b); }
+  public static bool EhConhecido(string s) { return Conhecidos.Contains(Simples(s)); }
+  public static string Manual; // arquivo com os jogos que a pessoa adicionou: nome, programa
+  static List<JogoLoja> lista = new List<JogoLoja>(); static DateTime quando; static readonly object trava = new object();
+  public static List<JogoLoja> Listar() {
+    lock (trava) {
+      if ((DateTime.Now - quando).TotalMinutes < 5) return lista; quando = DateTime.Now; var r = new List<JogoLoja>();
+      Epic(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"), r); Gog(r); Xbox(r); Manuais(r);
+      return lista = r.Where(x => !string.IsNullOrEmpty(x.Nome) && !string.IsNullOrEmpty(x.Pasta) && !EhConhecido(x.Nome)).GroupBy(x => x.Nome).Select(x => x.First()).ToList();
+    }
+  }
+  public static void Reler() { lock (trava) quando = DateTime.MinValue; }
+  public static void Epic(string pasta, List<JogoLoja> r) {
+    try { if (!Directory.Exists(pasta)) return;
+      foreach (var f in Directory.GetFiles(pasta, "*.item")) { var t = File.ReadAllText(f); Func<string, string> v = k => { var m = Regex.Match(t, "\"" + k + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\""); return m.Success ? Regex.Unescape(m.Groups[1].Value) : ""; };
+        var ap = v("AppName"); if (ap == "" || ap.StartsWith("UE_") || v("LaunchExecutable") == "" || Regex.IsMatch(t, "\"bIsIncompleteInstall\"\\s*:\\s*true")) continue;
+        r.Add(new JogoLoja { Nome = Limpo(v("DisplayName")), Pasta = v("InstallLocation").Replace('/', '\\'), Abrir = "com.epicgames.launcher://apps/" + ap + "?action=launch&silent=true", Loja = "Epic" }); } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { }
+  }
+  static void Gog(List<JogoLoja> r) {
+    try { using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (var s in k.GetSubKeyNames()) using (var g = k.OpenSubKey(s)) { var exe = g.GetValue("exe") as string; if (exe != null && File.Exists(exe)) r.Add(new JogoLoja { Nome = Limpo(g.GetValue("gameName") as string), Pasta = g.GetValue("path") as string, Abrir = exe, Loja = "GOG" }); } } catch (System.Security.SecurityException) { }
+  }
+  static void Xbox(List<JogoLoja> r) {
+    foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)) try { var p = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(p)) foreach (var j in Directory.GetDirectories(p)) { var exe = Path.Combine(j, @"Content\gamelaunchhelper.exe"); if (File.Exists(exe)) r.Add(new JogoLoja { Nome = Limpo(Path.GetFileName(j)), Pasta = j, Abrir = exe, Loja = "Xbox" }); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+  }
+  static void Manuais(List<JogoLoja> r) {
+    try { if (Manual != null && File.Exists(Manual)) foreach (var p in File.ReadAllLines(Manual, Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 2 && File.Exists(x[1]))) r.Add(new JogoLoja { Nome = p[0], Pasta = Path.GetDirectoryName(p[1]), Abrir = p[1], Loja = "Adicionado" }); } catch (IOException) { }
+  }
+  public static void Adicionar(string exe) {
+    var i = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe); var n = Limpo(string.IsNullOrWhiteSpace(i.ProductName) || Regex.IsMatch(i.ProductName, "unreal|unity|bootstrap", RegexOptions.IgnoreCase) ? Path.GetFileNameWithoutExtension(exe) : i.ProductName);
+    File.AppendAllText(Manual, n + "\t" + exe + "\r\n", Encoding.UTF8); Reler();
+  }
+  static string Limpo(string s) { return Regex.Replace(s ?? "", "[®™\t\r\n]", "").Trim(); }
+  // Jogo ao qual este programa pertence, pela pasta onde ele esta.
+  public static string De(string caminho, List<JogoLoja> l) {
+    if (caminho == null || Regex.IsMatch(Path.GetFileName(caminho), "crash|report|redist|setup|unins|anticheat|launcher|helper", RegexOptions.IgnoreCase)) return null;
+    foreach (var j in l) if (caminho.StartsWith(j.Pasta.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return j.Nome; return null;
+  }
+
+  public static string[] Testar(string pasta) {
+    var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
+    var e = new byte[256]; e[1] = 255; e[8] = 0x1E; e[9] = 0x6D; e[10] = 0x8D; e[11] = 0x5C; e[21] = 53; e[22] = 30; // GSM5C8D, 1920x1080, 60 e 100 Hz
+    Action<int, int> modo = (i, hz) => { int c = 2200 * 1125 * hz / 10000; e[i] = (byte)c; e[i + 1] = (byte)(c >> 8); e[i + 2] = 0x80; e[i + 3] = 0x18; e[i + 4] = 0x71; e[i + 5] = 0x38; e[i + 6] = 0x2D; e[i + 7] = 0x40; }; modo(54, 60); e[128] = 2; e[130] = 4; modo(132, 100);
+    var m = Edid.Ler(e); ok("tela: marca, codigo, tamanho e Hz", m != null && m.Id == "GSM5C8D" && m.Marca == "LG" && m.W == 1920 && m.H == 1080 && m.Hz == 100 && !m.EhTV && Edid.Ler(new byte[9]) == null);
+    var q4 = new byte[256]; q4[1] = 255; q4[8] = 0x1E; q4[9] = 0x6D; int ck = 29700; q4[54] = (byte)ck; q4[55] = (byte)(ck >> 8); q4[56] = 0; q4[57] = 0x30; q4[58] = 0xF2; q4[59] = 0x70; q4[60] = 0x5A; q4[61] = 0x80; q4[128] = 2; q4[130] = 7; q4[132] = 0x42; q4[133] = 95; q4[134] = 97; var e4 = Edid.Ler(q4); ok("tela: TV 4K de 60 Hz anunciada por codigo", e4.W == 3840 && e4.H == 2160 && e4.Hz == 60);
+    var tv = new Edid { Id = "SAM1234", Marca = "Samsung", LargCm = 121, AltCm = 68, W = 3840, H = 2160, Hz = 60 }; var velho = new Edid { Id = "DEL1", LargCm = 60, AltCm = 34, W = 1920, H = 1080, Hz = 60 }; Edid g, r;
+    Telas.Escolher(new List<Edid> { m, tv, velho }, out g, out r); ok("telas: TV e monitor rapido", g == tv && r == m && Telas.Nome(g) == "TV Samsung" && Telas.Nome(r) == "Monitor LG"); Telas.Escolher(new List<Edid> { m }, out g, out r); ok("telas: PC com uma tela so", g == m && r == m);
+    var pe = Path.Combine(pasta, "epic"); Directory.CreateDirectory(pe); File.WriteAllText(Path.Combine(pe, "a.item"), "{\"DisplayName\": \"Jogo\\u2122 X\", \"InstallLocation\": \"C:\\\\Jogos\\\\JogoX\", \"AppName\": \"abc\", \"LaunchExecutable\": \"x.exe\", \"bIsIncompleteInstall\": false}"); File.WriteAllText(Path.Combine(pe, "b.item"), "{\"DisplayName\": \"Unreal\", \"InstallLocation\": \"C:\\\\UE\", \"AppName\": \"UE_5\", \"LaunchExecutable\": \"u.exe\"}");
+    var l = new List<JogoLoja>(); Epic(pe, l); ok("jogo da Epic e lido", l.Count == 1 && l[0].Nome == "Jogo X" && l[0].Pasta == @"C:\Jogos\JogoX" && l[0].Abrir.Contains("apps/abc?"));
+    ok("jogo de outra loja e percebido aberto", De(@"c:\jogos\JogoX\bin\x.exe", l) == "Jogo X" && De(@"C:\Jogos\JogoX2\x.exe", l) == null && De(@"C:\Jogos\JogoX\CrashReport.exe", l) == null && De(null, l) == null);
+    foreach (var id in Troca.Conectadas()) { var x = Edid.DoWindows(id); o.Add(x == null ? "tela " + id + ": sem informacao" : string.Format("tela {0}: {1}, {2:0}\", {3}x{4} a {5} Hz", id, Telas.Nome(x), x.Polegadas, x.W, x.H, x.Hz)); }
+    o.Add("jogos de outras lojas: " + Listar().Count); return o.ToArray();
+  }
+}

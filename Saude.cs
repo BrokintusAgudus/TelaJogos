@@ -63,7 +63,7 @@ class Partida {
   public Partida(string t, DateTime i) { titulo = t; ini = i; }
   public bool NoLimite { get { return n >= 30 && cheio * 2 >= n; } } // 5 minutos ou mais, e na metade do tempo a placa estava no maximo
   public void Ler(int temp, int uso, int memMB, int totMB, int larg) {
-    n++; soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (uso >= 30 && larg < 8) magro++;
+    n++; soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (larg > 0 && uso >= 30 && larg < 8) magro++;
   }
   public string Fim(DateTime f) {
     int min = (int)(f - ini).TotalMinutes; if (min < 3 || n < 3) return null; // abriu e fechou: nao conta
@@ -72,7 +72,7 @@ class Partida {
     if (quente >= 85) d.Add("a placa esquentou muito");
     if (mem / tot >= 0.95) d.Add("memória de vídeo cheia, baixe as texturas");
     if (uso >= 92) d.Add("placa no limite, baixar gráficos aumenta o FPS");
-    return string.Format("{0}: {1} min, até {2} °C, uso médio {3}%, memória {4:0.0} GB. {5}", titulo, min, quente, uso, mem / 1024, d.Count == 0 ? "Tudo normal." : "Atenção: " + string.Join("; ", d.ToArray()) + ".");
+    return string.Format("{0}: {1} min, {2}uso médio {3}%, memória {4:0.0} GB. {5}", titulo, min, quente > 0 ? "até " + quente + " °C, " : "", uso, mem / 1024, d.Count == 0 ? "Tudo normal." : "Atenção: " + string.Join("; ", d.ToArray()) + ".");
   }
 }
 

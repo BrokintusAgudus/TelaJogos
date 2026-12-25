@@ -33,7 +33,22 @@ static class Tela {
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string ID;
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Key; }
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevicesW(string d, uint i, ref DD x, uint f);
-  public const string TV = "EPL0102", LG = "GSM5C8D";
+  // TV = tela grande; LG = tela rapida. Os codigos sao so um valor inicial: Telas.Reconhecer descobre os deste PC.
+  public class Dados { public string Id, Nome, Curto; public int W, H, Hz; }
+  public static Dados Grande = new Dados { Id = "EPL0102", Nome = "TV", Curto = "TV", W = 3840, H = 2160, Hz = 60 }, Rapida = new Dados { Id = "GSM5C8D", Nome = "Monitor LG", Curto = "LG", W = 1920, H = 1080, Hz = 100 };
+  public static string TV { get { return Grande.Id; } }
+  public static string LG { get { return Rapida.Id; } }
+  public static bool Uma { get { return Grande.Id == Rapida.Id; } }
+  static Dados Linha(string[] p) { return new Dados { Id = p[0], Nome = p[1], Curto = p[2], W = int.Parse(p[3]), H = int.Parse(p[4]), Hz = int.Parse(p[5]) }; }
+  public static void Usar(string[] g, string[] r) { var a = Linha(g); var b = Linha(r); Grande = a; Rapida = b; }
+  public static Dados De(string id) { return id == TV ? Grande : id == LG ? Rapida : null; }
+  public static string Curto(string id) { var d = De(id); return d == null ? "Tela" : d.Curto; }
+  public static string Frase(string id) { var n = NomeDe(id); return n.StartsWith("Monitor") ? "o m" + n.Substring(1) : "a " + (n.StartsWith("Tela") ? "t" + n.Substring(1) : n); }
+  // Valor de resolucao ou limite de FPS para a tela. Placa fraca nao comeca em 4K.
+  public static string Valor(string id, string que) {
+    var d = De(id); if (d == null) return null; int w = d.W, h = d.H; if (h > 1440 && w * 9 == h * 16 && Maquina.Atual.Forca < 3) { w = 1920; h = 1080; }
+    return (que == "W" ? w : que == "H" ? h : d.Hz).ToString();
+  }
 
   // Tela ativa na saida principal. Se as duas estiverem duplicadas, vale o monitor LG (1080p serve para ambas).
   public static string Atual() {
@@ -53,7 +68,7 @@ static class Tela {
     }
     return null;
   }
-  public static string NomeDe(string id) { return id == TV ? "TV Philips" : id == LG ? "Monitor LG" : "Tela " + id; }
+  public static string NomeDe(string id) { var d = De(id); return d == null ? "Tela " + id : d.Nome; }
 }
 
 class Motor {
@@ -86,7 +101,7 @@ class Motor {
   string Original(Jogo g) { return P("originais\\" + g.Nome + "-" + Path.GetFileName(g.Arquivo)); }
 
   // Grava num arquivo ao lado e troca de uma vez: se o PC cair no meio, o arquivo do jogo continua inteiro.
-  static void Gravar(string f, byte[] b) {
+  public static void Gravar(string f, byte[] b) {
     string tmp = f + ".telajogos";
     using (var s = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None)) { s.Write(b, 0, b.Length); s.Flush(true); }
     for (int i = 0; ; i++) // antivirus ou o proprio jogo podem segurar o arquivo por um instante
@@ -150,12 +165,15 @@ class Motor {
       if (!File.Exists(Original(g))) File.WriteAllBytes(Original(g), ini);
       var atual = Ler(g, E.GetString(ini));
       bool temLG = g.Chaves.Any(c => c.LG != null);
-      aplicada = temLG ? Tela.TV : tela;
+      if (Tela.Uma || Tela.De(tela) == null) temLG = false;
+      // de qual tela sao os graficos que ja estavam no jogo? A resolucao diz.
+      var larg = g.Chaves.Where(c => c.LG == "W" && atual.ContainsKey(c.Id)).Select(c => atual[c.Id].Trim()).FirstOrDefault(); bool eRapida = Tela.Grande.W != Tela.Rapida.W && larg == Tela.Rapida.W.ToString(); string outra = eRapida ? Tela.TV : Tela.LG;
+      aplicada = temLG ? (eRapida ? Tela.LG : Tela.TV) : tela;
       if (temLG) {
-        Salvar(Perfil(g, Tela.TV), atual);
+        Salvar(Perfil(g, aplicada), atual);
         var lg = new Dictionary<string, string>(atual);
-        foreach (var c in g.Chaves) if (c.LG != null && lg.ContainsKey(c.Id)) lg[c.Id] = c.LG;
-        Salvar(Perfil(g, Tela.LG), lg);
+        foreach (var c in g.Chaves) if (c.LG != null && lg.ContainsKey(c.Id)) lg[c.Id] = Tela.Valor(outra, c.LG);
+        Salvar(Perfil(g, outra), lg);
       }
       Log(g.Nome + ": " + atual.Count + " de " + g.Chaves.Count + " ajustes reconhecidos");
       Marcar(g, aplicada + "|0");
@@ -221,6 +239,13 @@ static class Programa {
     } catch (IOException) { } catch (UnauthorizedAccessException) { }
     return r.Distinct().OrderBy(x => x).ToList();
   }
+  // Todos os jogos instalados que nao estao na lista: Steam, Epic, GOG, Xbox e os adicionados.
+  public static List<JogoLoja> Instalados() {
+    var r = new List<JogoLoja>();
+    foreach (var ap in Bibliotecas()) try { foreach (var f in Directory.GetFiles(ap, "appmanifest_*.acf")) { var t = File.ReadAllText(f); Func<string, string> v = k => Regex.Match(t, "\"" + k + "\"\\s+\"([^\"]*)\"").Groups[1].Value; var p = v("installdir"); if (p != "" && Vigia.EhJogo(p) && !Lojas.EhConhecido(v("name"))) r.Add(new JogoLoja { Nome = p, Titulo = Regex.Replace(v("name"), "[®™]", ""), Pasta = Path.Combine(ap, "common", p), Abrir = "steam://rungameid/" + v("appid"), Loja = "Steam" }); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    foreach (var x in Lojas.Listar()) if (r.All(y => y.Nome != x.Nome)) { x.Titulo = x.Nome; r.Add(x); }
+    return r.OrderBy(x => x.Titulo).ToList();
+  }
   // Pasta do jogo da Steam em qualquer disco; se nao achar, a pasta padrao.
   static string Steam(string id, string pasta) {
     foreach (var ap in Bibliotecas()) if (File.Exists(Path.Combine(ap, "appmanifest_" + id + ".acf"))) return Path.Combine(ap, "common", pasta);
@@ -247,7 +272,7 @@ static class Programa {
   static List<Jogo> Lista() {
     string la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ra = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
       doc = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-    var l = new List<Jogo>();
+    Lojas.Conhecidos.Clear(); var l = new List<Jogo>();
 
     var nm = new Jogo("NoMansSky", Steam("275850", "No Man's Sky") + @"\Binaries\SETTINGS\TKGRAPHICSSETTINGS.MXML", "NMS");
     // O jogo ja gravou este arquivo com aspas simples e com aspas duplas: aceita as duas.
@@ -256,27 +281,27 @@ static class Programa {
       nm.K(k, Q("<Property name='" + k + "' value='TkGraphicsDetailTypes'>\\s*<Property name='GraphicDetail' value='([^']*)'"));
     foreach (var k in "FullScreen Borderless VsyncEx DLSSQuality DLSSFrameGeneration AmbientOcclusion AnisotropyLevel AntiAliasing HDRMode".Split(' '))
       nm.K(k, Q("<Property name='" + k + "' value='([^']*)'"));
-    nm.K("ResolutionWidth", Q("name='ResolutionWidth' value='([^']*)'"), "1920").K("ResolutionHeight", Q("name='ResolutionHeight' value='([^']*)'"), "1080")
-      .K("MaxframeRate", Q("name='MaxframeRate' value='([^']*)'"), "100");
+    nm.K("ResolutionWidth", Q("name='ResolutionWidth' value='([^']*)'"), "W").K("ResolutionHeight", Q("name='ResolutionHeight' value='([^']*)'"), "H")
+      .K("MaxframeRate", Q("name='MaxframeRate' value='([^']*)'"), "F");
     nm.Limitado = v => { double x; return v.ContainsKey("MaxframeRate") && double.TryParse(v["MaxframeRate"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x) && x <= 100; };
     foreach (var d in "ShadowQuality:Ultra:High:sombras|ReflectionsQuality:Ultra:High:reflexos|VolumetricsQuality:High:Medium:névoa|WaterQuality:High:Medium:água|ShadowQuality:High:Medium:sombras|ReflectionsQuality:High:Medium:reflexos|BaseQuality:Ultra:High:bases|VolumetricsQuality:Medium:Low:névoa|PostProcessingEffects:High:Medium:efeitos de imagem|PlanetQuality:Ultra:High:planetas|PlanetQuality:High:Medium:planetas|TerrainTessellation:High:Medium:relevo|BaseQuality:High:Medium:bases|ShadowQuality:Medium:Low:sombras|ReflectionsQuality:Medium:Low:reflexos".Split('|').Select(x => x.Split(':'))) nm.Degrau(d[0], d[1], d[2], d[3]);
     l.Add(nm.Info("No Man's Sky", "ResolutionWidth ResolutionHeight", "steam://rungameid/275850"));
 
     var hd = new Jogo("Helldivers2", ra + @"\Arrowhead\Helldivers2\user_settings.config", "helldivers2")
-      .K("larg", @"^screen_resolution = \[\s*(\d+)", "1920").K("alt", @"^screen_resolution = \[\s*\d+\s+(\d+)", "1080");
+      .K("larg", @"^screen_resolution = \[\s*(\d+)", "W").K("alt", @"^screen_resolution = \[\s*\d+\s+(\d+)", "H");
     foreach (var k in "resolution_mode_index fullscreen borderless_fullscreen vsync framerate_limit_enabled framerate_limit graphics_preset texture_quality upscaling_method upscaling_quality render_resolution_factor_index object_lod_quality shadows particle_quality reflection_quality space_quality terrain_quality volumetric_fog_quality volumetric_clouds_quality lighting_and_material_quality ssao_enabled motion_blur_enabled".Split(' '))
       hd.K(k, @"^\s*" + k + @" = ([^\r\n\[\{]+)");
     l.Add(hd.Info("Helldivers 2", "larg alt", "steam://rungameid/553850"));
 
     var ac = new Jogo("ACBlackFlag", doc + @"\Assassin's Creed Black Flag Resynced\ACBlackFlag.ini", "ACBlackFlag*", "ACBF*", "AssassinsCreedBlackFlag*");
-    foreach (var k in new[] { "FullscreenWidth", "WindowedWidth" }) ac.K(k, "^" + k + @"=([^\r\n]*)", "1920");
-    foreach (var k in new[] { "FullscreenHeight", "WindowedHeight" }) ac.K(k, "^" + k + @"=([^\r\n]*)", "1080");
+    foreach (var k in new[] { "FullscreenWidth", "WindowedWidth" }) ac.K(k, "^" + k + @"=([^\r\n]*)", "W");
+    foreach (var k in new[] { "FullscreenHeight", "WindowedHeight" }) ac.K(k, "^" + k + @"=([^\r\n]*)", "H");
     foreach (var k in "upscaler_type upscaler_mode framerate_limiter framerate_target dynamic_resolution_enabled frame_generation_type frame_generation_interpolation_count gi_mode Profile WindowMode VSyncMode RefreshRate textures_texturequality terrain_quality geometry_loadingdistance geometry_drawingdistance volumetriceffects_fogquality terrain_scatterdensity effects_particlequality effects_waterquality geometry_micropolygon raytracing_giquality character_quality lighting_lightquality raytracing_bvhquality effects_posteffects lighting_shadowquality character_hairstrands raytracing_gi lighting_screenspaceeffects volumetriceffects_cloudquality".Split(' '))
       ac.K(k, "^" + k + @"=([^\r\n]*)");
     l.Add(ac.Info("Assassin's Creed Black Flag", "FullscreenWidth FullscreenHeight"));
 
     var lol = new Jogo("LeagueOfLegends", Riot() + @"\League of Legends\Config\game.cfg", "League of Legends", "LeagueClient")
-      .K("Width", @"^Width=([^\r\n]*)", "1920").K("Height", @"^Height=([^\r\n]*)", "1080");
+      .K("Width", @"^Width=([^\r\n]*)", "W").K("Height", @"^Height=([^\r\n]*)", "H");
     foreach (var k in "WindowMode WaitForVerticalSync ShadowQuality FrameCapType EnvironmentQuality EffectsQuality CharacterQuality EnableFXAA".Split(' '))
       lol.K(k, "^" + k + @"=([^\r\n]*)");
     l.Add(lol.Info("League of Legends", "Width Height", Riot() + @"\Riot Client\RiotClientServices.exe", "--launch-product=league_of_legends --launch-patchline=live"));
@@ -306,7 +331,11 @@ static class Programa {
     foreach (var k in "AOQuality AntiAliasing DrawQualityPreset EffectQuality FrameGeneration FrameRate HDRMode ImageQualityRate MeshQuality ParticleLightingEnable RayTracingSetting RefreshRate Resolution SSREnable SSSQuality ShadowQuality StrandsEnable TextureQuality TextureSamplerQuality TransparentBufferQuality UpscalingAlgorithm UpscalingQuality_DLSS VSync VisualQualityLevel VolumetricFogQuality".Split(' '))
       re.K(k, "^" + k + @"=([^\r\n]*)");
     l.Add(re.Info("Resident Evil Requiem", "Resolution", "steam://rungameid/3764200"));
-    foreach (var g in l) if (g.Nome == "Overwatch" || g.Nome == "Deadlock" || g.Nome == "LeagueOfLegends") g.Casa = Tela.LG; // jogos rapidos: monitor de 100 Hz
+    foreach (var g in l) if (g.Nome == "Overwatch" || g.Nome == "Deadlock" || g.Nome == "LeagueOfLegends") g.Casa = Tela.LG; // jogos rapidos: a tela de mais Hz
+    var lojas = Lojas.Listar(); foreach (var g in l) { // jogo da lista comprado em outra loja
+      var id = Regex.Match(g.Abrir ?? "", @"rungameid/(\d+)$").Groups[1].Value; if (id != "" && Bibliotecas().Any(x => File.Exists(Path.Combine(x, "appmanifest_" + id + ".acf")))) continue;
+      var o = lojas.FirstOrDefault(x => Lojas.Igual(x.Nome, g.Titulo)); if (o != null && (id != "" || g.Abrir == null)) g.Abrir = o.Abrir; }
+    foreach (var g in l) Lojas.Conhecidos.Add(Lojas.Simples(g.Titulo)); Lojas.Reler();
     return l;
   }
 
@@ -374,6 +403,11 @@ static class Programa {
       ok("conexao caiu", pt(65, 70, 5000, 2).Contains("conexão")); ok("partida curta nao conta", new Partida("X", d0).Fim(d0.AddMinutes(1)) == null);
       File.WriteAllLines(a[1], o.ToArray()); return 0;
     }
+    // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
+    if (a.Length == 2 && a[0] == "--geral") {
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
+    }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
     if (a.Length == 2 && a[0] == "--ps") { File.WriteAllLines(a[1], BotaoPS.Testar()); return 0; } // filtro do botao PS, sem tocar no teclado
     if (a.Length == 1 && a[0] == "--dormir") { Thread.Sleep(20000); return 0; } // faz o papel de um jogo no teste
@@ -431,7 +465,7 @@ static class Programa {
     // --console: tela de inicio para a TV. --console-teste <pasta> <pasta do app>: desenha as telas em arquivos
     if (a.Length == 1 && a[0] == "--console") {
       Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
-      Inicio.Rodar(dir, new Motor(dir, Lista())); return 0;
+      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista())); return 0;
     }
     if (a.Length == 3 && a[0] == "--console-teste") {
       var o = new List<string>(); try { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1])); } catch (Exception e) { o.Add("FALHOU  " + e); }
@@ -443,15 +477,17 @@ static class Programa {
       var li = Lista(); foreach (var g in li) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo));
       Placa.Atualizar(); Thread.Sleep(2500);
       using (var j = new Janela(new Motor(a[1], li), a[1])) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); j.Exemplo(a[2]); Application.DoEvents();
-        using (var b = new Bitmap(j.Width, j.Height)) { j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(a[3]); } }
+        using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 4; i++) { j.Pagina(i); if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
+        using (var w = new BoasVindas()) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], "boasvindas.png")); } } }
       return 0;
     }
     bool nova; var mx = new Mutex(true, "TelaJogos_unico", out nova);
     var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "TelaJogos_mostrar");
     if (!nova) { ev.Set(); return 0; } // ja esta rodando: so mostra a janela
+    Lojas.Manual = Path.Combine(dir, "adicionados.txt"); var diz = new Motor(dir, new List<Jogo>()); Telas.Reconhecer(dir, diz.Log);
     var jan = new Janela(new Motor(dir, Lista()), dir); jan.Ligar(ev, a.Contains("--minimizado"));
     BotaoPS.Iniciar(dir, () => !Janela.PSnaGameBar());
-    if (!a.Contains("--minimizado")) jan.Show();
+    if (!a.Contains("--minimizado")) jan.Mostrar();
     Application.Run(); GC.KeepAlive(mx); return 0;
   }
 }

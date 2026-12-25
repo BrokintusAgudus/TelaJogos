@@ -59,13 +59,14 @@ static class Vigia {
     if (!m.Success || !EhJogo(m.Groups[1].Value) || Regex.IsMatch(m.Groups[2].Value, "crash|report|redist|setup|unins|anticheat", RegexOptions.IgnoreCase)) return null;
     return m.Groups[1].Value;
   }
+  static string DeQuem(string c) { return PastaDe(c) ?? (c == null || c.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0 ? null : Lojas.De(c, Lojas.Listar())); }
   static Dictionary<uint, KeyValuePair<string, string>> vistos = new Dictionary<uint, KeyValuePair<string, string>>(); // pid -> nome, pasta do jogo
   // Jogos da Steam abertos que nao estao na lista. So olha o caminho de cada programa uma vez.
   public static HashSet<string> Outros(Dictionary<uint, string> foto) {
     var novo = new Dictionary<uint, KeyValuePair<string, string>>();
     foreach (var p in foto) {
       KeyValuePair<string, string> v;
-      if (!vistos.TryGetValue(p.Key, out v) || v.Key != p.Value) v = new KeyValuePair<string, string>(p.Value, PastaDe(Caminho(p.Key)));
+      if (!vistos.TryGetValue(p.Key, out v) || v.Key != p.Value) v = new KeyValuePair<string, string>(p.Value, DeQuem(Caminho(p.Key)));
       novo[p.Key] = v;
     }
     vistos = novo; return new HashSet<string>(novo.Values.Where(v => v.Value != null).Select(v => v.Value));

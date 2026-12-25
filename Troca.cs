@@ -101,15 +101,31 @@ static class Placa {
       var v = p.StandardOutput.ReadToEnd().Trim().Split(',').Select(x => (int)Math.Round(double.Parse(x.Trim(), System.Globalization.CultureInfo.InvariantCulture))).ToArray(); p.WaitForExit(5000); return v; // a temperatura vem com casas decimais
     }
   }
+  // AMD e Intel: contadores do proprio Windows. Sem temperatura nem largura da conexao.
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhOpenQueryW(string f, IntPtr u, out IntPtr q);
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounterW(IntPtr q, string c, IntPtr u, out IntPtr h);
+  [DllImport("pdh.dll")] static extern uint PdhCollectQueryData(IntPtr q);
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArrayW(IntPtr h, uint f, ref int tam, ref int n, IntPtr b);
+  static IntPtr conta, cUso, cMem;
+  static List<KeyValuePair<string, double>> Contar(IntPtr h) {
+    var r = new List<KeyValuePair<string, double>>(); int t = 0, n = 0; if (PdhGetFormattedCounterArrayW(h, 0x200, ref t, ref n, IntPtr.Zero) != 0x800007D2) return r; var b = Marshal.AllocHGlobal(t);
+    try { if (PdhGetFormattedCounterArrayW(h, 0x200, ref t, ref n, b) == 0) for (int i = 0; i < n; i++) if (Marshal.ReadInt32(b, i * 24 + 8) <= 1) r.Add(new KeyValuePair<string, double>(Marshal.PtrToStringUni(Marshal.ReadIntPtr(b, i * 24)), BitConverter.Int64BitsToDouble(Marshal.ReadInt64(b, i * 24 + 16)))); } finally { Marshal.FreeHGlobal(b); } return r;
+  }
+  public static int[] PeloWindows() {
+    if (conta == IntPtr.Zero) { if (PdhOpenQueryW(null, IntPtr.Zero, out conta) != 0 || PdhAddEnglishCounterW(conta, @"\GPU Engine(*)\Utilization Percentage", IntPtr.Zero, out cUso) != 0 || PdhAddEnglishCounterW(conta, @"\GPU Adapter Memory(*)\Dedicated Usage", IntPtr.Zero, out cMem) != 0) return null; PdhCollectQueryData(conta); Thread.Sleep(1000); }
+    if (PdhCollectQueryData(conta) != 0) return null; var u = Contar(cUso).Where(x => x.Key.EndsWith("engtype_3D")).GroupBy(x => x.Key.Substring(x.Key.IndexOf("luid"))).Select(x => x.Sum(y => y.Value)).DefaultIfEmpty(0).Max(); var m = Contar(cMem).Select(x => x.Value).DefaultIfEmpty(0).Max(); // soma dos programas, por motor da placa
+    return new[] { 0, (int)Math.Min(100, u), 0, (int)(m / 1048576), (int)(Maquina.Atual.VideoGB * 1024) };
+  }
+  static int[] Reserva() { try { return PeloPrograma(); } catch (System.ComponentModel.Win32Exception) { return PeloWindows(); } }
   // Le em segundo plano. Ruim = 3 leituras seguidas com a placa trabalhando em menos de x8.
   public static void Atualizar() {
     if (Interlocked.Exchange(ref lendo, 1) == 1) return;
     ThreadPool.QueueUserWorkItem(_ => {
       try {
-        var v = PeloDriver() ?? PeloPrograma(); int uso = v[1], larg = v[2];
-        Texto = string.Format("Placa: {0} °C   |   uso {1}%   |   memória {2:0.0} de {3:0.0} GB   |   conexão x{4}{5}", v[0], uso, v[3] / 1024.0, v[4] / 1024.0, larg, larg >= 8 ? " (ok)" : "");
+        var v = PeloDriver() ?? Reserva(); int uso = v[1], larg = v[2];
+        Texto = v[0] == 0 ? string.Format("Placa: uso {0}%   |   memória {1:0.0} GB", uso, v[3] / 1024.0) : string.Format("Placa: {0} °C   |   uso {1}%   |   memória {2:0.0} de {3:0.0} GB   |   conexão x{4}{5}", v[0], uso, v[3] / 1024.0, v[4] / 1024.0, larg, larg >= 8 ? " (ok)" : "");
         Temp = v[0]; Uso = uso; Mem = v[3]; MemTotal = v[4]; Larg = larg; Leitura++;
-        seguidas = uso >= 30 && larg < 8 ? seguidas + 1 : 0; Ruim = seguidas >= 3;
+        seguidas = larg > 0 && uso >= 30 && larg < 8 ? seguidas + 1 : 0; Ruim = seguidas >= 3;
       } catch (Exception) { Texto = "Placa de vídeo: não consegui ler"; }
       finally { Interlocked.Exchange(ref lendo, 0); }
     });
@@ -118,6 +134,7 @@ static class Placa {
     var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
     PeloDriver(); var w = Stopwatch.StartNew(); var a = PeloDriver(); double ta = w.Elapsed.TotalMilliseconds; w.Restart(); var b2 = PeloPrograma(); double tb = w.Elapsed.TotalMilliseconds;
     ok("placa: le direto do driver", a != null); if (a != null) ok("placa: driver e programa concordam", Math.Abs(a[0] - b2[0]) <= 4 && a[2] == b2[2] && Math.Abs(a[3] - b2[3]) < 400 && a[4] == b2[4]);
+    var c = PeloWindows(); ok("placa: contador do Windows (AMD e Intel)", c != null && c[1] >= 0 && c[1] <= 100 && a != null && Math.Abs(c[3] - a[3]) < 1200); if (c != null) o.Add("windows: uso " + c[1] + "%, memoria " + c[3] + " MB");
     o.Add(string.Format("driver: {0} em {1:0.00} ms | programa: {2} em {3:0} ms", a == null ? "-" : string.Join(",", a), ta, string.Join(",", b2), tb)); return o.ToArray();
   }
 }

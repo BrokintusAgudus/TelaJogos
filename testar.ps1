@@ -61,10 +61,10 @@ Test-That 'so reabrir o app nao gera alarme' ((Get-Caixa 'ABERTO|2026-12-24 10:2
 Remove-Item "$t\quedas.txt"
 function Show-Parte($titulo,$arq){ "-- $titulo"; if(Test-Path "$t\$arq"){ Get-Content "$t\$arq" -Encoding utf8 } else { "FALHOU  $titulo nao respondeu" } }
 # partes que nao dependem uma da outra rodam juntas
-$ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--placa',"$t\placa.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
+$ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--geral',$t),('--placa',"$t\placa.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
 $ps | Wait-Process -Timeout 90
-Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'placa de video' 'placa.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
-Test-That 'imagem da janela' (Test-Path "$t\janela.png"); Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
+Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'qualquer PC' 'geral.txt'; Show-Parte 'placa de video' 'placa.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
+Test-That 'imagens da janela' (-not ('janela','pagina1','pagina2','pagina3','boasvindas' | ?{ -not (Test-Path "$t\$_.png") })); Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
 # um "jogo" de verdade: copia do app dormindo dentro de uma pasta igual a da Steam (o app em uso ignora o nome JogoTeste)
 $fj="$t\steamapps\common\JogoTeste"; New-Item -ItemType Directory $fj | Out-Null; Copy-Item $exe "$fj\jogoteste.exe"
 $fake=Start-Process "$fj\jogoteste.exe" -ArgumentList '--dormir' -PassThru
