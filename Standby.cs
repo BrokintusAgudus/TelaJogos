@@ -14,12 +14,18 @@ class Vigilia {
   public const int MINIMO = 120 * 1024, QUIETO = 4, PARADO = 15; // bytes por segundo, minutos sem baixar, minutos se a Steam diz que falta mas nada anda
   DateTime movimento, antes; long bytes = -1; public long Total; public bool Baixou;
   public Vigilia(DateTime t) { movimento = antes = t; }
-  public bool Acabou(long recebidos, bool falta, DateTime t) {
+  // agenda = a Steam marcou uma atualizacao para as proximas horas: espera por ela.
+  public bool Acabou(long recebidos, bool falta, bool agenda, DateTime t) {
+    if (agenda) movimento = t;
     double seg = (t - antes).TotalSeconds; if (bytes >= 0 && recebidos >= bytes && seg > 0) { long d = recebidos - bytes; if (d / seg >= MINIMO) { movimento = t; Total += d; Baixou = true; } } bytes = recebidos; antes = t; return (t - movimento).TotalMinutes >= (falta ? PARADO : QUIETO);
   }
 }
 
+// Um jogo da Steam que falta baixar. Quando = horario marcado pela Steam; nulo = ja pode baixar.
+class Baixa { public string Nome; public int Feito; public DateTime? Quando; public string Texto(DateTime t) { return Quando == null ? Feito + "%" : Quando.Value.Date == t.Date ? "às " + Quando.Value.ToString("HH:mm") : "em " + Quando.Value.ToString("dd/MM"); } }
+
 class Standby {
+  public const int ESPERA = 12; // horas acordado, no maximo, por algo que a Steam marcou para depois
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct MOTIVO { public int versao, flags; [MarshalAs(UnmanagedType.LPWStr)] public string texto; }
   [StructLayout(LayoutKind.Sequential)] struct ULTIMA { public int tam; public uint quando; }
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr PowerCreateRequest(ref MOTIVO m);
@@ -36,12 +42,20 @@ class Standby {
   // Vale a placa de rede que mais recebeu, para nao contar duas vezes a mesma coisa.
   public static long Recebidos() { long m = 0; try { foreach (var n in NetworkInterface.GetAllNetworkInterfaces()) if (n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback) m = Math.Max(m, n.GetIPv4Statistics().BytesReceived); } catch (NetworkInformationException) { } return m; }
   public static bool Falta(string acf) { Func<string, long> n = k => { long x; return long.TryParse(Regex.Match(acf, "\"" + k + "\"\\s+\"(\\d+)\"").Groups[1].Value, out x) ? x : 0; }; return n("BytesToDownload") > 0 && n("BytesDownloaded") < n("BytesToDownload") || n("BytesToStage") > 0 && n("BytesStaged") < n("BytesToStage"); }
-  static bool FaltaNaSteam() { foreach (var ap in Programa.Bibliotecas()) try { foreach (var f in Directory.GetFiles(ap, "appmanifest_*.acf")) if (Falta(File.ReadAllText(f))) return true; } catch (IOException) { } catch (UnauthorizedAccessException) { } return false; }
+
+  // Jogos da Steam que ainda nao terminaram. Nenhum comando de fora faz a Steam adiantar o que ela agendou; so o botao dela.
+  public static List<Baixa> Pendentes() { var r = new List<Baixa>(); foreach (var ap in Programa.Bibliotecas()) try { foreach (var f in Directory.GetFiles(ap, "appmanifest_*.acf")) { var b = Ler(File.ReadAllText(f), DateTime.Now); if (b != null) r.Add(b); } } catch (IOException) { } catch (UnauthorizedAccessException) { } return r.OrderBy(x => x.Quando ?? DateTime.MinValue).ThenByDescending(x => x.Feito).ToList(); }
+  public static Baixa Ler(string acf, DateTime agora) {
+    if (!Falta(acf)) return null; long q; long.TryParse(Regex.Match(acf, "\"ScheduledAutoUpdate\"\\s+\"(\\d+)\"").Groups[1].Value, out q); var d = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(q).ToLocalTime();
+    return new Baixa { Nome = Regex.Match(acf, "\"name\"\\s+\"([^\"]*)\"").Groups[1].Value, Feito = Feito(acf), Quando = q > 0 && d > agora ? d : (DateTime?)null };
+  }
+  public static bool Espera(IEnumerable<Baixa> l, DateTime comecou) { return l.Any(x => x.Quando != null && x.Quando.Value < comecou.AddHours(ESPERA)); }
+  public static int Feito(string acf) { var a = Regex.Match(acf, "\"BytesDownloaded\"\\s+\"(\\d+)\""); var b = Regex.Match(acf, "\"BytesToDownload\"\\s+\"(\\d+)\""); double t = b.Success ? double.Parse(b.Groups[1].Value) : 0; return t <= 0 || !a.Success ? 0 : (int)Math.Min(99, 100 * double.Parse(a.Groups[1].Value) / t); }
 
   public void Comecar(IntPtr h) {
     if (Ativo) return; janela = h; var m = new MOTIVO { flags = 1, texto = "TelaJogos: baixando jogos" }; pedido = PowerCreateRequest(ref m); if (pedido != IntPtr.Zero && pedido != new IntPtr(-1)) { PowerSetRequest(pedido, 1); }
-    comecou = medir = DateTime.Now; v = new Vigilia(comecou); apagou = false; bool falta = FaltaNaSteam(); if (falta && Process.GetProcessesByName("steam").Length == 0) try { Process.Start(Path.Combine(Programa.PastaSteam(), "steam.exe"), "-silent"); } catch (Exception x) { log("Standby: a Steam nao abriu: " + x.Message); } // sem ela aberta, nada continua
-    log("Standby: a tela apaga, os downloads continuam" + (falta ? " (a Steam tem jogo para terminar)" : ""));
+    comecou = medir = DateTime.Now; v = new Vigilia(comecou); apagou = false; var l = Pendentes(); bool falta = l.Count > 0; if (falta && Process.GetProcessesByName("steam").Length == 0) try { Process.Start(Path.Combine(Programa.PastaSteam(), "steam.exe"), "-silent"); } catch (Exception x) { log("Standby: a Steam nao abriu: " + x.Message); } // sem ela aberta, nada continua
+    log("Standby: a tela apaga, os downloads continuam" + (falta ? " (na Steam: " + string.Join(", ", l.Select(x => x.Nome + " " + x.Texto(comecou))) + ")" : ""));
   }
   public void Parar(string porque) {
     if (!Ativo) return; long mb = v.Total >> 20; v = null; if (pedido != IntPtr.Zero && pedido != new IntPtr(-1)) { PowerClearRequest(pedido, 1); CloseHandle(pedido); } pedido = IntPtr.Zero; log("Standby: " + porque + ", " + mb + " MB baixados");
@@ -52,12 +66,15 @@ class Standby {
     if (jogo) { Parar("um jogo abriu"); return; } if (seg < 3) { toque = Toque(); return; } // tempo de soltar o botao
     if (!apagou) { apagou = true; PostMessage(janela, 0x112, new IntPtr(0xF170), new IntPtr(2)); toque = Toque(); return; }
     if (seg > 5 && (usou || Toque() != toque)) { mouse_event(1, 1, 0, 0, UIntPtr.Zero); mouse_event(1, -1, 0, 0, UIntPtr.Zero); Parar("a pessoa voltou"); return; } if (seg <= 5) toque = Toque();
-    if (t < medir) return; medir = t.AddSeconds(10); if (!v.Acabou(Recebidos(), FaltaNaSteam(), t)) return; Parar(v.Baixou ? "downloads terminados, suspendendo" : "nada para baixar, suspendendo"); dormir();
+    if (t < medir) return; medir = t.AddSeconds(10); var l = Pendentes(); if (!v.Acabou(Recebidos(), l.Any(x => x.Quando == null), Espera(l, comecou), t)) return; Parar(v.Baixou ? "downloads terminados, suspendendo" : "nada para baixar, suspendendo"); dormir();
   }
   public static IEnumerable<string> Testar() {
-    Func<string, bool, string> ok = (n, x) => (x ? "PASSOU  " : "FALHOU  ") + n; var t = new DateTime(2026, 1, 1); long b = 1000; var v = new Vigilia(t); bool cedo = false; int m = 0; for (; m < 60; m++) { b += 60L * 5 * 1024 * 1024; cedo |= v.Acabou(b, true, t.AddMinutes(m)); }
-    int fim = 0; for (int k = 1; k < 30 && fim == 0; k++) if (v.Acabou(b += 60 * 2000, false, t.AddMinutes(59 + k))) fim = k; yield return ok("standby: espera baixar tudo e dorme " + Vigilia.QUIETO + " min depois", !cedo && fim == Vigilia.QUIETO && v.Baixou);
-    v = new Vigilia(t); fim = 0; for (int k = 0; k < 30 && fim == 0; k++) if (v.Acabou(5, true, t.AddMinutes(k))) fim = k; yield return ok("standby: download travado nao deixa o PC ligado a noite toda", fim == Vigilia.PARADO && !v.Baixou);
-    yield return ok("standby: sabe o que falta na Steam", Falta("\"BytesToDownload\" \"200\" \"BytesDownloaded\" \"84\"") && Falta("\"BytesToDownload\" \"200\" \"BytesDownloaded\" \"200\" \"BytesToStage\" \"9\" \"BytesStaged\" \"3\"") && !Falta("\"StateFlags\" \"4\" \"BytesToDownload\" \"200\" \"BytesDownloaded\" \"200\"") && !Falta("\"StateFlags\" \"4\"")); yield return ok("standby: le a internet do PC", Recebidos() > 0); yield return "falta baixar na Steam agora: " + FaltaNaSteam();
+    Func<string, bool, string> ok = (n, x) => (x ? "PASSOU  " : "FALHOU  ") + n; var t = new DateTime(2026, 1, 1); long b = 1000; var v = new Vigilia(t); bool cedo = false; int m = 0; for (; m < 60; m++) { b += 60L * 5 * 1024 * 1024; cedo |= v.Acabou(b, true, false, t.AddMinutes(m)); }
+    int fim = 0; for (int k = 1; k < 30 && fim == 0; k++) if (v.Acabou(b += 60 * 2000, false, false, t.AddMinutes(59 + k))) fim = k; yield return ok("standby: espera baixar tudo e dorme " + Vigilia.QUIETO + " min depois", !cedo && fim == Vigilia.QUIETO && v.Baixou);
+    v = new Vigilia(t); fim = 0; for (int k = 0; k < 30 && fim == 0; k++) if (v.Acabou(5, true, false, t.AddMinutes(k))) fim = k; yield return ok("standby: download travado nao deixa o PC ligado a noite toda", fim == Vigilia.PARADO && !v.Baixou);
+    yield return ok("standby: sabe o que falta na Steam", Falta("\"BytesToDownload\" \"200\" \"BytesDownloaded\" \"84\"") && Falta("\"BytesToDownload\" \"200\" \"BytesDownloaded\" \"200\" \"BytesToStage\" \"9\" \"BytesStaged\" \"3\"") && !Falta("\"StateFlags\" \"4\" \"BytesToDownload\" \"200\" \"BytesDownloaded\" \"200\"") && !Falta("\"StateFlags\" \"4\"")); yield return ok("standby: le a internet do PC", Recebidos() > 0); v = new Vigilia(t); fim = 0; for (int k = 0; k < 400 && fim == 0; k++) if (v.Acabou(5, false, k < 180, t.AddMinutes(k))) fim = k; yield return ok("standby: espera o horario que a Steam marcou", fim == 179 + Vigilia.QUIETO);
+    var hoje = DateTime.Now; Func<DateTime, string> acf = d => "\"name\" \"Jogo\" \"BytesToDownload\" \"200\" \"BytesDownloaded\" \"50\" \"ScheduledAutoUpdate\" \"" + (long)(d.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds + "\""; var perto = Ler(acf(hoje.AddHours(3)), hoje); var longe = Ler(acf(hoje.AddDays(9)), hoje); var ja = Ler(acf(hoje.AddHours(-1)), hoje);
+    yield return ok("standby: separa o que baixa agora, hoje e outro dia", perto.Quando != null && longe.Quando != null && ja.Quando == null && ja.Texto(hoje) == "25%" && Espera(new[] { perto }, hoje) && !Espera(new[] { longe }, hoje) && !Espera(new[] { ja }, hoje) && longe.Texto(hoje).StartsWith("em "));
+    yield return "falta baixar na Steam agora: " + string.Join(", ", Pendentes().Select(x => x.Nome + " " + x.Texto(hoje)));
   }
 }

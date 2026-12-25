@@ -1,8 +1,8 @@
 ﻿# Compila e testa o app so com COPIAS dos arquivos dos jogos.
-param([string]$Saida='TelaJogos_novo.exe')
+param([string]$Saida='TelaJogos_novo.exe',[string]$Parte='tudo',[switch]$SemCompilar) # Parte: arquivos, resto ou tudo
 $ErrorActionPreference='Stop'
 $app=$PSScriptRoot; $exe="$app\$Saida"
-& "$app\compilar.ps1" -Saida $Saida
+if(-not $SemCompilar){ & "$app\compilar.ps1" -Saida $Saida }
 $t=Join-Path $env:TEMP "telajogos_$(Get-Random)"; $j="$t\jogos"; New-Item -ItemType Directory $j | Out-Null
 # o proprio app diz onde esta a configuracao de cada jogo
 Start-Process $exe -ArgumentList '--diagnostico',"$t\onde.txt" -Wait
@@ -14,6 +14,7 @@ function Get-Hashes { $h=@{}; foreach($k in $src.Keys){ $h[$k]=(Get-FileHash -Li
 function Invoke-Step($tela,$aberto){ $a=@('--teste',$t,$tela); if($aberto){$a+=$aberto}; $p=Start-Process $exe -ArgumentList $a -Wait -PassThru; if($p.ExitCode){throw 'app falhou'} }
 function Test-That($nome,$ok){ "$(if($ok){'PASSOU'}else{'FALHOU'})  $nome" }
 $TV='EPL0102';$LG='GSM5C8D'; $h0=Get-Hashes
+if($Parte -ne 'resto'){
 Invoke-Step $LG; $h1=Get-Hashes
 "-- diferencas TV -> LG"
 foreach($k in $src.Keys){ $o=@(Get-Content -LiteralPath $src[$k]); $n=@(Get-Content -LiteralPath $f[$k]); for($i=0;$i -lt $o.Count;$i++){ if($o[$i] -cne $n[$i]){ "$k $($i+1): $($o[$i].Trim()) => $($n[$i].Trim())" } } }
@@ -61,6 +62,8 @@ Test-That 'congelamento e percebido' ((Get-Caixa 'ABERTO|2026-12-24 09:40:00|Ove
 Test-That 'desligamento normal nao gera alarme' ((Get-Caixa 'FIM|2026-12-24 09:40:00|') -eq 'nada')
 Test-That 'so reabrir o app nao gera alarme' ((Get-Caixa 'ABERTO|2026-12-24 10:20:00|x') -eq 'nada')
 Remove-Item "$t\quedas.txt"
+} else { Invoke-Step $TV }
+if($Parte -eq 'arquivos'){ "-- registro"; Get-Content "$t\registro.txt" | ?{$_ -match 'ERRO'}; "pasta de teste: $t"; return }
 function Show-Parte($titulo,$arq){ "-- $titulo"; if(Test-Path "$t\$arq"){ Get-Content "$t\$arq" -Encoding utf8 } else { "FALHOU  $titulo nao respondeu" } }
 # partes que nao dependem uma da outra rodam juntas
 $ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--geral',$t),('--placa',"$t\placa.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
