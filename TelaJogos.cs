@@ -405,12 +405,13 @@ static class Programa {
       ok("partida normal", pt(65, 70, 5000, 8).EndsWith("Tudo normal.")); ok("placa no limite", pt(65, 97, 5000, 8).Contains("no limite")); ok("memoria cheia", pt(65, 70, 8000, 8).Contains("texturas"));
       Func<int, int, bool> cheia = (uso, k) => { var q = new Partida("X", d0); for (int i = 0; i < k; i++) q.Ler(60, uso, 1, 2, 8); return q.NoLimite; }; ok("placa no limite so com tempo suficiente", cheia(98, 40) && !cheia(98, 10) && !cheia(80, 40));
       Func<int, int, int, bool> sobra = (uso, mem, k) => { var q = new Partida("X", d0); for (int i = 0; i < k; i++) q.Ler(60, i % 20 == 0 ? 99 : uso, mem, 8188, 8); return q.Folga; }; ok("placa com folga so com tempo, uso baixo e memoria livre", sobra(50, 4000, 80) && !sobra(50, 4000, 30) && !sobra(85, 4000, 80) && !sobra(50, 7600, 80));
+      Func<int, int, int, int> rumo = (ms, uso, meta) => { var q = new Partida("X", d0); for (int i = 0; i < 80; i++) q.Ler(60, uso, 4000, 8188, 8); for (int i = 0; i < 20000; i++) q.Q.Jogo.Por(1 + i * ms * 10000L); return q.Rumo(meta); }; ok("com FPS medido, vale o FPS e nao o uso da placa", rumo(16, 97, 60) == 0 && rumo(25, 97, 60) == -1 && rumo(25, 50, 60) == 0 && rumo(16, 50, 60) == 1 && rumo(16, 97, 0) == -1);
       ok("conexao caiu", pt(65, 70, 5000, 2).Contains("conexão")); ok("partida curta nao conta", new Partida("X", d0).Fim(d0.AddMinutes(1)) == null);
       File.WriteAllLines(a[1], o.ToArray()); return 0;
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Verifica.Testar(a[1]) };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
@@ -457,7 +458,7 @@ static class Programa {
     // --saude <arquivo> <png>: le a saude do PC de verdade e desenha a janela
     if (a.Length == 3 && a[0] == "--saude") {
       Placa.Atualizar(); Thread.Sleep(2500); var l = Saude.Ver(); File.WriteAllLines(a[1], l.Select(i => (i.Ruim ? "[!] " : "[ ] ") + i.Nome + ": " + i.Texto).ToArray());
-      using (var j = new JanelaSaude(Path.GetDirectoryName(a[1]))) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); j.Encher(l); Application.DoEvents();
+      using (var j = new JanelaPartidas(Path.GetDirectoryName(a[1]), x => { })) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); Application.DoEvents();
         using (var b = new Bitmap(j.Width, j.Height)) { j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); b.Save(a[2]); } }
       return 0;
     }
@@ -477,6 +478,7 @@ static class Programa {
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;
     }
     Application.EnableVisualStyles();
+    if (a.Length == 2 && (a[0] == "--ligar-fps" || a[0] == "--desligar-fps")) return Permissao.Aplicar(dir, a[1], a[0] == "--ligar-fps");
     // --imagem <pasta de teste> <tela> <png>: desenha a janela num arquivo, sem mostrar
     if (a.Length == 4 && a[0] == "--imagem") {
       if (File.Exists(Path.Combine(a[1], "telas_do_pc.txt"))) Telas.Reconhecer(a[1], x => { });

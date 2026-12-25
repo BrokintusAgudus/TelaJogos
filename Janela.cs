@@ -39,7 +39,7 @@ class NomesTelas : Form {
 class Janela : Form {
   public static readonly Color Fundo = Color.FromArgb(12, 15, 24), Linha = Color.FromArgb(24, 29, 43), Azul = Color.FromArgb(48, 112, 232), Verde = Azul, Cinza = Color.FromArgb(47, 54, 75), Claro = Color.FromArgb(170, 179, 200);
   readonly Motor motor; readonly string dir;
-  readonly Label tela, aviso, placa, queda, grau; readonly Caixa caixa; DateTime avisoErro; readonly Button bTV, bLG, bPS; readonly Nav[] navs; readonly Panel[] pags; readonly PaginaPC pc; readonly PaginaBaixar baixar; readonly Panel grade; readonly ToolTip dicaTela = new ToolTip(); readonly Medidor mUso, mMem; string lista0; bool convidou; readonly HashSet<Jogo> folga = new HashSet<Jogo>(); int aba, mostrar = 25; List<Titulo> conta; bool lendoConta; readonly Button abaPC, abaBaixar; readonly TextBox procurar; readonly Dictionary<Titulo, Label> baixando = new Dictionary<Titulo, Label>(); readonly HashSet<string> pedidos = new HashSet<string>(); readonly System.Windows.Forms.Timer tp = new System.Windows.Forms.Timer { Interval = 300 }; readonly Dictionary<Jogo, JogoUnreal> unreal = new Dictionary<Jogo, JogoUnreal>(); readonly List<Opcao> opcoes = new List<Opcao>(); bool direto, grafLigado = true; readonly string arqGraf; readonly Dictionary<Jogo, DateTime> aliviar = new Dictionary<Jogo, DateTime>();
+  readonly Label tela, aviso, placa, queda, grau; readonly Caixa caixa; DateTime avisoErro; readonly Button bTV, bLG, bPS; readonly Nav[] navs; readonly Panel[] pags; readonly PaginaPC pc; readonly PaginaBaixar baixar; readonly Panel grade; Escuta escuta; int tentouFps; readonly Dictionary<string, int> ultimoFps = new Dictionary<string, int>(); readonly ToolTip dicaTela = new ToolTip(); readonly Medidor mUso, mMem; string lista0; bool convidou; readonly HashSet<Jogo> folga = new HashSet<Jogo>(); int aba, mostrar = 25; List<Titulo> conta; bool lendoConta; readonly Button abaPC, abaBaixar; readonly TextBox procurar; readonly Dictionary<Titulo, Label> baixando = new Dictionary<Titulo, Label>(); readonly HashSet<string> pedidos = new HashSet<string>(); readonly System.Windows.Forms.Timer tp = new System.Windows.Forms.Timer { Interval = 300 }; readonly Dictionary<Jogo, JogoUnreal> unreal = new Dictionary<Jogo, JogoUnreal>(); readonly List<Opcao> opcoes = new List<Opcao>(); bool direto, grafLigado = true; readonly string arqGraf; readonly Dictionary<Jogo, DateTime> aliviar = new Dictionary<Jogo, DateTime>();
   class Opcao { public string Texto, Sub; public Func<bool> Valor; public Action Muda; public Chavinha C; }
   readonly Auto auto; readonly Dictionary<Jogo, Partida> partidas = new Dictionary<Jogo, Partida>(); HashSet<string> ligadas = new HashSet<string>(); int leitura; volatile bool discoRuim; readonly string arqAuto, arqTelas; bool ligado = true; Jogo daVez; readonly Dictionary<Jogo, Button> casas = new Dictionary<Jogo, Button>();
   readonly Dictionary<Jogo, Label> sit = new Dictionary<Jogo, Label>();
@@ -64,7 +64,7 @@ class Janela : Form {
     opcoes.Add(new Opcao { Texto = "Ir para a tela do jogo ao abrir", Sub = "Cada jogo abre na tela que você escolheu para ele, e tudo volta ao fechar.", Valor = () => ligado, Muda = TrocarAuto });
     opcoes.Add(new Opcao { Texto = "Som acompanha a tela", Sub = "O som sai na mesma tela do jogo.", Valor = () => somLigado, Muda = () => { somLigado = !somLigado; Guardar(arqSom, somLigado); motor.Log("Som acompanha a tela: " + (somLigado ? "ligado" : "desligado")); } });
     opcoes.Add(new Opcao { Texto = "Turbo durante o jogo", Sub = "Programas de fundo cedem a vez enquanto você joga.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
-    opcoes.Add(new Opcao { Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
+    opcoes.Add(new Opcao { Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
     opcoes.Add(new Opcao { Texto = "Ligar o PC no modo console", Sub = "Abre direto na tela cheia, feita para o controle.", Valor = () => direto, Muda = () => { direto = !direto; Guardar(arqDireto, direto); } });
     opcoes.Add(new Opcao { Texto = "Abrir junto com o Windows", Sub = "Fica ao lado do relógio, sem atrapalhar.", Valor = ComWindows, Muda = () => { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (ComWindows()) k.DeleteValue("TelaJogos", false); else k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado"); } });
     ClientSize = new Size(LARGURA, ALTURA); var peq = new Font("Segoe UI", 9f); var semi = new Font("Segoe UI Semibold", 20);
@@ -86,7 +86,7 @@ class Janela : Form {
     int yb = ca.Bottom + 14; bPS = Botao("", new Rectangle(28, yb, 224, 42), Cinza); bPS.Click += (s, e) => TrocarPS(); var bGB = Botao("Abrir Game Bar", new Rectangle(262, yb, 170, 42), Cinza); bGB.Click += (s, e) => GameBar(); var bRe = Botao("Reconhecer telas de novo", new Rectangle(664, yb, 232, 42), Cinza); bRe.Click += (s, e) => Reconhecer(); var bNo = Botao("Mudar nomes das telas", new Rectangle(442, yb, 212, 42), Cinza); bNo.Click += (s, e) => Nomes(); pa.Controls.AddRange(new Control[] { bPS, bGB, bNo, bRe });
     var ct = new Cartao { Bounds = new Rectangle(28, yb + 56, 868, 104), BackColor = Linha }; ct.Controls.Add(new Label { Text = "Atalhos", Bounds = new Rectangle(20, 12, 300, 22), Font = new Font("Segoe UI Semibold", 10.5f) }); ct.Controls.Add(new Label { Text = "Ctrl+Shift+F9 troca a tela  ·  Ctrl+Shift+F10 abre esta janela  ·  Ctrl+Shift+F11 abre o modo console", Bounds = new Rectangle(20, 38, 830, 22), ForeColor = Claro, Font = new Font("Segoe UI", 9.5f) }); queda = new Label { Bounds = new Rectangle(20, 68, 830, 22), ForeColor = Claro, Font = new Font("Segoe UI", 9.5f), AutoEllipsis = true }; ct.Controls.Add(queda); pa.Controls.Add(ct);
     pags = new[] { pj, pc, baixar, pa }; foreach (var p in pags) { p.Bounds = new Rectangle(196, 0, 924, ALTURA); p.Visible = false; Controls.Add(p); } Pagina(0);
-    Icon = Desenho(); FormClosing += (s, e) => { if (!sair && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); } };
+    foreach (var x in Historico.Ler(d)) ultimoFps[x.Nome + "|" + x.Tela] = x.Fps; Icon = Desenho(); FormClosing += (s, e) => { if (!sair && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); } };
   }
 
   const int LARGURA = 1120, ALTURA = 720; public static readonly Color Lateral = Color.FromArgb(17, 21, 33);
@@ -200,12 +200,12 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 15)");
+    tm.Start(); motor.Log("App iniciado (versao 16)");
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
     SystemEvents.SessionEnding += (s, e) => { tm.Stop(); caixa.Fim(); };
-    Application.ApplicationExit += (s, e) => { tm.Stop(); turbo.Parar(); caixa.Fim(); };
+    Application.ApplicationExit += (s, e) => { tm.Stop(); if (escuta != null) { escuta.Dispose(); escuta = null; } turbo.Parar(); caixa.Fim(); };
   }
   // Na TV o Windows usa letras maiores e a janela pode nao caber: ai aparece a barra de rolagem.
   void Caber() {
@@ -254,17 +254,34 @@ class Janela : Form {
   }
   void Partidas(HashSet<Jogo> ab) {
     foreach (var g in ab) if (!partidas.ContainsKey(g)) partidas[g] = new Partida(g.Titulo, DateTime.Now);
+    Medir(ab);
     if (n % 15 == 0) foreach (var g in ab) if (g.Arquivo == "" && !unreal.ContainsKey(g)) { var u = Unreal.Aberto(Vigia.NomesDosOutros()); if (u != null) unreal[g] = u; }
     if (leitura != Placa.Leitura) { leitura = Placa.Leitura; foreach (var p in partidas.Values) p.Ler(Placa.Temp, Placa.Uso, Placa.Mem, Placa.MemTotal, Placa.Larg);
       quente = ab.Count > 0 && (Placa.Termico || Placa.Temp >= 87) ? quente + 1 : 0;
       if (quente == 3 && (DateTime.Now - avisoQuente).TotalMinutes > 30) { avisoQuente = DateTime.Now; motor.Log("AVISO placa quente: " + Placa.Texto); Avisar("A placa de vídeo está quente", Placa.Temp + " °C. Ela diminui a velocidade para se proteger e o FPS cai. Confira as ventoinhas e a poeira.", ToolTipIcon.Warning); } }
     foreach (var g in partidas.Keys.Where(k => !ab.Contains(k)).ToArray()) {
-      if (grafLigado && partidas[g].Folga) folga.Add(g); else folga.Remove(g);
-      if (grafLigado && (partidas[g].NoLimite || folga.Contains(g)) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) aliviar[g] = DateTime.Now.AddSeconds(20); // espera o jogo terminar de gravar
-      var r = partidas[g].Fim(DateTime.Now); partidas.Remove(g); if (r == null) continue;
+      var onde = naTela.ContainsKey(g) ? naTela[g] : atual; var td = onde == null ? null : Tela.De(onde); int meta = td == null ? 0 : td.Hz, rumo = partidas[g].Rumo(meta); if (rumo > 0) folga.Add(g); else folga.Remove(g);
+      var md = partidas[g].Medido(DateTime.Now, g.Nome, onde ?? ""); naTela.Remove(g);
+      if (md != null) { motor.Log("FPS de " + g.Nome + ": " + md.Fps + ", piores " + md.Piores + ", travadas/min " + md.Travadas.ToString("0.0") + " | quadros: jogo " + partidas[g].Q.Jogo.Quadros + ", Windows " + partidas[g].Q.Sistema.Quadros); try { Historico.Guardar(dir, md); ultimoFps[md.Nome + "|" + md.Tela] = md.Fps; } catch (IOException x) { motor.Log("ERRO ao guardar o FPS: " + x.Message); } }
+      if (grafLigado && rumo != 0 && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) aliviar[g] = DateTime.Now.AddSeconds(20); // espera o jogo terminar de gravar
+      var r = partidas[g].Fim(DateTime.Now, meta); partidas.Remove(g); if (r == null) continue;
       try { File.AppendAllText(Path.Combine(dir, "partidas.txt"), DateTime.Now.ToString("dd/MM HH:mm") + "  " + r + "\r\n", System.Text.Encoding.UTF8); } catch (IOException) { }
       Avisar("Resumo da partida", r, ToolTipIcon.Info);
     }
+  }
+
+  // Escuta os quadros so com jogo aberto, e so conta os do jogo que esta na frente.
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  readonly Dictionary<Jogo, string> naTela = new Dictionary<Jogo, string>();
+  void Medir(HashSet<Jogo> ab) {
+    try {
+      if (ab.Count == 0) { if (escuta != null) { escuta.Dispose(); escuta = null; } tentouFps = 0; return; }
+      if (escuta == null) { if (tentouFps == 1 || Permissao.Estado(dir) == "" || !Permissao.Vale) return; tentouFps = 1; var e = new Escuta(); int c = e.Ligar(); if (c != 0) { motor.Log("AVISO: nao consegui medir o FPS, codigo " + c); return; } escuta = e; }
+      uint pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid); string exe; Jogo g = null;
+      if (Vigia.Foto().TryGetValue(pid, out exe)) { var so = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { exe }; g = ab.FirstOrDefault(x => x.Arquivo != "" && Programa.Aberto(x, so)) ?? (Vigia.NomesDosOutros().Contains(exe) ? ab.FirstOrDefault(x => x.Arquivo == "") : null); }
+      if (g == null) { escuta.Seguir(0, null); return; } if (atual != null) naTela[g] = atual; escuta.Seguir(pid, partidas[g].Q);
+    } catch (Exception x) { motor.Log("ERRO ao medir o FPS: " + x.Message); tentouFps = 1; if (escuta != null) { escuta.Dispose(); escuta = null; } }
   }
 
   // Ao abrir um jogo: algum outro programa esta ocupando muito o processador?
@@ -315,7 +332,7 @@ class Janela : Form {
         }
         foreach (var g in aliviar.Where(x => x.Value < DateTime.Now && !ab.Contains(x.Key)).Select(x => x.Key).ToArray()) { aliviar.Remove(g);
           try { JogoUnreal u; var q = unreal.TryGetValue(g, out u) ? folga.Contains(g) ? Unreal.Subir(dir, u) : Unreal.Aliviar(dir, u) : folga.Contains(g) ? motor.Subir(g, Alvo(g)) : motor.Aliviar(g, Alvo(g)); if (u != null && q != null) motor.Log(g.Nome + (folga.Contains(g) ? ": subi " : ": baixei ") + q);
-            if (q != null) Avisar(folga.Contains(g) ? "Gráficos melhores em " + g.Titulo : "Gráficos mais leves em " + g.Titulo, (folga.Contains(g) ? "A placa estava sobrando. Subi um pouco: " : "A placa ficou no limite. Baixei um pouco: ") + q + ". Vale para a próxima vez.", ToolTipIcon.Info); } catch (Exception x) { motor.Log("ERRO ao aliviar " + g.Nome + ": " + x.Message); } }
+            if (q != null) Avisar(folga.Contains(g) ? "Gráficos melhores em " + g.Titulo : "Gráficos mais leves em " + g.Titulo, (folga.Contains(g) ? "Sobrou desempenho. Subi um pouco: " : "O jogo pesou demais. Baixei um pouco: ") + q + ". Vale para a próxima vez.", ToolTipIcon.Info); } catch (Exception x) { motor.Log("ERRO ao aliviar " + g.Nome + ": " + x.Message); } }
         // so abre os arquivos quando algo mudou, ou a cada 30 s
         var agora = string.Join("|", motor.Jogos.Select(g => Alvo(g) + ab.Contains(g)).ToArray());
         var r = agora != chave || n % 30 == 0 ? motor.Rodada(Alvo, g => ab.Contains(g)) : new List<string>(); chave = agora;
@@ -345,7 +362,7 @@ class Janela : Form {
       string res = motor.Resolucao(k.Key), s;
       if (res == null) s = "Sem configuração";
       else if (Aberto(k.Key)) s = motor.Pendente(k.Key, alvo) ? "Aberto, ajusto ao fechar" : "Aberto  ·  " + Linhas(res);
-      else s = motor.Pendente(k.Key, alvo) ? Tela.NomeDe(alvo) + "  ·  a ajustar" : Tela.NomeDe(alvo) + "  ·  " + Linhas(res);
+      else s = motor.Pendente(k.Key, alvo) ? Tela.NomeDe(alvo) + "  ·  a ajustar" : Tela.NomeDe(alvo) + "  ·  " + (ultimoFps.ContainsKey(k.Key.Nome + "|" + alvo) ? ultimoFps[k.Key.Nome + "|" + alvo] + " FPS" : Linhas(res));
       Txt(k.Value, s);
     }
     Txt(bPS, "Botão PS abre: " + (PSnaGameBar() ? "Game Bar" : "só a Steam"));

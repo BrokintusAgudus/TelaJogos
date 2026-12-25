@@ -1,4 +1,4 @@
-// Saude do PC e resumo de cada partida. So le informacoes, nao conserta nada.
+﻿// Saude do PC e resumo de cada partida. So le informacoes, nao conserta nada.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
@@ -64,43 +64,20 @@ class Partida {
   public bool NoLimite { get { return n >= 30 && cheio * 2 >= n; } } // 5 minutos ou mais, e na metade do tempo a placa estava no maximo
   readonly List<int> usos = new List<int>();
   public bool Folga { get { return n >= 60 && mem > 0 && mem / tot < 0.85 && usos.OrderBy(x => x).ElementAt(n * 9 / 10) < 70; } } // 10 minutos ou mais, e em 90% do tempo sobrou placa
+  public readonly Medida Q = new Medida(); int Alto { get { return usos.Count == 0 ? 0 : usos.OrderBy(x => x).ElementAt(n * 9 / 10); } }
+  // 1 = sobe os graficos, -1 = baixa, 0 = deixa. Com FPS medido vale o FPS; sem ele, o uso da placa.
+  public int Rumo(int meta) { return n >= 12 && Q.Serve && meta > 0 ? Medida.Decidir(Q.Boa.Fps, Q.Boa.Piores, meta, soma / n, Alto, mem / tot) : Folga ? 1 : NoLimite ? -1 : 0; }
+  public Registro Medido(DateTime f, string nome, string tela) { return !Q.Serve ? null : new Registro { Quando = f, Nome = nome, Titulo = titulo, Tela = tela, Min = (int)(f - ini).TotalMinutes, Fps = (int)Math.Round(Q.Boa.Fps), Piores = (int)Math.Round(Q.Boa.Piores), Travadas = Q.PorMinuto, Uso = n == 0 ? 0 : soma / n }; }
   public void Ler(int temp, int uso, int memMB, int totMB, int larg) {
     n++; usos.Add(uso); soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (larg > 0 && uso >= 30 && larg < 8) magro++;
   }
-  public string Fim(DateTime f) {
+  public string Fim(DateTime f, int meta = 0) {
     int min = (int)(f - ini).TotalMinutes; if (min < 3 || n < 3) return null; // abriu e fechou: nao conta
     int uso = soma / n; var d = new List<string>();
     if (magro >= 3) d.Add("a conexão da placa caiu");
     if (quente >= 85) d.Add("a placa esquentou muito");
     if (mem / tot >= 0.95) d.Add("memória de vídeo cheia, baixe as texturas");
-    if (uso >= 92) d.Add("placa no limite, baixar gráficos aumenta o FPS");
-    return string.Format("{0}: {1} min, {2}uso médio {3}%, memória {4:0.0} GB. {5}", titulo, min, quente > 0 ? "até " + quente + " °C, " : "", uso, mem / 1024, d.Count == 0 ? "Tudo normal." : "Atenção: " + string.Join("; ", d.ToArray()) + ".");
-  }
-}
-
-class JanelaSaude : Form {
-  readonly TableLayoutPanel g = new TableLayoutPanel { Location = new Point(20, 54), Size = new Size(640, 250), ColumnCount = 2 };
-  readonly Label jogos; readonly string arq;
-  public JanelaSaude(string dir) {
-    arq = Path.Combine(dir, "partidas.txt"); Text = "Saúde do PC"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None;
-    FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(680, 560);
-    g.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140)); g.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-    Controls.Add(new Label { Text = "Saúde do PC", Bounds = new Rectangle(18, 12, 640, 36), Font = new Font("Segoe UI Semibold", 17) }); Controls.Add(g);
-    Controls.Add(new Label { Text = "Últimas partidas", Bounds = new Rectangle(18, 312, 640, 28), Font = new Font("Segoe UI Semibold", 12) });
-    jogos = new Label { Bounds = new Rectangle(20, 344, 640, 200), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9) }; Controls.Add(jogos);
-  }
-  public void Encher(List<Item> l) {
-    g.SuspendLayout(); g.Controls.Clear();
-    foreach (var i in l) {
-      g.Controls.Add(new Label { Text = i.Nome, AutoSize = true, Margin = new Padding(0, 4, 0, 4), ForeColor = Janela.Claro });
-      g.Controls.Add(new Label { Text = i.Texto, AutoSize = true, Margin = new Padding(0, 4, 0, 4), ForeColor = i.Ruim ? Color.Orange : Color.White });
-    }
-    g.ResumeLayout();
-    try { jogos.Text = File.Exists(arq) ? string.Join("\r\n", File.ReadAllLines(arq, Encoding.UTF8).Reverse().Take(5).ToArray()) : "Nenhuma ainda. O resumo aparece aqui depois que você jogar por alguns minutos."; } catch (IOException) { }
-  }
-  protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); }
-  protected override void OnShown(EventArgs e) {
-    base.OnShown(e); Placa.Atualizar();
-    ThreadPool.QueueUserWorkItem(_ => { Thread.Sleep(600); var l = Saude.Ver(); try { BeginInvoke((Action)(() => Encher(l))); } catch (InvalidOperationException) { } });
+    if (uso >= 92 && !(Q.Serve && meta > 0 && Q.Boa.Fps >= meta * 0.97)) d.Add("placa no limite, baixar gráficos aumenta o FPS");
+    return string.Format("{0}: {1} min, {6}{2}uso médio {3}%, memória {4:0.0} GB. {5}", titulo, min, quente > 0 ? "até " + quente + " °C, " : "", uso, mem / 1024, d.Count == 0 ? "Tudo normal." : "Atenção: " + string.Join("; ", d.ToArray()) + ".", Q.Serve ? string.Format("{0:0} FPS ({1:0} nos piores momentos), {2:0.#} travadas por minuto, ", Q.Boa.Fps, Q.Boa.Piores, Q.PorMinuto) : "");
   }
 }
