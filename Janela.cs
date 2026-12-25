@@ -56,7 +56,7 @@ class Janela : Form {
   }
 
   public Janela(Motor m, string d) {
-    motor = m; dir = d; turbo = new Turbo(m.Log); folga = new Folga(Path.Combine(d, "fechados.txt"), () => Espaco.Fechar(Espaco.Marcados(d), 8000, m.Log), l => Espaco.Reabrir(l, m.Log), a => ThreadPool.QueueUserWorkItem(_ => { try { a(); } catch (Exception x) { m.Log("ERRO no espaco para o jogo: " + x.Message); } })); caixa = new Caixa(d, m.Log); Text = "TelaJogos"; BackColor = Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10);
+    motor = m; dir = d; turbo = new Turbo(m.Log, Path.Combine(d, "turbo_aberto.txt")); folga = new Folga(Path.Combine(d, "fechados.txt"), () => Espaco.Fechar(Espaco.Marcados(d), 8000, m.Log), l => Espaco.Reabrir(l, m.Log), a => ThreadPool.QueueUserWorkItem(_ => { try { a(); } catch (Exception x) { m.Log("ERRO no espaco para o jogo: " + x.Message); } })); caixa = new Caixa(d, m.Log); Text = "TelaJogos"; BackColor = Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10);
     auto = new Auto(x => Troca.Ir(x, false) != null, x => Troca.Conectadas().Contains(x), m.Log); arqAuto = Path.Combine(d, "auto.txt"); arqTelas = Path.Combine(d, "telas.txt");
     som = new Som(Audio.Ativas, Audio.Padrao, Audio.Usar, Troca.Monitor, m.Log); arqSom = Path.Combine(d, "som.txt"); arqTurbo = Path.Combine(d, "turbo.txt"); arqDireto = Path.Combine(d, "direto.txt"); arqGraf = Path.Combine(d, "graficos.txt");
     try { if (File.Exists(arqGraf)) grafLigado = File.ReadAllText(arqGraf).Trim() != "nao"; direto = File.Exists(arqDireto) && File.ReadAllText(arqDireto).Trim() == "sim"; if (File.Exists(arqTurbo)) turboLigado = File.ReadAllText(arqTurbo).Trim() != "nao"; if (File.Exists(arqSom)) somLigado = File.ReadAllText(arqSom).Trim() != "nao"; if (File.Exists(arqAuto)) ligado = File.ReadAllText(arqAuto).Trim() != "nao";
@@ -64,7 +64,7 @@ class Janela : Form {
     FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.None;
     opcoes.Add(new Opcao { Texto = "Ir para a tela do jogo ao abrir", Sub = "Cada jogo abre na tela que você escolheu para ele, e tudo volta ao fechar.", Valor = () => ligado, Muda = TrocarAuto });
     opcoes.Add(new Opcao { Texto = "Som acompanha a tela", Sub = "O som sai na mesma tela do jogo.", Valor = () => somLigado, Muda = () => { somLigado = !somLigado; Guardar(arqSom, somLigado); motor.Log("Som acompanha a tela: " + (somLigado ? "ligado" : "desligado")); } });
-    opcoes.Add(new Opcao { Texto = "Turbo durante o jogo", Sub = "Programas de fundo cedem a vez enquanto você joga.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
+    opcoes.Add(new Opcao { Texto = "Turbo durante o jogo", Sub = "Programas de fundo cedem a vez. Os pesados, como exportar vídeo, ficam com 1/4 do processador.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
     opcoes.Add(new Opcao { Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
     opcoes.Add(new Opcao { Texto = "Ligar o PC no modo console", Sub = "Abre direto na tela cheia, feita para o controle.", Valor = () => direto, Muda = () => { direto = !direto; Guardar(arqDireto, direto); } });
     opcoes.Add(new Opcao { Texto = "Abrir junto com o Windows", Sub = "Fica ao lado do relógio, sem atrapalhar.", Valor = ComWindows, Muda = () => { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (ComWindows()) k.DeleteValue("TelaJogos", false); else k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado"); } });
@@ -210,7 +210,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 18)"); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 19)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -307,7 +307,7 @@ class Janela : Form {
     ThreadPool.QueueUserWorkItem(_ => { try {
       var p = Vigia.MaisPesado(5000, x => meus.Contains(x) || motor.Jogos.Any(j => Programa.Aberto(j, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { x })));
       if (p.Value < 25) return; motor.Log(p.Key + " usando " + p.Value + "% do processador com " + g.Titulo + " aberto");
-      BeginInvoke((Action)(() => Avisar("Tem programa pesado aberto", p.Key + " está usando " + p.Value + "% do processador. " + (turboLigado && Turbo.EhFundo(p.Key) ? "O turbo já deu a vez para " + g.Titulo + ", mas fechar ajuda mais." : "O FPS de " + g.Titulo + " pode cair até ele terminar."), ToolTipIcon.Warning)));
+      BeginInvoke((Action)(() => Avisar("Tem programa pesado aberto", p.Key + " está usando " + p.Value + "% do processador. " + (turboLigado && Turbo.Canto(Environment.ProcessorCount) != 0 ? "Se der, o turbo deixa ele num canto para " + g.Titulo + " rodar liso. Ele volta ao normal depois." : "O FPS de " + g.Titulo + " pode cair até ele terminar."), ToolTipIcon.Warning)));
     } catch (Exception e) { motor.Log("AVISO: nao medi o processador: " + e.Message); } });
   }
 

@@ -49,6 +49,12 @@ static class Vigia {
     return r;
   }
 
+  // Programa -> quem abriu ele.
+  public static Dictionary<uint, uint> Pais() {
+    var r = new Dictionary<uint, uint>(); var h = CreateToolhelp32Snapshot(2, 0); if (h == new IntPtr(-1)) return r;
+    try { var e = new PE(); e.tam = (uint)Marshal.SizeOf(typeof(PE)); for (bool ok = Process32FirstW(h, ref e); ok; ok = Process32NextW(h, ref e)) r[e.pid] = e.pai; } finally { CloseHandle(h); } return r;
+  }
+
   // Ferramentas que ficam na pasta da Steam mas nao sao jogos, e os jogos que ja estao na lista do app.
   static readonly HashSet<string> fora = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Steamworks Shared", "DSX", "Lossless Scaling", "SteamVR", "wallpaper_engine", "Soundpad", "Borderless Gaming",
     "No Man's Sky", "Helldivers 2", "Cyberpunk 2077", "Deadlock", "RESIDENT EVIL requiem BIOHAZARD requiem" };
@@ -82,7 +88,7 @@ static class Vigia {
     var g = b.Where(x => a.ContainsKey(x.Key)).GroupBy(x => x.Value.Key).Select(x => new KeyValuePair<string, int>(x.Key, (int)Math.Round(100 * x.Sum(y => y.Value.Value - a[y.Key].Value) / total))).OrderByDescending(x => x.Value);
     return g.FirstOrDefault();
   }
-  static Dictionary<int, KeyValuePair<string, double>> Tempos(Func<string, bool> ignorar) {
+  public static Dictionary<int, KeyValuePair<string, double>> Tempos(Func<string, bool> ignorar) {
     var r = new Dictionary<int, KeyValuePair<string, double>>();
     foreach (var p in Process.GetProcesses()) using (p) {
       try { if (p.Id > 4 && !ignorar(p.ProcessName)) r[p.Id] = new KeyValuePair<string, double>(p.ProcessName, p.TotalProcessorTime.TotalMilliseconds); }

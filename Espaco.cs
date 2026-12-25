@@ -53,7 +53,9 @@ static class Espaco {
   static readonly Dictionary<string, string> args = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "msedge", "--restore-last-session" }, { "chrome", "--restore-last-session" }, { "brave", "--restore-last-session" }, { "telajanela", "--janela" } };
   static readonly string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\";
   // So o que da para fechar pela janela e abrir de novo pelo caminho. Aplicativos da loja do Windows nao abrem assim.
-  public static bool PodeFechar(string nome, string caminho) { return caminho != null && !nunca.Contains(nome) && !caminho.StartsWith(win, StringComparison.OrdinalIgnoreCase) && caminho.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) < 0 && caminho.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0 && !Regex.IsMatch(nome, "anticheat|-Shipping$|^vg[ck]$|BEService", RegexOptions.IgnoreCase); }
+  public static bool PodeFechar(string nome, string caminho) { return caminho != null && !Protegido(nome, caminho) && caminho.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) < 0; }
+  // Lojas, som, controle, anti-trapaca, Windows e jogos: nem fechar, nem segurar.
+  public static bool Protegido(string nome, string caminho) { return nunca.Contains(nome) || caminho.StartsWith(win, StringComparison.OrdinalIgnoreCase) || caminho.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0 || Regex.IsMatch(nome, "anticheat|-Shipping$|^vg[ck]$|BEService", RegexOptions.IgnoreCase) || Lojas.De(caminho, Lojas.Listar()) != null; }
   public static string Tam(int mb) { return mb >= 1000 ? (mb / 1024.0).ToString("0.0") + " GB" : mb + " MB"; }
   public static string Titulo(string nome, string c) { string t; if (nomes.TryGetValue(nome, out t)) return t; try { t = c == null ? null : FileVersionInfo.GetVersionInfo(c).FileDescription; } catch (IOException) { } return string.IsNullOrWhiteSpace(t) || t.Length > 34 ? nome : t.Trim(); }
 

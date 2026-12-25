@@ -495,6 +495,8 @@ static class Programa {
       var o = new List<string>(); try { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1])); } catch (Exception e) { o.Add("FALHOU  " + e); }
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;
     }
+    if (a.Length == 1 && a[0] == "--peso") { Turbo.Peso(); return 0; } // programa pesado de mentira
+    if (a.Length == 2 && a[0] == "--turbo") { string[] r; try { r = Turbo.TestarPeso(a[1]); } catch (Exception e) { r = new[] { "FALHOU  " + e }; } File.WriteAllLines(Path.Combine(a[1], "turbo_medido.txt"), r); return 0; }
     if (a.Length == 1 && a[0] == "--janela") { Application.Run(new JanelaTeste()); return 0; } // programa de mentira para o teste de fechar e abrir
     Application.EnableVisualStyles();
     if (a.Length == 2 && (a[0] == "--ligar-fps" || a[0] == "--desligar-fps")) return Permissao.Aplicar(dir, a[1], a[0] == "--ligar-fps");
