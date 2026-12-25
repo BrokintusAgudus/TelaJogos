@@ -59,7 +59,7 @@ static class Saude {
 
 // Junta as leituras da placa durante um jogo e resume quando ele fecha.
 class Partida {
-  readonly string titulo; readonly DateTime ini; int n, soma, quente, magro, cheio; double mem, tot = 1;
+  public volatile string Vilao; readonly string titulo; readonly DateTime ini; int n, soma, quente, magro, cheio; double mem, tot = 1;
   public Partida(string t, DateTime i) { titulo = t; ini = i; }
   public bool NoLimite { get { return n >= 30 && cheio * 2 >= n; } } // 5 minutos ou mais, e na metade do tempo a placa estava no maximo
   readonly List<int> usos = new List<int>();
@@ -77,6 +77,7 @@ class Partida {
     if (magro >= 3) d.Add("a conexão da placa caiu");
     if (quente >= 85) d.Add("a placa esquentou muito");
     if (mem / tot >= 0.95) d.Add("memória de vídeo cheia, baixe as texturas");
+    if (mem / tot >= 0.85 && !string.IsNullOrEmpty(Vilao)) d.Add("sobrou pouca memória na placa e " + Vilao);
     if (uso >= 92 && !(Q.Serve && meta > 0 && Q.Boa.Fps >= meta * 0.97)) d.Add("placa no limite, baixar gráficos aumenta o FPS");
     return string.Format("{0}: {1} min, {6}{2}uso médio {3}%, memória {4:0.0} GB. {5}", titulo, min, quente > 0 ? "até " + quente + " °C, " : "", uso, mem / 1024, d.Count == 0 ? "Tudo normal." : "Atenção: " + string.Join("; ", d.ToArray()) + ".", Q.Serve ? string.Format("{0:0} FPS ({1:0} nos piores momentos), {2:0.#} travadas por minuto, ", Q.Boa.Fps, Q.Boa.Piores, Q.PorMinuto) : "");
   }

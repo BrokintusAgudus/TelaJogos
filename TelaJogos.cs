@@ -429,7 +429,7 @@ static class Programa {
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Verifica.Testar(a[1]) };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
@@ -495,6 +495,7 @@ static class Programa {
       var o = new List<string>(); try { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1])); } catch (Exception e) { o.Add("FALHOU  " + e); }
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;
     }
+    if (a.Length == 1 && a[0] == "--janela") { Application.Run(new JanelaTeste()); return 0; } // programa de mentira para o teste de fechar e abrir
     Application.EnableVisualStyles();
     if (a.Length == 2 && (a[0] == "--ligar-fps" || a[0] == "--desligar-fps")) return Permissao.Aplicar(dir, a[1], a[0] == "--ligar-fps");
     // --imagem <pasta de teste> <tela> <png>: desenha a janela num arquivo, sem mostrar
@@ -504,7 +505,7 @@ static class Programa {
       Placa.Atualizar(); Thread.Sleep(2500);
       using (var j = new Janela(new Motor(a[1], li), a[1])) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); j.Exemplo(a[2]); Application.DoEvents();
         using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 9; i++) { j.Pagina(i >= 5 ? 0 : i % 4); if (i > 5) j.ExemploCor(i - 5); if (i == 4) j.ExemploBaixar(); if (i == 5 && !j.ExemploSemArte()) return 9; if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
-        foreach (var w in new Form[] { new BoasVindas(), new NomesTelas() }) using (w) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], w is BoasVindas ? "boasvindas.png" : "nomes.png")); } } }
+        foreach (var w in new Form[] { new BoasVindas(), new NomesTelas(), new JanelaEspaco(a[1], x => { }) }) using (w) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); if (w is JanelaEspaco) ((JanelaEspaco)w).Encher(Espaco.Ver()); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], w is BoasVindas ? "boasvindas.png" : w is JanelaEspaco ? "espaco.png" : "nomes.png")); } } }
       return 0;
     }
     bool nova; var mx = new Mutex(true, "TelaJogos_unico", out nova);

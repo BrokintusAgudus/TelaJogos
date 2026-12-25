@@ -17,6 +17,7 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Modo console.** Tela de início cheia, controlada pelo DualSense ou por um controle de Xbox. Fecha quando o jogo abre e volta quando ele termina. Também abre Stremio, Steam e Xbox, muda o volume e escurece quando fica parada.
 - **Gráficos que se ajustam.** Em jogos com limite de FPS, o app procura a melhor combinação: placa no máximo, baixa um ajuste; placa sobrando, sobe um. O que não aguentou fica anotado. Vale para No Man's Sky, Cyberpunk 2077 e jogos na Unreal.
 - **Turbo.** Durante o jogo, programas de fundo conhecidos cedem a vez no processador e a tela não apaga.
+- **Espaço para o jogo.** Mostra quais programas ocupam a memória da placa. Os que a pessoa marcar fecham quando o jogo abre, como num clique no X, e voltam depois. O app nunca força: quem se recusar ou perguntar algo fica aberto. Lojas, anti-trapaça e programas do Windows ficam de fora.
 - **Botão PS.** Evita que a Steam e a Game Bar abram juntas em controles que mandam Windows+G.
 - **Cada ajuste é provado.** Com o FPS medido, a partida seguinte julga a mudança: subiu e pesou, ou baixou e não ajudou, o app desfaz e não repete. Vale para No Man's Sky, Cyberpunk 2077, Helldivers 2, Assassin's Creed Black Flag, Resident Evil Requiem (só o DLSS) e jogos feitos na Unreal.
 - **A cor do app vem do jogo.** Escolha uma capa e a arte ocupa o topo; botões e destaques usam a cor dela, sempre com letra legível.

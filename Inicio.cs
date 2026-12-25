@@ -65,13 +65,15 @@ class Ficha { // um jogo na tela de inicio
       else { var p = IOPath.Combine(steam, @"appcache\librarycache\" + Numero(x.G)); if (Numero(x.G) != "") { x.Capa = Achar(p, "library_capsule*.jpg", null) ?? Achar(p, "library_600x900*.jpg", null); x.Fundo = Achar(p, "library_hero*.jpg", "_blur"); x.Logo = Achar(p, "logo*.png", null); } }
       long q; if (meus.TryGetValue(x.G.Nome, out q) && q > x.Jogado) x.Jogado = q;
       var res = m.Jogos.Contains(x.G) ? m.Resolucao(x.G) : null; x.Info = Abre(x.G.Casa) + (res == null ? "" : "   •   " + res.Replace("x", " x "));
-      var u = part.LastOrDefault(l => l.Contains("  " + x.G.Titulo + ": ")); x.Ultima = u == null ? "" : "Última partida: " + Regex.Match(u, @": (.*?), uso").Groups[1].Value;
+      var u = part.LastOrDefault(l => l.Contains("  " + x.G.Titulo + ": ")); x.Ultima = u == null ? "" : "Última partida: " + Regex.Match(u, @": (.*?), uso").Groups[1].Value + Sobra(u);
       int min; if (horas.TryGetValue(x.Id, out min) && min > 0) // so a Steam sabe o total de verdade
         x.Ultima += (x.Ultima == "" ? "" : "   •   ") + "Você já jogou " + Tempo(min);
       DateTime dq; if (u != null && DateTime.TryParseExact(u.Substring(0, Math.Min(11, u.Length)), "dd/MM HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dq)) { if (dq > DateTime.Now.AddDays(1)) dq = dq.AddYears(-1); x.Jogado = Math.Max(x.Jogado, (long)(dq.ToUniversalTime() - new DateTime(1970, 1, 1)).TotalSeconds); }
     }
     return r.OrderByDescending(x => x.Jogado).ThenBy(x => x.G.Titulo).Concat(Aplicativos(steam)).ToList();
   }
+  // Leitura simples da ultima partida: a placa sobrou ou ficou no limite?
+  public static string Sobra(string u) { int p; if (!int.TryParse(Regex.Match(u, @"uso médio (\d+)%").Groups[1].Value, out p)) return ""; return p >= 92 ? ", placa no limite" : p < 60 ? ", sobrou placa" : ", placa bem usada"; }
   public static string Abre(string id) { var d = Tela.De(id); return "Abre n" + Tela.Frase(id) + (d != null && d.Hz >= 90 ? " de " + d.Hz + " Hz" : ""); }
   public static string Tempo(int min) { return min < 60 ? min + " min" : min < 600 && min % 60 > 0 ? min / 60 + " h " + min % 60 + " min" : min / 60 + " h"; }
   // Minutos que a Steam contou para cada jogo, em todas as contas deste PC.
@@ -96,7 +98,7 @@ class Ficha { // um jogo na tela de inicio
 }
 
 class Inicio : Window {
-  static readonly Color Acento = Color.FromRgb(0, 146, 138); static readonly FontFamily Letra = new FontFamily("Segoe UI Variable Display, Segoe UI"); const double LARG = 200, ALT = 300, VAO = 26, X0 = 110;
+  Color acento = Color.FromRgb(0, 146, 138); readonly Dictionary<string, Color> cores = new Dictionary<string, Color>(); static readonly FontFamily Letra = new FontFamily("Segoe UI Variable Display, Segoe UI"); const double LARG = 200, ALT = 300, VAO = 26, X0 = 110;
   readonly string dir; readonly List<Ficha> fichas; readonly Controle ctl = new Controle(); readonly Canvas raiz = new Canvas { Width = 1920, Height = 1080, ClipToBounds = true };
   readonly Image fundoA = Tela16(), fundoB = Tela16(); bool usaA; readonly Canvas fila = new Canvas(); readonly TranslateTransform rolagem = new TranslateTransform();
   readonly List<Border> cartoes = new List<Border>(); readonly Image logo = new Image { Width = 620, Height = 230, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
@@ -109,6 +111,7 @@ class Inicio : Window {
   int sel, opcao, tique; Ficha abrindo; DateTime desde; string modo = ""; Tecla[] mostradas; List<Opcao> opcoes = new List<Opcao>(); bool sonyAntes = true, ligadoAntes;
   class Opcao { public string T; public Action F; public Border B; }
 
+  Rectangle relevo;
   static Image Tela16() { return new Image { Width = 1920, Height = 1080, Stretch = Stretch.UniformToFill, Opacity = 0 }; }
   static TextBlock Texto(double t, FontWeight p) { return new TextBlock { FontFamily = Letra, FontSize = t, FontWeight = p, Foreground = Brushes.White }; }
   static void Por(UIElement e, double x, double y) { Canvas.SetLeft(e, x); Canvas.SetTop(e, y); }
@@ -121,7 +124,7 @@ class Inicio : Window {
     Por(grande, 1330, 130); raiz.Children.Add(grande);
     raiz.Children.Add(Sombra(new Point(0, 0), new Point(1, 0), 235, 0, 0.75)); raiz.Children.Add(Sombra(new Point(0, 1), new Point(0, 0), 250, 0, 0.72));
     raiz.Children.Add(new Rectangle { Width = 1920, Height = 230, Fill = new LinearGradientBrush(Color.FromArgb(225, 8, 8, 8), Color.FromArgb(0, 8, 8, 8), 90) });
-    var marca = Texto(26, FontWeights.SemiBold); marca.Text = "TelaJogos"; Por(marca, X0, 52); raiz.Children.Add(marca);
+    var marca = Texto(26, FontWeights.SemiBold); marca.Text = "TelaJogos"; Por(marca, X0 + 18, 52); relevo = new Rectangle { Width = 5, Height = 28, RadiusX = 2, RadiusY = 2 }; Por(relevo, X0, 57); raiz.Children.Add(relevo); raiz.Children.Add(marca);
     hora.Width = 400; hora.TextAlignment = TextAlignment.Right; Por(hora, 1920 - X0 - 400, 40); raiz.Children.Add(hora);
     estado.Width = 900; estado.TextAlignment = TextAlignment.Right; estado.Foreground = new SolidColorBrush(Color.FromRgb(235, 235, 235)); estado.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.9 }; Por(estado, 1920 - X0 - 900, 94); raiz.Children.Add(estado);
     Por(logo, X0, 210); raiz.Children.Add(logo); titulo.Width = 1100; titulo.TextWrapping = TextWrapping.Wrap; Por(titulo, X0, 290); raiz.Children.Add(titulo);
@@ -149,7 +152,13 @@ class Inicio : Window {
     lock (imagens) imagens[f] = b; return b;
   }
   // Le as artes grandes em segundo plano, para a troca de jogo nao dar tranco.
-  void Adiantar() { ThreadPool.QueueUserWorkItem(_ => { foreach (var f in fichas) { Img(f.Fundo, 1920); Img(f.Logo, 620); } }); }
+  void Adiantar() { ThreadPool.QueueUserWorkItem(_ => { foreach (var f in fichas) { Img(f.Fundo, 1920); Img(f.Logo, 620); CorDa(f.Fundo); } }); }
+  // A mesma cor que a janela usa: sai da arte do jogo.
+  Color CorDa(string f) {
+    var c = Color.FromRgb(0, 124, 118); if (f == null) return c; lock (cores) if (cores.TryGetValue(f, out c)) return c;
+    try { using (var i = System.Drawing.Image.FromFile(f)) { var d = Forma.CorDaArte(i); c = Color.FromRgb(d.R, d.G, d.B); } } catch (Exception) { c = Color.FromRgb(0, 124, 118); } lock (cores) cores[f] = c; return c;
+  }
+  static Color Brilho(Color c) { var d = Forma.Brilho(System.Drawing.Color.FromArgb(c.R, c.G, c.B)); return Color.FromRgb(d.R, d.G, d.B); }
   static Color Cor(Ficha f) { if (f.G.Titulo == "Xbox") return Color.FromRgb(16, 100, 38); return new[] { Color.FromRgb(44, 62, 110), Color.FromRgb(96, 58, 34), Color.FromRgb(30, 84, 84) }[Math.Abs(f.G.Nome.Sum(c => (int)c)) % 3]; }
   Border Cartao(Ficha f) {
     var img = Img(f.Capa, 400); FrameworkElement dentro;
@@ -173,8 +182,9 @@ class Inicio : Window {
   static void Anima(IAnimatable e, DependencyProperty p, double v, int ms) { e.BeginAnimation(p, new DoubleAnimation(v, TimeSpan.FromMilliseconds(ms)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }); }
   void Ir(int k) {
     int antes = sel; sel = Math.Max(0, Math.Min(fichas.Count - 1, k)); var f = fichas[sel];
+    acento = CorDa(f.Fundo); var viva = Brilho(acento); pilula.BorderBrush = new SolidColorBrush(Color.FromArgb(190, viva.R, viva.G, viva.B)); if (relevo != null) relevo.Fill = new SolidColorBrush(viva);
     for (int i = 0; i < cartoes.Count; i++) { if (i != sel && i != antes) continue; var c = cartoes[i]; bool s = i == sel; var z = (ScaleTransform)c.RenderTransform; Anima(z, ScaleTransform.ScaleXProperty, s ? 1.13 : 1, 190); Anima(z, ScaleTransform.ScaleYProperty, s ? 1.13 : 1, 190); Anima(c, OpacityProperty, s ? 1 : 0.72, 190);
-      c.BorderBrush = s ? Brushes.White : Brushes.Transparent; Panel.SetZIndex(c, s ? 2 : 1); c.Effect = s ? new DropShadowEffect { Color = Acento, BlurRadius = 38, ShadowDepth = 0, Opacity = 0.75 } : null; }
+      c.BorderBrush = s ? Brushes.White : Brushes.Transparent; Panel.SetZIndex(c, s ? 2 : 1); c.Effect = s ? new DropShadowEffect { Color = viva, BlurRadius = 42, ShadowDepth = 0, Opacity = 0.75 } : null; }
     int cabem = 7; double max = Math.Max(0, Lugar(fichas.Count - 1) - (cabem - 1) * (LARG + VAO)); Anima(rolagem, TranslateTransform.XProperty, -Math.Min(max, Math.Max(0, sel - 3) * (LARG + VAO)), 260);
     var nova = usaA ? fundoB : fundoA; var velha = usaA ? fundoA : fundoB; nova.Source = Img(f.Fundo, 1920); Anima(nova, OpacityProperty, nova.Source == null ? 0 : 1, 380); Anima(velha, OpacityProperty, 0, 380); usaA = !usaA;
     bool semArte = f.Fundo == null; raiz.Background = new LinearGradientBrush(semArte ? Color.FromRgb(14, 14, 14) : Color.FromRgb(30, 30, 30), semArte ? Cor(f) : Color.FromRgb(8, 8, 8), semArte ? 0 : 60); if (semArte) grande.Source = Icone(f); Anima(grande, OpacityProperty, semArte ? 0.9 : 0, 300);
@@ -241,7 +251,7 @@ class Inicio : Window {
     var x = Texto(27, FontWeights.SemiBold); x.Text = t; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; var o = new Opcao { T = t, F = f, B = new Border { Width = 560, Height = 70, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 7, 0, 7), Child = x } };
     o.B.MouseLeftButtonUp += (s, e) => o.F(); opcoes.Add(o); painel.Children.Add(o.B); Marcar();
   }
-  void Marcar() { for (int i = 0; i < opcoes.Count; i++) { bool s = i == opcao; opcoes[i].B.Background = new SolidColorBrush(s ? Acento : Color.FromRgb(46, 46, 46)); } }
+  void Marcar() { for (int i = 0; i < opcoes.Count; i++) { bool s = i == opcao; opcoes[i].B.Background = new SolidColorBrush(s ? acento : Color.FromRgb(46, 46, 46)); } }
   void PeDoPainel() { var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(38, 34, 0, 0) }; if (opcoes.Count > 0) Dica(p, Tecla.Ok, "Escolher"); Dica(p, Tecla.Voltar, "Voltar"); painel.Children.Add(p); }
   void Fechar() { modo = ""; abrindo = null; veu.Visibility = Visibility.Collapsed; Topmost = true; }
   void NoPainel(Tecla t) {
