@@ -24,6 +24,7 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Full console mode.** While console mode is on screen, the desktop and taskbar are hidden, and they come back when you leave, even if the app stops working. With "Start console mode with Windows" on, other startup programs wait until you go to the desktop. Audio, controller, graphics and security programs still start right away.
 - **Switch apps with the controller.** The PS or Xbox button lists open programs. Go to one, with the controller as a mouse, or close it.
 - **Two displays on at once.** If you use both at the same time, the app only changes which one is the main display.
+- **Achievements.** The home screen shows how many you have in each Steam game, your latest ones and the easiest ones left. It only reads what Steam already saved on the PC.
 - **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
 - **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.
 - **Remote power check.** PC check > Turn on the PC remotely shows what is ready and what is missing to start the PC with the controller or over the network.

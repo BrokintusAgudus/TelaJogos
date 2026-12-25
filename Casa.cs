@@ -35,9 +35,9 @@ class Foto {
 }
 
 partial class Inicio {
-  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public double Meio; public bool Forte; }
+  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public FrameworkElement Fala; public bool Forte; }
   readonly Canvas telaAcoes = new Canvas(), telaAtalhos = new Canvas(); readonly List<Alvo> acoes = new List<Alvo>(), atalhos = new List<Alvo>(); int andar = 1, iAcao, iAtalho; bool daCasa; List<Foto> fotos = new List<Foto>(); int volume = -1;
-  const double YACOES = 536, YATALHOS = 872;
+  const double YACOES = 520, YATALHOS = 948, BOLA = 60;
 
   // Abas no alto, iguais em todas as telas. L1 e R1 passam de uma para outra.
   void Abas(Canvas onde, int qual) {
@@ -49,25 +49,31 @@ partial class Inicio {
   void Aba(int k) { k = (k + 3) % 3; if (k == 0) { Som(520, 60); SairApps(); } else if (k == 1) VerApps(); else VerFotos(); }
   Canvas abasCasa; void AbasDaCasa() { if (abasCasa != null) frente.Children.Remove(abasCasa); abasCasa = new Canvas(); Abas(abasCasa, 0); frente.Children.Add(abasCasa); }
 
-  Alvo Botao(Canvas onde, List<Alvo> l, Alvo a, double x, double w, double alt) {
-    a.I = Desenho(a.Des, a.Nota == null ? 24 : 30); a.T = Texto(a.Nome, 21, FontWeights.SemiBold, Colors.White); a.T.VerticalAlignment = VerticalAlignment.Center; var g = Lado(); g.VerticalAlignment = VerticalAlignment.Center; a.I.Margin = new Thickness(0, 1, a.Nota == null ? 12 : 15, 0); g.Children.Add(a.I);
-    if (a.Nota == null) g.Children.Add(a.T); else { a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); a.N.TextTrimming = TextTrimming.CharacterEllipsis; a.N.MaxWidth = w - 78; for (double t = 20; t >= 15; t--) { a.T.Measure(new Size(900, 90)); if (a.T.DesiredSize.Width <= w - 78) break; a.T.FontSize = t; } var d = new StackPanel(); d.Children.Add(a.T); d.Children.Add(a.N); g.Children.Add(d); }
-    a.B = new Border { Height = alt, CornerRadius = new CornerRadius(a.Nota == null ? alt / 2 : 12), BorderThickness = new Thickness(1), Padding = new Thickness(a.Nota == null ? 24 : 18, 0, a.Nota == null ? 26 : 12, 2), Child = g }; if (w > 0) a.B.Width = w; else { a.B.Measure(new Size(900, alt)); w = a.B.Width = Math.Ceiling(a.B.DesiredSize.Width); }
-    int k = l.Count; a.Meio = x + w / 2; Por(a.B, x, 0); onde.Children.Add(a.B); l.Add(a); a.B.MouseLeftButtonUp += (s, e) => { if (modo != "") return; e.Handled = true; andar = l == acoes ? 0 : 2; if (l == acoes) iAcao = k; else iAtalho = k; Andares(); a.F(); }; return a;
+  Alvo Botao(Canvas onde, Alvo a, double x, double alt) {
+    a.I = Desenho(a.Des, 24); a.T = Texto(a.Nome, 21, FontWeights.SemiBold, Colors.White); a.T.VerticalAlignment = VerticalAlignment.Center; var g = Lado(); g.VerticalAlignment = VerticalAlignment.Center; a.I.Margin = new Thickness(0, 1, 12, 0); g.Children.Add(a.I); g.Children.Add(a.T);
+    a.B = new Border { Height = alt, CornerRadius = new CornerRadius(alt / 2), BorderThickness = new Thickness(1), Padding = new Thickness(24, 0, 26, 2), Child = g }; a.B.Measure(new Size(900, alt)); a.B.Width = Math.Ceiling(a.B.DesiredSize.Width);
+    Por(a.B, x, 0); onde.Children.Add(a.B); Clicar(a, acoes); return a;
   }
+  void Clicar(Alvo a, List<Alvo> l) { int k = l.Count; l.Add(a); a.B.MouseLeftButtonUp += (s, e) => { if (modo != "") return; e.Handled = true; andar = l == acoes ? 0 : 2; if (l == acoes) iAcao = k; else iAtalho = k; Andares(); a.F(); }; }
+  // Atalho: um circulo com o desenho. O escolhido abre e mostra o nome.
+  void Bola(Panel onde, Alvo a) {
+    a.I = Desenho(a.Des, 26); a.I.Margin = new Thickness(16, 0, 0, 0); a.I.VerticalAlignment = VerticalAlignment.Center; a.T = Texto(a.Nome, 20, FontWeights.SemiBold, Colors.White); a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); var d = new StackPanel { Margin = new Thickness(14, 0, 28, 2), VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; d.Children.Add(a.T); d.Children.Add(a.N); a.Fala = d;
+    var g = Lado(); g.Children.Add(a.I); g.Children.Add(d); a.B = new Border { Width = BOLA, Height = BOLA, CornerRadius = new CornerRadius(BOLA / 2), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 12, 0), ClipToBounds = true, Child = g }; onde.Children.Add(a.B); Clicar(a, atalhos);
+  }
+  static double Aberta(Alvo a) { a.Fala.Measure(new Size(double.PositiveInfinity, BOLA)); return Math.Ceiling(44 + a.Fala.DesiredSize.Width); }
   // Botoes do jogo escolhido: so entra o que funciona para ele.
   void MontarAcoes() {
-    telaAcoes.Children.Clear(); acoes.Clear(); if (fichas.Count == 0) return; var f = fichas[sel]; double x = 0; Action<string, string, Action> por = (n, d, a) => { var b = Botao(telaAcoes, acoes, new Alvo { Nome = n, Des = d, F = a, Forte = d == "Jogar" }, x, 0, 56); x += b.B.Width + 12; };
+    telaAcoes.Children.Clear(); acoes.Clear(); if (fichas.Count == 0) return; var f = fichas[sel]; double x = 0; Action<string, string, Action> por = (n, d, a) => { var b = Botao(telaAcoes, new Alvo { Nome = n, Des = d, F = a, Forte = d == "Jogar" }, x, 56); x += b.B.Width + 12; };
     por("Jogar", "Jogar", () => Jogar(f)); if (!Tela.Uma) por(Tela.NomeDe(f.G.Casa), "Tela", TrocarTela); var id = Ficha.Numero(f.G);
     if (Regex.IsMatch(id ?? "", @"^\d+$") && Web.Navegador() != null) { por("Guias", "Guias", () => { daCasa = true; AbrirSite("https://steamcommunity.com/app/" + id + "/guides/"); }); por("Loja", "Loja", () => { daCasa = true; AbrirSite("https://store.steampowered.com/app/" + id + "/"); }); }
-    int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) por(q == 1 ? "1 captura" : q + " capturas", "Captura", () => VerFotos(f)); iAcao = Math.Min(iAcao, acoes.Count - 1); Andares();
+    if (f.Total > 0) por("Conquistas", "Trofeu", () => VerConquistas(f)); int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) por(q == 1 ? "1 captura" : q + " capturas", "Captura", () => VerFotos(f)); iAcao = Math.Min(iAcao, acoes.Count - 1); Andares();
   }
   static bool DoJogo(Foto z, Ficha f) { return z.Id != "" ? z.Id == f.Id : z.Jogo == Regex.Replace(f.G.Titulo, "[" + Regex.Escape(new string(IOPath.GetInvalidFileNameChars())) + "]", "").Trim(); }
   void MontarAtalhos() {
     telaAtalhos.Children.Clear(); atalhos.Clear(); var l = new List<Alvo>(); Action<string, string, string, Action> por = (n, no, d, a) => l.Add(new Alvo { Nome = n, Nota = no, Des = d, F = a });
     if (Web.Discord() != null) por("Discord", Janelas.De("Discord").Count > 0 ? "Aberto" : "Conversas", "Discord", () => { daCasa = true; AbrirDiscord(); }); if (Web.Navegador() != null) por("Navegador", "Internet", "Navegador", () => { daCasa = true; AbrirNavegador(); });
     por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Downloads", NotaBaixa(), "Baixar", VerStandby); por("Abertos", NotaAbertos(), "Janela", () => VerAbertos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Suspender, sair", "Sair", Energia);
-    double vao = 14, w = (1920 - 2 * X0 - vao * (l.Count - 1)) / l.Count, x = 0; foreach (var a in l) { Botao(telaAtalhos, atalhos, a, x, w, 84); x += w + vao; } iAtalho = Math.Min(iAtalho, atalhos.Count - 1); Andares();
+    var fila = Lado(); telaAtalhos.Children.Add(fila); foreach (var a in l) Bola(fila, a); iAtalho = Math.Min(iAtalho, atalhos.Count - 1); Andares();
   }
   static string NotaAbertos() { int n = ProgramaAberto.Todos().Count; return n == 0 ? "Nenhum programa" : n == 1 ? "1 programa" : n + " programas"; }
   // Programas abertos: ir para um, com o controle virando mouse, ou fechar.
@@ -82,14 +88,14 @@ partial class Inicio {
   void FecharAberto() { if (opcao >= abertos.Count) return; Som(330, 45); Janelas.Fechar(abertos[opcao].H); int q = opcao; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); if (modo != "abertos") return; VerAbertos(); opcao = Math.Max(0, Math.Min(q, opcoes.Count - 1)); Marcar(); }; t.Start(); }
   static string NotaPlaca() { return Placa.Leitura > 0 && Placa.Temp > 0 ? "Placa a " + Placa.Temp + " °C" : "Uso do PC"; }
   string NotaSom() { return Audio.Mudo() ? "Sem som" : "Volume " + volume + "%"; }
-  void Notas() { Action<string, string> nota = (n, s) => { var a = atalhos.FirstOrDefault(x => x.Nome == n); if (a != null && a.N != null && a.N.Text != s) a.N.Text = s; }; int v = Audio.Volume(); if (v >= 0 != volume >= 0) { volume = v; MontarAtalhos(); return; } volume = v; if (v >= 0) nota("Som", NotaSom()); nota("Desempenho", NotaPlaca()); nota("Abertos", NotaAbertos()); }
+  void Notas() { bool mudou = false; Action<string, string> nota = (n, s) => { var a = atalhos.FirstOrDefault(x => x.Nome == n); if (a != null && a.N != null && a.N.Text != s) { a.N.Text = s; mudou = true; } }; int v = Audio.Volume(); if (v >= 0 != volume >= 0) { volume = v; MontarAtalhos(); return; } volume = v; if (v >= 0) nota("Som", NotaSom()); nota("Desempenho", NotaPlaca()); nota("Abertos", NotaAbertos()); if (mudou && andar == 2) Andares(); }
 
   // O andar escolhido fica claro; os outros descansam.
   void Andares() {
-    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; a.B.Background = cheio ? Brushes.White : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); Focar(a.B, s); } };
+    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; a.B.Background = cheio ? Brushes.White : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); if (a.Fala == null) { Focar(a.B, s); continue; } Anima(a.B, FrameworkElement.WidthProperty, s ? Aberta(a) : BOLA, 300); Anima(a.Fala, OpacityProperty, s ? 1 : 0, s ? 320 : 120); } };
     pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); Anima(moldura, OpacityProperty, andar == 1 ? 1 : 0, 160); Dicas();
   }
-  bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 2) { double m = andar == 1 && capas.Count > 0 ? Lugar(sel, sel) + rolagem.X + LARGA / 2 : 0; iAtalho = Enumerable.Range(0, atalhos.Count).OrderBy(i => Math.Abs(atalhos[i].Meio - m)).First(); } if (k == 0) iAcao = 0; andar = k; Som(440, 28); Andares(); return true; }
+  bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 0) iAcao = 0; andar = k; Som(440, 28); Andares(); return true; }
   // Devolve true quando a tecla era dos botoes de cima ou dos atalhos.
   bool NaCasa(Tecla t) {
     if (t == Tecla.Cima || t == Tecla.Baixo) { Mudar(andar + (t == Tecla.Baixo ? 1 : -1)); return true; } if (andar == 1 && fichas.Count > 0) return false; if (andar == 1) andar = 2; var l = andar == 0 ? acoes : atalhos; int i = andar == 0 ? iAcao : iAtalho; if (l.Count == 0) return false;
