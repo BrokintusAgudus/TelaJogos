@@ -429,7 +429,7 @@ static class Programa {
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]) };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
@@ -487,9 +487,9 @@ static class Programa {
       File.WriteAllLines(a[1], o.ToArray()); return 0;
     }
     // --console: tela de inicio para a TV. --console-teste <pasta> <pasta do app>: desenha as telas em arquivos
-    if (a.Length == 1 && a[0] == "--console") {
+    if (a.Length >= 1 && a.Length <= 2 && a[0] == "--console") {
       Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
-      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista())); return 0;
+      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista()), a.Length == 1); return 0;
     }
     if (a.Length == 3 && a[0] == "--console-teste") {
       var o = new List<string>(); try { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1])); } catch (Exception e) { o.Add("FALHOU  " + e); }

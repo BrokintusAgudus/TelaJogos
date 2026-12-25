@@ -97,6 +97,7 @@ static class Espaco {
     var g = nova(); for (int i = 0; i < 20; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: sem jogo nao mexe", fe == 0 && ab == 0);
     for (int i = 20; i < 60; i++) g.Passo(true, false, t.AddSeconds(i)); ok("espaco: abriu o jogo, fecha uma vez so", fe == 1 && ab == 0); for (int i = 60; i < 65; i++) g.Passo(false, false, t.AddSeconds(i)); g.Passo(true, false, t.AddSeconds(65)); ok("espaco: jogo que reinicia nao faz abrir de novo", ab == 0);
     for (int i = 66; i < 90; i++) g.Passo(false, true, t.AddSeconds(i)); ok("espaco: no modo console espera", ab == 0); for (int i = 90; i < 110; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: fechou o jogo, abre uma vez so", ab == 1 && fe == 1);
+    g = nova(); g.Preparar(t); for (int i = 0; i < 30; i++) g.Passo(false, true, t.AddSeconds(i)); g.Mais(t); bool certo = ab == 0 && fe == 2; for (int i = 30; i < 45; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: saiu do modo console sem jogar, devolve logo e sem repetir", certo && ab == 1 && !g.Ocupada);
     g = nova(); g.Preparar(t); for (int i = 0; i < 200; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: espera o jogo demorado", fe == 1 && ab == 0); for (int i = 200; i < 420; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: jogo que nunca abriu devolve os programas", ab == 1);
     var ar = Path.Combine(pasta, "fechados.txt"); ab = 0; g = new Folga(ar, () => lista, l => { }, a => a()); g.Preparar(t); bool guardou = File.Exists(ar); g = new Folga(ar, () => lista, l => ab += l.Count, a => a()); g.Retomar(DateTime.Now.AddHours(-1), t); for (int i = 0; i < 20; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: app reaberto no meio do jogo lembra o que fechou", guardou && ab == 1 && !File.Exists(ar));
     File.WriteAllText(ar, "x\tC:\\x.exe\r\n"); ab = 0; g = new Folga(ar, () => lista, l => ab += l.Count, a => a()); g.Retomar(DateTime.Now.AddHours(1), t); for (int i = 0; i < 20; i++) g.Passo(false, false, t.AddSeconds(i)); ok("espaco: lista de antes de reiniciar o PC e ignorada", ab == 0 && !File.Exists(ar));
@@ -116,13 +117,16 @@ static class Espaco {
 
 // Decide a hora: fecha uma vez quando o jogo abre, devolve quando ele fecha de verdade.
 class Folga {
-  readonly string arq; readonly Func<List<Fechado>> fechar; readonly Action<List<Fechado>> abrir; readonly Action<Action> rodar; readonly object trava = new object(); List<Fechado> foram = new List<Fechado>(); bool armado, viu; DateTime quando; int sem;
+  readonly string arq; readonly Func<List<Fechado>> fechar; readonly Action<List<Fechado>> abrir; readonly Action<Action> rodar; readonly object trava = new object(); List<Fechado> foram = new List<Fechado>(); bool armado, viu; DateTime quando; int sem, fazendo; public bool Ocupada { get { return Thread.VolatileRead(ref fazendo) > 0; } }
   public Folga(string a, Func<List<Fechado>> f, Action<List<Fechado>> b, Action<Action> r) { arq = a; fechar = f; abrir = b; rodar = r; }
-  public void Preparar(DateTime agora) { if (armado) return; armado = true; viu = false; sem = 0; quando = agora; rodar(() => { lock (trava) { foram.AddRange(fechar()); if (arq != null && foram.Count > 0) try { File.WriteAllLines(arq, foram.Select(x => x.Nome + "\t" + x.Caminho).ToArray(), Encoding.UTF8); } catch (IOException) { } } }); }
+  public void Preparar(DateTime agora) { if (armado) return; armado = true; viu = false; sem = 0; quando = agora; Fecha(); }
+  // Ja estava preparado (modo console) e a pessoa marcou mais algum programa: fecha o que faltar.
+  public void Mais(DateTime agora) { if (armado) Fecha(); else Preparar(agora); }
+  void Fecha() { Interlocked.Increment(ref fazendo); rodar(() => { try { lock (trava) { foreach (var x in fechar()) if (foram.All(y => y.Nome != x.Nome)) foram.Add(x); if (arq != null && foram.Count > 0) try { File.WriteAllLines(arq, foram.Select(x => x.Nome + "\t" + x.Caminho).ToArray(), Encoding.UTF8); } catch (IOException) { } } } finally { Interlocked.Decrement(ref fazendo); } }); }
   // O app foi fechado no meio de um jogo: lembra o que falta abrir, se o PC ainda e o mesmo desde entao.
   public void Retomar(DateTime ligou, DateTime agora) { try { if (!File.Exists(arq)) return; if (File.GetLastWriteTime(arq) < ligou) { File.Delete(arq); return; } foram = File.ReadAllLines(arq, Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 2).Select(x => new Fechado { Nome = x[0], Caminho = x[1] }).ToList(); armado = viu = true; quando = agora; } catch (IOException) { } }
   public void Passo(bool jogando, bool esperar, DateTime agora) {
-    if (jogando) { Preparar(agora); viu = true; sem = 0; return; } if (!armado || esperar) return;
+    if (jogando) { Preparar(agora); viu = true; sem = 0; return; } if (!armado) return; if (esperar) { viu = true; sem = 0; return; } // saiu do modo console sem jogar: devolve logo
     if (viu ? ++sem < 10 : (agora - quando).TotalMinutes < 5) return; // alguns jogos fecham e abrem de novo sozinhos
     armado = false; rodar(() => { lock (trava) { var l = foram; foram = new List<Fechado>(); if (arq != null) try { File.Delete(arq); } catch (IOException) { } if (l.Count > 0) abrir(l); } });
   }
@@ -138,7 +142,7 @@ class JanelaEspaco : Form {
   public JanelaEspaco(string d, Action<string> l) {
     dir = d; log = l; Text = "Espaço para o jogo"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(720, 620);
     Controls.Add(new Label { Text = "Espaço para o jogo", Bounds = new Rectangle(22, 16, 520, 38), Font = new Font("Segoe UI Semibold", 18) }); b = Janela.Botao("Olhar de novo", new Rectangle(572, 18, 124, 36), Janela.Cinza); b.Click += (s, e) => Ler(); Controls.Add(b);
-    var c = new Cartao { Bounds = new Rectangle(24, 66, 672, 106), BackColor = Janela.Linha }; total = Forma.Texto("Lendo...", new Rectangle(18, 11, 630, 26), new Font("Segoe UI Semibold", 12.5f), Color.White); barra = new Medidor("") { Bounds = new Rectangle(20, 38, 632, 30) }; sub = Forma.Texto("Ligue a chave para o programa fechar quando um jogo abrir e voltar quando ele terminar.", new Rectangle(18, 74, 640, 22), new Font("Segoe UI", 9.5f), Janela.Claro); c.Controls.AddRange(new Control[] { total, barra, sub }); Controls.Add(c);
+    var c = new Cartao { Bounds = new Rectangle(24, 66, 672, 106), BackColor = Janela.Linha }; total = Forma.Texto("Lendo...", new Rectangle(18, 11, 630, 26), new Font("Segoe UI Semibold", 12.5f), Color.White); barra = new Medidor("") { Bounds = new Rectangle(20, 38, 632, 30) }; sub = Forma.Texto("Ligue a chave para o programa fechar com o jogo ou o modo console, e voltar depois.", new Rectangle(18, 74, 640, 22), new Font("Segoe UI", 9.5f), Janela.Claro); c.Controls.AddRange(new Control[] { total, barra, sub }); Controls.Add(c);
     lista = new Panel { Bounds = new Rectangle(24, 188, 690, 420), AutoScroll = true }; Controls.Add(lista);
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); Janela.RolagemEscura(lista); }

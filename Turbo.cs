@@ -1,4 +1,4 @@
-// Turbo: enquanto um jogo esta aberto, os programas de fundo cedem a vez no processador e a tela nao apaga.
+// Turbo: enquanto um jogo ou o modo console esta aberto, os programas de fundo cedem a vez no processador e a tela nao apaga.
 // Nao fecha nada, nao mexe em anti-trapaca e devolve tudo ao normal quando o jogo fecha.
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ class Turbo {
   static readonly HashSet<string> livres = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Discord", "DiscordCanary", "ts3client_win64", "TeamSpeak", "Mumble", "obs32", "Streamlabs OBS", "Medal", "Spotify", "sunshine", "parsecd", "Voicemod", "Lossless Scaling", "RTSS", "MSIAfterburner" };
   class Mexido { public string Nome; public DateTime Ini; public bool Prio; public long Afin; } // Afin = nucleos de antes; 0 = nao mexeu
   readonly Dictionary<int, Mexido> mexidos = new Dictionary<int, Mexido>(); readonly Action<string> log; readonly string arq; bool ativo; int passo; DateTime ligou;
-  Dictionary<int, KeyValuePair<string, double>> antes; long quando; volatile bool medindo; volatile List<KeyValuePair<int, int>> pesados; readonly HashSet<string> contados = new HashSet<string>(); public int Limite = 10; // % do processador inteiro
+  Dictionary<int, KeyValuePair<string, double>> antes; long quando; bool acesa; volatile bool medindo; volatile List<KeyValuePair<int, int>> pesados; readonly HashSet<string> contados = new HashSet<string>(); public int Limite = 10; // % do processador inteiro
   public int Quantos { get { return mexidos.Count; } } public int Presos { get { return mexidos.Values.Count(x => x.Afin != 0); } }
   public bool Ativo { get { return ativo; } }
   public Turbo(Action<string> l, string a = null) { log = l; arq = a; }
@@ -37,13 +37,14 @@ class Turbo {
   // Chamado a cada segundo, na linha principal (o aviso de tela acesa vale por linha de execucao).
   public void Passo(bool jogando, IEnumerable<Jogo> abertos, Dictionary<uint, string> foto) {
     if (jogando) {
-      if (!ativo) { ativo = true; passo = 0; ligou = DateTime.Now; antes = null; pesados = null; contados.Clear(); SetThreadExecutionState(0x80000000 | 1 | 2); }
+      if (!ativo) { ativo = true; passo = 0; ligou = DateTime.Now; antes = null; pesados = null; contados.Clear(); }
+      bool jogo = abertos.Any(); if (jogo != acesa) { acesa = jogo; SetThreadExecutionState(jogo ? 0x80000000 | 1 | 2 : 0x80000000); } // no modo console sem jogo, o PC ainda pode descansar
       if (passo++ % 15 == 0) { Baixar(foto); Subir(abertos, foto); if (passo == 1) log("Turbo ligado: " + mexidos.Count + " programas de fundo cederam a vez"); }
       if (passo % 5 == 1) Medir(); var p = pesados; if (p != null) { pesados = null; Segurar(p, foto, abertos); }
     } else if (ativo) Parar();
   }
   public void Parar() {
-    if (!ativo) return; ativo = false; SetThreadExecutionState(0x80000000); Filhos(); int n = 0, a = 0;
+    if (!ativo) return; ativo = acesa = false; SetThreadExecutionState(0x80000000); Filhos(); int n = 0, a = 0;
     foreach (var m in mexidos) Com(m.Key, p => { if (Math.Abs((p.StartTime - m.Value.Ini).TotalSeconds) > 1) return; if (m.Value.Prio && p.PriorityClass == ProcessPriorityClass.BelowNormal) { p.PriorityClass = ProcessPriorityClass.Normal; n++; } if (m.Value.Afin != 0) { p.ProcessorAffinity = (IntPtr)m.Value.Afin; a++; } });
     mexidos.Clear(); Anotar(); log("Turbo desligado: " + n + " programas voltaram ao normal" + (a > 0 ? ", " + a + " voltaram a usar o processador inteiro" : ""));
   }

@@ -64,7 +64,7 @@ class Janela : Form {
     FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.None;
     opcoes.Add(new Opcao { Texto = "Ir para a tela do jogo ao abrir", Sub = "Cada jogo abre na tela que você escolheu para ele, e tudo volta ao fechar.", Valor = () => ligado, Muda = TrocarAuto });
     opcoes.Add(new Opcao { Texto = "Som acompanha a tela", Sub = "O som sai na mesma tela do jogo.", Valor = () => somLigado, Muda = () => { somLigado = !somLigado; Guardar(arqSom, somLigado); motor.Log("Som acompanha a tela: " + (somLigado ? "ligado" : "desligado")); } });
-    opcoes.Add(new Opcao { Texto = "Turbo durante o jogo", Sub = "Programas de fundo cedem a vez. Os pesados, como exportar vídeo, ficam com 1/4 do processador.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
+    opcoes.Add(new Opcao { Texto = "Turbo durante o jogo e o modo console", Sub = "Programas de fundo cedem a vez. Os pesados, como exportar vídeo, ficam com 1/4 do processador.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
     opcoes.Add(new Opcao { Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
     opcoes.Add(new Opcao { Texto = "Ligar o PC no modo console", Sub = "Abre direto na tela cheia, feita para o controle.", Valor = () => direto, Muda = () => { direto = !direto; Guardar(arqDireto, direto); } });
     opcoes.Add(new Opcao { Texto = "Abrir junto com o Windows", Sub = "Fica ao lado do relógio, sem atrapalhar.", Valor = ComWindows, Muda = () => { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (ComWindows()) k.DeleteValue("TelaJogos", false); else k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado"); } });
@@ -210,7 +210,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 19)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 20)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -341,7 +341,7 @@ class Janela : Form {
       if (daVez == null || !ab.Contains(daVez)) daVez = ab.FirstOrDefault() ?? daVez;
       auto.Destino = ligado && daVez != null ? daVez.Casa : null;
       var av = auto.Passo(t, ab.Count > 0, pausa.Checked); if (av != null) Avisar("Troca de tela", av, ToolTipIcon.Warning);
-      Partidas(ab); turbo.Passo(ab.Count > 0 && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab, t); if (!pausa.Checked || ab.Count == 0) folga.Passo(ab.Count > 0, doConsole != null || NoConsole(), DateTime.Now);
+      Partidas(ab); bool noConsole = doConsole != null || NoConsole(); turbo.Passo((ab.Count > 0 || noConsole) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab, t); if (!pausa.Checked || ab.Count == 0) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
       if (!pausa.Checked) {
         foreach (var g in ab) if (abertosAntes != null && !abertosAntes.Contains(g) && motor.Pendente(g, Alvo(g))) {
           motor.Log(g.Nome + " abriu antes do ajuste");
@@ -392,9 +392,23 @@ class Janela : Form {
 
   // Modo console: a tela de inicio e outro programa; aqui chegam os pedidos dela.
   bool NoConsole() { try { return console != null && !console.HasExited; } catch (InvalidOperationException) { return false; } }
-  void AbrirConsole() {
-    if (NoConsole() || abertosAntes != null && abertosAntes.Count > 0) return; Hide();
-    try { console = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--console") { UseShellExecute = false }); motor.Log("Modo console aberto"); } catch (Exception x) { motor.Log("ERRO modo console: " + x.Message); }
+  void AbrirConsole(bool volta = false) {
+    if (NoConsole() || abertosAntes != null && abertosAntes.Count > 0) return; Hide(); Preparo.Comecar(dir);
+    try { console = Process.Start(new ProcessStartInfo(Application.ExecutablePath, volta ? "--console volta" : "--console") { UseShellExecute = false }); motor.Log("Modo console aberto"); } catch (Exception x) { motor.Log("ERRO modo console: " + x.Message); return; }
+    PrepararPC();
+  }
+  // Deixa o PC pronto para qualquer jogo assim que o modo console abre. Tudo aqui tem volta, e cada etapa anota o que aconteceu de verdade.
+  void PrepararPC() {
+    if (pausa.Checked) { Preparo.Por(dir, Preparo.FIM, "O app está pausado", false); return; }
+    try {
+      if (turboLigado) { turbo.Passo(true, abertosAntes ?? new HashSet<Jogo>(), Vigia.Foto()); Preparo.Por(dir, "fundo", Preparo.Vez(turbo.Quantos)); } else Preparo.Por(dir, "fundo", "Turbo desligado por você", false);
+      if (atual != null && !trocando) motor.Rodada(Alvo, Aberto); var com = motor.Jogos.Where(g => File.Exists(g.Arquivo)).ToList(); int falta = com.Count(g => motor.Pendente(g, Alvo(g))); Preparo.Por(dir, "graficos", Preparo.Graficos(com.Count - falta, falta), falta == 0); folga.Preparar(DateTime.Now);
+    } catch (Exception x) { motor.Log("ERRO no preparo: " + x.Message); }
+    ThreadPool.QueueUserWorkItem(_ => { try {
+      for (int i = 0; i < 40 && folga.Ocupada; i++) Thread.Sleep(250); int l0 = Placa.Leitura; Placa.Atualizar(); for (int i = 0; i < 20 && Placa.Leitura == l0; i++) Thread.Sleep(100); bool leu = Placa.Leitura > 0;
+      Preparo.Por(dir, "espaco", leu && Placa.MemTotal > 0 ? Espaco.Tam(Placa.MemTotal - Placa.Mem) + " livres de " + Espaco.Tam(Placa.MemTotal) : "Não consegui ler", leu); Preparo.Por(dir, "placa", !leu ? "Não consegui ler" : Placa.Ruim ? "Conexão fraca, veja Meu PC" : Placa.Temp > 0 ? Placa.Temp + " °C" + (Placa.Temp < 60 ? ", fria" : "") : "Respondendo", leu && !Placa.Ruim);
+      var r = Preparo.Corrigir(dir, Verifica.Ver(dir), () => doConsole != null || pausa.Checked, motor.Log); Preparo.Por(dir, "windows", Preparo.Windows(r), r[1] == 0); motor.Log("PC preparado: " + string.Join("; ", Preparo.Ler(dir).Select(x => x.Value.Key).ToArray()));
+    } catch (Exception x) { motor.Log("ERRO no preparo: " + x.Message); } Preparo.Por(dir, Preparo.FIM, "PC pronto"); });
   }
   void Atender() {
     var p = Pedido.Pegar(dir); if (p == null) return;
@@ -409,13 +423,13 @@ class Janela : Form {
   void VoltarAoConsole(HashSet<Jogo> ab, string t) {
     if (doConsole == null) return; if (ab.Count > 0) { if (ab.Contains(doConsole)) consoleViu = true; semJogo = 0; return; }
     if (!consoleViu && !NoConsole() && (DateTime.Now - consolePediu).TotalMinutes > 5) { doConsole = null; return; } // o jogo nunca abriu
-    if (consoleViu && ++semJogo >= (t == consoleTela ? 5 : 20)) { doConsole = null; abertosAntes = ab; AbrirConsole(); }
+    if (consoleViu && ++semJogo >= (t == consoleTela ? 5 : 20)) { doConsole = null; abertosAntes = ab; AbrirConsole(true); }
   }
 
   void Jogar(Jogo g) {
     var t = Tela.Atual(); procs = Programa.Processos();
     if (t != null && !pausa.Checked) { atual = cand = t; ligadas = Troca.Conectadas(); var alvo = Alvo(g); daVez = g; auto.Destino = ligado ? g.Casa : null;
-      folga.Preparar(DateTime.Now); motor.Rodada(Alvo, Aberto); // primeiro os graficos, depois a tela
+      folga.Mais(DateTime.Now); motor.Rodada(Alvo, Aberto); // primeiro os graficos, depois a tela
       if (!Aberto(g)) { var av = auto.Preparar(t); if (av != null) Avisar("Troca de tela", av, ToolTipIcon.Warning); else if (alvo != t) { cand = null; Thread.Sleep(1500); } }
     }
     try { Process.Start(new ProcessStartInfo(g.Onde != null ? g.Onde() : g.Abrir, g.Args ?? "") { UseShellExecute = true, WorkingDirectory = File.Exists(g.Abrir) ? Path.GetDirectoryName(g.Abrir) : "" }); motor.Log("Abrindo " + g.Nome); }

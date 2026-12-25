@@ -89,14 +89,14 @@ static class Verifica {
   public static Dictionary<string, string> Feitas(string dir) { var r = new Dictionary<string, string>(); try { if (File.Exists(Arq(dir))) foreach (var p in File.ReadAllLines(Arq(dir)).Select(x => x.Split('\t')).Where(x => x.Length == 2)) r[p[0]] = p[1]; } catch (IOException) { } return r; }
   static void Guardar(string dir, Dictionary<string, string> f) { File.WriteAllLines(Arq(dir), f.Select(x => x.Key + "\t" + x.Value).ToArray()); }
   public static bool Corrigir(string dir, Ponto p, Action<string> log) {
-    var f = Feitas(dir); var antes = p.Corrigir(); log("Correcao " + p.Id + ": " + (antes == null ? "FALHOU" : "ok, antes era " + antes)); if (antes == null) return false; if (!f.ContainsKey(p.Id)) f[p.Id] = antes; else if (p.Id == "unreal" || p.Id == "placaforte") f[p.Id] = string.Join("|", Partes(f[p.Id]).Union(Partes(antes)).ToArray()); Guardar(dir, f); return true;
+    var f = Feitas(dir); var antes = p.Corrigir(); log("Correcao " + p.Id + ": " + (antes == null ? "FALHOU" : "ok, antes era " + antes)); if (antes == null) return false; if (!f.ContainsKey(p.Id)) f[p.Id] = antes; else if (p.Id == "unreal" || p.Id == "placaforte") f[p.Id] = string.Join("|", Partes(f[p.Id]).Union(Partes(antes)).ToArray()); Guardar(dir, f); Preparo.Recusar(dir, p.Id, false); return true;
   }
   public static bool Desfazer(string dir, string id, Action<string> log) {
     var f = Feitas(dir); string v; if (!f.TryGetValue(id, out v)) return false; bool ok = false; Guid g;
     if (id.StartsWith("hz:")) ok = PorHz(id.Substring(3), uint.Parse(v)); else if (id == "energia") ok = Guid.TryParse(v, out g) && PorPlano(g);
     else if (id == "unreal") { foreach (var j in Partes(v)) Unreal.Voltar(dir, j); ok = true; } else if (id == "placaforte") { PlacaForte.Desligar(Partes(v), PlacaForte.CHAVE); ok = true; }
     else if (id == "modojogo") { Registry.SetValue(GB, "AutoGameModeEnabled", int.Parse(v), RegistryValueKind.DWord); ok = true; } else if (id == "gravacao") { Registry.SetValue(DVR, "HistoricalCaptureEnabled", int.Parse(v), RegistryValueKind.DWord); ok = true; }
-    log("Desfazer " + id + ": " + (ok ? "ok" : "FALHOU")); if (ok) { f.Remove(id); Guardar(dir, f); } return ok;
+    log("Desfazer " + id + ": " + (ok ? "ok" : "FALHOU")); if (ok) { f.Remove(id); Guardar(dir, f); Preparo.Recusar(dir, id, true); } return ok;
   }
 
   public static string[] Testar(string pasta) {
