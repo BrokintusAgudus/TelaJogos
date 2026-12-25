@@ -50,6 +50,26 @@ TelaJogos writes nothing to the adapter. DS5Dongle is made by other authors and 
 
 **Status:** on the PC this app was built on, Windows already allows both adapters to wake it. The test with a controller in hand hasn't been done yet.
 
+### PC fully off? Use Wake-on-LAN
+
+The controller can't start a PC that is shut down, but the network can. The signal comes from a phone, a smart speaker or any other device that is on at home, not from the controller.
+
+| PC state | How to start it |
+|---|---|
+| Asleep | PS or Xbox button, with one of the adapters above |
+| Shut down | Wake-on-LAN, from a phone or another device on the same network |
+
+1. **Connect the PC with a network cable.** Wi-Fi usually can't do this from a shut-down PC.
+2. **BIOS:** allow the network card to power on the PC and turn off deep sleep. On ASRock boards the options are "PCIE Devices Power On" (on) and "Deep Sleep" (off). Other brands use other names.
+3. **Network card**, in Device Manager > Properties > Advanced: enable "Wake on Magic Packet" and, on Realtek cards, "Shutdown Wake-On-Lan". Under Power Management, let it wake the computer.
+4. **Turn off Fast Startup**, in Control Panel > Power Options > Choose what the power buttons do. It often blocks Wake-on-LAN after a shutdown. Startup may take a few seconds longer.
+5. **On the phone**, on the same network, use any Wake-on-LAN app with the "Physical address" that `ipconfig /all` shows for the cabled card.
+6. Shut the PC down and send the signal.
+
+TelaJogos doesn't send the signal or change these settings. To land straight in console mode, keep "Start the PC in console mode" on; Windows may still ask for your PIN first.
+
+**Status:** not tested yet on the PC this app was built on.
+
 ## Shortcuts
 
 | Shortcut | Action |

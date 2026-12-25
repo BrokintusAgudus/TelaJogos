@@ -65,6 +65,26 @@ O TelaJogos não grava nada no adaptador. O DS5Dongle é de outros autores, sem 
 
 **Situação:** no PC onde o app foi feito, o Windows já aceita que os dois adaptadores o acordem. O teste com o controle na mão ainda não foi feito.
 
+### PC desligado de vez? Use o Wake-on-LAN
+
+O controle não liga um PC desligado, mas a rede liga. Quem manda o sinal é o celular, a Alexa ou outro aparelho ligado em casa, não o controle.
+
+| Estado do PC | Como ligar |
+|---|---|
+| Suspenso | Botão PS ou Xbox, com um dos adaptadores acima |
+| Desligado | Wake-on-LAN, pelo celular ou outro aparelho na mesma rede |
+
+1. **Ligue o PC na rede por cabo.** Pelo Wi-Fi, o PC desligado normalmente não recebe o sinal.
+2. **BIOS:** deixe a placa de rede ligar o PC e desligue o sono profundo. Nas placas ASRock, as opções são "PCIE Devices Power On" (ligada) e "Deep Sleep" (desligada). Outras marcas usam outros nomes.
+3. **Placa de rede**, em Gerenciador de Dispositivos > Propriedades > Avançado: ligue "Wake on Magic Packet" e, nas Realtek, "Shutdown Wake-On-Lan". Em Gerenciamento de Energia, deixe a placa acordar o computador.
+4. **Desligue a Inicialização Rápida**, em Painel de Controle > Opções de Energia > Escolher a função dos botões de energia. Ela costuma impedir o Wake-on-LAN depois de desligar. O PC pode demorar alguns segundos a mais para iniciar.
+5. **No celular**, na mesma rede, use qualquer app de Wake on LAN com o "Endereço físico" que o `ipconfig /all` mostra para a placa do cabo.
+6. Desligue o PC e mande o sinal.
+
+O TelaJogos não manda o sinal nem muda essas opções. Para cair direto no modo console, deixe ligado "Ligar o PC no modo console"; o Windows ainda pode pedir o PIN antes.
+
+**Situação:** ainda não testado no PC onde o app foi feito.
+
 ## Atalhos
 
 | Atalho | Ação |
