@@ -110,25 +110,34 @@ class Faixa : Window {
 
 // Teclado na tela. Com Campo, escreve em uma linha dele (endereco); sem Campo, digita direto no programa.
 class Teclado {
-  public const int ALT = 452; static readonly string[] letras = { "1234567890", "qwertyuiop", "asdfghjklç", "zxcvbnm,.?", "áàâãéêíóôõ" }, sinais = { "1234567890", "@#$%&*()-_", "+=/\\|<>[]{", "}!?;:'\"`~^", "úü°ºª§€£¢•" };
-  public readonly Canvas Tela = new Canvas { Width = 1920, Height = ALT, Background = new SolidColorBrush(Color.FromRgb(11, 11, 13)) }; readonly List<List<Tecl>> linhas = new List<List<Tecl>>(); int l = 1, c; bool maius, sinal; TextBlock campo; public string Campo; public Action<string> Digita; public Action Apaga, Entra;
-  class Tecl { public Border B; public TextBlock T; public Action F; public double Meio; }
-  public Teclado() { Montar(); }
-  public string Aqui { get { return linhas[l][c].T.Text; } }
-  public void Abrir(string valor) { Campo = valor; l = 1; c = 0; maius = sinal = false; Montar(); }
+  const double M = 96, GRANDE = 1728, TEC = 54, V = 9; static readonly string[] letras = { "1234567890", "áéíóúâêôãõç", "qwertyuiop", "asdfghjkl./", "zxcvbnm,-" }, sinais = { "1234567890", "úàü°ºª§€£¢!", "@#$%&*()-_", "+=/\\|<>[]{}", "?;:'\"`~^." };
+  public readonly Canvas Tela = new Canvas { Width = 1920 }; public readonly StackPanel Pe = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; readonly List<List<Tecl>> linhas = new List<List<Tecl>>(); int l = 2, c; bool maius, sinal; TextBlock campo; public string Campo; public Action<string> Digita; public Action Apaga, Entra;
+  class Tecl { public Border B; public TextBlock T; public Action F; public double Meio, Peso; public string S; public int Tipo; } // Tipo: 0 letra, 1 acento, 2 abrir
+  public Teclado() { Tela.Background = new LinearGradientBrush(Color.FromRgb(18, 18, 22), Color.FromRgb(9, 9, 11), 90); Montar(); }
+  public string Aqui { get { return linhas[l][c].S; } } public double Alt { get { return Tela.Height; } }
+  public void Abrir(string valor) { Campo = valor; l = 2; c = 0; maius = sinal = false; Montar(); }
+  static Brush Claro(double a) { return new SolidColorBrush(Color.FromArgb((byte)(a * 255), 255, 255, 255)); }
   void Montar() {
-    Tela.Children.Clear(); linhas.Clear(); double topo = 22; const double L = 118, A = 56, V = 10; double x0 = (1920 - 10 * L - 9 * V) / 2; campo = null;
-    if (Campo != null) { campo = Inicio.Texto(30, FontWeights.Normal); campo.Width = 10 * L + 9 * V; campo.TextTrimming = TextTrimming.CharacterEllipsis; Canvas.SetLeft(campo, x0); Canvas.SetTop(campo, 10); Tela.Children.Add(campo); topo = 60; }
-    double a2 = Campo != null ? 50 : A; var q = sinal ? sinais : letras; for (int i = 0; i < 5; i++) { var li = new List<Tecl>(); for (int k = 0; k < 10; k++) { var s = q[i][k].ToString(); if (maius && !sinal) s = s.ToUpper(); li.Add(Nova(s, x0 + k * (L + V), topo + i * (a2 + V), L, a2, () => Escrever(s))); } linhas.Add(li); }
-    double y = topo + 5 * (a2 + V), x = x0; var ul = new List<Tecl>(); Action<string, double, Action> por = (s, w, f) => { ul.Add(Nova(s, x, y, w, a2, f)); x += w + V; }; por(maius ? "ABC" : "abc", L, Maiuscula); por(sinal ? "letras" : "#+=", L, Sinais); por("@", L, () => Escrever("@")); por("espaço", 4 * L + 3 * V, () => Escrever(" ")); por(".com", L, () => Escrever(".com")); por("apagar", L, Apagar); por(Campo != null ? "abrir" : "enter", L, Entrar); linhas.Add(ul); Mostrar();
+    Tela.Children.Clear(); linhas.Clear(); double y = 26; campo = null; Tela.Children.Add(new Rectangle { Width = 1920, Height = 1, Fill = Claro(0.18) });
+    if (Campo != null) {
+      campo = Inicio.Texto(28, FontWeights.SemiBold); campo.Width = 1400; campo.TextTrimming = TextTrimming.CharacterEllipsis; campo.VerticalAlignment = VerticalAlignment.Center; campo.HorizontalAlignment = HorizontalAlignment.Left; var g = new Grid(); g.Children.Add(campo); var d = Inicio.Texto(19, FontWeights.Normal); d.Text = "Site ou pesquisa"; d.Foreground = Claro(0.45); d.HorizontalAlignment = HorizontalAlignment.Right; d.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(d);
+      var b = new Border { Width = GRANDE, Height = 66, CornerRadius = new CornerRadius(10), Padding = new Thickness(24, 0, 24, 2), Background = Claro(0.055), BorderBrush = Claro(0.18), BorderThickness = new Thickness(1), Child = g }; Canvas.SetLeft(b, M); Canvas.SetTop(b, y); Tela.Children.Add(b); y += 84;
+    }
+    var q = sinal ? sinais : letras; for (int i = 0; i < 5; i++) { var li = new List<Tecl>(); foreach (var k in q[i]) { var s = maius && !sinal ? k.ToString().ToUpper() : k.ToString(); li.Add(Nova(s, 1, i == 1 ? 1 : 0, () => Escrever(s))); } if (i == 4 && !sinal) foreach (var s in new[] { ".com", ".br" }) { var x = s; li.Add(Nova(x, 1.7, 0, () => Escrever(x))); } Fileira(li, ref y); }
+    var u = new List<Tecl> { Nova(maius ? "ABC" : "abc", 1, 0, Maiuscula), Nova(sinal ? "letras" : "#+=", 1, 0, Sinais), Nova("@", 1, 0, () => Escrever("@")), Nova("Apagar", 1.5, 0, Apagar), Nova("Espaço", 3.4, 1, () => Escrever(" ")) }; if (Campo != null) u.Add(Nova("Limpar", 1.5, 0, () => { Campo = ""; Mostrar(); })); else u.Add(Nova("?", 1, 0, () => Escrever("?"))); u.Add(Nova(Campo != null ? "Abrir" : "Enter", 2.1, 2, Entrar)); Fileira(u, ref y);
+    var pe = new Grid { Width = GRANDE }; if (Pe.Parent != null) ((Grid)Pe.Parent).Children.Remove(Pe); pe.Children.Add(Pe); Canvas.SetLeft(pe, M); Canvas.SetTop(pe, y + 6); Tela.Children.Add(pe); Tela.Height = y + 62; Mostrar();
   }
-  Tecl Nova(string s, double x, double y, double w, double h, Action f) {
-    var t = Inicio.Texto(s.Length > 1 ? 22 : 27, FontWeights.SemiBold); t.Text = s; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; var b = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(7), Child = t }; Canvas.SetLeft(b, x); Canvas.SetTop(b, y); Tela.Children.Add(b); var r = new Tecl { B = b, T = t, F = f, Meio = x + w / 2 }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; f(); }; return r;
+  Tecl Nova(string s, double peso, int tipo, Action f) {
+    var t = Inicio.Texto(s.Length > 1 ? 20 : 23, tipo == 1 ? FontWeights.Normal : FontWeights.SemiBold); t.Text = s; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; var b = new Border { Height = TEC, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Child = t }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; f(); }; return new Tecl { B = b, T = t, F = f, Peso = peso, Tipo = tipo, S = s };
   }
-  void Mostrar() { for (int i = 0; i < linhas.Count; i++) for (int k = 0; k < linhas[i].Count; k++) { bool s = i == l && k == c; var t = linhas[i][k]; t.B.Background = new SolidColorBrush(s ? Colors.White : Color.FromRgb(28, 28, 32)); t.T.Foreground = new SolidColorBrush(s ? Color.FromRgb(9, 9, 11) : Color.FromRgb(232, 232, 236)); } if (campo != null) { bool v = Campo == ""; campo.Text = v ? "Pesquise ou digite um endereço" : Campo + "|"; campo.Foreground = new SolidColorBrush(v ? Color.FromRgb(150, 151, 160) : Colors.White); } }
+  void Fileira(List<Tecl> li, ref double y) { double um = (GRANDE - V * (li.Count - 1)) / li.Sum(k => k.Peso), x = M; foreach (var k in li) { k.B.Width = um * k.Peso; k.Meio = x + k.B.Width / 2; Canvas.SetLeft(k.B, x); Canvas.SetTop(k.B, y); Tela.Children.Add(k.B); x += k.B.Width + V; } linhas.Add(li); y += TEC + V; }
+  void Mostrar() {
+    for (int i = 0; i < linhas.Count; i++) for (int k = 0; k < linhas[i].Count; k++) { bool s = i == l && k == c; var t = linhas[i][k]; t.B.Background = s ? Brushes.White : Claro(t.Tipo == 2 ? 0.16 : t.Tipo == 1 ? 0.03 : 0.05); t.B.BorderBrush = s ? Brushes.White : Claro(0.09); t.T.Foreground = s ? Brushes.Black : Claro(t.Tipo == 2 ? 1 : t.Tipo == 1 ? 0.65 : 0.85); }
+    if (campo != null) { bool v = Campo == ""; campo.Text = v ? "Pesquise ou digite um endereço" : Campo + "|"; campo.FontWeight = v ? FontWeights.Normal : FontWeights.SemiBold; campo.Foreground = Claro(v ? 0.45 : 1); }
+  }
   public void Escrever(string s) { if (Campo != null) Campo += s; else Digita(s); if (maius) { maius = false; Montar(); } else Mostrar(); }
   public void Apagar() { if (Campo == null) Apaga(); else if (Campo.Length > 0) { Campo = Campo.Substring(0, Campo.Length - 1); Mostrar(); } }
-  void Entrar() { Entra(); } void Maiuscula() { maius = !maius; Montar(); } void Sinais() { sinal = !sinal; Montar(); }
+  void Entrar() { Entra(); } void Maiuscula() { maius = !maius; Montar(); } void Sinais() { sinal = !sinal; Montar(); c = Math.Min(c, linhas[l].Count - 1); Mostrar(); }
   public void Usar(Tecla t) {
     if (t == Tecla.Ok) linhas[l][c].F(); else if (t == Tecla.Quadrado) Apagar(); else if (t == Tecla.Triangulo) Escrever(" "); else if (t == Tecla.Opcoes) Entrar(); else if (t == Tecla.L1) Maiuscula(); else if (t == Tecla.R1) Sinais();
     else if (t == Tecla.Esq || t == Tecla.Dir) { int n = linhas[l].Count; c = (c + (t == Tecla.Dir ? 1 : n - 1)) % n; Mostrar(); }
@@ -159,37 +168,73 @@ static class Web {
 
 partial class Inicio {
   // ---- Tela de aplicativos
-  class Bloco { public string Nome, Url; public Action F; public ImageSource Ico; public Border B; public TextBlock T, Sub; }
-  readonly Canvas telaApps = new Canvas { Width = 1920, Height = 1080, Opacity = 0, Visibility = Visibility.Collapsed }; readonly List<List<Bloco>> blocos = new List<List<Bloco>>(); int bl, bc; readonly List<Ficha> programasTV;
+  class Bloco { public string Nome, Nota, Estado, Des; public Action F; public Grid G; public Border B, Anel; public TranslateTransform T; public ScaleTransform E; public UIElement Fundo; public double Calmo, Meio; public int Tipo; }
+  readonly Canvas telaApps = new Canvas { Width = 1920, Height = 1080, Opacity = 0, Visibility = Visibility.Collapsed, RenderTransformOrigin = new Point(0.5, 0.5) }; readonly ScaleTransform chega = new ScaleTransform(1, 1); readonly List<List<Bloco>> blocos = new List<List<Bloco>>(); int bl, bc; readonly List<Ficha> programasTV;
   static readonly string[][] sites = { new[] { "YouTube", "https://www.youtube.com" }, new[] { "Netflix", "https://www.netflix.com" }, new[] { "Twitch", "https://www.twitch.tv" }, new[] { "Prime Video", "https://www.primevideo.com" }, new[] { "Spotify", "https://open.spotify.com" } };
+  // Desenhos em linha, de 24 x 24. O que comeca com ! e cheio.
+  static readonly Dictionary<string, string[]> desenhos = new Dictionary<string, string[]> {
+    { "Discord", new[] { "M8.4,6.4 C10.8,5.8 13.2,5.8 15.6,6.4 L16.3,5.2 C18.1,5.8 19.6,6.8 20.6,8.3 C21.6,11.4 21.8,14.4 21.1,17.5 C19.5,18.7 17.7,19.5 15.8,20 L14.9,18.5 C13,18.9 11,18.9 9.1,18.5 L8.2,20 C6.3,19.5 4.5,18.7 2.9,17.5 C2.2,14.4 2.4,11.4 3.4,8.3 C4.4,6.8 5.9,5.8 7.7,5.2 Z", "!M7.9,13 A1.3,1.3 0 1 1 10.5,13 A1.3,1.3 0 1 1 7.9,13 Z M13.5,13 A1.3,1.3 0 1 1 16.1,13 A1.3,1.3 0 1 1 13.5,13 Z" } },
+    { "Navegador", new[] { "M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M3.5,12 H20.5 M12,3 C14.6,5.6 15.8,8.7 15.8,12 C15.8,15.3 14.6,18.4 12,21 C9.4,18.4 8.2,15.3 8.2,12 C8.2,8.7 9.4,5.6 12,3 Z" } },
+    { "Stremio", new[] { "M12,2.8 L21.2,12 L12,21.2 L2.8,12 Z", "!M10.2,8.8 L15.4,12 L10.2,15.2 Z" } }, { "Steam", new[] { "M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M12.8,9.5 A2.2,2.2 0 1 1 17.2,9.5 A2.2,2.2 0 1 1 12.8,9.5 Z M7.2,15.2 A1.8,1.8 0 1 1 10.8,15.2 A1.8,1.8 0 1 1 7.2,15.2 Z M13.5,11.1 L10.5,13.8 M3.8,13.2 L7.3,14.6" } },
+    { "Xbox", new[] { "M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M7.2,7.4 C9.7,9.2 14.3,14 16.8,16.8 M16.8,7.4 C14.3,9.2 9.7,14 7.2,16.8" } }, { "YouTube", new[] { "M6.2,5.5 H17.8 A3.4,3.4 0 0 1 21.2,8.9 V15.1 A3.4,3.4 0 0 1 17.8,18.5 H6.2 A3.4,3.4 0 0 1 2.8,15.1 V8.9 A3.4,3.4 0 0 1 6.2,5.5 Z", "!M10.2,9.4 L15,12 L10.2,14.6 Z" } },
+    { "Compartilhar", new[] { "M5,4.5 H19 A2.5,2.5 0 0 1 21.5,7 V14 A2.5,2.5 0 0 1 19,16.5 H5 A2.5,2.5 0 0 1 2.5,14 V7 A2.5,2.5 0 0 1 5,4.5 Z M8.5,20 H15.5 M12,13.5 V7.8 M9.3,10.2 L12,7.5 L14.7,10.2" } }, { "Voltar", new[] { "M4,12 A8,8 0 1 0 6.6,6.1 M6.2,2.8 V6.6 H10", "!M10.3,9 L15.2,12 L10.3,15 Z" } }, { "Amigos", new[] { "M5.8,8.5 A3.2,3.2 0 1 1 12.2,8.5 A3.2,3.2 0 1 1 5.8,8.5 Z M3,19 C3,15.6 5.6,13.8 9,13.8 C12.4,13.8 15,15.6 15,19 M15.6,5.6 A3,3 0 0 1 15.6,11.4 M17.6,14.2 C19.7,14.9 21,16.6 21,19" } },
+    { "Captura", new[] { "M5,7 H8 L9.6,4.8 H14.4 L16,7 H19 A2.2,2.2 0 0 1 21.2,9.2 V16.8 A2.2,2.2 0 0 1 19,19 H5 A2.2,2.2 0 0 1 2.8,16.8 V9.2 A2.2,2.2 0 0 1 5,7 Z M8.6,12.8 A3.4,3.4 0 1 1 15.4,12.8 A3.4,3.4 0 1 1 8.6,12.8 Z" } }, { "Som", new[] { "M3.5,9.5 H7 L11.5,5.5 V18.5 L7,14.5 H3.5 Z M14.8,9.2 A4,4 0 0 1 14.8,14.8 M17.4,6.6 A7.6,7.6 0 0 1 17.4,17.4" } }, { "Sair", new[] { "M7.2,6.2 A8,8 0 1 0 16.8,6.2 M12,3 V11.5" } },
+    { "Netflix", new[] { "M7.5,19.5 V4.5 L16.5,19.5 V4.5" } }, { "Twitch", new[] { "M4.5,4 H19.5 V14.2 L15.5,18.2 H11.8 L9,20.5 V18.2 H4.5 Z M10.5,8.5 V12.5 M14.8,8.5 V12.5" } }, { "Prime Video", new[] { "M5,14.5 C8.5,17.5 15.5,17.5 19,14.5 M16.8,14 L19.4,14.3 L18.4,16.7 M8.5,7.5 V11.5 M8.5,7.5 H11 C12.1,7.5 12.8,8.2 12.8,9.2 C12.8,10.2 12.1,10.8 11,10.8 H8.5" } },
+    { "Spotify", new[] { "M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M7.6,10.2 C10.5,9.3 14.2,9.5 16.8,10.9 M8.3,13 C10.7,12.3 13.7,12.5 15.8,13.7 M9.2,15.6 C11.1,15.1 13.3,15.3 14.9,16.2" } }, { "Teclado", new[] { "M5,5.5 H19 A2.5,2.5 0 0 1 21.5,8 V16 A2.5,2.5 0 0 1 19,18.5 H5 A2.5,2.5 0 0 1 2.5,16 V8 A2.5,2.5 0 0 1 5,5.5 Z M6.5,10 H8 M10.5,10 H12 M14.5,10 H16 M8,14.5 H16" } } };
+  static FrameworkElement Desenho(string nome, double tam) { var g = new Canvas { Width = 24, Height = 24 }; string[] d; if (!desenhos.TryGetValue(nome, out d)) d = desenhos["Navegador"]; foreach (var s in d) { bool cheio = s[0] == '!'; var p = new System.Windows.Shapes.Path { Data = Geometry.Parse(cheio ? s.Substring(1) : s) }; if (cheio) p.Fill = Brushes.White; else { p.Stroke = Brushes.White; p.StrokeThickness = 1.7; p.StrokeLineJoin = PenLineJoin.Round; p.StrokeStartLineCap = p.StrokeEndLineCap = PenLineCap.Round; } g.Children.Add(p); } return new Viewbox { Width = tam, Height = tam, Child = g }; }
 
-  void VerApps() { Som(520, 60); MontarApps(); modo = "apps"; opcoes.Clear(); telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 260); Anima(frente, OpacityProperty, 0, 220); }
-  void SairApps() { modo = ""; Anima(telaApps, OpacityProperty, 0, 200); telaApps.Visibility = Visibility.Collapsed; Anima(frente, OpacityProperty, 1, 260); }
+  void VerApps() {
+    Som(520, 60); MontarApps(); modo = "apps"; opcoes.Clear(); telaApps.RenderTransform = chega; telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220); foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) chega.BeginAnimation(p, new System.Windows.Media.Animation.DoubleAnimation(0.985, 1, TimeSpan.FromMilliseconds(380)) { EasingFunction = freia });
+  }
+  void SairApps() { if (sobre != null) { Close(); return; } modo = ""; Anima(telaApps, OpacityProperty, 0, 200); telaApps.Visibility = Visibility.Collapsed; Anima(frente, OpacityProperty, 1, 260); }
+  static Brush Branco(double a) { return B((byte)Math.Round(a * 255), 255); }
   void MontarApps() {
-    telaApps.Children.Clear(); blocos.Clear(); telaApps.Children.Add(new Rectangle { Width = 1920, Height = 1080, Fill = new SolidColorBrush(Color.FromArgb(214, 6, 6, 8)) }); double y = 176; var p = new List<Bloco>(); var disc = Web.Discord(); if (disc != null) p.Add(new Bloco { Nome = "Discord", Ico = IconeDe(Achar1(IOPath.GetDirectoryName(disc))), F = AbrirDiscord }); var nav = Web.Navegador(); if (nav != null) p.Add(new Bloco { Nome = "Navegador", Ico = IconeDe(nav), F = AbrirNavegador });
-    foreach (var f in programasTV) { var x = f; p.Add(new Bloco { Nome = f.G.Titulo == "Steam em tela cheia" ? "Steam" : f.G.Titulo, Ico = Icone(f), F = () => Jogar(x) }); } Fileira(p, ref y, 210, null); if (nav != null) { Fileira(sites.Select(s => new Bloco { Nome = s[0], F = () => AbrirSite(s[1]) }).ToList(), ref y, 132, "Assistir e ouvir"); Fileira(Web.Recentes(dir).Select(s => new Bloco { Nome = Regex.Replace(s, @"^www\.", ""), F = () => AbrirSite(Web.Endereco(s)) }).ToList(), ref y, 100, "Endereços recentes"); }
-    bl = Math.Min(bl, Math.Max(0, blocos.Count - 1)); if (blocos.Count > 0) bc = Math.Min(bc, blocos[bl].Count - 1); var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right; Dica(d, Tecla.Ok, "Abrir"); if (nav != null) Dica(d, Tecla.Triangulo, "Pesquisar na internet"); Dica(d, Tecla.Voltar, "Jogos", true); g.Children.Add(d); Por(g, X0, 996); telaApps.Children.Add(g); MarcarApps();
+    telaApps.Children.Clear(); blocos.Clear(); telaApps.Children.Add(new Rectangle { Width = 1920, Height = 1080, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }); var arte = fichas.Count > 0 ? Img(fichas[sel].Fundo, 1920) : null;
+    if (arte != null) { var im = Arte(); var pb = new System.Windows.Media.Imaging.FormatConvertedBitmap(arte, PixelFormats.Gray8, null, 0); pb.Freeze(); im.Source = pb; im.Opacity = 0.34; Encaixar(im); telaApps.Children.Add(im); } telaApps.Children.Add(Sombra(new Point(0, 0), new Point(0, 1), new[] { 0, 0.55, 1 }, new byte[] { 110, 190, 248 }));
+    var abas = Lado(); var a1 = Texto("Jogos", 22, FontWeights.Normal, Colors.White); a1.Opacity = 0.45; a1.Margin = new Thickness(0, 0, 26, 0); a1.Background = Brushes.Transparent; a1.MouseLeftButtonUp += (o, e) => { e.Handled = true; Usar(Tecla.Voltar); }; abas.Children.Add(a1); abas.Children.Add(Texto("Aplicativos", 22, FontWeights.SemiBold, Colors.White)); Por(abas, X0 + 64, 74); telaApps.Children.Add(abas); var hr = Texto(22, FontWeights.Normal); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Opacity = 0.65; hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 74); telaApps.Children.Add(hr); horaApps = hr;
+    var nav = Web.Navegador(); bool temWeb = web != IntPtr.Zero && Janelas.IsWindow(web), temDisc = Janelas.De("Discord").Count > 0; double y = 178; var l = new List<Bloco>(); if (Web.Discord() != null) l.Add(new Bloco { Nome = "Discord", Nota = "Conversas, chamadas e tela ao vivo", Estado = temDisc ? "Aberto" : null, F = AbrirDiscord }); l.Add(new Bloco { Nome = "Compartilhar tela", Des = "Compartilhar", Nota = "Para amigos, outra TV ou outro aparelho", F = Partilhar }); if (nav != null) l.Add(new Bloco { Nome = "Navegador", Nota = temWeb ? Janelas.Titulo(web) : "Páginas em tela cheia, com os seus logins", Estado = temWeb ? "Página aberta" : null, F = AbrirNavegador }); Faixada(l, 0, 204, 20, 0.8, ref y);
+    Faixada(programasTV.Select(f => { bool st = f.G.Titulo == "Steam em tela cheia"; return new Bloco { Nome = st ? "Steam" : f.G.Titulo, Nota = st ? "Loja e biblioteca" : f.G.Titulo == "Xbox" ? "Aplicativo do PC" : f.Info, F = () => Jogar(f) }; }).ToList(), 1, 98, 16, 0.76, ref y);
+    if (nav != null) { Secao2("ASSISTIR E OUVIR", ref y); Faixada(sites.Select(s => new Bloco { Nome = s[0], F = () => AbrirSite(s[1]) }).ToList(), 2, 78, 14, 0.74, ref y); Secao2("ENDEREÇOS RECENTES", ref y); var r = new List<Bloco> { new Bloco { Nome = "Digitar endereço", Des = "Teclado", F = Pesquisar } }; r.AddRange(Web.Recentes(dir).Select(s => new Bloco { Nome = System.Text.RegularExpressions.Regex.Replace(s, @"^www\.", ""), F = () => AbrirSite(Web.Endereco(s)) })); Faixada(r, 3, 52, 12, 0.8, ref y); }
+    bl = Math.Min(bl, Math.Max(0, blocos.Count - 1)); if (blocos.Count > 0) bc = Math.Min(bc, blocos[bl].Count - 1); var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right; Dica(d, Tecla.Ok, "Abrir"); if (nav != null) Dica(d, Tecla.Triangulo, "Pesquisar"); Dica(d, Tecla.Voltar, sobre != null ? "Voltar ao jogo" : "Jogos", true); g.Children.Add(d); Por(g, X0, 996); telaApps.Children.Add(g); MarcarApps(0);
   }
-  static string Achar1(string pasta) { try { return Directory.GetDirectories(pasta, "app-*").OrderByDescending(Directory.GetLastWriteTime).Select(x => IOPath.Combine(x, "Discord.exe")).FirstOrDefault(File.Exists); } catch (IOException) { return null; } }
-  static ImageSource IconeDe(string exe) { return exe == null ? null : Icone(new Ficha { Icone = exe }); }
-  void Fileira(List<Bloco> l, ref double y, double alt, string tit) {
-    if (l.Count == 0) return; if (tit != null) { var t = Texto(tit, 22, FontWeights.Normal, CLARO); Por(t, X0, y); telaApps.Children.Add(t); y += 44; } const double W = 331, V = 18; int linha = blocos.Count; blocos.Add(l.Take(5).ToList());
-    for (int i = 0; i < blocos[linha].Count; i++) { var b = blocos[linha][i]; int k = i; b.T = Texto(alt < 120 ? 23 : 28, FontWeights.SemiBold); b.T.Text = b.Nome; b.T.TextTrimming = TextTrimming.CharacterEllipsis; b.T.HorizontalAlignment = HorizontalAlignment.Center; var s = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 16, 0) }; if (b.Ico != null) s.Children.Add(new Image { Source = b.Ico, Width = 84, Height = 84, Margin = new Thickness(0, 0, 0, 16) }); s.Children.Add(b.T);
-      b.B = new Border { Width = W, Height = alt, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = s }; Por(b.B, X0 + i * (W + V), y); telaApps.Children.Add(b.B); b.B.MouseLeftButtonUp += (o, e) => { e.Handled = true; bl = linha; bc = k; MarcarApps(); b.F(); }; } y += alt + 40;
+  TextBlock horaApps;
+  void Secao2(string s, ref double y) { var t = Texto(s, 17, FontWeights.Normal, Colors.White); t.Opacity = 0.5; Por(t, X0, y); telaApps.Children.Add(t); y += 36; }
+  // Uma faixa de cartoes: destaque, plataformas, sites ou enderecos. O contorno branco fica 4 pontos para fora.
+  void Faixada(List<Bloco> l, int tipo, double alt, double vao, double calmo, ref double y) {
+    if (l.Count == 0) return; int linha = blocos.Count; blocos.Add(l); double x = X0, soma = 1920 - 2 * X0 - vao * (l.Count - 1); for (int i = 0; i < l.Count; i++) {
+      var b = l[i]; int k = i; double w = tipo == 0 && l.Count > 1 ? soma * (i == 0 ? 1.16 : 1) / (l.Count + 0.16) : soma / l.Count, raio = tipo == 0 ? 12 : tipo == 3 ? 26 : 10; b.Tipo = tipo; b.Calmo = calmo; UIElement dentro;
+      if (tipo == 0) {
+        var g = new Grid { ClipToBounds = true, Clip = new RectangleGeometry(new Rect(0, 0, w - 2, alt - 2), raio, raio) }; var f = Desenho(b.Des ?? b.Nome, 190); f.HorizontalAlignment = HorizontalAlignment.Right; f.VerticalAlignment = VerticalAlignment.Bottom; f.Margin = new Thickness(0, 0, -10, -34); f.Opacity = 0.06; b.Fundo = f; g.Children.Add(f); var ic = Desenho(b.Des ?? b.Nome, 40); ic.HorizontalAlignment = HorizontalAlignment.Left; ic.VerticalAlignment = VerticalAlignment.Top; ic.Margin = new Thickness(32, 28, 0, 0); g.Children.Add(ic);
+        if (b.Estado != null) { var e = Lado(); e.HorizontalAlignment = HorizontalAlignment.Right; e.VerticalAlignment = VerticalAlignment.Top; e.Margin = new Thickness(0, 32, 32, 0); e.Children.Add(new Ellipse { Width = 8, Height = 8, Fill = Brushes.White, Margin = new Thickness(0, 3, 10, 0) }); var s = Texto(b.Estado, 19, FontWeights.Normal, Colors.White); s.Opacity = 0.72; e.Children.Add(s); g.Children.Add(e); }
+        var p = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(32, 0, 32, 24) }; p.Children.Add(Texto(b.Nome, 36, FontWeights.SemiBold, Colors.White)); var n = Texto(b.Nota, 20, FontWeights.Normal, Colors.White); n.Opacity = 0.68; n.TextTrimming = TextTrimming.CharacterEllipsis; p.Children.Add(n); g.Children.Add(p); dentro = g;
+      } else {
+        var g = new DockPanel { VerticalAlignment = VerticalAlignment.Center, LastChildFill = true, Margin = new Thickness(tipo == 3 ? 20 : 24, 0, tipo == 3 ? 20 : 24, 2) }; if (b.Nota != null) { var n = Texto(b.Nota, 18, FontWeights.Normal, Colors.White); n.Opacity = 0.5; n.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(n, Dock.Right); g.Children.Add(n); }
+        if (tipo != 3 || b.Des != null) { var ic = Desenho(b.Des ?? b.Nome, tipo == 1 ? 32 : tipo == 2 ? 28 : 22); ic.Margin = new Thickness(0, 2, tipo == 3 ? 10 : 16, 0); g.Children.Add(ic); } var t = Texto(b.Nome, tipo == 1 ? 25 : tipo == 2 ? 22 : 19, tipo == 3 && b.Des == null ? FontWeights.Normal : FontWeights.SemiBold, Colors.White); t.VerticalAlignment = VerticalAlignment.Center; t.TextTrimming = TextTrimming.CharacterEllipsis; g.Children.Add(t); dentro = g; if (tipo == 3) { g.Measure(new Size(400, 100)); w = Math.Min(330, g.DesiredSize.Width + 4); }
+      }
+      if (x + w > 1920 - X0 + 1) { l.RemoveRange(i, l.Count - i); break; } b.B = new Border { Width = w, Height = alt, CornerRadius = new CornerRadius(raio), BorderThickness = new Thickness(1), Child = dentro }; b.Anel = new Border { Margin = new Thickness(-6), CornerRadius = new CornerRadius(raio + 5), BorderThickness = new Thickness(2), BorderBrush = Brushes.White, Opacity = 0, IsHitTestVisible = false }; b.T = new TranslateTransform(); b.G = new Grid { Width = w, Height = alt, RenderTransform = b.T }; b.G.Children.Add(b.B); b.G.Children.Add(b.Anel); b.Meio = x + w / 2; Por(b.G, x, y); telaApps.Children.Add(b.G); b.G.MouseLeftButtonUp += (o, e) => { e.Handled = true; bl = linha; bc = k; MarcarApps(200); b.F(); }; x += w + vao;
+    } y += alt + 34;
   }
-  void MarcarApps() { for (int i = 0; i < blocos.Count; i++) for (int k = 0; k < blocos[i].Count; k++) { bool s = i == bl && k == bc; var b = blocos[i][k]; b.B.Background = new SolidColorBrush(s ? Color.FromRgb(44, 44, 50) : Color.FromArgb(200, 24, 24, 28)); b.B.BorderBrush = s ? Brushes.White : Brushes.Transparent; b.T.Foreground = new SolidColorBrush(s ? Colors.White : Color.FromRgb(200, 201, 208)); } }
+  void MarcarApps(int ms) {
+    for (int i = 0; i < blocos.Count; i++) for (int k = 0; k < blocos[i].Count; k++) { bool s = i == bl && k == bc; var b = blocos[i][k]; double a = b.Tipo == 0 ? s ? 0.14 : 0.08 : s ? 0.12 : b.Des != null ? 0.09 : b.Tipo == 1 ? 0.05 : 0.036; b.B.Background = b.Tipo == 0 ? new LinearGradientBrush(((SolidColorBrush)Branco(a)).Color, ((SolidColorBrush)Branco(a * 0.38)).Color, 20) : Branco(a); b.B.BorderBrush = Branco(s ? 0.2 : 0.1); Anima(b.G, OpacityProperty, s ? 1 : b.Calmo, ms); Anima(b.Anel, OpacityProperty, s ? 1 : 0, ms); Anima(b.T, TranslateTransform.YProperty, s ? -3 : 0, ms); if (b.Fundo != null) Anima(b.Fundo, OpacityProperty, s ? 0.13 : 0.06, ms); }
+  }
   void NosApps(Tecla t) {
     if (t == Tecla.Voltar || t == Tecla.R1) { Som(330, 45); SairApps(); return; } if (t == Tecla.Triangulo) { if (Web.Navegador() != null) Pesquisar(); return; } if (blocos.Count == 0) return;
-    if (t == Tecla.Ok) { Som(660, 70); blocos[bl][bc].F(); return; } int l0 = bl, c0 = bc; if (t == Tecla.Esq) bc = Math.Max(0, bc - 1); else if (t == Tecla.Dir) bc = Math.Min(blocos[bl].Count - 1, bc + 1); else if (t == Tecla.Cima) bl = Math.Max(0, bl - 1); else if (t == Tecla.Baixo) bl = Math.Min(blocos.Count - 1, bl + 1); bc = Math.Min(bc, blocos[bl].Count - 1); if (l0 != bl || c0 != bc) { Som(440, 28); MarcarApps(); }
+    if (t == Tecla.Ok) { Som(660, 70); blocos[bl][bc].F(); return; } int l0 = bl, c0 = bc; double m = blocos[bl][bc].Meio; if (t == Tecla.Esq) bc = Math.Max(0, bc - 1); else if (t == Tecla.Dir) bc = Math.Min(blocos[bl].Count - 1, bc + 1); else if (t == Tecla.Cima) bl = Math.Max(0, bl - 1); else if (t == Tecla.Baixo) bl = Math.Min(blocos.Count - 1, bl + 1); if (l0 != bl) bc = Enumerable.Range(0, blocos[bl].Count).OrderBy(i => Math.Abs(blocos[bl][i].Meio - m)).First(); if (l0 != bl || c0 != bc) { Som(440, 28); MarcarApps(220); }
   }
 
   // ---- Programa encaixado na tela
   class Presa { public IntPtr H; public Janelas.LUGAR Antes; public bool Nossa; }
-  Faixa barra, faixaTec; Teclado tec; bool tecAberto; Canvas barraTela; TextBlock barraNome, barraHora; StackPanel barraDicas; readonly List<Presa> presas = new List<Presa>(); IntPtr web, discord, daFrente; bool noDiscord, dentro, cheia, clicando, direito, soltar, voltando, fechou; string exeApp; HashSet<IntPtr> antesApp; DateTime limite, olhar, voltou; Func<IntPtr> achar; double fx, fy, roda; readonly Stopwatch passo = new Stopwatch(); int W0, H0;
+  Faixa barra, faixaTec; Teclado tec; bool tecAberto; Canvas barraTela; TextBlock barraNome, barraSub, barraHora; StackPanel barraDicas; readonly List<Presa> presas = new List<Presa>(); IntPtr web, discord, daFrente; bool noDiscord, dentro, cheia, clicando, direito, soltar, voltando, fechou; string exeApp; HashSet<IntPtr> antesApp; DateTime limite, olhar, voltou; Func<IntPtr> achar; double fx, fy, roda; readonly Stopwatch passo = new Stopwatch(); int W0, H0;
   int AltBarra { get { return H0 * 64 / 1080; } }
 
   void AbrirNavegador() { if (web != IntPtr.Zero && Janelas.IsWindow(web)) { noDiscord = false; exeApp = Janelas.Dono(web); Entrar(web); } else Pesquisar(); }
   void Pesquisar() { AbrirTeclado(""); }
+  string sobre; IntPtr jogoAtras; // aberto por cima de um jogo: sair volta para ele
+  void SobreJogo() { casa.Opacity = 1; frente.Opacity = 0; if (sobre == "discord") AbrirDiscord(); else if (sobre == "remoto") AbrirSite(Partilha.ACESSO); else VerApps(); }
+  void Partilhar() {
+    telaApps.Visibility = Visibility.Collapsed; Painel("partilhar", "Compartilhar a tela", null); if (Web.Discord() != null) Por("Discord", () => { Fechar(); AbrirDiscord(); }); Por("Outra TV, sem fio", () => { Fechar(); VerApps(); Partilha.SemFio(); }); if (Partilha.Remoto() && Web.Navegador() != null) Por("Outro aparelho, pela internet", () => { Fechar(); AbrirSite(Partilha.ACESSO); });
+    if (Partilha.Obs() != null) Por("OBS", () => { Topmost = false; Partilha.AbrirObs(); Close(); }); PeDoPainel();
+  }
   void AbrirSite(string u) {
     var exe = Web.Navegador(); if (exe == null || u == null) return; exeApp = IOPath.GetFileNameWithoutExtension(exe); var ja = new HashSet<IntPtr>(Janelas.De(exeApp)); antesApp = ja; noDiscord = false;
     Abrindo("Abrindo o navegador", exe, "--app=\"" + u.Replace("\"", "%22") + "\"", () => Janelas.De(exeApp).FirstOrDefault(h => !ja.Contains(h)), 30);
@@ -208,13 +253,15 @@ partial class Inicio {
   void Entrar(IntPtr h) {
     Pedido.Mandar(dir, "app", "1"); veu.Visibility = Visibility.Collapsed; telaApps.Visibility = Visibility.Collapsed; modo = "app"; W0 = GetSystemMetrics(0); H0 = GetSystemMetrics(1); FecharTeclado(); if (noDiscord) discord = h; else web = h;
     if (!dentro) { dentro = true; soltar = true; clicando = direito = voltando = false; ctl.SoSetas = true; Topmost = false; Rato.EmUso = ctl.EmUso; Rato.Filtro(true); Cursor = System.Windows.Input.Cursors.Arrow; fx = W0 / 2; fy = H0 / 2; Rato.SetCursorPos((int)fx, (int)fy); passo.Restart(); CompositionTarget.Rendering += Andar; }
-    if (barra == null) { MontarBarra(); barra = new Faixa(barraTela); } Prender(h); DicasDaBarra(); barra.Em(0, 0, W0, AltBarra); Janelas.SetForegroundWindow(h);
+    if (barra == null) { MontarBarra(); barra = new Faixa(barraTela); } Prender(h); DicasDaBarra(); barra.Em(0, 0, W0, AltBarra); Focar(h);
   }
+  // Aberto pelo menu do jogo, o Windows as vezes recusa a troca de janela; a tecla vazia libera.
+  void Focar(IntPtr h) { if (Janelas.SetForegroundWindow(h) && Janelas.GetForegroundWindow() == h) return; keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); Janelas.SetForegroundWindow(h); }
   void Prender(IntPtr h) { if (presas.All(x => x.H != h)) presas.Add(new Presa { H = h, Antes = Janelas.Guardar(h), Nossa = !noDiscord && !antesApp.Contains(h) }); daFrente = h; cheia = false; Janelas.Encaixar(h, W0, H0, AltBarra); }
   // Volta para a tela de aplicativos. O programa continua aberto atras, com o som tocando.
   void SairDoApp() {
     if (!dentro) return; dentro = false; CompositionTarget.Rendering -= Andar; Rato.Filtro(false); if (clicando) Rato.Botao(false); if (direito) Rato.Botao(false, true); clicando = direito = false; ctl.SoSetas = false; FecharTeclado(); if (barra != null) barra.Hide(); foreach (var p in presas) if (Janelas.IsWindow(p.H)) Janelas.SetWindowPos(p.H, new IntPtr(-2), 0, 0, 0, 0, 0x13);
-    Pedido.Mandar(dir, "app", "0"); Cursor = System.Windows.Input.Cursors.None; mouseVisto = false; Topmost = true; Frente(); mexeu = DateTime.Now; VerApps();
+    Pedido.Mandar(dir, "app", "0"); Cursor = System.Windows.Input.Cursors.None; mouseVisto = false; if (sobre == "discord" || sobre == "remoto") { Close(); return; } Topmost = true; Frente(); mexeu = DateTime.Now; VerApps();
   }
   // Ao fechar o modo console, cada janela volta para onde estava. Com um jogo abrindo, a pagina que o app abriu fecha para a memoria ser do jogo; o Discord segue aberto.
   void SoltarApps(bool jogo) {
@@ -223,22 +270,26 @@ partial class Inicio {
   }
 
   void MontarBarra() {
-    barraTela = new Canvas { Width = 1920, Height = 64, Background = new SolidColorBrush(Color.FromRgb(11, 11, 13)) }; var m = Abertura.Marca(26); Por(m, 32, 18); barraTela.Children.Add(m); barraNome = Texto(21, FontWeights.SemiBold); barraNome.Width = 640; barraNome.TextTrimming = TextTrimming.CharacterEllipsis; Por(barraNome, 78, 17); barraTela.Children.Add(barraNome);
-    var g = new Grid { Width = 1160, Height = 64 }; barraDicas = Lado(); barraDicas.HorizontalAlignment = HorizontalAlignment.Right; barraDicas.VerticalAlignment = VerticalAlignment.Center; barraDicas.Margin = new Thickness(0, 0, 98, 0); g.Children.Add(barraDicas); barraHora = Texto(21, FontWeights.SemiBold); barraHora.HorizontalAlignment = HorizontalAlignment.Right; barraHora.Margin = new Thickness(0, 17, 0, 0); g.Children.Add(barraHora); Por(g, 728, 0); barraTela.Children.Add(g); barraHora.Text = DateTime.Now.ToString("HH:mm");
+    barraTela = new Canvas { Width = 1920, Height = 64, Background = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }; var m = Abertura.Marca(28); Por(m, 44, 17); barraTela.Children.Add(m); var ri = new Rectangle { Width = 1, Height = 20, Fill = Branco(0.18) }; Por(ri, 90, 22); barraTela.Children.Add(ri); var be = new Rectangle { Width = 1920, Height = 1, Fill = Branco(0.1) }; Por(be, 0, 63); barraTela.Children.Add(be);
+    var n = Lado(); n.Width = 640; barraNome = Texto(21, FontWeights.SemiBold); barraNome.MaxWidth = 630; barraNome.TextTrimming = TextTrimming.CharacterEllipsis; barraSub = Texto(19, FontWeights.Normal); barraSub.Opacity = 0.5; barraSub.MaxWidth = 440; barraSub.TextTrimming = TextTrimming.CharacterEllipsis; barraSub.Margin = new Thickness(16, 2, 0, 0); n.Children.Add(barraNome); n.Children.Add(barraSub); Por(n, 110, 16); barraTela.Children.Add(n);
+    var g = new Grid { Width = 1120, Height = 64 }; barraDicas = Lado(); barraDicas.HorizontalAlignment = HorizontalAlignment.Right; barraDicas.VerticalAlignment = VerticalAlignment.Center; barraDicas.Margin = new Thickness(0, 0, 88, 0); g.Children.Add(barraDicas); barraHora = Texto(20, FontWeights.Normal); barraHora.Opacity = 0.7; barraHora.HorizontalAlignment = HorizontalAlignment.Right; barraHora.Margin = new Thickness(0, 17, 0, 0); g.Children.Add(barraHora); Por(g, 756, 0); barraTela.Children.Add(g); barraHora.Text = DateTime.Now.ToString("HH:mm");
   }
   void DicasDaBarra() {
     barraDicas.Children.Clear(); Action<Tecla, string> d = (t, s) => { Dica(barraDicas, t, s); ((FrameworkElement)barraDicas.Children[barraDicas.Children.Count - 1]).Margin = new Thickness(0, 0, 20, 0); };
-    if (tecAberto) { d(Tecla.Ok, "Digitar"); d(Tecla.Quadrado, "Apagar"); d(Tecla.Triangulo, "Espaço"); d(Tecla.Opcoes, "Enter"); d(Tecla.Voltar, "Fechar teclado"); }
-    else if (noDiscord) { d(Tecla.Ok, "Clicar"); d(Tecla.Quadrado, "Teclado"); d(Tecla.Triangulo, "Ir para"); d(Tecla.Opcoes, "Microfone"); d(Tecla.Criar, "Sair"); }
+    if (tecAberto) return; // as dicas estao no pe do teclado
+    if (noDiscord) { d(Tecla.Ok, "Clicar"); d(Tecla.Quadrado, "Teclado"); d(Tecla.Triangulo, "Ir para"); d(Tecla.Opcoes, "Microfone"); d(Tecla.Criar, "Sair"); }
     else { d(Tecla.Ok, "Clicar"); d(Tecla.Voltar, "Voltar"); d(Tecla.Quadrado, "Teclado"); d(Tecla.Triangulo, "Pesquisar"); d(Tecla.Opcoes, "Pausar"); d(Tecla.Criar, "Sair"); }
   }
 
   void AbrirTeclado(string campo) {
     if (W0 == 0 || !dentro) { W0 = GetSystemMetrics(0); H0 = GetSystemMetrics(1); }
     if (tec == null) { tec = new Teclado(); tec.Digita = Rato.Texto; tec.Apaga = () => Rato.Tecla(8); tec.Entra = () => { if (tec.Campo == null) { Rato.Tecla(13); return; } var u = Web.Endereco(tec.Campo); if (u == null) return; FecharTeclado(); Web.Lembrar(dir, u); AbrirSite(u); }; faixaTec = new Faixa(tec.Tela); }
-    tec.Abrir(campo); tecAberto = true; ctl.SoSetas = false; int a = H0 * Teclado.ALT / 1080; faixaTec.Em(0, H0 - a, W0, a); if (barraDicas != null) DicasDaBarra();
+    tec.Abrir(campo); DicasDoTeclado(); tecAberto = true; ctl.SoSetas = false; faixaTec.Em(0, H0 - AltTec, W0, AltTec); if (dentro && !cheia) Janelas.Encaixar(daFrente, W0, Chao, AltBarra); if (barraDicas != null) DicasDaBarra();
   }
-  void FecharTeclado() { if (!tecAberto) return; tecAberto = false; ctl.SoSetas = dentro; faixaTec.Hide(); if (barraDicas != null) DicasDaBarra(); }
+  int AltTec { get { return (int)(H0 * tec.Alt / 1080); } }
+  int Chao { get { return tecAberto && tec.Campo == null ? H0 - AltTec : H0; } } // digitando na pagina, ela encolhe para o campo de texto nao ficar atras do teclado
+  void DicasDoTeclado() { tec.Pe.Children.Clear(); Dica(tec.Pe, Tecla.Ok, "Digitar"); Dica(tec.Pe, Tecla.Quadrado, "Apagar"); Dica(tec.Pe, Tecla.Triangulo, "Espaço"); Dica(tec.Pe, Tecla.L1, "Maiúscula"); Dica(tec.Pe, Tecla.R1, "Símbolos"); Dica(tec.Pe, Tecla.Opcoes, tec.Campo != null ? "Abrir" : "Enter"); Dica(tec.Pe, Tecla.Voltar, "Fechar", true); }
+  void FecharTeclado() { if (!tecAberto) return; tecAberto = false; if (dentro && !cheia && Janelas.IsWindow(daFrente)) Janelas.Encaixar(daFrente, W0, H0, AltBarra); ctl.SoSetas = dentro; faixaTec.Hide(); if (barraDicas != null) DicasDaBarra(); }
   void NoTeclado(Tecla t) { if (t == Tecla.Voltar) { FecharTeclado(); return; } if (t == Tecla.Criar) { if (dentro) SairDoApp(); else FecharTeclado(); return; } Som(440, 20); tec.Usar(t); }
   // Teclado de verdade na linha de endereco.
   bool TeclaReal(System.Windows.Input.Key k) { if (!tecAberto || tec.Campo == null || dentro) return false; if (k == System.Windows.Input.Key.Enter) tec.Usar(Tecla.Opcoes); else if (k == System.Windows.Input.Key.Escape) FecharTeclado(); else if (k == System.Windows.Input.Key.Back) tec.Apagar(); else if (k == System.Windows.Input.Key.Space) tec.Escrever(" "); else return false; return true; }
@@ -247,7 +298,7 @@ partial class Inicio {
   void Andar(object s, EventArgs e) {
     double dt = Math.Min(0.05, passo.Elapsed.TotalSeconds); if (dt < 0.002) return; passo.Restart(); var agora = DateTime.Now;
     if (agora >= olhar) { olhar = agora.AddMilliseconds(250); if (!Vigiar()) return; }
-    var x = ctl.Olhar(); var novas = ctl.Novas(); if (!x.Tem) return; if (x.Mexeu) { mexeu = agora; SetThreadExecutionState(1 | 2); } var fr = Janelas.GetForegroundWindow();
+    var x = ctl.Olhar(); var novas = ctl.Novas(); if (sonyAntes != ctl.Sony) TrocouControle(); if (!x.Tem) return; if (x.Mexeu) { mexeu = agora; SetThreadExecutionState(1 | 2); } var fr = Janelas.GetForegroundWindow();
     if (fr != daFrente && fr != Alca0 && !string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase)) { if (novas.Contains(Tecla.Criar)) SairDoApp(); return; } // outro programa na frente, como a sobreposicao da Steam: o controle e dele
     double rx = x.Rx, ry = x.Ry; roda -= ry * Math.Abs(ry) * 2600 * dt; if (Math.Abs(roda) >= 30) { int r = (int)roda; roda -= r; Rato.Roda(r); }
     if (tecAberto) { foreach (var t in novas) { NoTeclado(t); if (!dentro) return; } soltar = true; return; }
@@ -272,10 +323,10 @@ partial class Inicio {
   // Quatro vezes por segundo: a janela ainda existe? entrou em tela cheia? abriu outra?
   bool Vigiar() {
     if (achar != null) { Procurar(); return dentro; } if (!Janelas.IsWindow(daFrente)) { presas.RemoveAll(x => x.H == daFrente); if (web == daFrente) web = IntPtr.Zero; Anterior(); return dentro; }
-    int w = GetSystemMetrics(0), a = GetSystemMetrics(1); if (w != W0 || a != H0) { W0 = w; H0 = a; if (tecAberto) { int t = H0 * Teclado.ALT / 1080; faixaTec.Em(0, H0 - t, W0, t); } }
-    var fr = Janelas.GetForegroundWindow(); if (fr != daFrente && Janelas.Boa(fr) && string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase)) { Prender(fr); if (!noDiscord) web = fr; } // link que abriu em outra janela
-    cheia = Janelas.Cheia(daFrente, W0, H0); if (cheia) barra.Hide(); else { Janelas.Encaixar(daFrente, W0, H0, AltBarra); barra.Em(0, 0, W0, AltBarra); if (tecAberto) faixaTec.Topmost = true; }
-    var n = Janelas.Titulo(daFrente); barraNome.Text = noDiscord ? "Discord" : n; barraHora.Text = DateTime.Now.ToString("HH:mm"); return true;
+    int w = GetSystemMetrics(0), a = GetSystemMetrics(1); if (w != W0 || a != H0) { W0 = w; H0 = a; if (tecAberto) faixaTec.Em(0, H0 - AltTec, W0, AltTec); }
+    var fr = Janelas.GetForegroundWindow(); if (fr == Alca0 && !tecAberto && !Janelas.IsIconic(daFrente)) Focar(daFrente); else if (fr != daFrente && Janelas.Boa(fr) && string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase)) { Prender(fr); if (!noDiscord) web = fr; } // link que abriu em outra janela
+    cheia = Janelas.Cheia(daFrente, W0, H0); if (cheia) barra.Hide(); else { Janelas.Encaixar(daFrente, W0, Chao, AltBarra); barra.Em(0, 0, W0, AltBarra); if (tecAberto) faixaTec.Em(0, H0 - AltTec, W0, AltTec); }
+    var n = Janelas.Titulo(daFrente); barraNome.Text = noDiscord ? "Discord" : n; barraSub.Text = noDiscord ? Regex.Replace(n, @"\s*-?\s*Discord$", "") : ""; barraHora.Text = DateTime.Now.ToString("HH:mm"); return true;
   }
   public static string[] TestarApps() {
     var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
@@ -283,7 +334,7 @@ partial class Inicio {
     ok("navegador: so internet, nunca arquivo ou comando", Web.Pesquisa(Web.Endereco("file:///c:/x")) && Web.Pesquisa(Web.Endereco("javascript:alert(1)")) && !Web.Endereco("a.com/\" --x").Contains("\""));
     var pt = IOPath.Combine(IOPath.GetTempPath(), "telajogos_apps_" + Guid.NewGuid().ToString("N").Substring(0, 8)); Directory.CreateDirectory(pt); Web.Lembrar(pt, Web.Endereco("youtube.com/abc?x=1")); Web.Lembrar(pt, Web.Endereco("uma pesquisa")); for (int i = 0; i < 6; i++) Web.Lembrar(pt, "https://s" + i + ".com/"); Web.Lembrar(pt, "https://s4.com/"); var rec = Web.Recentes(pt); ok("navegador: lembra 5 sites, sem repetir e sem pesquisas", rec.Count == 5 && rec[0] == "s4.com" && rec[1] == "s5.com" && !rec.Any(x => x.Contains("google"))); Directory.Delete(pt, true);
     var t = new Teclado(); string saiu = ""; t.Digita = s => saiu += s; t.Apaga = () => saiu += "<"; t.Entra = () => saiu += "!"; t.Abrir(null); foreach (var k in new[] { Tecla.Ok, Tecla.L1, Tecla.Dir, Tecla.Ok, Tecla.Ok, Tecla.Triangulo, Tecla.Quadrado, Tecla.Opcoes }) t.Usar(k); ok("teclado: escreve, maiuscula vale para uma letra, apaga e confirma", saiu == "qWw <!");
-    t.Abrir(""); t.Usar(Tecla.Ok); t.Usar(Tecla.Triangulo); t.Usar(Tecla.Quadrado); t.Usar(Tecla.Baixo); t.Usar(Tecla.Esq); t.Usar(Tecla.Ok); ok("teclado: linha de endereco", t.Campo == "qç" && saiu == "qWw <!"); t.Abrir(null); for (int i = 0; i < 4; i++) t.Usar(Tecla.Baixo); ok("teclado: desce ate a ultima linha e da a volta", t.Aqui == "abc" && new Func<bool>(() => { t.Usar(Tecla.Baixo); return t.Aqui == "1"; })());
+    t.Abrir(""); t.Usar(Tecla.Ok); t.Usar(Tecla.Triangulo); t.Usar(Tecla.Quadrado); t.Usar(Tecla.Baixo); t.Usar(Tecla.Esq); t.Usar(Tecla.Ok); ok("teclado: linha de endereco", t.Campo == "q/" && saiu == "qWw <!"); t.Abrir(null); for (int i = 0; i < 3; i++) t.Usar(Tecla.Baixo); ok("teclado: desce ate a ultima linha e da a volta", t.Aqui == "abc" && new Func<bool>(() => { t.Usar(Tecla.Baixo); return t.Aqui == "1"; })());
     ok("mouse: barra a Steam so com o controle em uso", Rato.Barrar(true, IntPtr.Zero, true) && !Rato.Barrar(true, IntPtr.Zero, false) && !Rato.Barrar(false, IntPtr.Zero, true) && !Rato.Barrar(true, new IntPtr(0x7E1A), true)); return o.ToArray();
   }
 }

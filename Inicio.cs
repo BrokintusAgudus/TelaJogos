@@ -138,7 +138,7 @@ partial class Inicio : Window {
     PreviewMouseMove += (s, e) => { if (IsActive && Mouse.GetPosition(this) != mouse) { if (mouseVisto) { Cursor = Cursors.Arrow; Acordar(); } mouse = Mouse.GetPosition(this); mouseVisto = true; } };
     rel.Tick += (s, e) => Tique(); SourceInitialized += (s, e) => { Ocupar(); HwndSource.FromHwnd(new WindowInteropHelper(this).Handle).AddHook(Mensagem); };
     Deactivated += (s, e) => Topmost = false; Activated += (s, e) => Topmost = abrindo == null && !dentro; // outra janela na frente (Game Bar, Steam, Alt+Tab) nao fica escondida
-    Loaded += (s, e) => { Ocupar(); Frente(); rel.Start(); if (abertura != null) Abrir(); else Som(660, 90); Adiantar(); }; Closed += (s, e) => { rel.Stop(); CompositionTarget.Rendering -= Filme; fundoSom.Parar(); acordeSom.Parar(); SoltarApps(abrindo != null); };
+    Loaded += (s, e) => { Ocupar(); Frente(); rel.Start(); if (abertura != null) Abrir(); else if (sobre == null) Som(660, 90); if (sobre != null) SobreJogo(); else Adiantar(); }; Closed += (s, e) => { rel.Stop(); CompositionTarget.Rendering -= Filme; fundoSom.Parar(); acordeSom.Parar(); SoltarApps(abrindo != null); if (sobre != null && Janelas.IsWindow(jogoAtras)) SetForegroundWindow(jogoAtras); };
   }
   Point mouse; bool mouseVisto;
   // Aplicativos ficam um pouco separados dos jogos; quem vem depois do escolhido abre espaco para a capa maior.
@@ -211,18 +211,18 @@ partial class Inicio : Window {
   void Detalhe() { var f = fichas[sel]; var l = new List<string>(); if (f.App != null) l.Add(f.Info); else { if (f.Min > 0) l.Add(Ficha.Tempo(f.Min) + (f.Min < 60 ? " jogados" : " jogadas")); if (!Tela.Uma) l.Add(Tela.NomeDe(f.G.Casa)); if (l.Count == 0) l.Add("Pronto para jogar"); } info.Text = string.Join("  ·  ", l.ToArray()); }
 
   // Desenho dos botoes: simbolos do PlayStation ou letras do Xbox, conforme o controle ligado.
-  FrameworkElement Botao(Tecla t) {
-    var g = new Grid { Width = 40, Height = 40, Margin = new Thickness(0, 0, 11, 0) }; bool ps = ctl.Sony || !ctl.Ligado;
+  FrameworkElement Botao(Tecla t) { return Desenhar(t, ctl.Sony || !ctl.Ligado); }
+  static FrameworkElement Desenhar(Tecla t, bool ps) {
+    var g = new Grid { Width = 40, Height = 40, Margin = new Thickness(0, 0, 11, 0) };
     if (t == Tecla.L1 || t == Tecla.R1 || t == Tecla.Opcoes || t == Tecla.Criar) {
       var n = t == Tecla.L1 ? (ps ? "L1" : "LB") : t == Tecla.R1 ? (ps ? "R1" : "RB") : t == Tecla.Opcoes ? (ps ? "OPTIONS" : "MENU") : (ps ? "CREATE" : "VIEW"); g.Width = n.Length > 2 ? 104 : 54;
       var x = Texto(17, FontWeights.Bold); x.Text = n; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(new Border { CornerRadius = new CornerRadius(10), BorderBrush = B(170, 255), BorderThickness = new Thickness(1.5), Height = 34, Background = new SolidColorBrush(Color.FromArgb(170, 26, 26, 30)), Child = x }); return g;
     }
-    g.Children.Add(new Ellipse { Fill = new SolidColorBrush(Color.FromRgb(28, 28, 32)), Stroke = new SolidColorBrush(Color.FromRgb(104, 104, 110)), StrokeThickness = 1.5 });
+    g.Children.Add(new Ellipse { Fill = B(18, 255), Stroke = B(125, 255), StrokeThickness = 1.5 });
     if (t == Tecla.Cima) { g.Children.Add(new Path { Data = Geometry.Parse("M20,9 L26,17 H14 Z M20,31 L26,23 H14 Z"), Fill = Brushes.White }); return g; }
-    if (!ps) { var x = Texto(22, FontWeights.Bold); x.Text = t == Tecla.Ok ? "A" : t == Tecla.Voltar ? "B" : t == Tecla.Quadrado ? "X" : "Y"; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; x.Foreground = new SolidColorBrush(t == Tecla.Ok ? Color.FromRgb(120, 210, 90) : t == Tecla.Voltar ? Color.FromRgb(240, 90, 80) : t == Tecla.Quadrado ? Color.FromRgb(90, 160, 250) : Color.FromRgb(245, 200, 70)); g.Children.Add(x); return g; }
-    var cor = t == Tecla.Ok ? Color.FromRgb(140, 178, 240) : t == Tecla.Voltar ? Color.FromRgb(240, 110, 108) : t == Tecla.Quadrado ? Color.FromRgb(224, 150, 205) : Color.FromRgb(88, 206, 172);
+    if (!ps) { var x = Texto(22, FontWeights.Bold); x.Text = t == Tecla.Ok ? "A" : t == Tecla.Voltar ? "B" : t == Tecla.Quadrado ? "X" : "Y"; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center;  g.Children.Add(x); return g; }
     var d = t == Tecla.Ok ? "M13,13 L27,27 M27,13 L13,27" : t == Tecla.Voltar ? "M20,11.5 A8.5,8.5 0 1 1 19.99,11.5 Z" : t == Tecla.Quadrado ? "M12.5,12.5 H27.5 V27.5 H12.5 Z" : "M20,10.5 L29,26 H11 Z";
-    g.Children.Add(new Path { Data = Geometry.Parse(d), Stroke = new SolidColorBrush(cor), StrokeThickness = 3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round }); return g;
+    g.Children.Add(new Path { Data = Geometry.Parse(d), Stroke = Brushes.White, StrokeThickness = 2.6, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round }); return g;
   }
   void Dica(Panel p, Tecla t, string s, bool fim = false) { var g = Lado(); g.Background = Brushes.Transparent; g.Margin = new Thickness(0, 0, fim ? 0 : 30, 0); var b = Botao(t); b.LayoutTransform = new ScaleTransform(0.78, 0.78); g.Children.Add(b); var x = Texto(s, 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); x.VerticalAlignment = VerticalAlignment.Center; x.Margin = new Thickness(0, 0, 0, 2); g.Children.Add(x); g.MouseLeftButtonUp += (o, e) => { e.Handled = true; Usar(t); }; p.Children.Add(g); }
   void Dicas() { dicas.Children.Clear(); bool jogo = fichas.Count > 0; if (jogo) Dica(dicas, Tecla.Ok, "Abrir"); if (jogo && !Tela.Uma) Dica(dicas, Tecla.Triangulo, "Trocar tela"); Dica(dicas, Tecla.R1, "Aplicativos"); Dica(dicas, Tecla.Quadrado, "Desempenho"); Dica(dicas, Tecla.Opcoes, "Energia", true); }
@@ -230,18 +230,21 @@ partial class Inicio : Window {
 
   // No alto fica so a hora. O resto aparece quando ha algo para saber.
   void Relogio() {
-    hora.Text = DateTime.Now.ToString("HH:mm"); bool fim = preparo.ContainsKey(Preparo.FIM), ruim = preparo.Values.Any(x => !x.Value); bool quente = Placa.Leitura > 0 && Placa.Temp >= 85;
+    hora.Text = DateTime.Now.ToString("HH:mm"); if (horaApps != null) horaApps.Text = hora.Text; bool fim = preparo.ContainsKey(Preparo.FIM), ruim = preparo.Values.Any(x => !x.Value); bool quente = Placa.Leitura > 0 && Placa.Temp >= 85;
     estado.Text = quente ? "Placa de vídeo a " + Placa.Temp + " °C" : !fim ? "Preparando o PC" : preparo[Preparo.FIM].Key != "PC pronto" ? preparo[Preparo.FIM].Key : ruim ? "Um ajuste do Windows não deu certo" : "";
   }
   void Tique() {
+    if (sonyAntes != ctl.Sony || ligadoAntes != ctl.Ligado) TrocouControle();
     if (dentro) return; if (achar != null && tique % 12 == 0) Procurar(); if (dentro) return;
     if (!preparo.ContainsKey(Preparo.FIM) && tique % 8 == 0) { preparo = Preparo.Ler(dir); if (preparo.ContainsKey(Preparo.FIM)) Relogio(); }
-    if (tique++ % 60 == 0) { Relogio(); if (sonyAntes != ctl.Sony || ligadoAntes != ctl.Ligado) { sonyAntes = ctl.Sony; ligadoAntes = ctl.Ligado; Dicas(); } if (modo == "saude") { Placa.Atualizar(); med.Ler(); Numeros(); } }
+    if (tique++ % 60 == 0) { Relogio(); if (modo == "saude") { Placa.Atualizar(); med.Ler(); Numeros(); } }
     if (tique % 600 == 1) Placa.Atualizar(); if (abrindo != null && tique % 30 == 0) VerAbriu();
     if (dicasVisiveis && abertura == null && (DateTime.Now - mexeu).TotalSeconds > 4) VerDicas(false);
     ctl.EmUso(); var novas = ctl.Novas(); if (IsActive && (abrindo == null || modo != "")) foreach (var t in novas) { SetThreadExecutionState(1 | 2); Receber(t); } // o Windows nao conta o controle como uso e apagaria a tela
     if (!dormindo && abrindo == null && abertura == null && modo == "" && (DateTime.Now - mexeu).TotalMinutes >= 5) { dormindo = true; Anima(descanso, OpacityProperty, 0.88, 1500); }
   }
+  // Pegou o outro controle: os desenhos dos botoes mudam na hora.
+  void TrocouControle() { sonyAntes = ctl.Sony; ligadoAntes = ctl.Ligado; Dicas(); if (barraDicas != null) DicasDaBarra(); if (tec != null) DicasDoTeclado(); if (modo == "apps") MontarApps(); }
   [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
   // Parado 5 minutos, escurece para nao marcar a TV. O primeiro toque so acorda.
   void Receber(Tecla t) { if (abertura != null) { FimDaAbertura(); return; } bool d = dormindo; Acordar(); if (!d) Usar(t); }
@@ -275,7 +278,7 @@ partial class Inicio : Window {
   void PeDoPainel(Panel onde = null, string ok = "Escolher") { var p = Lado(); if (onde == null) p.HorizontalAlignment = HorizontalAlignment.Center; p.Margin = new Thickness(0, 44, 0, 0); if (opcoes.Count > 0) Dica(p, Tecla.Ok, ok); Dica(p, Tecla.Voltar, "Voltar", true); (onde ?? painel).Children.Add(p); }
   void Fechar() { if (modo == "saude") desliza.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(660, TimeSpan.FromMilliseconds(220))); modo = ""; abrindo = null; veu.Visibility = Visibility.Collapsed; lanc.Visibility = Visibility.Collapsed; Anima(frente, OpacityProperty, 1, 260); Anima(marca, OpacityProperty, 1, 260); Topmost = true; }
   void NoPainel(Tecla t) {
-    if (t == Tecla.Voltar || t == Tecla.Quadrado && modo == "saude" || t == Tecla.Opcoes && modo == "energia") { Som(330, 45); if (modo == "abrindoapp") { achar = null; Pedido.Mandar(dir, "app", "0"); Fechar(); VerApps(); return; } if (abrindo != null) Pedido.Mandar(dir, "desistir"); Fechar(); return; } if (opcoes.Count == 0) return;
+    if (t == Tecla.Voltar || t == Tecla.Quadrado && modo == "saude" || t == Tecla.Opcoes && modo == "energia") { Som(330, 45); if (modo == "abrindoapp") { achar = null; Pedido.Mandar(dir, "app", "0"); Fechar(); VerApps(); return; } if (abrindo != null) Pedido.Mandar(dir, "desistir"); bool apps = modo == "partilhar" || sobre != null; Fechar(); if (apps) VerApps(); return; } if (opcoes.Count == 0) return;
     if (t == Tecla.Cima || t == Tecla.Baixo) { Som(440, 28); opcao = (opcao + (t == Tecla.Baixo ? 1 : opcoes.Count - 1)) % opcoes.Count; Marcar(); } else if (t == Tecla.Ok) { Som(660, 70); opcoes[opcao].F(); }
   }
   void SemApp() { Painel("aviso", "O TelaJogos não está aberto", "Volte para o Windows, abra o TelaJogos pelo atalho da área de trabalho e tente de novo."); PeDoPainel(); }
@@ -366,10 +369,11 @@ partial class Inicio : Window {
     } catch (Exception) { } // sem saida de som: segue mudo
   }
 
-  public static void Rodar(string dir, Motor m, bool abrir) {
+  // sobre = "discord:123", "apps:123" ou "remoto:123": aberto pelo menu do jogo; o numero e a janela do jogo, para voltar para ela.
+  public static void Rodar(string dir, Motor m, bool abrir, string sobre = null) {
     SetProcessDpiAwarenessContext(new IntPtr(-2)); bool nova; using (var mx = new Mutex(true, "TelaJogos_console", out nova)) {
       if (!nova) return; Inicio tela = null; var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-      app.DispatcherUnhandledException += (s, e) => { m.Log("ERRO modo console: " + e.Exception); e.Handled = true; if (tela != null) try { tela.SoltarApps(false); } catch (Exception) { } app.Shutdown(); }; tela = new Inicio(dir, Ficha.Todas(m, dir), abrir); app.Run(tela);
+      app.DispatcherUnhandledException += (s, e) => { m.Log("ERRO modo console: " + e.Exception); e.Handled = true; if (tela != null) try { tela.SoltarApps(false); } catch (Exception) { } app.Shutdown(); }; tela = new Inicio(dir, Ficha.Todas(m, dir), abrir); if (sobre != null) { var q = sobre.Split(':'); long h; if (q.Length == 2 && long.TryParse(q[1], out h)) { tela.sobre = q[0]; tela.jogoAtras = new IntPtr(h); tela.casa.Opacity = 0; } } app.Run(tela);
     }
   }
   // Desenha as telas em arquivos, sem mostrar nada e sem mandar pedidos.
@@ -385,7 +389,7 @@ partial class Inicio : Window {
     var a2 = new Abertura(new List<Torre> { new Torre { Nome = "x", Cor = Colors.Gray } }); double t2 = 0; var so = new Dictionary<string, KeyValuePair<string, bool>> { { Preparo.FIM, new KeyValuePair<string, bool>("O app está pausado", false) } }; for (; t2 < 7.5; t2 += 1 / 60.0) { a2.Etapas(so, t2); a2.Quadro(t2); } ok("abertura: app pausado nao prende a tela", a2.Acabou); a2 = new Abertura(new List<Torre>()); for (t2 = 0; t2 < Abertura.DEMORA + 3; t2 += 1 / 60.0) a2.Quadro(t2); ok("abertura: sem resposta do app, segue sozinha", a2.Acabou);
     var onda = Onda.Fundo(j.abertura.Sinos()); ok("abertura: som sem estourar", onda.Max(x => Math.Abs(x)) < 0.98 && Onda.Acorde().Max(x => Math.Abs(x)) < 0.98 && onda.Max(x => Math.Abs(x)) > 0.1); var rl = Stopwatch.StartNew(); a2 = new Abertura(l.Take(10).Select(f => new Torre { Nome = f.G.Titulo, Cor = Colors.Gray, Min = f.Min })); rl.Restart(); for (int i = 0; i < 600; i++) a2.Quadro(3 + i / 1000.0); o.Add("abertura: " + (rl.Elapsed.TotalMilliseconds / 600).ToString("0.000") + " ms de conta por quadro");
     j.preparo = pr; pr["windows"] = new KeyValuePair<string, bool>("Ajustes certos", true); pr[Preparo.FIM] = new KeyValuePair<string, bool>("PC pronto", true); j.FimDaAbertura(); j.ctl.Novas(); foto("1_aquecer"); ok("abertura: sai da tela", !j.raiz.Children.Contains(a)); j.Dicas(); j.Relogio(); foto("1_inicio"); if (l.Count > 5) { j.Ir(5); foto("2_outro"); } j.Ir(Math.Max(0, l.FindIndex(f => f.Fundo == null))); foto("3_sem_arte"); j.Ir(l.FindIndex(f => f.G.Titulo.StartsWith("Cyberpunk"))); foto("3_claro"); j.Ir(l.Count - 1); foto("4_ultimo"); j.Energia(); foto("5_energia"); j.Fechar();
-    j.Ir(0); j.med.Ler(); Thread.Sleep(300); j.med.Ler(); j.programas = Espaco.Ver(); j.avisos = Saude.Ver(); j.Encher(); foto("6_saude"); ok("desempenho: cabe na tela", j.gaveta.ActualHeight + 50 <= 1080); j.Fechar(); j.Lancar(l[0]); foto("7_abrindo"); j.Fechar(); foto("1_volta"); o.AddRange(TestarApps()); j.VerApps(); foto("8_apps"); ok("aplicativos: Discord e navegador na tela", j.blocos.Count > 1 && j.blocos[0].Any(x => x.Nome == "Navegador")); j.SairApps(); foto("8_volta"); j.tec = new Teclado(); j.tec.Abrir("youtube"); j.MontarBarra(); j.barraNome.Text = "YouTube"; j.DicasDaBarra(); foreach (var u in new[] { new KeyValuePair<string, Canvas>("9_teclado", j.tec.Tela), new KeyValuePair<string, Canvas>("9_barra", j.barraTela) }) { u.Value.Measure(new Size(1920, 1080)); u.Value.Arrange(new Rect(0, 0, 1920, u.Value.Height)); u.Value.UpdateLayout(); var r = new RenderTargetBitmap(1920, (int)u.Value.Height, 96, 96, PixelFormats.Pbgra32); r.Render(u.Value); var pe = new PngBitmapEncoder(); pe.Frames.Add(BitmapFrame.Create(r)); using (var fs = File.Create(IOPath.Combine(pasta, u.Key + ".png"))) pe.Save(fs); } ok("tela volta inteira depois de cancelar", j.frente.Opacity > 0.99 && j.marca.Opacity > 0.99); return o.ToArray();
+    j.Ir(0); j.med.Ler(); Thread.Sleep(300); j.med.Ler(); j.programas = Espaco.Ver(); j.avisos = Saude.Ver(); j.Encher(); foto("6_saude"); ok("desempenho: cabe na tela", j.gaveta.ActualHeight + 50 <= 1080); j.Fechar(); j.Lancar(l[0]); foto("7_abrindo"); j.Fechar(); foto("1_volta"); o.AddRange(TestarApps()); o.AddRange(MenuJogo.Testar(pasta, dir)); j.VerApps(); foto("8_apps"); ok("aplicativos: Discord e navegador na tela", j.blocos.Count > 1 && j.blocos[0].Any(x => x.Nome == "Navegador")); ok("aplicativos: compartilhar a tela fica no topo", j.blocos[0].Any(x => x.Nome == "Compartilhar tela")); j.Partilhar(); foto("8_partilha"); ok("compartilhar: tem pelo menos a tela sem fio", j.opcoes.Count >= 1); j.Fechar(); j.VerApps(); j.SairApps(); foto("8_volta"); j.tec = new Teclado(); j.tec.Abrir("youtube.com"); j.DicasDoTeclado(); j.MontarBarra(); j.barraNome.Text = "YouTube"; j.DicasDaBarra(); foreach (var u in new[] { new KeyValuePair<string, Canvas>("9_teclado", j.tec.Tela), new KeyValuePair<string, Canvas>("9_barra", j.barraTela) }) { u.Value.Measure(new Size(1920, 1080)); u.Value.Arrange(new Rect(0, 0, 1920, u.Value.Height)); u.Value.UpdateLayout(); var r = new RenderTargetBitmap(1920, (int)u.Value.Height, 96, 96, PixelFormats.Pbgra32); r.Render(u.Value); var pe = new PngBitmapEncoder(); pe.Frames.Add(BitmapFrame.Create(r)); using (var fs = File.Create(IOPath.Combine(pasta, u.Key + ".png"))) pe.Save(fs); } ok("tela volta inteira depois de cancelar", j.frente.Opacity > 0.99 && j.marca.Opacity > 0.99); return o.ToArray();
   }
 }
 

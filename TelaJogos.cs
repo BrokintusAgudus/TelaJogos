@@ -489,8 +489,9 @@ static class Programa {
     // --console: tela de inicio para a TV. --console-teste <pasta> <pasta do app>: desenha as telas em arquivos
     if (a.Length >= 1 && a.Length <= 2 && a[0] == "--console") {
       Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
-      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista()), a.Length == 1); return 0;
+      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null); return 0;
     }
+    if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo
     if (a.Length == 3 && a[0] == "--console-teste") {
       var o = new List<string>(); try { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1])); } catch (Exception e) { o.Add("FALHOU  " + e); }
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;

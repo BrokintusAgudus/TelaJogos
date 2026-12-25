@@ -13,21 +13,44 @@ class Controle {
   [DllImport("winmm.dll")] static extern int joyGetPosEx(int id, ref INFO i);
   [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern int joyGetDevCapsW(IntPtr id, ref CAPS c, int t);
 
-  int id = -1; DateTime procurar; Tecla presa; DateTime repetir; int antes; bool primeira = true;
-  public int Espera = 3; public bool Sony = true; public bool Ligado { get { return id >= 0; } }
-  public string Nome { get { return id < 0 ? "Nenhum controle" : Sony ? "Controle PlayStation" : "Controle"; } }
+  [StructLayout(LayoutKind.Sequential)] struct XBOX { public uint pacote; public ushort b; public byte lt, rt; public short lx, ly, rx, ry; }
+  [DllImport("xinput1_4.dll")] static extern int XInputGetState(int i, out XBOX s);
 
-  bool Ler(out INFO i) {
-    i = new INFO { tam = 52, flags = 255 };
-    if (id >= 0) { if (joyGetPosEx(id, ref i) == 0) return true; id = -1; primeira = true; }
-    if (DateTime.Now < procurar) return false; procurar = DateTime.Now.AddSeconds(Espera);
-    for (int k = 0; k < 16; k++) {
-      i = new INFO { tam = 52, flags = 255 }; if (joyGetPosEx(k, ref i) != 0) continue;
-      var c = new CAPS(); if (joyGetDevCapsW(new IntPtr(k), ref c, Marshal.SizeOf(typeof(CAPS))) != 0) continue;
-      id = k; Sony = c.mid == 0x054C; return true;
-    }
-    return false;
+  // Todos os controles ligados ficam de ouvido aberto; vale o ultimo que a pessoa usou.
+  class Fonte { public int Id; public bool X, Sony, Usando; public INFO I; public DateTime Usado; }
+  List<Fonte> fontes = new List<Fonte>(); Fonte atual; DateTime procurar; Tecla presa; DateTime repetir; int antes; bool primeira = true;
+  public int Espera = 3; public bool Sony = true; public bool Ligado { get { return atual != null; } }
+  public string Nome { get { return atual == null ? "Nenhum controle" : Sony ? "Controle PlayStation" : "Controle Xbox"; } }
+  public string Todos { get { return string.Join(" + ", fontes.ConvertAll(f => (f.Sony ? "PlayStation" : "Xbox") + (f == atual ? " (em uso)" : "")).ToArray()); } }
+
+  // Os numeros do Xbox no mesmo formato do outro caminho, para o resto do app nao precisar saber qual controle e.
+  static INFO DoXbox(int bot, int lt, int rt, int lx, int ly, int rx, int ry) {
+    int b = 0; int[] de = { 0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0x20, 0x10, 0x40, 0x80 }; for (int k = 0; k < de.Length; k++) if ((bot & de[k]) != 0) b |= 1 << k;
+    int v = ((bot & 2) != 0 ? 1 : 0) - ((bot & 1) != 0 ? 1 : 0), h = ((bot & 8) != 0 ? 1 : 0) - ((bot & 4) != 0 ? 1 : 0); int pov = v == 0 && h == 0 ? 65535 : v < 0 ? (h < 0 ? 31500 : h * 4500) : v > 0 ? 18000 - h * 4500 : h > 0 ? 9000 : 27000;
+    return new INFO { botoes = b, pov = pov, x = lx + 32768, y = 32767 - ly, z = 32768 + (lt - rt) * 128, u = rx + 32768, r = 32767 - ry };
   }
+  static bool Pegar(bool xbox, int k, out INFO i) {
+    if (!xbox) { i = new INFO { tam = 52, flags = 255 }; return joyGetPosEx(k, ref i) == 0; }
+    XBOX s; i = new INFO(); try { if (XInputGetState(k, out s) != 0) return false; } catch (DllNotFoundException) { return false; } i = DoXbox(s.b, s.lt, s.rt, s.lx, s.ly, s.rx, s.ry); return true;
+  }
+  void Procurar() {
+    var n = new List<Fonte>(); INFO i; Action<bool, int, bool> por = (x, k, sony) => { var f = fontes.Find(q => q.X == x && q.Id == k && q.Sony == sony) ?? new Fonte { X = x, Id = k, Sony = sony, Usando = true }; n.Add(f); };
+    for (int k = 0; k < 4; k++) if (Pegar(true, k, out i)) por(true, k, false); bool tem = n.Count > 0;
+    for (int k = 0; k < 16; k++) { if (!Pegar(false, k, out i)) continue; var c = new CAPS(); if (joyGetDevCapsW(new IntPtr(k), ref c, Marshal.SizeOf(typeof(CAPS))) != 0) continue; if (c.mid == 0x054C) por(false, k, true); else if (!tem) por(false, k, false); } // o do Xbox aparece nos dois caminhos: conta uma vez so
+    fontes = n;
+  }
+  // Troca de dono so quando alguem comeca a mexer no outro. A Steam copia o PlayStation como um Xbox de mentira; por isso o Xbox nao entra enquanto o PlayStation esta na mao.
+  static Fonte Dono(List<Fonte> fs, Fonte a, DateTime t) {
+    Fonte novo = null; bool ps = false; foreach (var f in fs) { bool m = Mexido(f.I.botoes, f.I.pov, f.I.x, f.I.y), comecou = m && !f.Usando; f.Usando = m; if (comecou || m && f == a) f.Usado = t; if (comecou && f != a && (novo == null || f.Sony)) novo = f; }
+    foreach (var f in fs) if (f.Sony && f != novo && (t - f.Usado).TotalMilliseconds < 300) ps = true;
+    if (a == null || !fs.Contains(a)) { foreach (var f in fs) if (novo == null && f.Usando) novo = f; return novo ?? (fs.Count > 0 ? fs[fs.Count - 1] : null); }
+    return novo != null && (novo.Sony || !ps) ? novo : a;
+  }
+  bool Ler(out INFO i) {
+    var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); Procurar(); } fontes.RemoveAll(f => !Pegar(f.X, f.Id, out f.I)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
+  }
+  void Assumir(Fonte d) { if (d == atual) return; bool troca = atual != null && d != null && fontes.Contains(atual); atual = d; if (d == null) return; Sony = d.Sony; primeira = !troca; if (troca) { antes = 0; presa = Tecla.Nada; } } // na troca, o botao que chamou ja vale
+
   // Botoes que acabaram de ser apertados. Direcao segurada repete.
   public List<Tecla> Novas() { INFO i; return Ler(out i) ? Interpretar(i.botoes, i.pov, i.x, i.y, DateTime.Now) : new List<Tecla>(); }
   // Verdade se o controle esta sendo usado agora. A Steam repete o controle como teclado e mouse no Windows; isso evita contar duas vezes.
@@ -35,7 +58,7 @@ class Controle {
   public bool EmUso() { INFO i; if (Ler(out i) && Mexido(i.botoes, i.pov, i.x, i.y)) usado = DateTime.Now; return (DateTime.Now - usado).TotalMilliseconds < 300; }
   static bool Mexido(int b, int pov, int x, int y) { return b != 0 || pov >= 0 && pov < 36000 || Math.Max(Math.Abs(x - 32768), Math.Abs(y - 32768)) > 12000; }
   // Create + Options juntos (View + Menu no Xbox).
-  public bool Combo() { INFO i; if (!Ler(out i)) return false; int m = Sony ? 0x300 : 0xC0; return (i.botoes & m) == m; }
+  public bool Combo() { INFO i; Ler(out i); foreach (var f in fontes) { int m = f.Sony ? 0x300 : 0xC0; if ((f.I.botoes & m) == m) return true; } return false; }
 
   // Controle como mouse: alavancas de -1 a 1, com folga no meio, e botoes segurados.
   public struct Agora { public bool Tem, Mexeu, Ok, Voltar, L2, R2; public double Lx, Ly, Rx, Ry; }
@@ -71,6 +94,13 @@ class Controle {
     ok("controle: sabe quando esta em uso", Mexido(2, P, M, M) && Mexido(0, 0, M, M) && Mexido(0, P, 65000, M) && !Mexido(0, P, M + 900, M - 900));
     var e1 = Traduzir(true, 2 | 128, P, 65535, M, M, 0, M); var e2 = Traduzir(false, 1, P, M + 2000, M, 60000, M, 65535); ok("controle: vira mouse no PlayStation e no Xbox", e1.Ok && e1.R2 && !e1.L2 && e1.Lx > 0.99 && e1.Ry < -0.99 && e1.Rx == 0 && e2.Ok && e2.L2 && !e2.R2 && e2.Lx == 0 && e2.Rx > 0.99 && !Traduzir(true, 0, P, M, M, M, M, M).Mexeu);
     c = new Controle { SoSetas = true }; f(0, P, M, M, 0); ok("controle: com ponteiro, so as setas contam", f(0, P, 65000, M, 50) == "" && f(0, 9000, M, M, 100) == "Dir");
-    var z = new Controle(); z.Novas(); o.Add("controle agora: " + z.Nome + (z.Ligado ? "" : " (desligado ou dormindo)")); return o.ToArray();
+    var xa = DoXbox(0x1000 | 0x20 | 1 | 8, 0, 255, 32767, 32767, 0, -32768); var xt = Traduzir(false, xa.botoes, xa.pov, xa.x, xa.y, xa.z, xa.r, xa.u);
+    ok("controle: Xbox lido certo", xa.botoes == (1 | 64) && xa.pov == 4500 && xt.Ok && xt.R2 && !xt.L2 && xt.Lx > 0.5 && xt.Ly < -0.5 && xt.Rx == 0 && xt.Ry > 0.99 && DoXbox(0, 0, 0, 0, 0, 0, 0).pov == 65535 && DoXbox(4, 0, 0, 0, 0, 0, 0).pov == 27000 && DoXbox(2, 0, 0, 0, 0, 0, 0).pov == 18000 && !Mexido(0, 65535, xa.u, 32767));
+    INFO parado = DoXbox(0, 0, 0, 0, 0, 0, 0), aperta = DoXbox(0x1000, 0, 0, 0, 0, 0, 0); var fp = new Fonte { Sony = true, I = parado }; var fx = new Fonte { X = true, I = parado }; var fs = new List<Fonte> { fx, fp }; var d = Dono(fs, null, t);
+    bool a1 = d == fp; fx.I = aperta; d = Dono(fs, d, t.AddSeconds(1)); bool a2 = d == fx; fx.I = parado; d = Dono(fs, d, t.AddSeconds(2)); bool a3 = d == fx; fp.I = aperta; d = Dono(fs, d, t.AddSeconds(3)); bool a4 = d == fp; fx.I = aperta; d = Dono(fs, d, t.AddSeconds(3.02)); bool a5 = d == fp;
+    ok("controle: dois ligados, vale o que esta na mao", a1 && a2 && a3 && a4); ok("controle: copia da Steam nao toma o lugar", a5); fs.Remove(fp); ok("controle: um desligou, segue no outro", Dono(fs, d, t.AddSeconds(9)) == fx);
+    fp.I = new INFO { botoes = 0, pov = 65535, x = 0, y = 0 }; fp.Usando = true; fx.I = parado; fx.Usando = false; fs.Add(fp); d = Dono(fs, fp, t.AddSeconds(20)); fx.I = aperta; fp.Sony = false; ok("controle: um travado nao prende o outro", Dono(fs, d, t.AddSeconds(21)) == fx);
+    var nc = new Controle { fontes = new List<Fonte> { fx, fp }, atual = fp }; nc.Assumir(fx); ok("controle: o botao que chamou o outro controle ja vale", string.Join(",", nc.Interpretar(1, 65535, M, M, t)) == "Ok" && !nc.Sony);
+    var z = new Controle(); z.Novas(); o.Add("controle agora: " + z.Nome + (z.Ligado ? " | ligados: " + z.Todos : " (desligado ou dormindo)")); return o.ToArray();
   }
 }
