@@ -34,6 +34,11 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **FPS e travadas.** Se a pessoa ligar em Meu PC > FPS e partidas, o app mede FPS médio, 1% piores e travadas por minuto e compara com a primeira medição. Ele só escuta os avisos de quadro do Windows (ETW), sem tocar no jogo. Precisa entrar no grupo "Usuários de log de desempenho" e reiniciar o PC uma vez. Com o FPS medido, os gráficos só baixam se a placa for a culpada.
 - **Downloads no próprio app.** Mostra o jogo, a porcentagem, a velocidade e o tempo que falta, sem abrir a Steam. Ao terminar, o PC pode ficar ligado, suspender ou desligar, com 60 segundos para cancelar.
 - **Standby que baixa.** A tela apaga, os downloads continuam e o PC dorme quando eles acabam.
+- **Timer para desligar.** Suspende ou desliga depois de 30 minutos a 3 horas, com aviso de 60 segundos para cancelar.
+- **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e em Energia, no modo console.
+- **Vitrine dos jogos.** Parado 5 minutos, o modo console passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
+- **Jogos no disco.** Lista os jogos da Steam por tamanho e mostra os que estão sem abrir há 3 meses. Desinstalar passa sempre pela pergunta da própria Steam.
+- **Ligar de longe.** Em Meu PC, mostra o que já está pronto e o que falta para ligar o PC pelo controle ou pela rede.
 - **Bateria do controle.** Aparece no alto do modo console quando o controle informa a carga.
 - **Resolução da tela pelo jogo.** Se o jogo não roda na resolução da TV, a TV muda para a do jogo, para o menu abrir por cima sem minimizar nada. Depois tudo volta.
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
@@ -48,7 +53,7 @@ Dá para apertar o botão PS ou Xbox no sofá e o PC acordar já no modo console
 
 1. **O PC suspenso, não desligado.** Desligado por completo, a porta USB não recebe o aviso do controle. Por isso o app oferece "suspender" ao terminar os downloads.
 2. **Um adaptador USB que saiba acordar o PC.** O Bluetooth comum muitas vezes não acorda.
-3. **No app:** Ajustes > Ligar o PC no modo console.
+3. **No app:** Ajustes > Iniciar o modo console com o Windows.
 
 | Controle | Adaptador | O que fazer |
 |---|---|---|
@@ -81,7 +86,7 @@ O controle não liga um PC desligado, mas a rede liga. Quem manda o sinal é o c
 5. **No celular**, na mesma rede, use qualquer app de Wake on LAN com o "Endereço físico" que o `ipconfig /all` mostra para a placa do cabo.
 6. Desligue o PC e mande o sinal.
 
-O TelaJogos não manda o sinal nem muda essas opções. Para cair direto no modo console, deixe ligado "Ligar o PC no modo console"; o Windows ainda pode pedir o PIN antes.
+O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas (menos a BIOS) e mostra o endereço para copiar. Para cair direto no modo console, deixe ligado "Iniciar o modo console com o Windows"; o Windows ainda pode pedir o PIN antes.
 
 **Situação:** ainda não testado no PC onde o app foi feito.
 

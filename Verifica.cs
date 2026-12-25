@@ -80,6 +80,7 @@ static class Verifica {
       l.Add(new Ponto { Id = "driver", Nome = "Driver de vídeo", Nivel = mal ? 1 : 0, Texto = n + ", " + (dias < 45 ? "driver recente" : "driver de " + dias / 30 + " meses atrás"), Botao = "Atualizar", Link = !mal ? null : id.Contains("VEN_10DE") ? "https://www.nvidia.com/drivers" : id.Contains("VEN_1002") ? "https://www.amd.com/support" : "https://www.intel.com/content/www/us/en/download-center/home.html" }); } });
     parte("Início", () => { var i = Inicio(); bool mal = i.Count > 5; l.Add(new Ponto { Id = "inicio", Nome = "Abrem com o Windows", Nivel = mal ? 1 : 0, Texto = i.Count == 0 ? "Nenhum programa a mais" : i.Count + ": " + string.Join(", ", i.Take(4).ToArray()) + (i.Count > 4 ? "..." : ""), Link = mal ? "ms-settings:startupapps" : null, Botao = "Escolher" }); });
     parte("Programa pesado", () => { var p = Vigia.MaisPesado(1500, x => x == "Idle" || x == "TelaJogos"); bool mal = p.Value >= 20; l.Add(new Ponto { Id = "pesado", Nome = "Em segundo plano", Nivel = mal ? 1 : 0, Texto = mal ? p.Key + " usa " + p.Value + "% do processador agora" : "Nada pesado agora" }); });
+    parte("Jogos no disco", () => l.Add(NoDisco.Conferir())); parte("Ligar o PC de longe", () => l.Add(Longe.Conferir()));
     parte("Saúde", () => { foreach (var i in Saude.Ver()) if (i.Nome != "Memória RAM") l.Add(new Ponto { Id = "saude", Nome = i.Nome, Texto = i.Texto.Replace("Placa de vídeo: ", ""), Nivel = !i.Ruim ? 0 : i.Nome.StartsWith("Erros") ? 1 : 2, Link = i.Ruim && i.Texto.Contains("quase cheio") ? "ms-settings:storagesense" : null, Botao = "Liberar" }); });
     return l;
   }
@@ -125,7 +126,7 @@ class PaginaPC : Panel {
   }
   void Alinhar(bool comTudo) { tudo.Visible = comTudo; int x = 908; foreach (var b in comTudo ? new[] { tudo, denovo, par, esp } : new[] { denovo, par, esp }) { x -= b.Width; b.Left = x; x -= 8; } }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.RolagemEscura(lista); }
-  void Abre(string q) { using (var f = q == "fps" ? (Form)new JanelaPartidas(dir, log) : new JanelaEspaco(dir, log)) f.ShowDialog(this); if (Lido) Ler(); }
+  void Abre(string q) { using (var f = q == "fps" ? (Form)new JanelaPartidas(dir, log) : q == "disco" ? (Form)new JanelaDisco(log) : q == "longe" ? (Form)new JanelaLonge(log) : (Form)new JanelaEspaco(dir, log)) f.ShowDialog(this); if (Lido) Ler(); }
   public void Ler() {
     if (!denovo.Enabled) return; denovo.Enabled = tudo.Enabled = false; titulo.Text = "Verificando..."; sub.Text = "Leva alguns segundos."; Placa.Atualizar();
     ThreadPool.QueueUserWorkItem(_ => { var l = Verifica.Ver(dir); try { BeginInvoke((Action)(() => Encher(l))); } catch (InvalidOperationException) { } });

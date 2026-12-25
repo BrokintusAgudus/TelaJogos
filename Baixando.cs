@@ -85,9 +85,9 @@ static class Depois {
 // Conta 60 segundos antes de desligar; qualquer pessoa na frente do PC consegue cancelar.
 class AvisoFim : Form {
   int s = 60;
-  public AvisoFim(string fim, Func<bool> mexeu) {
+  public AvisoFim(string fim, Func<bool> mexeu, string titulo = "Os downloads terminaram") {
     Text = "TelaJogos"; FormBorderStyle = FormBorderStyle.None; TopMost = true; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.None; ClientSize = new Size(460, 196); BackColor = Color.FromArgb(17, 17, 20); ForeColor = Color.White; Font = new Font("Segoe UI", 11);
-    Paint += (a, b) => { using (var p = new Pen(Color.FromArgb(52, 52, 58))) b.Graphics.DrawRectangle(p, 0, 0, Width - 1, Height - 1); }; Controls.Add(new Label { Text = "Os downloads terminaram", Bounds = new Rectangle(24, 22, 412, 32), Font = new Font("Segoe UI Semibold", 15), BackColor = BackColor }); var l = new Label { Bounds = new Rectangle(25, 60, 412, 44), ForeColor = Janela.Claro, BackColor = BackColor }; Controls.Add(l);
+    Paint += (a, b) => { using (var p = new Pen(Color.FromArgb(52, 52, 58))) b.Graphics.DrawRectangle(p, 0, 0, Width - 1, Height - 1); }; Controls.Add(new Label { Text = titulo, Bounds = new Rectangle(24, 22, 412, 32), Font = new Font("Segoe UI Semibold", 15), BackColor = BackColor }); var l = new Label { Bounds = new Rectangle(25, 60, 412, 44), ForeColor = Janela.Claro, BackColor = BackColor }; Controls.Add(l);
     var no = Janela.Botao("Cancelar", new Rectangle(24, 126, 200, 44), Janela.Acento); no.DialogResult = DialogResult.Cancel; var ja = Janela.Botao(fim == "desligar" ? "Desligar já" : "Suspender já", new Rectangle(236, 126, 200, 44), Janela.Cinza); ja.DialogResult = DialogResult.OK; Controls.Add(no); Controls.Add(ja); AcceptButton = CancelButton = no;
     Action m = () => l.Text = (fim == "desligar" ? "O PC desliga em " : "O PC suspende em ") + s + " segundos. Para cancelar, aperte qualquer botão do controle."; m(); mexeu(); int k = 0; var t = new Timer { Interval = 250 }; t.Tick += (a, b) => { if (k > 3 && mexeu()) { t.Stop(); DialogResult = DialogResult.Cancel; return; } if (++k % 4 != 0) return; if (--s <= 0) { t.Stop(); DialogResult = DialogResult.OK; } else m(); };
     Shown += (a, b) => { t.Start(); Activate(); }; FormClosed += (a, b) => t.Dispose();

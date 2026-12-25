@@ -76,14 +76,14 @@ partial class Inicio {
 
   // O andar escolhido fica claro; os outros descansam.
   void Andares() {
-    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; a.B.Background = cheio ? Brushes.White : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); } };
-    pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); moldura.Opacity = andar == 1 ? 1 : 0; Dicas();
+    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; a.B.Background = cheio ? Brushes.White : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); Focar(a.B, s); } };
+    pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); Anima(moldura, OpacityProperty, andar == 1 ? 1 : 0, 160); Dicas();
   }
   bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 2) { double m = andar == 1 && capas.Count > 0 ? Lugar(sel, sel) + rolagem.X + LARGA / 2 : 0; iAtalho = Enumerable.Range(0, atalhos.Count).OrderBy(i => Math.Abs(atalhos[i].Meio - m)).First(); } if (k == 0) iAcao = 0; andar = k; Som(440, 28); Andares(); return true; }
   // Devolve true quando a tecla era dos botoes de cima ou dos atalhos.
   bool NaCasa(Tecla t) {
     if (t == Tecla.Cima || t == Tecla.Baixo) { Mudar(andar + (t == Tecla.Baixo ? 1 : -1)); return true; } if (andar == 1 && fichas.Count > 0) return false; if (andar == 1) andar = 2; var l = andar == 0 ? acoes : atalhos; int i = andar == 0 ? iAcao : iAtalho; if (l.Count == 0) return false;
-    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Som(440, 28); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
+    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { Tocar(l[i].B); l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Som(440, 28); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
   }
   void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Som(520, 60); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
   void LerFotos() { var nomes = fichas.Where(x => x.Id != "").GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First().G.Titulo); ThreadPool.QueueUserWorkItem(_ => { var l = Foto.Todas(Foto.Pasta(), Programa.PastaSteam(), nomes); Dispatcher.BeginInvoke((Action)(() => { fotos = l; MontarAcoes(); Notas(); })); }); }
@@ -103,7 +103,7 @@ partial class Inicio {
   List<Foto> vistas = new List<Foto>(); int foto; Ficha soDele; readonly List<Border> quadros = new List<Border>(); readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>(); Image inteira; TextBlock legenda; const int COL = 4, PAG = 8;
   static BitmapSource Abre(string f, int larg) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = larg; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
   void VerFotos(Ficha f = null) {
-    Som(520, 60); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; MontarFotos(); modo = "capturas"; opcoes.Clear(); telaApps.RenderTransform = Transform.Identity; telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220);
+    Som(520, 60); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; MontarFotos(); if (modo != "foto") Chegar(2, modo == "apps" ? 1 : 0); modo = "capturas"; opcoes.Clear(); telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220);
   }
   void Carregar(Image im, string arq, int larg, Func<bool> vale) { ThreadPool.QueueUserWorkItem(_ => { BitmapSource b; lock (minis) minis.TryGetValue(arq + "|" + larg, out b); if (b == null) { b = Abre(arq, larg); if (b != null && larg < 1000) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[arq + "|" + larg] = b; } } Dispatcher.BeginInvoke((Action)(() => { if (!vale()) return; im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); })); }); }
   int montagem;

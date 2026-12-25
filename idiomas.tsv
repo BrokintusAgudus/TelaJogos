@@ -236,8 +236,6 @@ Procurar os melhores gráficos de cada jogo	Find the best graphics for each game
 Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.	After each session, raises or lowers one setting based on FPS and card headroom.	Tras la partida, sube o baja un ajuste según los FPS y el margen de la gráfica.	Après la partie, monte ou baisse un réglage selon les FPS et la marge de la carte.	Nach der Sitzung wird je nach FPS und Reserven eine Einstellung erhöht oder gesenkt.
 Menu por cima do jogo	Menu over the game	Menú sobre el juego	Menu par-dessus le jeu	Menü über dem Spiel
 No jogo, segure Create + Options (View + Menu no Xbox) ou aperte Ctrl+Shift+F11.	In game, hold Create + Options (View + Menu on Xbox) or press Ctrl+Shift+F11.	En el juego, mantén Create + Options (View + Menu en Xbox) o pulsa Ctrl+Shift+F11.	En jeu, maintenez Create + Options (View + Menu sur Xbox) ou appuyez sur Ctrl+Shift+F11.	Im Spiel Create + Options halten (Xbox: View + Menu) oder Strg+Umschalt+F11 drücken.
-Ligar o PC no modo console	Start the PC in console mode	Encender el PC en modo consola	Démarrer le PC en mode console	PC im Konsolenmodus starten
-Abre direto na tela cheia. Vale também quando o controle acorda o PC da suspensão.	Opens straight to full screen. Also when the controller wakes the PC from sleep.	Se abre a pantalla completa. También cuando el mando despierta el PC.	S'ouvre en plein écran. Aussi quand la manette réveille le PC.	Startet direkt im Vollbild. Auch wenn der Controller den PC aufweckt.
 Abrir junto com o Windows	Start with Windows	Abrir con Windows	Ouvrir avec Windows	Mit Windows starten
 Fica ao lado do relógio, sem atrapalhar.	Sits next to the clock, out of the way.	Queda junto al reloj, sin molestar.	Reste près de l'horloge, sans gêner.	Bleibt unauffällig neben der Uhr.
 Meu PC	My PC	Mi PC	Mon PC	Mein PC
@@ -566,3 +564,76 @@ memória de vídeo cheia, baixe as texturas	graphics memory full, lower the text
 sobrou pouca memória na placa e {0} reservava até {1}	the card ran low on memory and {0} was reserving up to {1}	quedó poca memoria en la gráfica y {0} reservaba hasta {1}	peu de mémoire restait sur la carte et {0} réservait jusqu'à {1}	wenig Grafikspeicher frei, {0} belegte bis zu {1}
 placa no limite, baixar gráficos aumenta o FPS	card at its limit, lowering graphics raises FPS	gráfica al límite, bajar los gráficos sube los FPS	carte à la limite, baisser les graphismes augmente les FPS	Karte am Limit, weniger Grafik bringt mehr FPS
 a ajustar	to adjust	por ajustar	à régler	anzupassen
+Timer para desligar	Shutdown timer	Temporizador de apagado	Minuterie d'arrêt	Abschalttimer
+Para dormir assistindo ou jogando	For falling asleep while watching or playing	Para dormirte viendo algo o jugando	Pour s'endormir devant un film ou un jeu	Zum Einschlafen beim Schauen oder Spielen
+Um aviso aparece 60 segundos antes. Se você estiver usando o controle, qualquer botão cancela.	A warning appears 60 seconds before. If you're using the controller, any button cancels.	Aparece un aviso 60 segundos antes. Si usas el mando, cualquier botón cancela.	Un avis apparaît 60 secondes avant. Avec la manette, n'importe quel bouton annule.	60 Sekunden vorher erscheint ein Hinweis. Am Controller bricht jede Taste ab.
+Tempo: {0}	Time: {0}	Tiempo: {0}	Durée : {0}	Zeit: {0}
+No fim: desligar o PC	Then: shut down the PC	Al final: apagar el PC	À la fin : éteindre le PC	Danach: PC ausschalten
+No fim: suspender o PC	Then: put the PC to sleep	Al final: suspender el PC	À la fin : mettre en veille	Danach: Energie sparen
+Cancelar o timer	Cancel the timer	Cancelar el temporizador	Annuler la minuterie	Timer abbrechen
+Nenhum timer ligado	No timer running	Ningún temporizador activo	Aucune minuterie	Kein Timer aktiv
+Desliga às {0}	Shuts down at {0}	Se apaga a las {0}	Arrêt à {0}	Schaltet um {0} aus
+Suspende às {0}	Sleeps at {0}	Se suspende a las {0}	Veille à {0}	Schläft um {0}
+Em {0} min	In {0} min	En {0} min	Dans {0} min	In {0} min
+Em {0} h	In {0} h	En {0} h	Dans {0} h	In {0} Std.
+Em {0} h {1} min	In {0} h {1} min	En {0} h {1} min	Dans {0} h {1} min	In {0} Std. {1} Min.
+O timer acabou	Time is up	Se acabó el tiempo	Le temps est écoulé	Die Zeit ist um
+O timer está acabando	The timer is almost up	El temporizador está por terminar	La minuterie se termine	Der Timer läuft bald ab
+O PC desliga em 5 minutos.	The PC shuts down in 5 minutes.	El PC se apaga en 5 minutos.	Le PC s'éteint dans 5 minutes.	Der PC schaltet sich in 5 Minuten aus.
+O PC suspende em 5 minutos.	The PC sleeps in 5 minutes.	El PC se suspende en 5 minutos.	Le PC se met en veille dans 5 minutes.	Der PC schläft in 5 Minuten.
+Jogos no disco	Games on disk	Juegos en el disco	Jeux sur le disque	Spiele auf dem Laufwerk
+Nenhum jogo da Steam instalado	No Steam games installed	Ningún juego de Steam instalado	Aucun jeu Steam installé	Keine Steam-Spiele installiert
+{0} em {1} jogos da Steam, nenhum parado	{0} in {1} Steam games, none idle	{0} en {1} juegos de Steam, ninguno olvidado	{0} pour {1} jeux Steam, aucun délaissé	{0} in {1} Steam-Spielen, keins ungenutzt
+{0} em {1} jogo sem abrir há 3 meses	{0} in {1} game not opened for 3 months	{0} en {1} juego sin abrir hace 3 meses	{0} pour {1} jeu non ouvert depuis 3 mois	{0} in {1} Spiel, seit 3 Monaten ungenutzt
+{0} em {1} jogos sem abrir há 3 meses	{0} in {1} games not opened for 3 months	{0} en {1} juegos sin abrir hace 3 meses	{0} pour {1} jeux non ouverts depuis 3 mois	{0} in {1} Spielen, seit 3 Monaten ungenutzt
+{0} em {1} jogos da Steam. Desinstalar abre a pergunta da própria Steam.	{0} in {1} Steam games. Uninstall opens Steam's own prompt.	{0} en {1} juegos de Steam. Desinstalar abre la pregunta de la propia Steam.	{0} pour {1} jeux Steam. Désinstaller ouvre la demande de Steam.	{0} in {1} Steam-Spielen. Deinstallieren öffnet die Abfrage von Steam.
+Sem abrir há 3 meses	Not opened for 3 months	Sin abrir hace 3 meses	Non ouverts depuis 3 mois	Seit 3 Monaten ungenutzt
+Os outros	The others	Los demás	Les autres	Die anderen
+Do maior para o menor	Largest first	De mayor a menor	Du plus grand au plus petit	Größte zuerst
+Desinstalar	Uninstall	Desinstalar	Désinstaller	Deinstallieren
+Nunca aberto pela Steam	Never opened through Steam	Nunca abierto desde Steam	Jamais ouvert via Steam	Nie über Steam geöffnet
+Aberto hoje	Opened today	Abierto hoy	Ouvert aujourd'hui	Heute geöffnet
+Aberto ontem	Opened yesterday	Abierto ayer	Ouvert hier	Gestern geöffnet
+Aberto há {0} dias	Opened {0} days ago	Abierto hace {0} días	Ouvert il y a {0} jours	Vor {0} Tagen geöffnet
+Aberto há {0} meses	Opened {0} months ago	Abierto hace {0} meses	Ouvert il y a {0} mois	Vor {0} Monaten geöffnet
+Aberto há {0} anos	Opened {0} years ago	Abierto hace {0} años	Ouvert il y a {0} ans	Vor {0} Jahren geöffnet
+Ligar o PC de longe	Turn on the PC remotely	Encender el PC a distancia	Allumer le PC à distance	PC aus der Ferne starten
+Pelo controle ou pelo celular. Falta só testar	With the controller or phone. Just needs a test	Con el mando o el móvil. Solo falta probar	À la manette ou au téléphone. Il reste à tester	Per Controller oder Handy. Nur noch testen
+Pelo controle ou pelo celular. Falta 1 passo	With the controller or phone. 1 step left	Con el mando o el móvil. Falta 1 paso	À la manette ou au téléphone. Il reste 1 étape	Per Controller oder Handy. Noch 1 Schritt
+Pelo controle ou pelo celular. Faltam {0} passos	With the controller or phone. {0} steps left	Con el mando o el móvil. Faltan {0} pasos	À la manette ou au téléphone. Il reste {0} étapes	Per Controller oder Handy. Noch {0} Schritte
+O controle acorda o PC suspenso. Desligado de vez, só a rede liga.	The controller wakes a sleeping PC. Fully off, only the network can start it.	El mando despierta el PC suspendido. Apagado del todo, solo la red lo enciende.	La manette réveille le PC en veille. Éteint, seul le réseau peut le démarrer.	Der Controller weckt den schlafenden PC. Ganz aus startet ihn nur das Netzwerk.
+PC suspenso: pelo controle	PC asleep: with the controller	PC suspendido: con el mando	PC en veille : à la manette	PC schläft: per Controller
+PC desligado: pelo celular ou pela Alexa	PC off: with a phone or Alexa	PC apagado: con el móvil o Alexa	PC éteint : au téléphone ou via Alexa	PC aus: per Handy oder Alexa
+Testar	Test	Probar	Tester	Testen
+O PC suspende agora. Depois aperte o botão PS ou Xbox	The PC sleeps now. Then press the PS or Xbox button	El PC se suspende ahora. Luego pulsa el botón PS o Xbox	Le PC se met en veille. Appuyez ensuite sur PS ou Xbox	Der PC schläft jetzt. Dann die PS- oder Xbox-Taste drücken
+Suspensão do PC	PC sleep	Suspensión del PC	Veille du PC	Energiesparmodus
+Tem a suspensão que acorda pelo USB (S3)	Has the sleep mode that wakes over USB (S3)	Tiene la suspensión que despierta por USB (S3)	Dispose de la veille qui se réveille par USB (S3)	Hat den Modus, der per USB aufwacht (S3)
+Este PC só tem a suspensão moderna (S0): a DS5Dongle não consegue acordá-lo	This PC only has Modern Standby (S0): DS5Dongle can't wake it	Este PC solo tiene la suspensión moderna (S0): DS5Dongle no puede despertarlo	Ce PC n'a que la veille moderne (S0) : DS5Dongle ne peut pas le réveiller	Dieser PC hat nur Modern Standby (S0): DS5Dongle kann ihn nicht wecken
+Adaptador sem fio Xbox	Xbox Wireless Adapter	Adaptador inalámbrico Xbox	Adaptateur sans fil Xbox	Xbox Wireless Adapter
+Não encontrado. Serve para controles Xbox One e Series	Not found. Works with Xbox One and Series controllers	No encontrado. Sirve para mandos Xbox One y Series	Introuvable. Pour les manettes Xbox One et Series	Nicht gefunden. Für Xbox-One- und Series-Controller
+Pode acordar o PC	Can wake the PC	Puede despertar el PC	Peut réveiller le PC	Kann den PC wecken
+No Gerenciador de Dispositivos, deixe ele acordar o computador	In Device Manager, let it wake the computer	En el Administrador de dispositivos, permite que despierte el equipo	Dans le Gestionnaire de périphériques, autorisez-le à réveiller le PC	Im Geräte-Manager erlauben, den Computer zu wecken
+DS5Dongle para o DualSense	DS5Dongle for DualSense	DS5Dongle para DualSense	DS5Dongle pour DualSense	DS5Dongle für DualSense
+Pronta para acordar o PC	Ready to wake the PC	Lista para despertar el PC	Prêt à réveiller le PC	Bereit, den PC zu wecken
+Encontrada. Se o botão PS não acordar, falta o ajuste SelectiveSuspendEnabled	Found. If the PS button doesn't wake the PC, SelectiveSuspendEnabled is missing	Encontrada. Si el botón PS no despierta, falta SelectiveSuspendEnabled	Trouvé. Si le bouton PS ne réveille pas, il manque SelectiveSuspendEnabled	Gefunden. Weckt die PS-Taste nicht, fehlt SelectiveSuspendEnabled
+Se for a DS5Dongle, ligue "Wake PC from sleep on PS button" na página dela	If this is DS5Dongle, turn on "Wake PC from sleep on PS button" on its page	Si es DS5Dongle, activa "Wake PC from sleep on PS button" en su página	Si c'est DS5Dongle, activez « Wake PC from sleep on PS button » sur sa page	Falls DS5Dongle: „Wake PC from sleep on PS button“ auf dessen Seite einschalten
+Não encontrada. É uma plaquinha Pico 2 W, vendida também no AliExpress	Not found. It's a Pico 2 W board, also sold on AliExpress	No encontrada. Es una placa Pico 2 W, también a la venta en AliExpress	Introuvable. C'est une carte Pico 2 W, aussi vendue sur AliExpress	Nicht gefunden. Eine Pico-2-W-Platine, auch bei AliExpress erhältlich
+Como fazer	How to	Cómo hacerlo	Comment faire	Anleitung
+Cabo de rede	Network cable	Cable de red	Câble réseau	Netzwerkkabel
+Ligue o PC ao roteador por cabo. Pelo Wi-Fi não costuma funcionar	Connect the PC to the router by cable. Wi-Fi usually doesn't work	Conecta el PC al router por cable. Por Wi-Fi no suele funcionar	Reliez le PC à la box par câble. Le Wi-Fi ne marche généralement pas	PC per Kabel mit dem Router verbinden. WLAN klappt meist nicht
+Placa de rede	Network card	Tarjeta de red	Carte réseau	Netzwerkkarte
+Aceita o sinal para ligar o PC	Accepts the signal to start the PC	Acepta la señal para encender el PC	Accepte le signal pour démarrer le PC	Nimmt das Startsignal an
+Ligue "Wake on Magic Packet" e deixe a placa acordar o computador	Turn on "Wake on Magic Packet" and let the card wake the computer	Activa "Wake on Magic Packet" y permite que despierte el equipo	Activez « Wake on Magic Packet » et autorisez le réveil du PC	„Wake on Magic Packet“ einschalten und Wecken erlauben
+Inicialização Rápida	Fast Startup	Inicio rápido	Démarrage rapide	Schnellstart
+Ligada: costuma impedir o PC de ligar pela rede	On: often stops the PC from starting over the network	Activado: suele impedir encender el PC por la red	Activé : empêche souvent le démarrage par le réseau	An: verhindert oft den Start übers Netzwerk
+Desligada, como precisa	Off, as needed	Desactivado, como debe ser	Désactivé, comme il faut	Aus, wie nötig
+O app não consegue ver. Ligue "PCIE Devices Power On" e desligue "Deep Sleep"	The app can't see it. Turn "PCIE Devices Power On" on and "Deep Sleep" off	La app no puede verla. Activa "PCIE Devices Power On" y desactiva "Deep Sleep"	L'app ne peut pas le voir. Activez « PCIE Devices Power On », désactivez « Deep Sleep »	Für die App unsichtbar. „PCIE Devices Power On“ ein, „Deep Sleep“ aus
+Endereço para o app do celular	Address for the phone app	Dirección para la app del móvil	Adresse pour l'app du téléphone	Adresse für die Handy-App
+Copiar	Copy	Copiar	Copier	Kopieren
+Copiado	Copied	Copiado	Copié	Kopiert
+Iniciar o modo console com o Windows	Start console mode with Windows	Iniciar el modo consola con Windows	Lancer le mode console avec Windows	Konsolenmodus mit Windows starten
+O PC já liga na tela cheia. Vale também quando o controle acorda o PC da suspensão.	The PC starts in full screen. Also when the controller wakes it from sleep.	El PC arranca a pantalla completa. También cuando el mando lo despierta.	Le PC démarre en plein écran. Aussi quand la manette le réveille.	Der PC startet im Vollbild. Auch wenn der Controller ihn weckt.
+Iniciar com o Windows: ligado	Start with Windows: on	Iniciar con Windows: activado	Lancer avec Windows : activé	Mit Windows starten: an
+Iniciar com o Windows: desligado	Start with Windows: off	Iniciar con Windows: desactivado	Lancer avec Windows : désactivé	Mit Windows starten: aus
+O PC já liga nesta tela	The PC starts on this screen	El PC arranca en esta pantalla	Le PC démarre sur cet écran	Der PC startet auf diesem Bildschirm
+Aperte para o PC já ligar nesta tela	Press to have the PC start on this screen	Pulsa para que el PC arranque en esta pantalla	Appuyez pour que le PC démarre ici	Drücken, damit der PC hier startet

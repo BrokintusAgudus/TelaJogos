@@ -19,6 +19,11 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows; nothing is injected into the game.
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
+- **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
+- **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings or in the console's Power menu.
+- **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
+- **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.
+- **Remote power check.** PC check > Turn on the PC remotely shows what is ready and what is missing to start the PC with the controller or over the network.
 - **Controller battery.** Shown at the top of console mode when the controller reports it.
 - **Turbo.** Background programs step aside while you play and come back afterwards.
 - **PC check.** Finds what costs FPS, fixes it with one click, and can undo it.
@@ -33,7 +38,7 @@ You can press the PS or Xbox button from the couch and have the PC wake straight
 
 1. **The PC asleep, not shut down.** When it is fully off, the USB port can't pass the controller's signal along. That's why the app offers "sleep" when downloads finish.
 2. **A USB adapter that can wake the PC.** Ordinary Bluetooth often can't.
-3. **In the app:** Settings > Start the PC in console mode.
+3. **In the app:** Settings > Start console mode with Windows.
 
 | Controller | Adapter | What to do |
 |---|---|---|
@@ -66,7 +71,7 @@ The controller can't start a PC that is shut down, but the network can. The sign
 5. **On the phone**, on the same network, use any Wake-on-LAN app with the "Physical address" that `ipconfig /all` shows for the cabled card.
 6. Shut the PC down and send the signal.
 
-TelaJogos doesn't send the signal or change these settings. To land straight in console mode, keep "Start the PC in console mode" on; Windows may still ask for your PIN first.
+TelaJogos doesn't send the signal or change these settings, but it checks most of them for you (except the BIOS) and shows the address to copy. To land straight in console mode, keep "Start console mode with Windows" on; Windows may still ask for your PIN first.
 
 **Status:** not tested yet on the PC this app was built on.
 
