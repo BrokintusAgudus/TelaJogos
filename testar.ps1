@@ -64,11 +64,12 @@ Remove-Item "$t\quedas.txt"
 function Show-Parte($titulo,$arq){ "-- $titulo"; if(Test-Path "$t\$arq"){ Get-Content "$t\$arq" -Encoding utf8 } else { "FALHOU  $titulo nao respondeu" } }
 # partes que nao dependem uma da outra rodam juntas
 $ps=@(('--diagnostico',"$t\diag.txt"),('--auto',"$t\auto.txt"),('--saude',"$t\saude.txt","$t\saude.png"),('--som',"$t\som.txt"),('--ps',"$t\ps.txt"),('--geral',$t),('--placa',"$t\placa.txt"),('--console-teste',$t,$app),('--validar',"$t\val.txt"),('--imagem',$t,$LG,"$t\janela.png")) | ForEach-Object { Start-Process $exe -ArgumentList $_ -PassThru }
-$ps | Wait-Process -Timeout 90
+$ini=Get-Date; $fim=$ini.AddSeconds(90); while((Get-Date) -lt $fim -and (Get-Process -Id @($ps.Id) -ErrorAction SilentlyContinue)){ Start-Sleep -Milliseconds 300 }
+foreach($p in $ps){ if(-not $p.HasExited){ "FALHOU  parte $($p.Id) nao terminou"; Stop-Process -Id $p.Id -ErrorAction SilentlyContinue } elseif(Get-Process -Id $p.Id -ErrorAction SilentlyContinue){ "AVISO  parte $($p.Id) terminou, mas demora a sair da memoria" } }; "partes: $([int]((Get-Date)-$ini).TotalSeconds) s"
 Show-Parte 'diagnostico' 'diag.txt'; Show-Parte 'troca automatica (simulada)' 'auto.txt'; Show-Parte 'saude do PC (real)' 'saude.txt'; Show-Parte 'som' 'som.txt'; Show-Parte 'botao PS' 'ps.txt'; Show-Parte 'qualquer PC' 'geral.txt'; Show-Parte 'placa de video' 'placa.txt'; Show-Parte 'modo console' 'console.txt'; Show-Parte 'troca de tela (so validacao)' 'val.txt'
 Start-Process $exe -ArgumentList '--turbo',$t -Wait; Show-Parte 'turbo medido (sozinho, para nao atrapalhar os outros)' 'turbo_medido.txt'
 Test-That 'imagens da janela' (-not ('janela','pagina1','pagina2','pagina3','pagina4','pagina5','boasvindas','espaco' | ?{ -not (Test-Path "$t\$_.png") }))
-Add-Type -AssemblyName System.Drawing; $bm=New-Object Drawing.Bitmap "$t\pagina1.png"; $tons=@{}; for($x=120;$x -lt 220;$x++){ for($y=30;$y -lt 55;$y++){ $tons[$bm.GetPixel($x,$y).ToArgb()]=1 } }; $bm.Dispose(); Test-That "letras da janela lisas ($($tons.Count) tons)" ($tons.Count -gt 8)
+Add-Type -AssemblyName System.Drawing; $bm=New-Object Drawing.Bitmap "$t\pagina1.png"; $tons=@{}; for($x=270;$x -lt 370;$x++){ for($y=30;$y -lt 55;$y++){ $tons[$bm.GetPixel($x,$y).ToArgb()]=1 } }; $bm.Dispose(); Test-That "letras da janela lisas ($($tons.Count) tons)" ($tons.Count -gt 8)
 Test-That 'nenhum arquivo temporario sobrou' (-not (Get-ChildItem $j -Filter *.telajogos))
 # um "jogo" de verdade: copia do app dormindo dentro de uma pasta igual a da Steam (o app em uso ignora o nome JogoTeste)
 $fj="$t\steamapps\common\JogoTeste"; New-Item -ItemType Directory $fj | Out-Null; Copy-Item $exe "$fj\jogoteste.exe"

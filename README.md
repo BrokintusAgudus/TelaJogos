@@ -24,7 +24,7 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Espaço para o jogo.** Mostra quais programas ocupam a memória da placa. Os que a pessoa marcar fecham quando o jogo abre, como num clique no X, e voltam depois. O app nunca força: quem se recusar ou perguntar algo fica aberto. Lojas, anti-trapaça e programas do Windows ficam de fora.
 - **Botão PS.** Evita que a Steam e a Game Bar abram juntas em controles que mandam Windows+G.
 - **Cada ajuste é provado.** Com o FPS medido, a partida seguinte julga a mudança: subiu e pesou, ou baixou e não ajudou, o app desfaz e não repete. Vale para No Man's Sky, Cyberpunk 2077, Helldivers 2, Assassin's Creed Black Flag, Resident Evil Requiem (só o DLSS) e jogos feitos na Unreal.
-- **A cor do app vem do jogo.** Escolha uma capa e a arte ocupa o topo; botões e destaques usam a cor dela, sempre com letra legível.
+- **Só os jogos trazem cor.** A janela é preta, branca e cinza: menu lateral, o jogo escolhido em destaque e as capas embaixo. Ícones em traço e a marca das quatro barras, a mesma da abertura.
 - **FPS e travadas.** Se a pessoa ligar em Meu PC > FPS e partidas, o app mede FPS médio, 1% piores e travadas por minuto e compara com a primeira medição. Ele só escuta os avisos de quadro do Windows (ETW), sem tocar no jogo. Precisa entrar no grupo "Usuários de log de desempenho" e reiniciar o PC uma vez. Com o FPS medido, os gráficos só baixam se a placa for a culpada.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
 
