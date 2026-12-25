@@ -28,7 +28,7 @@ partial class Inicio {
     for (int i = 0; i < atalhos.Count; i++) { var b = atalhos[i].B; Entra(De(b).T, TranslateTransform.YProperty, 46, 0, 260 + i * 42, 480); Entra(b, OpacityProperty, 0, 1, 260 + i * 42, 380); } Entra(moldura, OpacityProperty, 0, andar == 1 ? 1 : 0, 430, 300);
   }
   // Chegou no fim da fila: ela da um tranquinho e volta.
-  double rolagemAlvo; void Limite(int lado) { if (Calmo) return; double v = rolagemAlvo; var k = new DoubleAnimationUsingKeyFrames(); k.KeyFrames.Add(new EasingDoubleKeyFrame(v - lado * 20, TimeSpan.FromMilliseconds(80), freia)); k.KeyFrames.Add(new EasingDoubleKeyFrame(v, TimeSpan.FromMilliseconds(380), freia)); rolagem.BeginAnimation(TranslateTransform.XProperty, k); Som(300, 24); }
+  double rolagemAlvo; void Limite(int lado) { if (Calmo) return; double v = rolagemAlvo; var k = new DoubleAnimationUsingKeyFrames(); k.KeyFrames.Add(new EasingDoubleKeyFrame(v - lado * 20, TimeSpan.FromMilliseconds(80), freia)); k.KeyFrames.Add(new EasingDoubleKeyFrame(v, TimeSpan.FromMilliseconds(380), freia)); rolagem.BeginAnimation(TranslateTransform.XProperty, k); Toque.Tocar("limite"); }
   // A moldura do jogo escolhido respira devagar.
   void Respirar() { var b = new SolidColorBrush(Colors.White); moldura.BorderBrush = b; if (!Calmo) b.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(1500)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); }
   ScaleTransform zoomAgora; // o da arte que esta na tela

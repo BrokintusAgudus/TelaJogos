@@ -39,6 +39,8 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Modo console completo.** Com o modo console na tela, a área de trabalho e a barra somem, e voltam quando você sai, mesmo se o app parar. Com "Iniciar o modo console com o Windows" ligado, os outros programas do início esperam você ir para a área de trabalho. Som, controle, vídeo e proteção abrem na hora.
 - **Trocar de programa pelo controle.** O botão PS ou Xbox mostra os programas abertos. Dá para ir a um deles, com o controle virando mouse, ou fechar.
 - **Duas telas ligadas ao mesmo tempo.** Quem usa as duas juntas continua com as duas: o app só muda qual é a principal.
+- **Biblioteca.** Todos os jogos que você tem na Steam e na Epic, instalados ou não, com capas, filtros, busca que filtra enquanto você digita e sorteio. Dá para baixar sem sair do modo console: a janela da Steam abre por cima e o controle move o ponteiro.
+- **Sons com modo noturno.** Sons curtos e suaves em cada ação. Das 22h às 7h eles ficam bem baixinhos sozinhos; dá para deixar o noturno sempre ligado ou desligar os sons. O volume do jogo nunca muda.
 - **Controle em jogos que não aceitam controle.** Cada botão vira uma tecla, uma alavanca anda e a outra mira, ou a alavanca move o ponteiro. Dá para mudar todos os botões. Nunca funciona em jogo com anti-trapaça. No League of Legends, o app só completa os botões de controle na configuração do próprio jogo (modo WASD), com cópia e desfazer.
 - **Conquistas.** A tela inicial mostra quantas você tem em cada jogo da Steam, as últimas e as mais fáceis que faltam. Só lê o que a Steam já guardou no PC.
 - **Vitrine dos jogos.** Parado 5 minutos, o modo console passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.

@@ -125,7 +125,7 @@ partial class Inicio {
   bool PedeControle(Ficha f) { if (f.App != null) return false; if (EhLol(f)) return LolControle.Pronto(IOPath.GetDirectoryName(f.G.Arquivo)); return Mapa.Todos(dir).ContainsKey(f.G.Nome) || Contas.Suporte(Ficha.Numero(f.G)) != "full"; }
   string PastaDe(Ficha f) { if (f.Id != "") { var j = Programa.Instalados().FirstOrDefault(x => (x.Abrir ?? "").EndsWith("/" + f.Id)); if (j != null) return j.Pasta; return null; } return File.Exists(f.G.Abrir ?? "") ? IOPath.GetDirectoryName(f.G.Abrir) : null; }
   void VerControle(Ficha f, bool abre = false, int qual = 0) {
-    Som(520, 60); mapaDe = f; mapaAbre = abre; if (EhLol(f)) { VerLol(f); return; }
+    Toque.Tocar("abrir"); mapaDe = f; mapaAbre = abre; if (EhLol(f)) { VerLol(f); return; }
     if (Mapa.Protegido(f.G.Titulo, null) || Mapa.Protegido(f.G.Nome, PastaDe(f))) { Painel("controle", "Controle", "Este jogo tem proteção contra trapaça. O app não simula teclas nele, para não arriscar sua conta."); PeDoPainel(); return; }
     if (!Mapa.Todos(dir).TryGetValue(f.G.Nome, out mapa)) mapa = new Mapa(); Painel("controle", "Controle", Contas.Suporte(Ficha.Numero(f.G)) == "" ? "A Steam não indica suporte a controle neste jogo. O app pode fazer o controle virar teclado e mouse." : "Se o controle não funciona bem neste jogo, o app pode fazer ele virar teclado e mouse.");
     Action<string, string, string, string> modo = (id, n, des, nota) => Por(n, () => { if (mapa.Modo != id) { mapa.Modo = id; if (id != "nao") mapa.Bot = Mapa.Padrao(id); } Mapa.Guardar(dir, f.G.Nome, mapa); if (mapaAbre) { Fechar(); Lancou(f); } else VerControle(f, false, id == "acao" ? 0 : id == "mouse" ? 1 : 2); }, des, mapa.Modo == id && !abre ? "Em uso" : nota);
@@ -142,7 +142,7 @@ partial class Inicio {
     bool ps = ctl.Sony || !ctl.Ligado; if (k < 6 || k == 10 || k == 11) { var e = Desenhar(k < 6 ? new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1 }[k] : k == 10 ? Tecla.Criar : Tecla.Opcoes, ps); e.LayoutTransform = new ScaleTransform(0.8, 0.8); e.VerticalAlignment = VerticalAlignment.Center; return e; }
     var t = Texto(k == 6 ? (ps ? "L2" : "LT") : k == 7 ? (ps ? "R2" : "RT") : k == 8 ? (ps ? "L3" : "LS") : k == 9 ? (ps ? "R3" : "RS") : new[] { "Seta \u2191", "Seta \u2193", "Seta \u2190", "Seta \u2192" }[k - 12], 20, FontWeights.SemiBold, Colors.White); t.VerticalAlignment = VerticalAlignment.Center; return t;
   }
-  void MudarBotao(int p) { int n = Mapa.TECLAS.Length, i = Array.IndexOf(Mapa.TECLAS, mapa.Bot[opcao]); mapa.Bot[opcao] = Mapa.TECLAS[(i + p + n) % n]; Mapa.Guardar(dir, mapaDe.G.Nome, mapa); Som(440, 28); VerBotoes(opcao); }
+  void MudarBotao(int p) { int n = Mapa.TECLAS.Length, i = Array.IndexOf(Mapa.TECLAS, mapa.Bot[opcao]); mapa.Bot[opcao] = Mapa.TECLAS[(i + p + n) % n]; Mapa.Guardar(dir, mapaDe.G.Nome, mapa); Toque.Tocar("mover"); VerBotoes(opcao); }
   // Devolve true quando a tecla era da tela de botoes ou volta de uma para a outra.
   bool NosBotoes(Tecla t) {
     if (modo != "botoes") return false; if (t == Tecla.Voltar) { VerControle(mapaDe, false, 3); return true; } if (t == Tecla.Esq || t == Tecla.Dir) { MudarBotao(t == Tecla.Dir ? 1 : -1); return true; } if (t == Tecla.Quadrado) { mapa.Bot = Mapa.Padrao(mapa.Modo); Mapa.Guardar(dir, mapaDe.G.Nome, mapa); VerBotoes(opcao); return true; }

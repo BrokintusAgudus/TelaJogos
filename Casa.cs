@@ -41,12 +41,12 @@ partial class Inicio {
 
   // Abas no alto, iguais em todas as telas. L1 e R1 passam de uma para outra.
   void Abas(Canvas onde, int qual) {
-    var p = Lado(); if (sobre == null) p.Children.Add(Lateral(Tecla.L1)); var nomes = new[] { "Jogos", "Aplicativos", "Capturas" };
-    for (int i = 0; i < 3; i++) { if (sobre != null && i != 1) continue; int k = i; var t = Texto(nomes[i], 23, i == qual ? FontWeights.SemiBold : FontWeights.Normal, Colors.White); t.Opacity = i == qual ? 1 : 0.55; var c = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(i == 0 || sobre != null ? 6 : 17, 0, 17, 0) }; c.Children.Add(t); c.Children.Add(new Rectangle { Height = 3, RadiusX = 1.5, RadiusY = 1.5, Fill = i == qual ? Brushes.White : Brushes.Transparent, Margin = new Thickness(0, 7, 0, 0) }); c.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (k != qual) Aba(k); }; p.Children.Add(c); }
+    var p = Lado(); if (sobre == null) p.Children.Add(Lateral(Tecla.L1)); var nomes = new[] { "Jogos", "Biblioteca", "Aplicativos", "Capturas" };
+    for (int i = 0; i < 4; i++) { if (sobre != null && i != 2) continue; int k = i; var t = Texto(nomes[i], 23, i == qual ? FontWeights.SemiBold : FontWeights.Normal, Colors.White); t.Opacity = i == qual ? 1 : 0.55; var c = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(i == 0 || sobre != null ? 6 : 17, 0, 17, 0) }; c.Children.Add(t); c.Children.Add(new Rectangle { Height = 3, RadiusX = 1.5, RadiusY = 1.5, Fill = i == qual ? Brushes.White : Brushes.Transparent, Margin = new Thickness(0, 7, 0, 0) }); c.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (k != qual) Aba(k); }; p.Children.Add(c); }
     if (sobre == null) p.Children.Add(Lateral(Tecla.R1)); Por(p, X0 + 62, 68); onde.Children.Add(p);
   }
   FrameworkElement Lateral(Tecla t) { var b = Botao(t); b.LayoutTransform = new ScaleTransform(0.72, 0.72); b.Opacity = 0.7; b.VerticalAlignment = VerticalAlignment.Top; b.Margin = new Thickness(0, 1, 10, 0); return b; }
-  void Aba(int k) { k = (k + 3) % 3; if (k == 0) { Som(520, 60); SairApps(); } else if (k == 1) VerApps(); else VerFotos(); }
+  void Aba(int k) { k = (k + 4) % 4; if (k == 0) { Toque.Tocar("aba"); SairApps(); } else if (k == 1) VerBiblioteca(); else if (k == 2) VerApps(); else VerFotos(); }
   Canvas abasCasa; void AbasDaCasa() { if (abasCasa != null) frente.Children.Remove(abasCasa); abasCasa = new Canvas(); Abas(abasCasa, 0); frente.Children.Add(abasCasa); }
 
   Alvo Botao(Canvas onde, Alvo a, double x, double alt) {
@@ -79,13 +79,13 @@ partial class Inicio {
   // Programas abertos: ir para um, com o controle virando mouse, ou fechar.
   List<ProgramaAberto> abertos = new List<ProgramaAberto>();
   void VerAbertos(List<ProgramaAberto> l = null) {
-    Som(520, 60); telaApps.Visibility = Visibility.Collapsed; abertos = (l ?? ProgramaAberto.Todos()).Take(7).ToList(); Painel("abertos", "Abertos", abertos.Count == 0 ? "Nenhum programa aberto agora." : null);
+    Toque.Tocar("abrir"); telaApps.Visibility = Visibility.Collapsed; abertos = (l ?? ProgramaAberto.Todos()).Take(7).ToList(); Painel("abertos", "Abertos", abertos.Count == 0 ? "Nenhum programa aberto agora." : null);
     foreach (var a in abertos) { var x = a; var ic = Icone(new Ficha { Icone = x.Exe }); Por(x.Nome, () => IrPara(x), ic == null ? "Janela" : null, x.Titulo == x.Nome ? null : x.Titulo, ic); }
     var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (abertos.Count > 0) { Dica(p, Tecla.Ok, "Ir para"); Dica(p, Tecla.Quadrado, "Fechar programa"); } Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
   }
   void IrPara(ProgramaAberto a) { if (!Janelas.IsWindow(a.H)) { VerAbertos(); return; } daCasa = true; exeApp = Janelas.Dono(a.H); noDiscord = exeApp == "Discord"; outro = !noDiscord && !string.Equals(exeApp, IOPath.GetFileNameWithoutExtension(Web.Navegador() ?? "?"), StringComparison.OrdinalIgnoreCase); antesApp = new HashSet<IntPtr> { a.H }; Fechar(); Entrar(a.H); }
   // Pede para fechar, como no X. Se o programa perguntar algo, ele continua na lista.
-  void FecharAberto() { if (opcao >= abertos.Count) return; Som(330, 45); Janelas.Fechar(abertos[opcao].H); int q = opcao; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); if (modo != "abertos") return; VerAbertos(); opcao = Math.Max(0, Math.Min(q, opcoes.Count - 1)); Marcar(); }; t.Start(); }
+  void FecharAberto() { if (opcao >= abertos.Count) return; Toque.Tocar("voltar"); Janelas.Fechar(abertos[opcao].H); int q = opcao; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); if (modo != "abertos") return; VerAbertos(); opcao = Math.Max(0, Math.Min(q, opcoes.Count - 1)); Marcar(); }; t.Start(); }
   static string NotaPlaca() { return Placa.Leitura > 0 && Placa.Temp > 0 ? "Placa a " + Placa.Temp + " °C" : "Uso do PC"; }
   string NotaSom() { return Audio.Mudo() ? "Sem som" : "Volume " + volume + "%"; }
   void Notas() { bool mudou = false; Action<string, string> nota = (n, s) => { var a = atalhos.FirstOrDefault(x => x.Nome == n); if (a != null && a.N != null && a.N.Text != s) { a.N.Text = s; mudou = true; } }; int v = Audio.Volume(); if (v >= 0 != volume >= 0) { volume = v; MontarAtalhos(); return; } volume = v; if (v >= 0) nota("Som", NotaSom()); nota("Desempenho", NotaPlaca()); nota("Abertos", NotaAbertos()); if (mudou && andar == 2) Andares(); }
@@ -95,36 +95,37 @@ partial class Inicio {
     Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; a.B.Background = cheio ? Brushes.White : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); if (a.Fala == null) { Focar(a.B, s); continue; } Anima(a.B, FrameworkElement.WidthProperty, s ? Aberta(a) : BOLA, 300); Anima(a.Fala, OpacityProperty, s ? 1 : 0, s ? 320 : 120); } };
     pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); Anima(moldura, OpacityProperty, andar == 1 ? 1 : 0, 160); Dicas();
   }
-  bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 0) iAcao = 0; andar = k; Som(440, 28); Andares(); return true; }
+  bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 0) iAcao = 0; andar = k; Toque.Tocar("mover"); Andares(); return true; }
   // Devolve true quando a tecla era dos botoes de cima ou dos atalhos.
   bool NaCasa(Tecla t) {
     if (t == Tecla.Cima || t == Tecla.Baixo) { Mudar(andar + (t == Tecla.Baixo ? 1 : -1)); return true; } if (andar == 1 && fichas.Count > 0) return false; if (andar == 1) andar = 2; var l = andar == 0 ? acoes : atalhos; int i = andar == 0 ? iAcao : iAtalho; if (l.Count == 0) return false;
-    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { Tocar(l[i].B); l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Som(440, 28); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
+    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { Tocar(l[i].B); l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Toque.Tocar("mover"); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
   }
-  void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Som(520, 60); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
+  void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Toque.Tocar("abrir"); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
   void LerFotos() { var nomes = fichas.Where(x => x.Id != "").GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First().G.Titulo); ThreadPool.QueueUserWorkItem(_ => { var l = Foto.Todas(Foto.Pasta(), Programa.PastaSteam(), nomes); Dispatcher.BeginInvoke((Action)(() => { fotos = l; MontarAcoes(); Notas(); })); }); }
   // Fechou o que foi aberto pela tela inicial: volta para ela, e nao para a lista de aplicativos.
-  void VoltarDosApps() { if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
+  void VoltarDosApps() { if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
 
   // ---- Volume
   Rectangle nivel; TextBlock nivelTexto;
   void VerVolume() {
-    volume = Audio.Volume(); Som(520, 60); Painel("volume", "Volume", null); nivelTexto = Texto(96, FontWeights.SemiBold); nivelTexto.Margin = new Thickness(-4, -26, 0, 14); painel.Children.Add(nivelTexto); var g = new Grid { Width = LP, Height = 10, Margin = new Thickness(0, 0, 0, 34) }; g.Children.Add(new Rectangle { Fill = Branco(0.2), RadiusX = 5, RadiusY = 5 }); nivel = new Rectangle { Fill = Brushes.White, RadiusX = 5, RadiusY = 5, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(nivel); painel.Children.Add(g);
-    Por(Audio.Mudo() ? "Ligar o som" : "Silenciar", () => { Audio.Mudo(!Audio.Mudo()); VerVolume(); }, Audio.Mudo() ? "Som" : "Mudo"); Nivel(); var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); var s = Texto("\u2190  \u2192   Ajustar", 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); s.VerticalAlignment = VerticalAlignment.Center; s.Margin = new Thickness(0, 0, 30, 0); p.Children.Add(s); Dica(p, Tecla.Ok, "Escolher"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
+    volume = Audio.Volume(); Toque.Tocar("abrir"); Painel("volume", "Volume", null); nivelTexto = Texto(96, FontWeights.SemiBold); nivelTexto.Margin = new Thickness(-4, -26, 0, 14); painel.Children.Add(nivelTexto); var g = new Grid { Width = LP, Height = 10, Margin = new Thickness(0, 0, 0, 34) }; g.Children.Add(new Rectangle { Fill = Branco(0.2), RadiusX = 5, RadiusY = 5 }); nivel = new Rectangle { Fill = Brushes.White, RadiusX = 5, RadiusY = 5, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(nivel); painel.Children.Add(g);
+    Por(Audio.Mudo() ? "Ligar o som" : "Silenciar", () => { Audio.Mudo(!Audio.Mudo()); VerVolume(); }, Audio.Mudo() ? "Som" : "Mudo");
+    Por(Toque.Ligado ? "Sons do console: ligados" : "Sons do console: desligados", () => { Toque.Escolher(!Toque.Ligado, Toque.Modo); VerVolume(); opcao = 1; Marcar(); }, "Som", "O som do jogo não muda"); Por(Toque.Texto, () => { Toque.Escolher(Toque.Ligado, Toque.NOITES[(Array.IndexOf(Toque.NOITES, Toque.Modo) + 1) % 3]); VerVolume(); opcao = 2; Marcar(); }, "Lua", "Sons do console bem baixinhos"); Nivel(); var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); var s = Texto("\u2190  \u2192   Ajustar", 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); s.VerticalAlignment = VerticalAlignment.Center; s.Margin = new Thickness(0, 0, 30, 0); p.Children.Add(s); Dica(p, Tecla.Ok, "Escolher"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
   }
   void Nivel() { nivel.Width = LP * Math.Max(0, volume) / 100; nivelTexto.Text = Math.Max(0, volume) + "%"; nivelTexto.Opacity = nivel.Opacity = Audio.Mudo() ? 0.35 : 1; }
-  void AjustarVolume(int d) { volume = Math.Max(0, Math.Min(100, volume + d)); Audio.Volume(volume); if (d > 0 && Audio.Mudo()) { Audio.Mudo(false); VerVolume(); return; } Nivel(); Som(520, 40); }
+  void AjustarVolume(int d) { volume = Math.Max(0, Math.Min(100, volume + d)); Audio.Volume(volume); if (d > 0 && Audio.Mudo()) { Audio.Mudo(false); VerVolume(); return; } Nivel(); Toque.Tocar("trocar"); }
 
   // ---- Capturas
   List<Foto> vistas = new List<Foto>(); int foto; Ficha soDele; readonly List<Border> quadros = new List<Border>(); readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>(); Image inteira; TextBlock legenda; const int COL = 4, PAG = 8;
   static BitmapSource Abre(string f, int larg) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = larg; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
   void VerFotos(Ficha f = null) {
-    Som(520, 60); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; MontarFotos(); if (modo != "foto") Chegar(2, modo == "apps" ? 1 : 0); modo = "capturas"; opcoes.Clear(); telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220);
+    Toque.Tocar("aba"); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; MontarFotos(); if (modo != "foto") Chegar(3, Onde); modo = "capturas"; opcoes.Clear(); telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220);
   }
   void Carregar(Image im, string arq, int larg, Func<bool> vale) { ThreadPool.QueueUserWorkItem(_ => { BitmapSource b; lock (minis) minis.TryGetValue(arq + "|" + larg, out b); if (b == null) { b = Abre(arq, larg); if (b != null && larg < 1000) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[arq + "|" + larg] = b; } } Dispatcher.BeginInvoke((Action)(() => { if (!vale()) return; im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); })); }); }
   int montagem;
   void MontarFotos() {
-    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); inteira = null; telaApps.Children.Add(FundoLargo()); Abas(telaApps, 2); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
+    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); inteira = null; telaApps.Children.Add(FundoLargo()); Abas(telaApps, 3); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
     var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right;
     if (vistas.Count == 0) { var p = new StackPanel { Width = 1920 }; var ic = Desenho("Captura", 84); ic.Opacity = 0.5; ic.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(ic); var a = Texto("Nenhuma captura ainda", 40, FontWeights.SemiBold, Colors.White); a.HorizontalAlignment = HorizontalAlignment.Center; a.Margin = new Thickness(0, 26, 0, 8); p.Children.Add(a); var b = Texto("Durante o jogo, abra o menu e escolha Captura.", 24, FontWeights.Normal, CLARO); b.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(b); Por(p, 0, 400); telaApps.Children.Add(p); }
     else {
@@ -145,9 +146,9 @@ partial class Inicio {
   }
   void PorFoto() { var z = vistas[foto]; int k = foto, vez = montagem; legenda.Text = z.Jogo + "  ·  " + Foto.Faz(z.Quando, DateTime.Now) + "  ·  " + (foto + 1) + " de " + vistas.Count; Carregar(inteira, z.Arq, 1920, () => vez == montagem && foto == k); }
   void NasFotos(Tecla t) {
-    if (modo == "foto") { if (t == Tecla.Voltar || t == Tecla.Ok) { Som(330, 45); modo = "capturas"; MontarFotos(); } else if (t == Tecla.Esq && foto > 0 || t == Tecla.Dir && foto < vistas.Count - 1) { Som(440, 28); foto += t == Tecla.Dir ? 1 : -1; PorFoto(); } return; }
-    if (t == Tecla.Voltar) { Som(330, 45); SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 1 : 0); return; } if (vistas.Count == 0) return; if (t == Tecla.Ok) { Som(660, 70); AbrirFoto(); return; }
-    int n = foto + (t == Tecla.Esq ? -1 : t == Tecla.Dir ? 1 : t == Tecla.Cima ? -COL : t == Tecla.Baixo ? COL : 0); if (t == Tecla.Baixo && n >= vistas.Count && foto / COL < (vistas.Count - 1) / COL) n = vistas.Count - 1; if (n < 0 || n >= vistas.Count || n == foto) return; Som(440, 28); bool outra = n / PAG != foto / PAG; foto = n; if (outra) MontarFotos(); else MarcarFotos();
+    if (modo == "foto") { if (t == Tecla.Voltar || t == Tecla.Ok) { Toque.Tocar("voltar"); modo = "capturas"; MontarFotos(); } else if (t == Tecla.Esq && foto > 0 || t == Tecla.Dir && foto < vistas.Count - 1) { Toque.Tocar("mover"); foto += t == Tecla.Dir ? 1 : -1; PorFoto(); } return; }
+    if (t == Tecla.Voltar) { Toque.Tocar("voltar"); SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 2 : 0); return; } if (vistas.Count == 0) return; if (t == Tecla.Ok) { Toque.Tocar("escolher"); AbrirFoto(); return; }
+    int n = foto + (t == Tecla.Esq ? -1 : t == Tecla.Dir ? 1 : t == Tecla.Cima ? -COL : t == Tecla.Baixo ? COL : 0); if (t == Tecla.Baixo && n >= vistas.Count && foto / COL < (vistas.Count - 1) / COL) n = vistas.Count - 1; if (n < 0 || n >= vistas.Count || n == foto) return; Toque.Tocar("mover"); bool outra = n / PAG != foto / PAG; foto = n; if (outra) MontarFotos(); else MarcarFotos();
   }
   static IEnumerable<string> TestarCasa(string pasta) {
     Func<string, bool, string> ok = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var a = Foto.Ler(@"C:\x\Meu Jogo 2 2026-12-25 18-24-53.png", null); yield return ok("capturas: le o jogo e a data do nome", a != null && a.Jogo == "Meu Jogo 2" && a.Quando == new DateTime(2026, 12, 25, 18, 24, 53) && Foto.Ler(@"C:\x\ferias.png", null) == null);
