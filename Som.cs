@@ -35,6 +35,17 @@ static class Audio {
     var e = (IEnumerador)new Enumerador(); IAparelho a = null;
     try { return e.GetDefaultAudioEndpoint(0, 1, out a) == 0 ? Id(a) : null; } finally { if (a != null) Marshal.ReleaseComObject(a); Marshal.ReleaseComObject(e); }
   }
+  // Volume do Windows na saida em uso.
+  [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IVolume {
+    void a(); void b(); void c(); void d(); [PreserveSig] int SetNivel(float v, ref Guid g); void e(); [PreserveSig] int GetNivel(out float v); void f(); void g(); void h(); void i(); [PreserveSig] int SetMudo([MarshalAs(UnmanagedType.Bool)] bool m, ref Guid g); [PreserveSig] int GetMudo([MarshalAs(UnmanagedType.Bool)] out bool m); }
+  static T NoVolume<T>(T sem, Func<IVolume, T> f) {
+    IEnumerador e = null; IAparelho a = null; object o = null; try { e = (IEnumerador)new Enumerador(); if (e.GetDefaultAudioEndpoint(0, 1, out a) != 0) return sem; var g = typeof(IVolume).GUID; IntPtr p; if (a.Activate(ref g, 23, IntPtr.Zero, out p) != 0) return sem; o = Marshal.GetObjectForIUnknown(p); Marshal.Release(p); return f((IVolume)o); }
+    catch (COMException) { return sem; } finally { foreach (var x in new[] { o, a, e }) if (x != null) Marshal.ReleaseComObject(x); }
+  }
+  public static int Volume() { return NoVolume(-1, v => { float n; return v.GetNivel(out n) == 0 ? (int)Math.Round(n * 100) : -1; }); } // -1 = sem saida de som
+  public static bool Volume(int n) { return NoVolume(false, v => { var g = Guid.Empty; return v.SetNivel(Math.Max(0, Math.Min(100, n)) / 100f, ref g) == 0; }); }
+  public static bool Mudo() { return NoVolume(false, v => { bool m; return v.GetMudo(out m) == 0 && m; }); }
+  public static bool Mudo(bool m) { return NoVolume(false, v => { var g = Guid.Empty; return v.SetMudo(m, ref g) >= 0; }); }
   // Jogos, videos e musica. Chamadas de voz (Discord) usam outra escolha do Windows e ficam como estao.
   public static bool Usar(string id) {
     var p = (IPolitica)new Politica(); try { return p.SetDefaultEndpoint(id, 0) == 0 & p.SetDefaultEndpoint(id, 1) == 0; } finally { Marshal.ReleaseComObject(p); }
