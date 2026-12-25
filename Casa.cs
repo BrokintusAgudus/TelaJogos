@@ -1,0 +1,141 @@
+// Tela inicial do modo console: botoes do jogo escolhido em cima, jogos no meio, atalhos embaixo, e a galeria de capturas.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using IOPath = System.IO.Path;
+
+// Uma captura guardada no PC, feita aqui ou pela Steam.
+class Foto {
+  public string Arq, Jogo, Id = ""; public DateTime Quando;
+  static readonly Regex nossa = new Regex(@"^(.+) (\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2})$"), dela = new Regex(@"^(\d{14})_\d+$");
+  public static string Pasta() { return IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "TelaJogos"); }
+  public static Foto Ler(string f, string jogoSteam) {
+    var n = IOPath.GetFileNameWithoutExtension(f); DateTime d; var m = (jogoSteam == null ? nossa : dela).Match(n); if (!m.Success) return null;
+    if (!DateTime.TryParseExact(m.Groups[jogoSteam == null ? 2 : 1].Value, jogoSteam == null ? "yyyy-MM-dd HH-mm-ss" : "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) return null;
+    return new Foto { Arq = f, Jogo = jogoSteam ?? m.Groups[1].Value, Quando = d };
+  }
+  // nomes = numero na Steam -> nome do jogo; captura de jogo que nao esta mais no PC tambem entra.
+  public static List<Foto> Todas(string pasta, string steam, Dictionary<string, string> nomes) {
+    var r = new List<Foto>();
+    try { if (Directory.Exists(pasta)) r.AddRange(Directory.GetFiles(pasta, "*.png").Select(f => Ler(f, null)).Where(x => x != null)); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    try { var u = IOPath.Combine(steam, "userdata"); if (Directory.Exists(u)) foreach (var c in Directory.GetDirectories(u)) { var o = IOPath.Combine(c, @"760\remote"); if (!Directory.Exists(o)) continue; foreach (var j in Directory.GetDirectories(o)) { var p = IOPath.Combine(j, "screenshots"); if (!Directory.Exists(p)) continue; var id = IOPath.GetFileName(j); string n; if (!nomes.TryGetValue(id, out n)) n = "Captura da Steam"; foreach (var f in Directory.GetFiles(p, "*.jpg")) { var x = Ler(f, n); if (x != null) { x.Id = id; r.Add(x); } } } } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    return r.OrderByDescending(x => x.Quando).ToList();
+  }
+  // "hoje", "ontem", "há 5 dias" ou a data.
+  public static string Faz(DateTime d, DateTime agora) { int n = (agora.Date - d.Date).Days; return n <= 0 ? "hoje" : n == 1 ? "ontem" : n < 30 ? "há " + n + " dias" : d.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture); }
+}
+
+partial class Inicio {
+  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public double Meio; public bool Forte; }
+  readonly Canvas telaAcoes = new Canvas(), telaAtalhos = new Canvas(); readonly List<Alvo> acoes = new List<Alvo>(), atalhos = new List<Alvo>(); int andar = 1, iAcao, iAtalho; bool daCasa; List<Foto> fotos = new List<Foto>(); int volume = -1;
+  const double YACOES = 536, YATALHOS = 872;
+
+  // Abas no alto, iguais em todas as telas. L1 e R1 passam de uma para outra.
+  void Abas(Canvas onde, int qual) {
+    var p = Lado(); if (sobre == null) p.Children.Add(Lateral(Tecla.L1)); var nomes = new[] { "Jogos", "Aplicativos", "Capturas" };
+    for (int i = 0; i < 3; i++) { if (sobre != null && i != 1) continue; int k = i; var t = Texto(nomes[i], 23, i == qual ? FontWeights.SemiBold : FontWeights.Normal, Colors.White); t.Opacity = i == qual ? 1 : 0.55; var c = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(i == 0 || sobre != null ? 6 : 17, 0, 17, 0) }; c.Children.Add(t); c.Children.Add(new Rectangle { Height = 3, RadiusX = 1.5, RadiusY = 1.5, Fill = i == qual ? Brushes.White : Brushes.Transparent, Margin = new Thickness(0, 7, 0, 0) }); c.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (k != qual) Aba(k); }; p.Children.Add(c); }
+    if (sobre == null) p.Children.Add(Lateral(Tecla.R1)); Por(p, X0 + 62, 68); onde.Children.Add(p);
+  }
+  FrameworkElement Lateral(Tecla t) { var b = Botao(t); b.LayoutTransform = new ScaleTransform(0.72, 0.72); b.Opacity = 0.7; b.VerticalAlignment = VerticalAlignment.Top; b.Margin = new Thickness(0, 1, 10, 0); return b; }
+  void Aba(int k) { k = (k + 3) % 3; if (k == 0) { Som(520, 60); SairApps(); } else if (k == 1) VerApps(); else VerFotos(); }
+  Canvas abasCasa; void AbasDaCasa() { if (abasCasa != null) frente.Children.Remove(abasCasa); abasCasa = new Canvas(); Abas(abasCasa, 0); frente.Children.Add(abasCasa); }
+
+  Alvo Botao(Canvas onde, List<Alvo> l, Alvo a, double x, double w, double alt) {
+    a.I = Desenho(a.Des, a.Nota == null ? 24 : 30); a.T = Texto(a.Nome, 21, FontWeights.SemiBold, Colors.White); a.T.VerticalAlignment = VerticalAlignment.Center; var g = Lado(); g.VerticalAlignment = VerticalAlignment.Center; a.I.Margin = new Thickness(0, 1, a.Nota == null ? 12 : 15, 0); g.Children.Add(a.I);
+    if (a.Nota == null) g.Children.Add(a.T); else { a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); a.N.TextTrimming = TextTrimming.CharacterEllipsis; a.N.MaxWidth = w - 78; var d = new StackPanel(); d.Children.Add(a.T); d.Children.Add(a.N); g.Children.Add(d); }
+    a.B = new Border { Height = alt, CornerRadius = new CornerRadius(a.Nota == null ? alt / 2 : 12), BorderThickness = new Thickness(1), Padding = new Thickness(a.Nota == null ? 24 : 18, 0, a.Nota == null ? 26 : 12, 2), Child = g }; if (w > 0) a.B.Width = w; else { a.B.Measure(new Size(900, alt)); w = a.B.Width = Math.Ceiling(a.B.DesiredSize.Width); }
+    int k = l.Count; a.Meio = x + w / 2; Por(a.B, x, 0); onde.Children.Add(a.B); l.Add(a); a.B.MouseLeftButtonUp += (s, e) => { if (modo != "") return; e.Handled = true; andar = l == acoes ? 0 : 2; if (l == acoes) iAcao = k; else iAtalho = k; Andares(); a.F(); }; return a;
+  }
+  // Botoes do jogo escolhido: so entra o que funciona para ele.
+  void MontarAcoes() {
+    telaAcoes.Children.Clear(); acoes.Clear(); if (fichas.Count == 0) return; var f = fichas[sel]; double x = 0; Action<string, string, Action> por = (n, d, a) => { var b = Botao(telaAcoes, acoes, new Alvo { Nome = n, Des = d, F = a, Forte = d == "Jogar" }, x, 0, 56); x += b.B.Width + 12; };
+    por("Jogar", "Jogar", () => Jogar(f)); if (!Tela.Uma) por(Tela.NomeDe(f.G.Casa), "Tela", TrocarTela); var id = Ficha.Numero(f.G);
+    if (Regex.IsMatch(id ?? "", @"^\d+$") && Web.Navegador() != null) { por("Guias", "Guias", () => { daCasa = true; AbrirSite("https://steamcommunity.com/app/" + id + "/guides/"); }); por("Loja", "Loja", () => { daCasa = true; AbrirSite("https://store.steampowered.com/app/" + id + "/"); }); }
+    int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) por(q == 1 ? "1 captura" : q + " capturas", "Captura", () => VerFotos(f)); iAcao = Math.Min(iAcao, acoes.Count - 1); Andares();
+  }
+  static bool DoJogo(Foto z, Ficha f) { return z.Id != "" ? z.Id == f.Id : z.Jogo == Regex.Replace(f.G.Titulo, "[" + Regex.Escape(new string(IOPath.GetInvalidFileNameChars())) + "]", "").Trim(); }
+  void MontarAtalhos() {
+    telaAtalhos.Children.Clear(); atalhos.Clear(); var l = new List<Alvo>(); Action<string, string, string, Action> por = (n, no, d, a) => l.Add(new Alvo { Nome = n, Nota = no, Des = d, F = a });
+    if (Web.Discord() != null) por("Discord", Janelas.De("Discord").Count > 0 ? "Aberto" : "Conversas", "Discord", () => { daCasa = true; AbrirDiscord(); }); if (Web.Navegador() != null) por("Navegador", "Internet", "Navegador", () => { daCasa = true; AbrirNavegador(); });
+    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Capturas", NotaFotos(), "Captura", () => VerFotos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Desligar o PC", "Sair", Energia);
+    double vao = 14, w = (1920 - 2 * X0 - vao * (l.Count - 1)) / l.Count, x = 0; foreach (var a in l) { Botao(telaAtalhos, atalhos, a, x, w, 84); x += w + vao; } iAtalho = Math.Min(iAtalho, atalhos.Count - 1); Andares();
+  }
+  string NotaFotos() { return fotos.Count == 0 ? "Nenhuma ainda" : fotos.Count == 1 ? "1 foto" : fotos.Count + " fotos"; }
+  static string NotaPlaca() { return Placa.Leitura > 0 && Placa.Temp > 0 ? "Placa a " + Placa.Temp + " °C" : "Uso do PC"; }
+  string NotaSom() { return Audio.Mudo() ? "Sem som" : "Volume " + volume + "%"; }
+  void Notas() { Action<string, string> nota = (n, s) => { var a = atalhos.FirstOrDefault(x => x.Nome == n); if (a != null && a.N != null && a.N.Text != s) a.N.Text = s; }; int v = Audio.Volume(); if (v >= 0 != volume >= 0) { volume = v; MontarAtalhos(); return; } volume = v; if (v >= 0) nota("Som", NotaSom()); nota("Desempenho", NotaPlaca()); nota("Capturas", NotaFotos()); }
+
+  // O andar escolhido fica claro; os outros descansam.
+  void Andares() {
+    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; a.B.Background = cheio ? Brushes.White : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); } };
+    pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); moldura.Opacity = andar == 1 ? 1 : 0; Dicas();
+  }
+  bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 2) { double m = andar == 1 && capas.Count > 0 ? Lugar(sel, sel) + rolagem.X + LARGA / 2 : 0; iAtalho = Enumerable.Range(0, atalhos.Count).OrderBy(i => Math.Abs(atalhos[i].Meio - m)).First(); } if (k == 0) iAcao = 0; andar = k; Som(440, 28); Andares(); return true; }
+  // Devolve true quando a tecla era dos botoes de cima ou dos atalhos.
+  bool NaCasa(Tecla t) {
+    if (t == Tecla.Cima || t == Tecla.Baixo) { Mudar(andar + (t == Tecla.Baixo ? 1 : -1)); return true; } if (andar == 1 && fichas.Count > 0) return false; if (andar == 1) andar = 2; var l = andar == 0 ? acoes : atalhos; int i = andar == 0 ? iAcao : iAtalho; if (l.Count == 0) return false;
+    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Som(440, 28); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
+  }
+  void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Som(520, 60); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
+  void LerFotos() { var nomes = fichas.Where(x => x.Id != "").GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First().G.Titulo); ThreadPool.QueueUserWorkItem(_ => { var l = Foto.Todas(Foto.Pasta(), Programa.PastaSteam(), nomes); Dispatcher.BeginInvoke((Action)(() => { fotos = l; MontarAcoes(); Notas(); })); }); }
+  // Fechou o que foi aberto pela tela inicial: volta para ela, e nao para a lista de aplicativos.
+  void VoltarDosApps() { if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
+
+  // ---- Volume
+  Rectangle nivel; TextBlock nivelTexto;
+  void VerVolume() {
+    volume = Audio.Volume(); Som(520, 60); Painel("volume", "Volume", null); nivelTexto = Texto(96, FontWeights.SemiBold); nivelTexto.HorizontalAlignment = HorizontalAlignment.Center; nivelTexto.Margin = new Thickness(0, -20, 0, 18); painel.Children.Add(nivelTexto); var g = new Grid { Width = 620, Height = 10, Margin = new Thickness(0, 0, 0, 52) }; g.Children.Add(new Rectangle { Fill = Branco(0.2), RadiusX = 5, RadiusY = 5 }); nivel = new Rectangle { Fill = Brushes.White, RadiusX = 5, RadiusY = 5, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(nivel); painel.Children.Add(g);
+    Por(Audio.Mudo() ? "Ligar o som" : "Silenciar", () => { Audio.Mudo(!Audio.Mudo()); VerVolume(); }); Nivel(); var p = Lado(); p.HorizontalAlignment = HorizontalAlignment.Center; p.Margin = new Thickness(0, 44, 0, 0); var s = Texto("\u2190  \u2192   Ajustar", 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); s.VerticalAlignment = VerticalAlignment.Center; s.Margin = new Thickness(0, 0, 30, 0); p.Children.Add(s); Dica(p, Tecla.Ok, "Escolher"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
+  }
+  void Nivel() { nivel.Width = 620.0 * Math.Max(0, volume) / 100; nivelTexto.Text = Math.Max(0, volume) + "%"; nivelTexto.Opacity = nivel.Opacity = Audio.Mudo() ? 0.35 : 1; }
+  void AjustarVolume(int d) { volume = Math.Max(0, Math.Min(100, volume + d)); Audio.Volume(volume); if (d > 0 && Audio.Mudo()) { Audio.Mudo(false); VerVolume(); return; } Nivel(); Som(520, 40); }
+
+  // ---- Capturas
+  List<Foto> vistas = new List<Foto>(); int foto; Ficha soDele; readonly List<Border> quadros = new List<Border>(); readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>(); Image inteira; TextBlock legenda; const int COL = 4, PAG = 8;
+  static BitmapSource Abre(string f, int larg) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = larg; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
+  void VerFotos(Ficha f = null) {
+    Som(520, 60); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; MontarFotos(); modo = "capturas"; opcoes.Clear(); telaApps.RenderTransform = Transform.Identity; telaApps.Visibility = Visibility.Visible; Anima(telaApps, OpacityProperty, 1, 380); Anima(frente, OpacityProperty, 0, 220);
+  }
+  void Carregar(Image im, string arq, int larg, Func<bool> vale) { ThreadPool.QueueUserWorkItem(_ => { BitmapSource b; lock (minis) minis.TryGetValue(arq + "|" + larg, out b); if (b == null) { b = Abre(arq, larg); if (b != null && larg < 1000) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[arq + "|" + larg] = b; } } Dispatcher.BeginInvoke((Action)(() => { if (!vale()) return; im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); })); }); }
+  int montagem;
+  void MontarFotos() {
+    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); inteira = null; telaApps.Children.Add(new Rectangle { Width = 1920, Height = 1080, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }); Abas(telaApps, 2); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
+    var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right;
+    if (vistas.Count == 0) { var p = new StackPanel { Width = 1920 }; var ic = Desenho("Captura", 84); ic.Opacity = 0.5; ic.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(ic); var a = Texto("Nenhuma captura ainda", 40, FontWeights.SemiBold, Colors.White); a.HorizontalAlignment = HorizontalAlignment.Center; a.Margin = new Thickness(0, 26, 0, 8); p.Children.Add(a); var b = Texto("Durante o jogo, abra o menu e escolha Captura.", 24, FontWeights.Normal, CLARO); b.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(b); Por(p, 0, 400); telaApps.Children.Add(p); }
+    else {
+      int pag = foto / PAG, pags = (vistas.Count + PAG - 1) / PAG; var t = Texto(soDele != null ? soDele.G.Titulo : "Todas as capturas", 30, FontWeights.SemiBold, Colors.White); Por(t, X0, 150); telaApps.Children.Add(t); if (pags > 1) { var n = Texto((pag + 1) + " de " + pags, 20, FontWeights.Normal, CLARO); n.Width = 200; n.TextAlignment = TextAlignment.Right; Por(n, 1920 - X0 - 200, 158); telaApps.Children.Add(n); }
+      double vao = 20, w = (1920 - 2 * X0 - vao * (COL - 1)) / COL, h = Math.Round(w * 9 / 16); for (int i = pag * PAG; i < Math.Min(vistas.Count, pag * PAG + PAG); i++) {
+        int k = i, c = i % PAG % COL, l = i % PAG / COL; var z = vistas[i]; double x = X0 + c * (w + vao), y = 216 + l * (h + 92); var im = new Image { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; var q = new Grid { Width = w, Height = h, Background = Branco(0.06), Clip = new RectangleGeometry(new Rect(0, 0, w, h), 9, 9) }; q.Children.Add(im); Por(q, x, y); telaApps.Children.Add(q);
+        q.MouseLeftButtonUp += (s, e) => { e.Handled = true; foto = k; MarcarFotos(); AbrirFoto(); }; var an = new Border { Width = w + 12, Height = h + 12, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = Brushes.White, IsHitTestVisible = false }; Por(an, x - 6, y - 6); telaApps.Children.Add(an); quadros.Add(an); Carregar(im, z.Arq, 640, () => vez == montagem);
+        var a = Texto(z.Jogo, 20, FontWeights.SemiBold, Colors.White); a.MaxWidth = w; a.TextTrimming = TextTrimming.CharacterEllipsis; Por(a, x, y + h + 12); telaApps.Children.Add(a); var b = Texto(Foto.Faz(z.Quando, DateTime.Now) + ", " + z.Quando.ToString("HH:mm"), 17, FontWeights.Normal, CLARO); Por(b, x, y + h + 38); telaApps.Children.Add(b);
+      }
+      Dica(d, Tecla.Ok, "Ver"); MarcarFotos();
+    }
+    Dica(d, Tecla.Voltar, "Jogos", true); g.Children.Add(d); Por(g, X0, 996); telaApps.Children.Add(g);
+  }
+  void MarcarFotos() { for (int i = 0; i < quadros.Count; i++) quadros[i].Opacity = i == foto % PAG ? 1 : 0; }
+  void AbrirFoto() {
+    modo = "foto"; montagem++; telaApps.Children.Clear(); telaApps.Children.Add(new Rectangle { Width = 1920, Height = 1080, Fill = Brushes.Black }); inteira = new Image { Width = 1920, Height = 1080, Stretch = Stretch.Uniform }; telaApps.Children.Add(inteira); telaApps.Children.Add(Sombra(new Point(0, 0), new Point(0, 1), new[] { 0.8, 1 }, new byte[] { 0, 225 }));
+    var g = new Grid { Width = 1920 - 2 * X0 }; legenda = Texto(22, FontWeights.SemiBold); legenda.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(legenda); var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right; Dica(d, Tecla.Voltar, "Capturas", true); g.Children.Add(d); Por(g, X0, 996); telaApps.Children.Add(g); PorFoto();
+  }
+  void PorFoto() { var z = vistas[foto]; int k = foto, vez = montagem; legenda.Text = z.Jogo + "  ·  " + Foto.Faz(z.Quando, DateTime.Now) + "  ·  " + (foto + 1) + " de " + vistas.Count; Carregar(inteira, z.Arq, 1920, () => vez == montagem && foto == k); }
+  void NasFotos(Tecla t) {
+    if (modo == "foto") { if (t == Tecla.Voltar || t == Tecla.Ok) { Som(330, 45); modo = "capturas"; MontarFotos(); } else if (t == Tecla.Esq && foto > 0 || t == Tecla.Dir && foto < vistas.Count - 1) { Som(440, 28); foto += t == Tecla.Dir ? 1 : -1; PorFoto(); } return; }
+    if (t == Tecla.Voltar) { Som(330, 45); SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 1 : 0); return; } if (vistas.Count == 0) return; if (t == Tecla.Ok) { Som(660, 70); AbrirFoto(); return; }
+    int n = foto + (t == Tecla.Esq ? -1 : t == Tecla.Dir ? 1 : t == Tecla.Cima ? -COL : t == Tecla.Baixo ? COL : 0); if (t == Tecla.Baixo && n >= vistas.Count && foto / COL < (vistas.Count - 1) / COL) n = vistas.Count - 1; if (n < 0 || n >= vistas.Count || n == foto) return; Som(440, 28); bool outra = n / PAG != foto / PAG; foto = n; if (outra) MontarFotos(); else MarcarFotos();
+  }
+  static IEnumerable<string> TestarCasa(string pasta) {
+    Func<string, bool, string> ok = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var a = Foto.Ler(@"C:\x\Meu Jogo 2 2026-12-25 18-24-53.png", null); yield return ok("capturas: le o jogo e a data do nome", a != null && a.Jogo == "Meu Jogo 2" && a.Quando == new DateTime(2026, 12, 25, 18, 24, 53) && Foto.Ler(@"C:\x\ferias.png", null) == null);
+    var p = IOPath.Combine(pasta, "fotos_teste"); var s = IOPath.Combine(p, @"steam\userdata\1\760\remote\10\screenshots"); Directory.CreateDirectory(s); File.WriteAllText(IOPath.Combine(s, "20261201101112_1.jpg"), ""); File.WriteAllText(IOPath.Combine(p, "Abc 2026-12-02 10-00-00.png"), ""); File.WriteAllText(IOPath.Combine(p, "outra.png"), ""); var l = Foto.Todas(p, IOPath.Combine(p, "steam"), new Dictionary<string, string> { { "10", "Dez" } });
+    yield return ok("capturas: junta as do app e as da Steam, a mais nova primeiro", l.Count == 2 && l[0].Jogo == "Abc" && l[1].Jogo == "Dez" && l[1].Id == "10"); var h = new DateTime(2026, 12, 25, 1, 0, 0); yield return ok("capturas: data por extenso", Foto.Faz(h.AddHours(-3), h) == "ontem" && Foto.Faz(h, h) == "hoje" && Foto.Faz(h.AddDays(-5), h) == "há 5 dias" && Foto.Faz(h.AddDays(-60), h) == "26/10/2026");
+  }
+}
