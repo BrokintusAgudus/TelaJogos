@@ -61,11 +61,16 @@ class Controle {
   public bool Combo() { INFO i; Ler(out i); foreach (var f in fontes) { int m = f.Sony ? 0x300 : 0xC0; if ((f.I.botoes & m) == m) return true; } return false; }
 
   // Controle como mouse: alavancas de -1 a 1, com folga no meio, e botoes segurados.
-  public struct Agora { public bool Tem, Mexeu, Ok, Voltar, L2, R2; public double Lx, Ly, Rx, Ry; }
+  public struct Agora { public bool Tem, Mexeu, Ok, Voltar, L2, R2; public int Bot; public double Lx, Ly, Rx, Ry; }
   public bool SoSetas; // a alavanca esquerda move o ponteiro, entao so as setas contam como direcao
   public Agora Olhar() { INFO i; return Ler(out i) ? Traduzir(Sony, i.botoes, i.pov, i.x, i.y, i.z, i.r, i.u) : new Agora(); }
   public static Agora Traduzir(bool sony, int b, int pov, int x, int y, int z, int r, int u) {
-    var a = new Agora { Tem = true, Ok = (b & (sony ? 2 : 1)) != 0, Voltar = (b & (sony ? 4 : 2)) != 0, L2 = sony ? (b & 64) != 0 : z > 45000, R2 = sony ? (b & 128) != 0 : z < 20000 }; Alavanca(x, y, out a.Lx, out a.Ly); Alavanca(sony ? z : u, r, out a.Rx, out a.Ry); a.Mexeu = b != 0 || pov >= 0 && pov < 36000 || a.Lx != 0 || a.Ly != 0 || a.Rx != 0 || a.Ry != 0; return a;
+    var a = new Agora { Tem = true, Ok = (b & (sony ? 2 : 1)) != 0, Voltar = (b & (sony ? 4 : 2)) != 0, L2 = sony ? (b & 64) != 0 : z > 45000, R2 = sony ? (b & 128) != 0 : z < 20000 }; Alavanca(x, y, out a.Lx, out a.Ly); Alavanca(sony ? z : u, r, out a.Rx, out a.Ry); a.Mexeu = b != 0 || pov >= 0 && pov < 36000 || a.Lx != 0 || a.Ly != 0 || a.Rx != 0 || a.Ry != 0; a.Bot = Todos16(sony, b, pov, a.L2, a.R2); return a;
+  }
+  // Todos os botoes numa ordem so, a de Mapa.BOT.
+  static int Todos16(bool sony, int b, int pov, bool l2, bool r2) {
+    var de = sony ? new[] { 1, 2, 0, 3, 4, 5, -1, -1, 10, 11, 8, 9 } : new[] { 0, 1, 2, 3, 4, 5, -1, -1, 8, 9, 6, 7 }; int r = (l2 ? 64 : 0) | (r2 ? 128 : 0); for (int k = 0; k < 12; k++) if (de[k] >= 0 && (b & 1 << de[k]) != 0) r |= 1 << k;
+    if (pov >= 0 && pov < 36000) { if (pov >= 29250 || pov <= 6750) r |= 1 << 12; if (pov >= 11250 && pov <= 24750) r |= 1 << 13; if (pov >= 20250 && pov <= 33750) r |= 1 << 14; if (pov >= 2250 && pov <= 15750) r |= 1 << 15; } return r;
   }
   static void Alavanca(int x, int y, out double ox, out double oy) { double a = (x - 32768) / 32768.0, b = (y - 32768) / 32768.0, f = Math.Sqrt(a * a + b * b); if (f < 0.14) { ox = oy = 0; return; } double g = Math.Min(1, (f - 0.14) / 0.82) / f; ox = a * g; oy = b * g; }
 
@@ -94,6 +99,7 @@ class Controle {
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");
     ok("controle: sabe quando esta em uso", Mexido(2, P, M, M) && Mexido(0, 0, M, M) && Mexido(0, P, 65000, M) && !Mexido(0, P, M + 900, M - 900));
     var e1 = Traduzir(true, 2 | 128, P, 65535, M, M, 0, M); var e2 = Traduzir(false, 1, P, M + 2000, M, 60000, M, 65535); ok("controle: vira mouse no PlayStation e no Xbox", e1.Ok && e1.R2 && !e1.L2 && e1.Lx > 0.99 && e1.Ry < -0.99 && e1.Rx == 0 && e2.Ok && e2.L2 && !e2.R2 && e2.Lx == 0 && e2.Rx > 0.99 && !Traduzir(true, 0, P, M, M, M, M, M).Mexeu);
+    ok("controle: todos os botoes na mesma ordem", Traduzir(true, 2 | 1 | 1024 | 512, 4500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 12 | 1 << 15) && Traduzir(false, DoXbox(0x1000 | 0x4000 | 0x40 | 0x10 | 2 | 4, 0, 0, 0, 0, 0, 0).botoes, 22500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 13 | 1 << 14));
     c = new Controle { SoSetas = true }; f(0, P, M, M, 0); ok("controle: com ponteiro, so as setas contam", f(0, P, 65000, M, 50) == "" && f(0, 9000, M, M, 100) == "Dir");
     var xa = DoXbox(0x1000 | 0x20 | 1 | 8, 0, 255, 32767, 32767, 0, -32768); var xt = Traduzir(false, xa.botoes, xa.pov, xa.x, xa.y, xa.z, xa.r, xa.u);
     ok("controle: Xbox lido certo", xa.botoes == (1 | 64) && xa.pov == 4500 && xt.Ok && xt.R2 && !xt.L2 && xt.Lx > 0.5 && xt.Ly < -0.5 && xt.Rx == 0 && xt.Ry > 0.99 && DoXbox(0, 0, 0, 0, 0, 0, 0).pov == 65535 && DoXbox(4, 0, 0, 0, 0, 0, 0).pov == 27000 && DoXbox(2, 0, 0, 0, 0, 0, 0).pov == 18000 && !Mexido(0, 65535, xa.u, 32767));

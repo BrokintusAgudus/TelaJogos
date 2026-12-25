@@ -204,9 +204,9 @@ class Janela : Form {
     var h = Handle; // cria a janela sem mostrar
     if (!RegisterHotKey(h, 1, 0x4000 | 2 | 4, 0x79)) motor.Log("AVISO: atalho Ctrl+Shift+F10 ja usado por outro programa");
     if (!RegisterHotKey(h, 2, 0x4000 | 2 | 4, 0x78)) motor.Log("AVISO: atalho Ctrl+Shift+F9 ja usado por outro programa");
-    Application.ApplicationExit += (s, e) => { UnregisterHotKey(h, 1); UnregisterHotKey(h, 2); UnregisterHotKey(h, 3); UnregisterHotKey(h, 4); cortina.Passo(false); };
+    Application.ApplicationExit += (s, e) => { UnregisterHotKey(h, 1); UnregisterHotKey(h, 2); UnregisterHotKey(h, 3); UnregisterHotKey(h, 4); mapeador.Parar(); cortina.Passo(false); };
     if (!RegisterHotKey(h, 4, 0x4000 | 2 | 4, 0x7B)) motor.Log("AVISO: atalho Ctrl+Shift+F12 ja usado por outro programa");
-    Cortina.Socorro(dir); cortina = new Cortina(dir, motor.Log);
+    Cortina.Socorro(dir); cortina = new Cortina(dir, motor.Log); mapeador = new Mapeador(motor.Log);
     if (!RegisterHotKey(h, 3, 0x4000 | 2 | 4, 0x7A)) motor.Log("AVISO: atalho Ctrl+Shift+F11 ja usado por outro programa");
     var ped = new EventWaitHandle(false, EventResetMode.AutoReset, Pedido.SINAL); Pedido.Pegar(dir); // joga fora pedido velho
     ThreadPool.RegisterWaitForSingleObject(ped, (o, t) => { try { BeginInvoke((Action)Atender); } catch (InvalidOperationException) { } }, null, -1, false);
@@ -224,7 +224,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 34)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 35)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -361,7 +361,7 @@ class Janela : Form {
       Jogo la = null; var idLa = iniciador.Passo(x => ab.Any(g => NumeroDe(g) == x)); if (idLa != null && ab.Count == 0) { la = DoNumero(idLa); if (la != null) { if (daVez != la) motor.Log("Iniciador aberto: " + la.Titulo); daVez = la; auto.Destino = ligado ? la.Casa : null; } }
       if (ab.Count == 0 && la == null ? DateTime.Now > modoAte : pausa.Checked || !ligado) Modo.Voltar(motor.Log); else if (ab.Count > 0 || la != null) { modoAte = DateTime.Now.AddSeconds(3); if (n % 10 == 0 || modoDe != daVez.Nome + t) { modoDe = daVez.Nome + t; Modo.Ajustar(daVez.Res == null ? null : motor.Resolucao(daVez), t, motor.Log); } }
       var av = auto.Passo(t, ab.Count > 0 || la != null, pausa.Checked); if (av != null) Avisar("Troca de tela", av, ToolTipIcon.Warning);
-      MenuDoJogo(ab); Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab); VoltarAJanela(ab); Pilha(ab); jogando = ab.Count > 0; if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
+      mapeador.Passo(dir, ab.Count > 0 ? daVez : null, !pausa.Checked); MenuDoJogo(ab); Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab); VoltarAJanela(ab); Pilha(ab); jogando = ab.Count > 0; if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
       if (!pausa.Checked) {
         foreach (var g in ab) if (abertosAntes != null && !abertosAntes.Contains(g) && motor.Pendente(g, Alvo(g))) {
           motor.Log(g.Nome + " abriu antes do ajuste");
@@ -410,7 +410,7 @@ class Janela : Form {
 
   // Modo console: a tela de inicio e outro programa; aqui chegam os pedidos dela.
   // A sessao de console: area de trabalho escondida e programas do inicio esperando.
-  Cortina cortina; bool completo = true, abriuConsole; List<string> esperando; DateTime esperaDesde;
+  Mapeador mapeador; Cortina cortina; bool completo = true, abriuConsole; List<string> esperando; DateTime esperaDesde;
   void Espera0() { try { if (direto && completo && ComWindows()) { int n = Arranque.Aplicar(dir); motor.Log("Inicio do Windows: " + n + " programas esperam o modo console"); } else if (Arranque.Ligado(dir)) { Arranque.Desfazer(dir); motor.Log("Inicio do Windows: programas de volta ao normal"); } } catch (Exception x) { motor.Log("AVISO: inicio do Windows: " + x.Message); } }
   void Sessao() {
     bool la = NoConsole(); cortina.Passo(completo && !pausa.Checked && Cortina.Quer(la, doConsole != null, consoleViu, jogando, (DateTime.Now - consolePediu).TotalSeconds));

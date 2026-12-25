@@ -658,3 +658,50 @@ Há {0} dias	{0} days ago	Hace {0} días	Il y a {0} jours	Vor {0} Tagen
 Últimas conquistas	Latest achievements	Últimos logros	Derniers succès	Letzte Erfolge
 As mais fáceis que faltam	Easiest ones left	Los más fáciles que faltan	Les plus faciles restants	Die leichtesten offenen
 {0}% dos jogadores têm	{0}% of players have it	Lo tiene el {0}% de los jugadores	{0} % des joueurs l'ont	{0} % der Spieler haben ihn
+Este jogo tem proteção contra trapaça. O app não simula teclas nele, para não arriscar sua conta.	This game has anti-cheat protection. The app won't simulate keys in it, so your account stays safe.	Este juego tiene protección antitrampas. La app no simula teclas en él para no arriesgar tu cuenta.	Ce jeu a une protection anti-triche. L'appli n'y simule aucune touche, pour ne pas risquer votre compte.	Dieses Spiel hat einen Cheat-Schutz. Die App simuliert dort keine Tasten, damit dein Konto sicher bleibt.
+A Steam não indica suporte a controle neste jogo. O app pode fazer o controle virar teclado e mouse.	Steam lists no controller support for this game. The app can turn your controller into a keyboard and mouse.	Steam no indica soporte de mando en este juego. La app puede convertir el mando en teclado y ratón.	Steam n'indique pas de prise en charge de la manette. L'appli peut la transformer en clavier et souris.	Steam nennt für dieses Spiel keine Controller-Unterstützung. Die App kann den Controller zu Tastatur und Maus machen.
+Se o controle não funciona bem neste jogo, o app pode fazer ele virar teclado e mouse.	If your controller doesn't work well in this game, the app can turn it into a keyboard and mouse.	Si el mando no funciona bien en este juego, la app puede convertirlo en teclado y ratón.	Si la manette marche mal dans ce jeu, l'appli peut la transformer en clavier et souris.	Wenn der Controller hier nicht gut funktioniert, kann die App ihn zu Tastatur und Maus machen.
+Jogo de ação	Action game	Juego de acción	Jeu d'action	Actionspiel
+Uma alavanca anda, a outra mira	One stick moves, the other aims	Un stick mueve, el otro apunta	Un stick déplace, l'autre vise	Ein Stick läuft, der andere zielt
+Jogo de mouse	Mouse game	Juego de ratón	Jeu à la souris	Mausspiel
+A alavanca move o ponteiro	The stick moves the pointer	El stick mueve el puntero	Le stick déplace le pointeur	Der Stick bewegt den Zeiger
+Deixar como está	Leave as is	Dejar como está	Laisser tel quel	So lassen
+O jogo cuida do controle	The game handles the controller	El juego se encarga del mando	Le jeu gère la manette	Das Spiel steuert den Controller
+Em uso	In use	En uso	Utilisé	Aktiv
+Ver e mudar os botões	View and change buttons	Ver y cambiar los botones	Voir et changer les boutons	Tasten ansehen und ändern
+Escolha a tecla de cada botão	Pick the key for each button	Elige la tecla de cada botón	Choisissez la touche de chaque bouton	Wähle die Taste für jeden Knopf
+Velocidade: bem lenta	Speed: very slow	Velocidad: muy lenta	Vitesse : très lente	Tempo: sehr langsam
+Velocidade: lenta	Speed: slow	Velocidad: lenta	Vitesse : lente	Tempo: langsam
+Velocidade: média	Speed: medium	Velocidad: media	Vitesse : moyenne	Tempo: mittel
+Velocidade: rápida	Speed: fast	Velocidad: rápida	Vitesse : rapide	Tempo: schnell
+Velocidade: bem rápida	Speed: very fast	Velocidad: muy rápida	Vitesse : très rapide	Tempo: sehr schnell
+Botões	Buttons	Botones	Boutons	Tasten
+←  →   Trocar a tecla	←  →   Change key	←  →   Cambiar tecla	←  →   Changer la touche	←  →   Taste ändern
+Voltar ao padrão	Reset to default	Restablecer	Par défaut	Zurücksetzen
+Nada	Nothing	Nada	Rien	Nichts
+Clique	Left click	Clic	Clic	Linksklick
+Clique direito	Right click	Clic derecho	Clic droit	Rechtsklick
+Clique do meio	Middle click	Clic central	Clic milieu	Mittelklick
+Roda para cima	Wheel up	Rueda arriba	Molette haut	Mausrad hoch
+Roda para baixo	Wheel down	Rueda abajo	Molette bas	Mausrad runter
+Seta ↑	D-pad ↑	Cruceta ↑	Croix ↑	Steuerkreuz ↑
+Seta ↓	D-pad ↓	Cruceta ↓	Croix ↓	Steuerkreuz ↓
+Seta ←	D-pad ←	Cruceta ←	Croix ←	Steuerkreuz ←
+Seta →	D-pad →	Cruceta →	Croix →	Steuerkreuz →
+Controle no LoL	Controller in LoL	Mando en LoL	Manette dans LoL	Controller in LoL
+O LoL já aceita controle no modo WASD, mas vem incompleto. O app completa os botões na configuração do próprio jogo, sem simular teclas.	LoL already takes a controller in WASD mode, but it's incomplete. The app fills in the buttons in the game's own settings, without simulating keys.	LoL ya acepta mando en modo WASD, pero viene incompleto. La app completa los botones en la configuración del juego, sin simular teclas.	LoL accepte déjà une manette en mode WASD, mais c'est incomplet. L'appli complète les boutons dans les réglages du jeu, sans simuler de touches.	LoL nimmt im WASD-Modus schon einen Controller an, aber unvollständig. Die App ergänzt die Tasten in den Spieleinstellungen, ohne Tasten zu simulieren.
+Y / Triângulo	Y / Triangle	Y / Triángulo	Y / Triangle	Y / Dreieck
+X / Quadrado	X / Square	X / Cuadrado	X / Carré	X / Quadrat
+Sentinela	Ward	Centinela	Balise	Auge
+Item 1	Item 1	Objeto 1	Objet 1	Gegenstand 1
+Item 2	Item 2	Objeto 2	Objet 2	Gegenstand 2
+Item 3	Item 3	Objeto 3	Objet 3	Gegenstand 3
+Subir habilidade	Level up ability	Subir habilidad	Monter un sort	Fähigkeit steigern
+Use a habilidade para aprender	Cast the ability to learn it	Usa la habilidad para aprenderla	Lancez le sort pour l'apprendre	Fähigkeit einsetzen zum Lernen
+Completar os botões	Fill in the buttons	Completar los botones	Compléter les boutons	Tasten ergänzen
+Guarda uma cópia de como está	Keeps a copy of the current setup	Guarda una copia de cómo está	Garde une copie de l'état actuel	Sichert den aktuellen Stand
+Volta a configuração de antes	Restores the previous setup	Vuelve a la configuración anterior	Rétablit les réglages d'avant	Stellt die alten Einstellungen her
+Na partida, ative uma vez: Esc, Teclas de atalho, Teclado (WASD).	In a match, turn it on once: Esc, Hotkeys, Keyboard (WASD).	En la partida, actívalo una vez: Esc, Teclas rápidas, Teclado (WASD).	En partie, activez-le une fois : Échap, Raccourcis, Clavier (WASD).	Im Spiel einmal aktivieren: Esc, Hotkeys, Tastatur (WASD).
+Feche o LoL primeiro. Com ele aberto, a mudança se perde.	Close LoL first. While it's open, the change is lost.	Cierra LoL primero. Con él abierto, el cambio se pierde.	Fermez d'abord LoL. S'il est ouvert, le changement est perdu.	Schließe zuerst LoL. Solange es offen ist, geht die Änderung verloren.
+Botões completados. Se o LoL voltar ao que era quando você entrar na conta, abra esta tela de novo.	Buttons filled in. If LoL goes back to the old setup when you sign in, open this screen again.	Botones completados. Si LoL vuelve a lo anterior al iniciar sesión, abre esta pantalla de nuevo.	Boutons complétés. Si LoL revient en arrière à la connexion, rouvrez cet écran.	Tasten ergänzt. Falls LoL beim Anmelden zurückspringt, öffne diese Ansicht erneut.
+Configuração de antes devolvida.	Previous setup restored.	Configuración anterior restaurada.	Réglages d'avant rétablis.	Alte Einstellungen wiederhergestellt.

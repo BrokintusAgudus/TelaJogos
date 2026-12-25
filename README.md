@@ -24,6 +24,7 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Full console mode.** While console mode is on screen, the desktop and taskbar are hidden, and they come back when you leave, even if the app stops working. With "Start console mode with Windows" on, other startup programs wait until you go to the desktop. Audio, controller, graphics and security programs still start right away.
 - **Switch apps with the controller.** The PS or Xbox button lists open programs. Go to one, with the controller as a mouse, or close it.
 - **Two displays on at once.** If you use both at the same time, the app only changes which one is the main display.
+- **Controller in games without controller support.** Each button becomes a key, one stick moves and the other aims, or the stick moves the pointer. You can change every button. It never runs in games with anti-cheat. For League of Legends, the app only fills in the controller buttons in the game's own settings (WASD mode), with a backup and undo.
 - **Achievements.** The home screen shows how many you have in each Steam game, your latest ones and the easiest ones left. It only reads what Steam already saved on the PC.
 - **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
 - **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.

@@ -28,8 +28,11 @@ static class Contas {
   static Dictionary<string, object> Sub(Dictionary<string, object> d, string k) { object o; return d.TryGetValue(k, out o) ? o as Dictionary<string, object> : null; }
   static void Guardar(uint id, Dictionary<string, object> o, Dictionary<uint, string> r) {
     var c = Sub(Sub(o, "appinfo") ?? o, "common"); object t, n, e; if (c == null || !c.TryGetValue("type", out t) || !c.TryGetValue("name", out n)) return;
-    if ("game".Equals(t as string, StringComparison.OrdinalIgnoreCase) && !(c.TryGetValue("releasestate", out e) && !"released".Equals(e as string, StringComparison.OrdinalIgnoreCase))) r[id] = Regex.Replace(n as string ?? "", "[®™]", "").Trim();
+    if ("game".Equals(t as string, StringComparison.OrdinalIgnoreCase) && !(c.TryGetValue("releasestate", out e) && !"released".Equals(e as string, StringComparison.OrdinalIgnoreCase))) r[id] = Regex.Replace(n as string ?? "", "[®™]", "").Trim(); object cs; if (r.ContainsKey(id)) lock (suporte) suporte[id] = c.TryGetValue("controller_support", out cs) ? (cs as string ?? "").ToLowerInvariant() : "";
   }
+  static readonly Dictionary<uint, string> suporte = new Dictionary<uint, string>();
+  // O que a loja diz do jogo: "full", "partial", "" (nada) ou null (jogo que a Steam deste PC nao conhece).
+  public static string Suporte(string id) { uint n; NumeroDe("x"); string s; lock (suporte) return uint.TryParse(id, out n) && suporte.TryGetValue(n, out s) ? s : null; }
   // Nomes dos jogos: pasta nova (256 arquivos) ou arquivo unico das versoes anteriores.
   public static void Nomes(byte[] b, Dictionary<uint, string> r) {
     if (b.Length < 44) return; int v = b[0]; var l = new Leitor { B = b };
