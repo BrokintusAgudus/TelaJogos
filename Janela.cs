@@ -224,7 +224,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 36)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 37)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);

@@ -33,11 +33,22 @@ class Controle {
     if (!xbox) { i = new INFO { tam = 52, flags = 255 }; return joyGetPosEx(k, ref i) == 0; }
     XBOX s; i = new INFO(); try { if (XInputGetState(k, out s) != 0) return false; } catch (DllNotFoundException) { return false; } i = DoXbox(s.b, s.lt, s.rt, s.lx, s.ly, s.rx, s.ry); return true;
   }
+  // Perguntar por controle que nao existe demora uns 90 ms no Windows. So a primeira vez espera; as outras rodam por fora, para a tela nunca engasgar.
+  // Com um controle ja na mao, so procura de novo se algum aparelho foi ligado ou desligado (e, por garantia, a cada 30 segundos): a procura segura a leitura dos botoes.
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetRawInputDeviceList([Out] IntPtr[] l, ref uint n, uint tam);
+  static long Aparelhos() { uint n = 0, t = (uint)(2 * IntPtr.Size); GetRawInputDeviceList(null, ref n, t); if (n == 0) return 0; var l = new IntPtr[n * 2]; int q = GetRawInputDeviceList(l, ref n, t); long s = q; for (int k = 0; k < q; k++) s = s * 31 + l[k * 2].ToInt64(); return s; }
+  static bool Vale(bool tem, bool mudou, double passou) { return !tem || mudou || passou >= 30; }
+  long aparelhos; int depois; DateTime ultima; List<Fonte> achadas; int procurando; bool procurou;
+  void TalvezProcurar(DateTime t) { long a = Aparelhos(); if (a != aparelhos) { aparelhos = a; depois = 3; } bool m = depois > 0; if (m) depois--; if (procurou && !Vale(fontes.Count > 0, m, (t - ultima).TotalSeconds)) return; if (!procurou) depois = 0; ultima = t; Procurar(); }
   void Procurar() {
+    if (!procurou) { procurou = true; fontes = Achar(fontes); return; } if (System.Threading.Interlocked.Exchange(ref procurando, 1) == 1) return;
+    var antigas = new List<Fonte>(fontes); System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { System.Threading.Interlocked.Exchange(ref achadas, Achar(antigas)); } finally { System.Threading.Interlocked.Exchange(ref procurando, 0); } });
+  }
+  static List<Fonte> Achar(List<Fonte> fontes) {
     var n = new List<Fonte>(); INFO i; Action<bool, int, bool> por = (x, k, sony) => { var f = fontes.Find(q => q.X == x && q.Id == k && q.Sony == sony) ?? new Fonte { X = x, Id = k, Sony = sony, Usando = true }; n.Add(f); };
     for (int k = 0; k < 4; k++) if (Pegar(true, k, out i)) por(true, k, false); bool tem = n.Count > 0;
     for (int k = 0; k < 16; k++) { if (!Pegar(false, k, out i)) continue; var c = new CAPS(); if (joyGetDevCapsW(new IntPtr(k), ref c, Marshal.SizeOf(typeof(CAPS))) != 0) continue; if (c.mid == 0x054C) por(false, k, true); else if (!tem) por(false, k, false); } // o do Xbox aparece nos dois caminhos: conta uma vez so
-    fontes = n;
+    return n;
   }
   // Troca de dono so quando alguem comeca a mexer no outro. A Steam copia o PlayStation como um Xbox de mentira; por isso o Xbox nao entra enquanto o PlayStation esta na mao.
   static Fonte Dono(List<Fonte> fs, Fonte a, DateTime t) {
@@ -47,7 +58,7 @@ class Controle {
     return novo != null && (novo.Sony || !ps) ? novo : a;
   }
   bool Ler(out INFO i) {
-    var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); Procurar(); } fontes.RemoveAll(f => !Pegar(f.X, f.Id, out f.I)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
+    var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); TalvezProcurar(t); } var ac = System.Threading.Interlocked.Exchange(ref achadas, null); if (ac != null) fontes = ac; fontes.RemoveAll(f => !Pegar(f.X, f.Id, out f.I)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
   }
   void Assumir(Fonte d) { if (d == atual) return; bool troca = atual != null && d != null && fontes.Contains(atual); atual = d; if (d == null) return; Sony = d.Sony; primeira = !troca; if (troca) { antes = 0; presa = Tecla.Nada; } } // na troca, o botao que chamou ja vale
 
@@ -97,6 +108,7 @@ class Controle {
     ok("controle: setas", f(0, 9000, M, M, 400) == "Dir" && f(0, 27000, M, M, 450) == "Esq" && f(0, 0, M, M, 500) == "Cima" && f(0, 18000, M, M, 550) == "Baixo" && f(0, P, M, M, 600) == "");
     ok("controle: analogico, com folga no meio", f(0, P, 65000, M, 700) == "Dir" && f(0, P, 40000, M, 750) == "" && f(0, P, M, 500, 800) == "Cima" && f(0, P, M, M, 850) == "");
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");
+    ok("controle: so procura quando precisa", Vale(false, false, 3) && Vale(true, true, 3) && !Vale(true, false, 3) && Vale(true, false, 31) && Aparelhos() == Aparelhos());
     ok("controle: sabe quando esta em uso", Mexido(2, P, M, M) && Mexido(0, 0, M, M) && Mexido(0, P, 65000, M) && !Mexido(0, P, M + 900, M - 900));
     var e1 = Traduzir(true, 2 | 128, P, 65535, M, M, 0, M); var e2 = Traduzir(false, 1, P, M + 2000, M, 60000, M, 65535); ok("controle: vira mouse no PlayStation e no Xbox", e1.Ok && e1.R2 && !e1.L2 && e1.Lx > 0.99 && e1.Ry < -0.99 && e1.Rx == 0 && e2.Ok && e2.L2 && !e2.R2 && e2.Lx == 0 && e2.Rx > 0.99 && !Traduzir(true, 0, P, M, M, M, M, M).Mexeu);
     ok("controle: todos os botoes na mesma ordem", Traduzir(true, 2 | 1 | 1024 | 512, 4500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 12 | 1 << 15) && Traduzir(false, DoXbox(0x1000 | 0x4000 | 0x40 | 0x10 | 2 | 4, 0, 0, 0, 0, 0, 0).botoes, 22500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 13 | 1 << 14));
