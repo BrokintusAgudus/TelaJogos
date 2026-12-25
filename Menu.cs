@@ -31,7 +31,7 @@ static class Partilha {
 partial class Inicio {
   class MenuJogo {
     public const string ABRE = "TelaJogos_menu", FIM = "TelaJogos_menu_fim";
-    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
+    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c); [DllImport("user32.dll")] static extern short GetAsyncKeyState(int k); [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 
     class Item { public string Nome; public Action F; public Grid G; public Border B, Anel; public FrameworkElement D; public TextBlock T; public double X, W; }
@@ -39,7 +39,7 @@ partial class Inicio {
     class Linha { public string Nome, Nota, Icone; public Action F; public Action<int> Lado; public Func<bool> Ligada; public bool Segura; public Grid G; public Border B, Anel, Trilho, Cheio, Chave; public Ellipse Bola, Roda, Volta; public FrameworkElement D; public TextBlock T, N, V; }
     readonly string dir, nome, titulo, id; readonly HashSet<string> procs; readonly DateTime inicio = DateTime.Now; readonly Controle ctl = new Controle(); readonly Medidores med = new Medidores(); readonly DispatcherTimer rel = new DispatcherTimer(DispatcherPriority.Input);
     public readonly Canvas Topo = new Canvas { Width = 1920, Height = 140 }, Baixo = new Canvas { Width = 1920, Height = 236 }, Meio = new Canvas { Width = LM, Height = 100 }; const double LM = 516; readonly TextBlock tempo = Texto(19, FontWeights.Normal), vPlaca = Texto(25, FontWeights.SemiBold), vCpu = Texto(25, FontWeights.SemiBold), vRam = Texto(25, FontWeights.SemiBold), hora = Texto(29, FontWeights.SemiBold); FrameworkElement cPlaca, cCpu; readonly StackPanel pe = Lado();
-    readonly List<Item> itens = new List<Item>(); readonly List<Linha> linhas = new List<Linha>(); int sel, lin, combo, tique; string sub; bool aberto, ps = true; Window fundo; Faixa fTopo, fBaixo, fMeio, fRecado; IntPtr jogo; Action aoSoltar; DateTime pediu, recadoFim, segura;
+    readonly List<Item> itens = new List<Item>(); readonly List<Linha> linhas = new List<Linha>(); int sel, lin, combo, tique; string sub; bool aberto, ps = true; Window fundo; Faixa fTopo, fBaixo, fMeio, fRecado; IntPtr jogo; Action aoSoltar; DateTime pediu, recadoFim, segura, abriu, tentou; bool minimizou, teclas; /* alguns jogos bloqueiam os atalhos do Windows: o menu olha as teclas ele mesmo */ FrameworkElement telaArte;
 
     public MenuJogo(string d, string n, string t, string i, IEnumerable<string> p) {
       dir = d; nome = n; titulo = t; id = Regex.IsMatch(i ?? "", @"^\d{1,10}$") ? i : ""; procs = new HashSet<string>(p, StringComparer.OrdinalIgnoreCase); 
@@ -109,6 +109,8 @@ partial class Inicio {
     void Encerrar() { if (!DoJogo(jogo)) { Abrir("fechar", "Fechar jogo", "A janela na frente não é a do jogo. Volte para o jogo e abra o menu de novo.", L(null, "Voltar", null, Recolher)); return; } var h = jogo; Abrir("fechar", "Fechar jogo", "O que não foi salvo pode se perder.", L(null, "Voltar", "Continua no jogo sem fechar", Recolher), new Linha { Nome = "Segure para fechar", Nota = "Mantenha apertado por 1 segundo", Segura = true, F = () => Fechar(() => PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero)) }); }
 
     // So a janela do proprio jogo pode receber o pedido de fechar.
+    // Outra janela na frente: procura a do jogo, para "Voltar ao jogo" ir mesmo para ele.
+    IntPtr AcharJogo(IntPtr senao) { foreach (var n in procs) foreach (var p in Process.GetProcessesByName(n)) using (p) { try { var h = p.MainWindowHandle; if (DoJogo(h)) return h; } catch (InvalidOperationException) { } } return senao; }
     bool DoJogo(IntPtr h) { if (h == IntPtr.Zero || !Janelas.IsWindow(h)) return false; uint p; Janelas.GetWindowThreadProcessId(h, out p); var c = Vigia.Caminho(p); return c != null && Dele(IOPath.GetFileNameWithoutExtension(c), procs, nome, () => Vigia.Outros(new Dictionary<uint, string> { { p, IOPath.GetFileNameWithoutExtension(c) } })); }
     static bool Dele(string exe, HashSet<string> procs, string nome, Func<HashSet<string>> outros) { return procs.Contains(exe) || procs.Count == 0 && outros().Contains(nome); }
     static string SteamPasta() { return Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", "")).Replace('/', '\\') ?? ""; }
@@ -116,29 +118,39 @@ partial class Inicio {
     void Programa(string qual) { var h = jogo; Fechar(() => Process.Start(new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath, "--console " + qual + ":" + h.ToInt64()) { UseShellExecute = false })); }
 
     void Foto() {
-      var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) }; t.Tick += (s, e) => { t.Stop(); try {
-        int w = GetSystemMetrics(0), a = GetSystemMetrics(1); var p = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "TelaJogos"); using (var b = new System.Drawing.Bitmap(w, a)) { using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(0, 0, 0, 0, b.Size); if (Preta(b)) { Avisar("Este jogo não deixa tirar foto por aqui"); return; } Directory.CreateDirectory(p); b.Save(IOPath.Combine(p, ArquivoDaFoto(titulo, DateTime.Now)), System.Drawing.Imaging.ImageFormat.Png); }
-        Avisar("Foto salva em Imagens, pasta TelaJogos"); } catch (Exception x) { Avisar("Não consegui salvar a foto: " + x.Message); } }; t.Start();
+      // Espera o jogo estar mesmo na tela, para nunca fotografar a area de trabalho.
+      var alvo = jogo; int firme = 0, precisa = minimizou ? 10 : 3; var limite = DateTime.Now.AddSeconds(8); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; t.Tick += (s, e) => { firme = !aberto && Janelas.GetForegroundWindow() == alvo && !Janelas.IsIconic(alvo) ? firme + 1 : 0; if (firme < precisa) { if (DateTime.Now > limite) { t.Stop(); Avisar("Foto cancelada: o jogo não voltou para a tela", false); } return; } t.Stop(); try {
+        var ctx = SetThreadDpiAwarenessContext(new IntPtr(-4)); int w = GetSystemMetrics(0), a = GetSystemMetrics(1); var p = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "TelaJogos"); using (var b = new System.Drawing.Bitmap(w, a)) { using (var g = System.Drawing.Graphics.FromImage(b)) g.CopyFromScreen(0, 0, 0, 0, b.Size); SetThreadDpiAwarenessContext(ctx); if (Preta(b)) { Avisar("Este jogo não deixa tirar foto por aqui", false); return; } Directory.CreateDirectory(p); b.Save(IOPath.Combine(p, ArquivoDaFoto(titulo, DateTime.Now)), System.Drawing.Imaging.ImageFormat.Png); }
+        Avisar("Foto salva em Imagens, pasta TelaJogos"); } catch (Exception x) { Avisar("Não consegui salvar a foto: " + x.Message, false); } }; t.Start();
     }
     static string ArquivoDaFoto(string t, DateTime d) { foreach (var c in IOPath.GetInvalidFileNameChars()) t = t.Replace(c.ToString(), ""); return t.Trim() + " " + d.ToString("yyyy-MM-dd HH-mm-ss") + ".png"; }
     static bool Preta(System.Drawing.Bitmap b) { for (int y = 1; y < 12; y++) for (int x = 1; x < 20; x++) { var c = b.GetPixel(b.Width * x / 20, b.Height * y / 12); if (c.R + c.G + c.B > 12) return false; } return true; }
     // Recado curto no alto, sem tirar o foco do jogo.
-    void Avisar(string s) { if (fRecado != null) fRecado.Close(); var t = Texto(s, 22, FontWeights.SemiBold, Colors.White); t.Measure(new Size(1400, 60)); double w = t.DesiredSize.Width + 64; var c = new Canvas { Width = w, Height = 64, Background = new SolidColorBrush(Color.FromRgb(17, 17, 20)) }; Por(t, 32, 16); c.Children.Add(t); fRecado = new Faixa(c); double k = GetSystemMetrics(1) / 1080.0; fRecado.Em((int)((GetSystemMetrics(0) - w * k) / 2), (int)(aberto ? 160 * k : 48 * k), (int)(w * k), (int)(64 * k)); recadoFim = DateTime.Now.AddSeconds(3); }
+    // Em tela cheia exclusiva qualquer janela por cima minimiza o jogo: ali o aviso e so um som.
+    void Avisar(string s, bool bem = true) { if (!aberto && minimizou) { Som(bem ? 880 : 260, 160); return; } if (fRecado != null) fRecado.Close(); var t = Texto(s, 22, FontWeights.SemiBold, Colors.White); t.Measure(new Size(1400, 60)); double w = t.DesiredSize.Width + 64; var c = new Canvas { Width = w, Height = 64, Background = new SolidColorBrush(Color.FromRgb(17, 17, 20)) }; Por(t, 32, 16); c.Children.Add(t); fRecado = new Faixa(c); double k = GetSystemMetrics(1) / 1080.0; fRecado.Em((int)((GetSystemMetrics(0) - w * k) / 2), (int)(aberto ? 160 * k : 48 * k), (int)(w * k), (int)(64 * k)); recadoFim = DateTime.Now.AddSeconds(3); }
 
     void Lugar() {
       if (!aberto) return; int w = GetSystemMetrics(0), a = GetSystemMetrics(1); double k = a / 1080.0; Janelas.SetWindowPos(new WindowInteropHelper(fundo).Handle, new IntPtr(-1), 0, 0, w, a, 0x10 | 0x40); fTopo.Em(0, 0, w, (int)(Topo.Height * k)); int hb = (int)(Baixo.Height * k); fBaixo.Em(0, a - hb, w, hb); if (sub == null) return;
       double kx = w / 1920.0; fMeio.Em((int)(OndeX() * kx), (int)(a - (216 + 6 + Meio.Height) * k), (int)(LM * kx), (int)(Meio.Height * k));
     }
     // O jogo escurece, mais no alto e embaixo, onde ha texto.
-    static Brush Veu() { var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) }; foreach (var p in new[] { new[] { 0, 205 }, new[] { 16, 165 }, new[] { 34, 140 }, new[] { 62, 145 }, new[] { 82, 190 }, new[] { 100, 232 } }) g.GradientStops.Add(new GradientStop(Color.FromArgb((byte)p[1], 0, 0, 0), p[0] / 100.0)); return g; }
+    static Brush Veu() { var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) }; foreach (var p in new[] { new[] { 0, 205 }, new[] { 16, 165 }, new[] { 34, 140 }, new[] { 62, 145 }, new[] { 82, 195 }, new[] { 91, 240 }, new[] { 100, 250 } }) g.GradientStops.Add(new GradientStop(Color.FromArgb((byte)p[1], 0, 0, 0), p[0] / 100.0)); return g; }
     void Mostrar() {
-      if (aberto || Ocupado()) return; aberto = true; jogo = Janelas.GetForegroundWindow(); sel = 0; sub = null; Numeros(); Marcar(0); Dicas();
+      if (aberto || Ocupado()) return; aberto = teclas = true; minimizou = false; abriu = DateTime.Now; tentou = abriu; jogo = Janelas.GetForegroundWindow(); if (!DoJogo(jogo)) jogo = AcharJogo(jogo); sel = 0; sub = null; Numeros(); Marcar(0); Dicas();
       if (fundo == null) {
         fundo = new Window { Title = "TelaJogos - Menu do jogo", WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Topmost = true, AllowsTransparency = true, Background = Veu(), WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000, Width = 10, Height = 10 };
         fundo.SourceInitialized += (s, e) => { var h = new WindowInteropHelper(fundo).Handle; Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x80); };
-        fundo.KeyDown += (s, e) => { e.Handled = true; var t = DaTecla(e.Key); if (t != Tecla.Nada && !ctl.EmUso()) Usar(t); }; fundo.MouseLeftButtonUp += (s, e) => { if (ctl.EmUso()) return; if (sub != null) Recolher(); else Fechar(null); }; fTopo = new Faixa(Topo, true) { IsHitTestVisible = false }; fBaixo = new Faixa(Baixo, true); fMeio = new Faixa(Meio, true);
+        fundo.KeyDown += (s, e) => { e.Handled = true; var t = DaTecla(e.Key); if (t != Tecla.Nada && !ctl.EmUso()) Usar(t); }; fundo.MouseLeftButtonUp += (s, e) => { if (ctl.EmUso()) return; if (sub != null) Recolher(); else Fechar(null); }; var g = new Grid { Visibility = Visibility.Collapsed }; g.Children.Add(new Rectangle { Fill = Vidro(1) }); var arte = Capa(Artes.Arq(dir, id)); if (arte != null) g.Children.Add(new Rectangle { Fill = new ImageBrush(arte) { Stretch = Stretch.UniformToFill } }); g.Children.Add(new Rectangle { Fill = Veu() }); telaArte = g; fundo.Content = g;
+        fTopo = new Faixa(Topo, true) { IsHitTestVisible = false }; fBaixo = new Faixa(Baixo, true); fMeio = new Faixa(Meio, true);
       }
-      fundo.Show(); Lugar(); keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); SetForegroundWindow(new WindowInteropHelper(fundo).Handle); fundo.Activate(); fundo.Focus(); rel.Interval = TimeSpan.FromMilliseconds(16); Som(520, 60);
+      telaArte.Visibility = Visibility.Collapsed; fundo.Show(); Lugar(); PegarFoco(); rel.Interval = TimeSpan.FromMilliseconds(16); Som(520, 60);
+    }
+    void PegarFoco() { keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); SetForegroundWindow(new WindowInteropHelper(fundo).Handle); fundo.Activate(); fundo.Focus(); }
+    static BitmapImage Capa(string f) { try { if (!File.Exists(f)) return null; var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = 1920; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
+    // Jogo em tela cheia exclusiva se minimiza quando o menu abre, e outra janela pega o teclado. O menu retoma (so nos primeiros 3 segundos, para respeitar Alt+Tab) e mostra a arte do jogo no lugar da area de trabalho.
+    void Firmar() {
+      if (telaArte.Visibility != Visibility.Visible && Janelas.IsWindow(jogo) && Janelas.IsIconic(jogo)) { minimizou = true; telaArte.Visibility = Visibility.Visible; Lugar(); }
+      var a = DateTime.Now; if ((a - abriu).TotalSeconds < 3 && (a - tentou).TotalMilliseconds > 120 && Janelas.GetForegroundWindow() != new WindowInteropHelper(fundo).Handle) { tentou = a; PegarFoco(); }
     }
     // Espera soltar o botao antes de sair, para o jogo nao receber o mesmo aperto.
     void Fechar(Action depois) { if (!aberto || aoSoltar != null) return; aoSoltar = depois ?? (() => { }); pediu = DateTime.Now; }
@@ -155,12 +167,12 @@ partial class Inicio {
     void Numeros() { hora.Text = DateTime.Now.ToString("HH:mm"); var min = (int)(DateTime.Now - inicio).TotalMinutes; tempo.Text = min < 1 ? "Aberto agora" : "Aberto há " + Ficha.Tempo(min); Placa.Atualizar(); med.Ler(); cPlaca.Visibility = Placa.Leitura > 0 ? Visibility.Visible : Visibility.Collapsed; vPlaca.Text = Placa.Uso + "%" + (Placa.Temp > 0 ? "  ·  " + Placa.Temp + " °C" : ""); cCpu.Visibility = med.Cpu >= 0 ? Visibility.Visible : Visibility.Collapsed; vCpu.Text = Math.Round(med.Cpu) + "%"; vRam.Text = med.RamTexto.Replace(" GB de ", " / "); }
     void Tique() {
       tique++; if (fRecado != null && DateTime.Now > recadoFim) { fRecado.Close(); fRecado = null; }
-      if (!aberto) { combo = ctl.Combo() ? combo + 1 : 0; if (combo == 4 && !Ocupado()) { ctl.Novas(); Mostrar(); } return; }
+      if (!aberto) { bool k = GetAsyncKeyState(0x7A) < 0 && GetAsyncKeyState(0x11) < 0 && GetAsyncKeyState(0x10) < 0; if (k && !teclas && !Ocupado()) { teclas = true; Mostrar(); return; } teclas = k; combo = ctl.Combo() ? combo + 1 : 0; if (combo == 4 && !Ocupado()) { ctl.Novas(); Mostrar(); } return; }
       ctl.EmUso(); var x = ctl.Olhar(); var novas = ctl.Novas(); if (aoSoltar != null) { if (!x.Ok && !x.Voltar && Mouse.LeftButton != MouseButtonState.Pressed || (DateTime.Now - pediu).TotalMilliseconds > 600) Sumir(); return; }
-      if (ps != (ctl.Sony || !ctl.Ligado)) { ps = !ps; Dicas(); } if (tique % 60 == 0) { Numeros(); Lugar(); } foreach (var t in novas) { Usar(t); if (!aberto) return; } AndarSegurar(x.Ok || Mouse.LeftButton == MouseButtonState.Pressed || Keyboard.IsKeyDown(Key.Enter) || Keyboard.IsKeyDown(Key.Space));
+      Firmar(); if (ps != (ctl.Sony || !ctl.Ligado)) { ps = !ps; Dicas(); } if (tique % 60 == 0) { Numeros(); Lugar(); } foreach (var t in novas) { Usar(t); if (!aberto) return; } AndarSegurar(x.Ok || Mouse.LeftButton == MouseButtonState.Pressed || Keyboard.IsKeyDown(Key.Enter) || Keyboard.IsKeyDown(Key.Space));
     }
     public void Rodar(Application app) {
-      rel.Interval = TimeSpan.FromMilliseconds(120); rel.Tick += (s, e) => Tique(); rel.Start(); foreach (var p in new[] { new KeyValuePair<string, Action>(ABRE, () => { if (aberto) Fechar(null); else Mostrar(); }), new KeyValuePair<string, Action>(FIM, () => app.Shutdown()) }) { var f = p.Value; var ev = new EventWaitHandle(false, EventResetMode.AutoReset, p.Key); ThreadPool.RegisterWaitForSingleObject(ev, (o, t) => app.Dispatcher.BeginInvoke(f), null, -1, false); }
+      rel.Interval = TimeSpan.FromMilliseconds(120); rel.Tick += (s, e) => Tique(); rel.Start(); foreach (var p in new[] { new KeyValuePair<string, Action>(ABRE, () => { if (aberto) { if ((DateTime.Now - abriu).TotalMilliseconds > 700) Fechar(null); } else Mostrar(); }), new KeyValuePair<string, Action>(FIM, () => app.Shutdown()) }) { var f = p.Value; var ev = new EventWaitHandle(false, EventResetMode.AutoReset, p.Key); ThreadPool.RegisterWaitForSingleObject(ev, (o, t) => app.Dispatcher.BeginInvoke(f), null, -1, false); }
     }
     public static string[] Testar(string pasta, string dir) {
       var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n); var m = new MenuJogo(dir, "Jogo", "Cyberpunk 2077", "1091500", new[] { "Cyberpunk2077" }); m.Numeros();

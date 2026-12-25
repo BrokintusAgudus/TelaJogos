@@ -7,6 +7,7 @@ class Auto {
   readonly Func<string, bool> ir; readonly Func<string, bool> conectada; readonly Action<string> log;
   string voltar, fui, casa; bool havia, primeira = true; int fechado;
   const int ESPERA = 10;   // segundos sem jogo antes de voltar (alguns jogos fecham e abrem de novo ao iniciar)
+  public bool Ficar; // aberto pelo modo console: a tela continua onde esta quando o jogo fecha
   const int ABRINDO = 180; // tempo para o jogo aparecer depois do botao Jogar
   public Auto(Func<string, bool> i, Func<string, bool> c, Action<string> l) { ir = i; conectada = c; log = l; }
 
@@ -19,7 +20,7 @@ class Auto {
       havia = true; casa = Destino; return pausado ? null : Levar(atual);
     }
     if (!havia || ++fechado < ESPERA) return null;
-    havia = false; var v = voltar; voltar = null;
+    havia = false; var v = voltar; voltar = null; if (Ficar) return null;
     if (v == null || pausado || atual != fui || v == atual) return null; // o usuario trocou no meio: respeita
     bool ok = conectada(v) && ir(v); log("Jogo fechado, volta para " + Tela.NomeDe(v) + ": " + (ok ? "ok" : "FALHOU")); return null;
   }

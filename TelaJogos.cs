@@ -413,6 +413,7 @@ static class Programa {
       z = novo(); z.Passo(agora, false, true); z.Passo(agora, true, true); ok("pausado: nao troca", agora == Tela.LG);
       z = novo(); agora = Tela.TV; anda(z, false, 2); anda(z, true, 3); anda(z, false, 12); ok("ja estava na TV: continua nela", agora == Tela.TV);
       z = novo(); z.Preparar(agora); ok("botao Jogar troca antes", agora == Tela.TV); anda(z, false, 60); ok("espera o jogo abrir", agora == Tela.TV); anda(z, true, 5); anda(z, false, 10); ok("e volta quando fecha", agora == Tela.LG);
+      z = novo(); z.Ficar = true; z.Preparar(agora); anda(z, true, 5); anda(z, false, 60); ok("modo console: fechou o jogo, fica na mesma tela", agora == Tela.TV);
       z = novo(); z.Preparar(agora); anda(z, false, 200); ok("jogo nunca abriu: volta para o LG", agora == Tela.LG);
       z = novo(); z.Destino = Tela.LG; anda(z, false, 2); anda(z, true, 3); ok("jogo rapido fica no LG de 100 Hz", agora == Tela.LG);
       z = novo(); agora = Tela.TV; z.Destino = Tela.LG; anda(z, false, 2); anda(z, true, 3); ok("jogo rapido aberto na TV vai para o LG", agora == Tela.LG);
@@ -429,7 +430,7 @@ static class Programa {
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray() };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
