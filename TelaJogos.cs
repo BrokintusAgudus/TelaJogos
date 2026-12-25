@@ -367,7 +367,7 @@ static class Programa {
     return g.Procs.Any(p => p.EndsWith("*") ? h.Any(x => x.StartsWith(p.TrimEnd('*'), StringComparison.OrdinalIgnoreCase)) : h.Contains(p));
   }
 
-  [STAThread] static int Main(string[] a) {
+  [STAThread] static int Main(string[] a) { Idioma.Conferir();
     string dir = AppDomain.CurrentDomain.BaseDirectory;
     // --teste <pasta> <tela> [jogo aberto]: uma rodada, usando so as copias em <pasta>\jogos
     if (a.Length >= 3 && a[0] == "--teste") {
@@ -430,7 +430,7 @@ static class Programa {
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray(), () => Bateria.Testar().ToArray(), () => Standby.Testar().ToArray(), () => Rastreio.Testar(a[1]).ToArray() };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray(), () => Bateria.Testar().ToArray(), () => Standby.Testar().ToArray(), () => Rastreio.Testar(a[1]).ToArray(), () => Idioma.Testar().ToArray() };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }

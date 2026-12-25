@@ -51,7 +51,7 @@ partial class Inicio {
 
   Alvo Botao(Canvas onde, List<Alvo> l, Alvo a, double x, double w, double alt) {
     a.I = Desenho(a.Des, a.Nota == null ? 24 : 30); a.T = Texto(a.Nome, 21, FontWeights.SemiBold, Colors.White); a.T.VerticalAlignment = VerticalAlignment.Center; var g = Lado(); g.VerticalAlignment = VerticalAlignment.Center; a.I.Margin = new Thickness(0, 1, a.Nota == null ? 12 : 15, 0); g.Children.Add(a.I);
-    if (a.Nota == null) g.Children.Add(a.T); else { a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); a.N.TextTrimming = TextTrimming.CharacterEllipsis; a.N.MaxWidth = w - 78; var d = new StackPanel(); d.Children.Add(a.T); d.Children.Add(a.N); g.Children.Add(d); }
+    if (a.Nota == null) g.Children.Add(a.T); else { a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); a.N.TextTrimming = TextTrimming.CharacterEllipsis; a.N.MaxWidth = w - 78; for (double t = 20; t >= 15; t--) { a.T.Measure(new Size(900, 90)); if (a.T.DesiredSize.Width <= w - 78) break; a.T.FontSize = t; } var d = new StackPanel(); d.Children.Add(a.T); d.Children.Add(a.N); g.Children.Add(d); }
     a.B = new Border { Height = alt, CornerRadius = new CornerRadius(a.Nota == null ? alt / 2 : 12), BorderThickness = new Thickness(1), Padding = new Thickness(a.Nota == null ? 24 : 18, 0, a.Nota == null ? 26 : 12, 2), Child = g }; if (w > 0) a.B.Width = w; else { a.B.Measure(new Size(900, alt)); w = a.B.Width = Math.Ceiling(a.B.DesiredSize.Width); }
     int k = l.Count; a.Meio = x + w / 2; Por(a.B, x, 0); onde.Children.Add(a.B); l.Add(a); a.B.MouseLeftButtonUp += (s, e) => { if (modo != "") return; e.Handled = true; andar = l == acoes ? 0 : 2; if (l == acoes) iAcao = k; else iAtalho = k; Andares(); a.F(); }; return a;
   }

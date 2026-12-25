@@ -120,7 +120,7 @@ static class Historico {
 class JanelaPartidas : Form {
   readonly string dir; readonly Action<string> log; readonly Panel lista; readonly Label estado; readonly Button b;
   public JanelaPartidas(string d, Action<string> l) {
-    dir = d; log = l; Text = "FPS e partidas"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(720, 600);
+    dir = d; log = l; Text = Idioma.T("FPS e partidas"); BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(720, 600);
     Controls.Add(new Label { Text = "FPS e partidas", Bounds = new Rectangle(22, 16, 600, 38), Font = new Font("Segoe UI Semibold", 18) });
     var c = new Cartao { Bounds = new Rectangle(24, 62, 672, 76), BackColor = Janela.Linha }; c.Controls.Add(Forma.Texto("Medir o FPS dos jogos", new Rectangle(18, 11, 440, 24), new Font("Segoe UI Semibold", 11), Color.White)); estado = Forma.Texto("", new Rectangle(18, 38, 480, 22), new Font("Segoe UI", 9.5f), Janela.Claro); c.Controls.Add(estado); b = Janela.Botao("", new Rectangle(530, 18, 124, 40), Janela.Acento); b.Click += (s, e) => Mudar(); c.Controls.Add(b); Controls.Add(c);
     lista = new Panel { Bounds = new Rectangle(24, 154, 690, 434), AutoScroll = true }; Controls.Add(lista); Encher();

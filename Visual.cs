@@ -26,7 +26,7 @@ static class Forma {
     double z = Math.Max((double)r.Width / i.Width, (double)r.Height / i.Height); float w = (float)(i.Width * z), h = (float)(i.Height * z); d.InterpolationMode = InterpolationMode.HighQualityBicubic; d.PixelOffsetMode = PixelOffsetMode.HighQuality; d.DrawImage(i, r.X + (r.Width - w) * px, r.Y + (r.Height - h) * py, w, h);
   }
   public static Panel Fio(int x, int y, int w) { return new Panel { Bounds = new Rectangle(x, y, w, 1), BackColor = Janela.Fio }; }
-  public static Label Secao(string s, int x, int y) { return Texto(s.ToUpper(new CultureInfo("pt-BR")), new Rectangle(x, y, 600, 20), new Font("Segoe UI Semibold", 9), Color.FromArgb(138, 138, 142)); }
+  public static Label Secao(string s, int x, int y) { return Texto(Idioma.T(s).ToUpper(new CultureInfo("pt-BR")), new Rectangle(x, y, 600, 20), new Font("Segoe UI Semibold", 9), Color.FromArgb(138, 138, 142)); }
   public static void Sombra(Graphics d, Rectangle r, Color de, Color ate, float ang) { var m = r; m.Inflate(1, 1); using (var b = new LinearGradientBrush(m, de, ate, ang)) d.FillRectangle(b, r); }
   // Recorta com cantos redondos e lisos sobre a cor do fundo.
   public static void Colar(Graphics d, Bitmap b, Point onde, float canto) { d.SmoothingMode = SmoothingMode.AntiAlias; using (var t = new TextureBrush(b)) using (var p = Redondo(new RectangleF(onde.X, onde.Y, b.Width - 1, b.Height - 1), canto)) { t.TranslateTransform(onde.X, onde.Y); d.FillPath(t, p); } }

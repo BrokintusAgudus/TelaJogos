@@ -2,7 +2,9 @@
 *
 !.gitignore
 !README.md
+!README.pt-BR.md
 !*.cs
 !*.ps1
+!idiomas.tsv
 !docs/
-!docs/janela.png
+!docs/*.png

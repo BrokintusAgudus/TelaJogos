@@ -1,6 +1,6 @@
 ﻿# Compila e testa o app so com COPIAS dos arquivos dos jogos.
 param([string]$Saida='TelaJogos_novo.exe',[string]$Parte='tudo',[switch]$SemCompilar) # Parte: arquivos, resto ou tudo
-$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'; $env:TELAJOGOS_IDIOMA='pt'
 $app=$PSScriptRoot; $exe="$app\$Saida"
 if(-not $SemCompilar){ & "$app\compilar.ps1" -Saida $Saida }
 $t=Join-Path $env:TEMP "telajogos_$(Get-Random)"; $j="$t\jogos"; New-Item -ItemType Directory $j | Out-Null
