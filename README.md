@@ -21,6 +21,9 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
 - **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings or in the console's Power menu.
+- **Full console mode.** While console mode is on screen, the desktop and taskbar are hidden, and they come back when you leave, even if the app stops working. With "Start console mode with Windows" on, other startup programs wait until you go to the desktop. Audio, controller, graphics and security programs still start right away.
+- **Switch apps with the controller.** The PS or Xbox button lists open programs. Go to one, with the controller as a mouse, or close it.
+- **Two displays on at once.** If you use both at the same time, the app only changes which one is the main display.
 - **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
 - **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.
 - **Remote power check.** PC check > Turn on the PC remotely shows what is ready and what is missing to start the PC with the controller or over the network.
@@ -82,6 +85,8 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 | Ctrl+Shift+F9 | Switch display |
 | Ctrl+Shift+F10 | Open the window |
 | Ctrl+Shift+F11, or hold Create + Options (View + Menu on Xbox) | Console mode; with a game open, the game menu |
+| Ctrl+Shift+F12 | Enter and exit console mode |
+| PS or Xbox button, in console mode | Open programs |
 
 ## How to use
 

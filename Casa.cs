@@ -66,13 +66,23 @@ partial class Inicio {
   void MontarAtalhos() {
     telaAtalhos.Children.Clear(); atalhos.Clear(); var l = new List<Alvo>(); Action<string, string, string, Action> por = (n, no, d, a) => l.Add(new Alvo { Nome = n, Nota = no, Des = d, F = a });
     if (Web.Discord() != null) por("Discord", Janelas.De("Discord").Count > 0 ? "Aberto" : "Conversas", "Discord", () => { daCasa = true; AbrirDiscord(); }); if (Web.Navegador() != null) por("Navegador", "Internet", "Navegador", () => { daCasa = true; AbrirNavegador(); });
-    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Downloads", NotaBaixa(), "Baixar", VerStandby); por("Capturas", NotaFotos(), "Captura", () => VerFotos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Suspender, sair", "Sair", Energia);
+    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Downloads", NotaBaixa(), "Baixar", VerStandby); por("Abertos", NotaAbertos(), "Janela", () => VerAbertos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Suspender, sair", "Sair", Energia);
     double vao = 14, w = (1920 - 2 * X0 - vao * (l.Count - 1)) / l.Count, x = 0; foreach (var a in l) { Botao(telaAtalhos, atalhos, a, x, w, 84); x += w + vao; } iAtalho = Math.Min(iAtalho, atalhos.Count - 1); Andares();
   }
-  string NotaFotos() { return fotos.Count == 0 ? "Nenhuma ainda" : fotos.Count == 1 ? "1 foto" : fotos.Count + " fotos"; }
+  static string NotaAbertos() { int n = ProgramaAberto.Todos().Count; return n == 0 ? "Nenhum programa" : n == 1 ? "1 programa" : n + " programas"; }
+  // Programas abertos: ir para um, com o controle virando mouse, ou fechar.
+  List<ProgramaAberto> abertos = new List<ProgramaAberto>();
+  void VerAbertos(List<ProgramaAberto> l = null) {
+    Som(520, 60); telaApps.Visibility = Visibility.Collapsed; abertos = (l ?? ProgramaAberto.Todos()).Take(7).ToList(); Painel("abertos", "Abertos", abertos.Count == 0 ? "Nenhum programa aberto agora." : null);
+    foreach (var a in abertos) { var x = a; var ic = Icone(new Ficha { Icone = x.Exe }); Por(x.Nome, () => IrPara(x), ic == null ? "Janela" : null, x.Titulo == x.Nome ? null : x.Titulo, ic); }
+    var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (abertos.Count > 0) { Dica(p, Tecla.Ok, "Ir para"); Dica(p, Tecla.Quadrado, "Fechar programa"); } Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
+  }
+  void IrPara(ProgramaAberto a) { if (!Janelas.IsWindow(a.H)) { VerAbertos(); return; } daCasa = true; exeApp = Janelas.Dono(a.H); noDiscord = exeApp == "Discord"; outro = !noDiscord && !string.Equals(exeApp, IOPath.GetFileNameWithoutExtension(Web.Navegador() ?? "?"), StringComparison.OrdinalIgnoreCase); antesApp = new HashSet<IntPtr> { a.H }; Fechar(); Entrar(a.H); }
+  // Pede para fechar, como no X. Se o programa perguntar algo, ele continua na lista.
+  void FecharAberto() { if (opcao >= abertos.Count) return; Som(330, 45); Janelas.Fechar(abertos[opcao].H); int q = opcao; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); if (modo != "abertos") return; VerAbertos(); opcao = Math.Max(0, Math.Min(q, opcoes.Count - 1)); Marcar(); }; t.Start(); }
   static string NotaPlaca() { return Placa.Leitura > 0 && Placa.Temp > 0 ? "Placa a " + Placa.Temp + " °C" : "Uso do PC"; }
   string NotaSom() { return Audio.Mudo() ? "Sem som" : "Volume " + volume + "%"; }
-  void Notas() { Action<string, string> nota = (n, s) => { var a = atalhos.FirstOrDefault(x => x.Nome == n); if (a != null && a.N != null && a.N.Text != s) a.N.Text = s; }; int v = Audio.Volume(); if (v >= 0 != volume >= 0) { volume = v; MontarAtalhos(); return; } volume = v; if (v >= 0) nota("Som", NotaSom()); nota("Desempenho", NotaPlaca()); nota("Capturas", NotaFotos()); }
+  void Notas() { Action<string, string> nota = (n, s) => { var a = atalhos.FirstOrDefault(x => x.Nome == n); if (a != null && a.N != null && a.N.Text != s) a.N.Text = s; }; int v = Audio.Volume(); if (v >= 0 != volume >= 0) { volume = v; MontarAtalhos(); return; } volume = v; if (v >= 0) nota("Som", NotaSom()); nota("Desempenho", NotaPlaca()); nota("Abertos", NotaAbertos()); }
 
   // O andar escolhido fica claro; os outros descansam.
   void Andares() {
@@ -108,7 +118,7 @@ partial class Inicio {
   void Carregar(Image im, string arq, int larg, Func<bool> vale) { ThreadPool.QueueUserWorkItem(_ => { BitmapSource b; lock (minis) minis.TryGetValue(arq + "|" + larg, out b); if (b == null) { b = Abre(arq, larg); if (b != null && larg < 1000) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[arq + "|" + larg] = b; } } Dispatcher.BeginInvoke((Action)(() => { if (!vale()) return; im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); })); }); }
   int montagem;
   void MontarFotos() {
-    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); inteira = null; telaApps.Children.Add(new Rectangle { Width = 1920, Height = 1080, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }); Abas(telaApps, 2); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
+    int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); inteira = null; telaApps.Children.Add(FundoLargo()); Abas(telaApps, 2); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
     var g = new Grid { Width = 1920 - 2 * X0 }; var d = Lado(); d.HorizontalAlignment = HorizontalAlignment.Right;
     if (vistas.Count == 0) { var p = new StackPanel { Width = 1920 }; var ic = Desenho("Captura", 84); ic.Opacity = 0.5; ic.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(ic); var a = Texto("Nenhuma captura ainda", 40, FontWeights.SemiBold, Colors.White); a.HorizontalAlignment = HorizontalAlignment.Center; a.Margin = new Thickness(0, 26, 0, 8); p.Children.Add(a); var b = Texto("Durante o jogo, abra o menu e escolha Captura.", 24, FontWeights.Normal, CLARO); b.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(b); Por(p, 0, 400); telaApps.Children.Add(p); }
     else {

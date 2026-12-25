@@ -50,12 +50,25 @@ static class Troca {
     return h;
   }
 
+  // A tela principal e a que fica no ponto 0,0. Anda todas juntas para a escolhida cair ali.
+  static MODE[] Principal(MODE[] m, uint qual) {
+    if (qual >= m.Length || m[qual].tipo != 1) return null; int x = (int)(m[qual].b >> 32), y = (int)(uint)m[qual].c; var n = (MODE[])m.Clone();
+    for (int i = 0; i < n.Length; i++) if (n[i].tipo == 1) { int a = (int)(n[i].b >> 32) - x, b = (int)(uint)n[i].c - y; n[i].b = (n[i].b & 0xffffffffUL) | (ulong)(uint)a << 32; n[i].c = (n[i].c & 0xffffffff00000000UL) | (uint)b; } return n;
+  }
+  public static IEnumerable<string> Testar() {
+    var m = new[] { new MODE { tipo = 1, b = 21 }, new MODE { tipo = 2, b = 99 }, new MODE { tipo = 1, b = 21 | (ulong)1920 << 32, c = unchecked((uint)-540) } }; var n = Principal(m, 2);
+    yield return (n != null && (int)(n[2].b >> 32) == 0 && (int)(uint)n[2].c == 0 && (int)(n[0].b >> 32) == -1920 && (int)(uint)n[0].c == 540 && (uint)n[0].b == 21 && n[1].b == 99 && Principal(m, 1) == null && Marshal.SizeOf(typeof(MODE)) == 64 ? "PASSOU  " : "FALHOU  ") + "duas telas ligadas: so muda a principal, as duas continuam";
+  }
+
   // Devolve uma acao que desfaz a troca, ou null se nao deu. Com soValidar o Windows so confere, sem mudar nada.
   public static Func<bool> Ir(string tela, bool soValidar) {
     PATH[] antes, todos; MODE[] ma, mt;
     if (!Ler(2, out antes, out ma) || antes.Length == 0 || !Ler(1, out todos, out mt)) return null;
     var c = todos.Where(x => x.t.disp != 0 && Id(x).Contains("#" + tela + "#")).OrderBy(x => x.s.id == antes[0].s.id ? 0 : 1).ToArray();
     if (c.Length == 0) return null;
+    if (antes.Length > 1 && antes.Select(x => x.s.id).Distinct().Count() == antes.Length) { // a pessoa usa as duas ao mesmo tempo: so muda qual e a principal
+      var dona = antes.FirstOrDefault(x => Id(x).Contains("#" + tela + "#")); if (dona.flags != 0) { var novo = Principal(ma, dona.s.modo); if (novo != null && SetDisplayConfig((uint)antes.Length, antes, (uint)novo.Length, novo, DADA | AJUSTAR | VALIDAR) == 0 && (soValidar || SetDisplayConfig((uint)antes.Length, antes, (uint)novo.Length, novo, DADA | AJUSTAR | APLICAR) == 0)) return () => SetDisplayConfig((uint)antes.Length, antes, (uint)ma.Length, ma, DADA | AJUSTAR | (soValidar ? VALIDAR : APLICAR)) == 0; }
+    }
     var q = c[0]; q.flags = 1; q.s.modo = q.t.modo = 0xffffffff; var um = new[] { q };
     foreach (var f in new[] { SALVA, DADA | AJUSTAR }) {
       if (SetDisplayConfig(1, um, 0, null, f | VALIDAR) != 0) continue;

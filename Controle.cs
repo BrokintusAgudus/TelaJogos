@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes }
+enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes, PS }
 
 class Controle {
   [StructLayout(LayoutKind.Sequential)] struct INFO { public int tam, flags, x, y, z, r, u, v, botoes, num, pov, r1, r2; }
@@ -14,7 +14,7 @@ class Controle {
   [DllImport("winmm.dll", CharSet = CharSet.Unicode)] static extern int joyGetDevCapsW(IntPtr id, ref CAPS c, int t);
 
   [StructLayout(LayoutKind.Sequential)] struct XBOX { public uint pacote; public ushort b; public byte lt, rt; public short lx, ly, rx, ry; }
-  [DllImport("xinput1_4.dll")] static extern int XInputGetState(int i, out XBOX s);
+  [DllImport("xinput1_4.dll", EntryPoint = "#100")] static extern int XInputGetState(int i, out XBOX s); // a mesma leitura, com o botao do meio
 
   // Todos os controles ligados ficam de ouvido aberto; vale o ultimo que a pessoa usou.
   class Fonte { public int Id; public bool X, Sony, Usando; public INFO I; public DateTime Usado; }
@@ -25,7 +25,7 @@ class Controle {
 
   // Os numeros do Xbox no mesmo formato do outro caminho, para o resto do app nao precisar saber qual controle e.
   static INFO DoXbox(int bot, int lt, int rt, int lx, int ly, int rx, int ry) {
-    int b = 0; int[] de = { 0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0x20, 0x10, 0x40, 0x80 }; for (int k = 0; k < de.Length; k++) if ((bot & de[k]) != 0) b |= 1 << k;
+    int b = 0; int[] de = { 0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0x20, 0x10, 0x40, 0x80, 0x400 }; for (int k = 0; k < de.Length; k++) if ((bot & de[k]) != 0) b |= 1 << k;
     int v = ((bot & 2) != 0 ? 1 : 0) - ((bot & 1) != 0 ? 1 : 0), h = ((bot & 8) != 0 ? 1 : 0) - ((bot & 4) != 0 ? 1 : 0); int pov = v == 0 && h == 0 ? 65535 : v < 0 ? (h < 0 ? 31500 : h * 4500) : v > 0 ? 18000 - h * 4500 : h > 0 ? 9000 : 27000;
     return new INFO { botoes = b, pov = pov, x = lx + 32768, y = 32767 - ly, z = 32768 + (lt - rt) * 128, u = rx + 32768, r = 32767 - ry };
   }
@@ -73,8 +73,8 @@ class Controle {
     var r = new List<Tecla>(); var dir = Tecla.Nada;
     if (pov >= 0 && pov < 36000) dir = pov >= 31500 || pov < 4500 ? Tecla.Cima : pov < 13500 ? Tecla.Dir : pov < 22500 ? Tecla.Baixo : Tecla.Esq;
     else if (!SoSetas) { int dx = x - 32768, dy = y - 32768; if (Math.Max(Math.Abs(dx), Math.Abs(dy)) > 19000) dir = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? Tecla.Dir : Tecla.Esq) : (dy > 0 ? Tecla.Baixo : Tecla.Cima); }
-    var ordem = Sony ? new[] { Tecla.Quadrado, Tecla.Ok, Tecla.Voltar, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Nada, Tecla.Nada, Tecla.Criar, Tecla.Opcoes }
-                     : new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Criar, Tecla.Opcoes };
+    var ordem = Sony ? new[] { Tecla.Quadrado, Tecla.Ok, Tecla.Voltar, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Nada, Tecla.Nada, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS }
+                     : new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS };
     if (primeira) { primeira = false; antes = b; presa = dir; repetir = t.AddMilliseconds(420); return r; } // botao que ja estava apertado ao abrir nao conta
     for (int k = 0; k < ordem.Length; k++) if (ordem[k] != Tecla.Nada && (b & ~antes & (1 << k)) != 0) r.Add(ordem[k]);
     antes = b;
@@ -88,6 +88,7 @@ class Controle {
     var c = new Controle(); Func<int, int, int, int, int, string> f = (b, pov, x, y, ms) => string.Join(",", c.Interpretar(b, pov, x, y, t.AddMilliseconds(ms)));
     ok("controle: botao ja apertado ao abrir nao conta", f(2, P, M, M, 0) == "" && f(0, P, M, M, 50) == "");
     ok("controle: X, bolinha, triangulo e quadrado", f(2, P, M, M, 100) == "Ok" && f(2, P, M, M, 150) == "" && f(4, P, M, M, 200) == "Voltar" && f(8, P, M, M, 250) == "Triangulo" && f(1, P, M, M, 300) == "Quadrado" && f(0, P, M, M, 350) == "");
+    c.Interpretar(4096, P, M, M, t.AddMilliseconds(360)); c.Interpretar(0, P, M, M, t.AddMilliseconds(370)); var gx = new Controle { Sony = false }; gx.Interpretar(0, P, M, M, t); ok("controle: botao PS e botao Xbox", string.Join(",", new Controle { primeira = false }.Interpretar(4096, P, M, M, t)) == "PS" && string.Join(",", gx.Interpretar(DoXbox(0x400, 0, 0, 0, 0, 0, 0).botoes, P, M, M, t)) == "PS");
     ok("controle: setas", f(0, 9000, M, M, 400) == "Dir" && f(0, 27000, M, M, 450) == "Esq" && f(0, 0, M, M, 500) == "Cima" && f(0, 18000, M, M, 550) == "Baixo" && f(0, P, M, M, 600) == "");
     ok("controle: analogico, com folga no meio", f(0, P, 65000, M, 700) == "Dir" && f(0, P, 40000, M, 750) == "" && f(0, P, M, 500, 800) == "Cima" && f(0, P, M, M, 850) == "");
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");

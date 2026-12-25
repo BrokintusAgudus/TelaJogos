@@ -36,6 +36,9 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Standby que baixa.** A tela apaga, os downloads continuam e o PC dorme quando eles acabam.
 - **Timer para desligar.** Suspende ou desliga depois de 30 minutos a 3 horas, com aviso de 60 segundos para cancelar.
 - **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e em Energia, no modo console.
+- **Modo console completo.** Com o modo console na tela, a área de trabalho e a barra somem, e voltam quando você sai, mesmo se o app parar. Com "Iniciar o modo console com o Windows" ligado, os outros programas do início esperam você ir para a área de trabalho. Som, controle, vídeo e proteção abrem na hora.
+- **Trocar de programa pelo controle.** O botão PS ou Xbox mostra os programas abertos. Dá para ir a um deles, com o controle virando mouse, ou fechar.
+- **Duas telas ligadas ao mesmo tempo.** Quem usa as duas juntas continua com as duas: o app só muda qual é a principal.
 - **Vitrine dos jogos.** Parado 5 minutos, o modo console passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
 - **Jogos no disco.** Lista os jogos da Steam por tamanho e mostra os que estão sem abrir há 3 meses. Desinstalar passa sempre pela pergunta da própria Steam.
 - **Ligar de longe.** Em Meu PC, mostra o que já está pronto e o que falta para ligar o PC pelo controle ou pela rede.
@@ -97,6 +100,8 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 | Ctrl+Shift+F9 | Trocar de tela |
 | Ctrl+Shift+F10 | Abrir a janela |
 | Ctrl+Shift+F11, ou segurar Create + Options (View + Menu no Xbox) | Modo console; com um jogo aberto, o menu do jogo |
+| Ctrl+Shift+F12 | Entrar e sair do modo console |
+| Botão PS ou Xbox, no modo console | Programas abertos |
 
 ## Como usar
 

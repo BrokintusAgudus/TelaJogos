@@ -35,13 +35,15 @@ partial class Inicio {
   void Mergulhar(bool sim) { if (zoomAgora != null && !Calmo) Escala(zoomAgora, sim ? 1.16 : 1.03, sim ? 2600 : 700); }
   int linhaNova = -1; void Linha(FrameworkElement b) { if (linhaNova < 0 || Calmo) return; int v = 40 + linhaNova++ * 34; Entra(De(b).T, TranslateTransform.YProperty, 18, 0, v, 340); Entra(b, OpacityProperty, 0, 1, v, 260); }
   // Aplicativos e capturas chegam pelo lado em que a aba esta.
+  // Mais largo que a tela: ao deslizar, a tela de tras nao aparece na beirada.
+  static System.Windows.Shapes.Rectangle FundoLargo() { var r = new System.Windows.Shapes.Rectangle { Width = 2160, Height = 1080, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }; Canvas.SetLeft(r, -120); return r; }
   readonly TranslateTransform vem = new TranslateTransform(); void Chegar(int aba, int antes) { telaApps.RenderTransform = vem; Entra(vem, TranslateTransform.XProperty, aba >= antes ? 90 : -90, 0, 0, 420); }
 
   // ---- Vitrine: parado 5 minutos, passa devagar pela arte dos jogos. A logo muda de lugar e tudo fica escuro, para nao marcar a TV.
   Canvas vitrine; Image vitA, vitB; StackPanel vitTexto; Image vitLogo; TextBlock vitHora; bool vitUsaA; int vitVez, vitJogo; DateTime vitTroca, vitDesde; const int TROCA = 14;
   static readonly double[][] cantos = { new[] { 110.0, 760 }, new[] { 1290.0, 120 }, new[] { 120.0, 130 }, new[] { 1270.0, 780 } };
   void Dormir() {
-    dormindo = true; vitDesde = DateTime.Now; var com = fichas.Where(x => x.Fundo != null).ToList(); if (com.Count == 0 || Calmo) { Anima(descanso, OpacityProperty, 0.88, 1500); return; }
+    if (saindo != null) { raiz.Children.Remove(saindo); saindo = null; } dormindo = true; vitDesde = DateTime.Now; var com = fichas.Where(x => x.Fundo != null).ToList(); if (com.Count == 0 || Calmo) { Anima(descanso, OpacityProperty, 0.88, 1500); return; }
     vitrine = new Canvas { Width = 1920, Height = 1080, Background = Brushes.Black, ClipToBounds = true, Opacity = 0, IsHitTestVisible = false }; vitA = Arte(); vitB = Arte(); vitrine.Children.Add(vitA); vitrine.Children.Add(vitB); vitLogo = new Image { Width = 480, Height = 150, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left }; vitHora = Texto(44, FontWeights.SemiBold); vitHora.Margin = new Thickness(0, 18, 0, 0); vitTexto = new StackPanel { Opacity = 0, Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 24, ShadowDepth = 0, Opacity = 0.75 } }; vitTexto.Children.Add(vitLogo); vitTexto.Children.Add(vitHora); vitrine.Children.Add(vitTexto);
     raiz.Children.Insert(raiz.Children.IndexOf(descanso), vitrine); vitJogo = com.IndexOf(fichas[sel]); vitTroca = DateTime.MinValue; Anima(vitrine, OpacityProperty, 1, 1800); Vitrine();
   }
@@ -55,5 +57,6 @@ partial class Inicio {
     foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) z.BeginAnimation(p, new DoubleAnimation(1.03, 1.11, TimeSpan.FromSeconds(TROCA + 3))); t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(vez % 2 == 0 ? 22 : -22, vez % 2 == 0 ? -22 : 22, TimeSpan.FromSeconds(TROCA + 3))); Anima(nova, OpacityProperty, 0.6, 2200); Anima(velha, OpacityProperty, 0, 2200);
     vitLogo.Source = l; vitLogo.Visibility = l == null ? Visibility.Collapsed : Visibility.Visible; var c = cantos[vez % cantos.Length]; Por(vitTexto, c[0], c[1]); Entra(vitTexto, OpacityProperty, 0, 0.85, 500, 1600);
   }
-  void Tirar(int ms) { var v = vitrine; if (v == null) return; vitrine = null; vitVez++; var some = new DoubleAnimation(0, TimeSpan.FromMilliseconds(ms)); some.Completed += (s, e) => raiz.Children.Remove(v); v.BeginAnimation(OpacityProperty, some); }
+  // Se ela ja estava saindo devagar quando a pessoa mexeu, sai depressa: nunca duas telas misturadas.
+  Canvas saindo; void Tirar(int ms) { var v = vitrine ?? saindo; if (v == null) return; vitrine = null; saindo = v; vitVez++; var some = new DoubleAnimation(0, TimeSpan.FromMilliseconds(ms)); some.Completed += (s, e) => { raiz.Children.Remove(v); if (saindo == v) saindo = null; }; v.BeginAnimation(OpacityProperty, some); }
 }

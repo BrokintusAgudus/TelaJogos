@@ -44,7 +44,7 @@ static class BotaoPS {
   }
   static bool JogoNaFrente() {
     uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p);
-    if (p != pidAntes) { pidAntes = p; jogoAntes = p != 0 && JogoDaSteam(Vigia.Caminho(p)); }
+    if (p != pidAntes) { pidAntes = p; var c = p == 0 ? null : Vigia.Caminho(p); jogoAntes = JogoDaSteam(c) || string.Equals(c, Application.ExecutablePath, StringComparison.OrdinalIgnoreCase); } // no modo console o botao abre a lista de programas
     return jogoAntes;
   }
   static IntPtr Chegou(int c, IntPtr w, IntPtr l) {

@@ -637,3 +637,14 @@ Iniciar com o Windows: ligado	Start with Windows: on	Iniciar con Windows: activa
 Iniciar com o Windows: desligado	Start with Windows: off	Iniciar con Windows: desactivado	Lancer avec Windows : désactivé	Mit Windows starten: aus
 O PC já liga nesta tela	The PC starts on this screen	El PC arranca en esta pantalla	Le PC démarre sur cet écran	Der PC startet auf diesem Bildschirm
 Aperte para o PC já ligar nesta tela	Press to have the PC start on this screen	Pulsa para que el PC arranque en esta pantalla	Appuyez pour que le PC démarre ici	Drücken, damit der PC hier startet
+Modo console completo	Full console mode	Modo consola completo	Mode console complet	Voller Konsolenmodus
+Esconde a área de trabalho. Os programas que abrem com o Windows esperam você sair do console.	Hides the desktop. Programs that start with Windows wait until you leave console mode.	Oculta el escritorio. Los programas de inicio esperan a que salgas de la consola.	Masque le bureau. Les programmes de démarrage attendent que vous quittiez la console.	Blendet den Desktop aus. Autostart-Programme warten, bis du die Konsole verlässt.
+Entrar e sair do modo console	Enter and exit console mode	Entrar y salir de la consola	Entrer et quitter la console	Konsole öffnen und beenden
+Programas abertos, no console	Open programs, in the console	Programas abiertos, en consola	Programmes ouverts, en console	Offene Programme, Konsole
+Botão PS ou Xbox	PS or Xbox button	Botón PS o Xbox	Bouton PS ou Xbox	PS-/Xbox-Taste
+Abertos	Open apps	Abiertos	Ouverts	Geöffnet
+Nenhum programa	No programs	Ninguno	Aucun	Keine
+1 programa	1 program	1 programa	1 programme	1 Programm
+{0} programas	{0} programs	{0} programas	{0} programmes	{0} Programme
+Nenhum programa aberto agora.	No programs open right now.	No hay programas abiertos ahora.	Aucun programme ouvert.	Gerade ist kein Programm geöffnet.
+Fechar programa	Close program	Cerrar programa	Fermer	Schließen
