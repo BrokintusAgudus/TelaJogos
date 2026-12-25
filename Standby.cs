@@ -12,12 +12,12 @@ using System.Text.RegularExpressions;
 // Decide quando acabou. Serve para qualquer loja ou torrent, porque olha a internet; a Steam tambem diz o que falta.
 class Vigilia {
   public const int MINIMO = 120 * 1024, QUIETO = 4, PARADO = 15; // bytes por segundo, minutos sem baixar, minutos se a Steam diz que falta mas nada anda
-  DateTime movimento, antes; long bytes = -1; public long Total; public bool Baixou;
+  DateTime movimento, antes; long bytes = -1; public long Total; public bool Baixou; public int Quieto = QUIETO;
   public Vigilia(DateTime t) { movimento = antes = t; }
   // agenda = a Steam marcou uma atualizacao para as proximas horas: espera por ela.
   public bool Acabou(long recebidos, bool falta, bool agenda, DateTime t) {
     if (agenda) movimento = t;
-    double seg = (t - antes).TotalSeconds; if (bytes >= 0 && recebidos >= bytes && seg > 0) { long d = recebidos - bytes; if (d / seg >= MINIMO) { movimento = t; Total += d; Baixou = true; } } bytes = recebidos; antes = t; return (t - movimento).TotalMinutes >= (falta ? PARADO : QUIETO);
+    double seg = (t - antes).TotalSeconds; if (bytes >= 0 && recebidos >= bytes && seg > 0) { long d = recebidos - bytes; if (d / seg >= MINIMO) { movimento = t; Total += d; Baixou = true; } } bytes = recebidos; antes = t; return (t - movimento).TotalMinutes >= (falta ? PARADO : Quieto);
   }
 }
 
@@ -36,8 +36,9 @@ class Standby {
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
 
-  readonly Action<string> log; readonly Action dormir; IntPtr pedido, janela; Vigilia v; DateTime comecou, medir; uint toque; bool apagou; public bool Ativo { get { return v != null; } }
-  public Standby(Action<string> l, Action d) { log = l; dormir = d; }
+  readonly Action<string> log; readonly Action<string, bool> acabou; long conta; bool viuSteam; public string Fim { get; private set; } public bool Apagada { get; private set; } // tela apagada; sem isso, a pessoa continua usando o PC
+  IntPtr pedido, janela; Vigilia v; DateTime comecou, medir; uint toque; bool apagou; public bool Ativo { get { return v != null; } }
+  public Standby(Action<string> l, Action<string, bool> a) { log = l; acabou = a; Fim = ""; }
   static uint Toque() { var u = new ULTIMA { tam = 8 }; return GetLastInputInfo(ref u) ? u.quando : 0; }
   // Vale a placa de rede que mais recebeu, para nao contar duas vezes a mesma coisa.
   public static long Recebidos() { long m = 0; try { foreach (var n in NetworkInterface.GetAllNetworkInterfaces()) if (n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback) m = Math.Max(m, n.GetIPv4Statistics().BytesReceived); } catch (NetworkInformationException) { } return m; }
@@ -50,23 +51,28 @@ class Standby {
     return new Baixa { Nome = Regex.Match(acf, "\"name\"\\s+\"([^\"]*)\"").Groups[1].Value, Feito = Feito(acf), Quando = q > 0 && d > agora ? d : (DateTime?)null };
   }
   public static bool Espera(IEnumerable<Baixa> l, DateTime comecou) { return l.Any(x => x.Quando != null && x.Quando.Value < comecou.AddHours(ESPERA)); }
+  public static string NomeDe(string id) { foreach (var ap in Programa.Bibliotecas()) try { var f = Path.Combine(ap, "appmanifest_" + id + ".acf"); if (File.Exists(f)) return Regex.Match(File.ReadAllText(f), "\"name\"\\s+\"([^\"]*)\"").Groups[1].Value; } catch (IOException) { } return "Jogo da Steam"; }
   public static int Feito(string acf) { var a = Regex.Match(acf, "\"BytesDownloaded\"\\s+\"(\\d+)\""); var b = Regex.Match(acf, "\"BytesToDownload\"\\s+\"(\\d+)\""); double t = b.Success ? double.Parse(b.Groups[1].Value) : 0; return t <= 0 || !a.Success ? 0 : (int)Math.Min(99, 100 * double.Parse(a.Groups[1].Value) / t); }
 
-  public void Comecar(IntPtr h) {
-    if (Ativo) return; janela = h; var m = new MOTIVO { flags = 1, texto = "TelaJogos: baixando jogos" }; pedido = PowerCreateRequest(ref m); if (pedido != IntPtr.Zero && pedido != new IntPtr(-1)) { PowerSetRequest(pedido, 1); }
-    comecou = medir = DateTime.Now; v = new Vigilia(comecou); apagou = false; var l = Pendentes(); bool falta = l.Count > 0; if (falta && Process.GetProcessesByName("steam").Length == 0) try { Process.Start(Path.Combine(Programa.PastaSteam(), "steam.exe"), "-silent"); } catch (Exception x) { log("Standby: a Steam nao abriu: " + x.Message); } // sem ela aberta, nada continua
-    log("Standby: a tela apaga, os downloads continuam" + (falta ? " (na Steam: " + string.Join(", ", l.Select(x => x.Nome + " " + x.Texto(comecou))) + ")" : ""));
+  // fim = "suspender" ou "desligar". apagar = desliga a tela agora; senao so espera, com o PC em uso.
+  public void Comecar(IntPtr h, string fim, bool apagar) {
+    if (Ativo) Parar(null); Fim = fim; Apagada = apagar; janela = h; var m = new MOTIVO { flags = 1, texto = "TelaJogos: baixando jogos" }; pedido = PowerCreateRequest(ref m); if (pedido != IntPtr.Zero && pedido != new IntPtr(-1)) { PowerSetRequest(pedido, 1); }
+    comecou = medir = DateTime.Now; v = new Vigilia(comecou); conta = 0; apagou = viuSteam = false; var l = Pendentes(); if (l.Count > 0 && Process.GetProcessesByName("steam").Length == 0) try { Process.Start(Path.Combine(Programa.PastaSteam(), "steam.exe"), "-silent"); } catch (Exception x) { log("Downloads: a Steam nao abriu: " + x.Message); } // sem ela aberta, nada continua
+    log("Downloads: " + (apagar ? "tela apagada, " : "") + "ao terminar vai " + fim + (l.Count > 0 ? " (na Steam: " + string.Join(", ", l.Select(x => x.Nome + " " + x.Texto(comecou))) + ")" : ""));
   }
   public void Parar(string porque) {
-    if (!Ativo) return; long mb = v.Total >> 20; v = null; if (pedido != IntPtr.Zero && pedido != new IntPtr(-1)) { PowerClearRequest(pedido, 1); CloseHandle(pedido); } pedido = IntPtr.Zero; log("Standby: " + porque + ", " + mb + " MB baixados");
+    if (!Ativo) return; long mb = v.Total >> 20; v = null; Fim = ""; Apagada = false; if (pedido != IntPtr.Zero && pedido != new IntPtr(-1)) { PowerClearRequest(pedido, 1); CloseHandle(pedido); } pedido = IntPtr.Zero; if (porque != null) log("Downloads: " + porque + (mb > 0 ? ", " + mb + " MB recebidos" : ""));
   }
-  // Chamado a cada meio segundo. usou = a pessoa mexeu no controle.
-  public void Passo(bool usou, bool jogo) {
-    if (!Ativo) return; var t = DateTime.Now; double seg = (t - comecou).TotalSeconds;
-    if (jogo) { Parar("um jogo abriu"); return; } if (seg < 3) { toque = Toque(); return; } // tempo de soltar o botao
-    if (!apagou) { apagou = true; PostMessage(janela, 0x112, new IntPtr(0xF170), new IntPtr(2)); toque = Toque(); return; }
-    if (seg > 5 && (usou || Toque() != toque)) { mouse_event(1, 1, 0, 0, UIntPtr.Zero); mouse_event(1, -1, 0, 0, UIntPtr.Zero); Parar("a pessoa voltou"); return; } if (seg <= 5) toque = Toque();
-    if (t < medir) return; medir = t.AddSeconds(10); var l = Pendentes(); if (!v.Acabou(Recebidos(), l.Any(x => x.Quando == null), Espera(l, comecou), t)) return; Parar(v.Baixou ? "downloads terminados, suspendendo" : "nada para baixar, suspendendo"); dormir();
+  // Chamado a cada meio segundo. usou = a pessoa mexeu no controle. d = o que a Steam baixa agora.
+  public void Passo(bool usou, bool jogo, Download d) {
+    if (!Ativo) return; var t = DateTime.Now; double seg = (t - comecou).TotalSeconds; if (d != null) viuSteam = true;
+    if (Apagada) {
+      if (jogo) { Parar("um jogo abriu"); return; } if (seg < 3) { toque = Toque(); return; } // tempo de soltar o botao
+      if (!apagou) { apagou = true; PostMessage(janela, 0x112, new IntPtr(0xF170), new IntPtr(2)); toque = Toque(); return; }
+      if (seg > 5 && (usou || Toque() != toque)) { mouse_event(1, 1, 0, 0, UIntPtr.Zero); mouse_event(1, -1, 0, 0, UIntPtr.Zero); Parar("a pessoa voltou"); return; } if (seg <= 5) toque = Toque();
+    }
+    if (t < medir) return; medir = t.AddSeconds(10); bool anda = d != null && (d.Instalando || d.Vel > Vigilia.MINIMO); var l = Pendentes(); long r; if (Apagada || !viuSteam) r = Recebidos(); else { r = conta; v.Quieto = 1; } // com a pessoa usando o PC, a internet dela nao conta: vale o que a Steam diz
+    if (!v.Acabou(r, l.Any(x => x.Quando == null), jogo || anda || Espera(l, comecou), t)) return; bool algo = v.Baixou || viuSteam, tela = Apagada; var f = Fim; if (!algo && !tela) { Parar("nada para baixar, fica ligado"); return; } Parar(algo ? "terminaram" : "nada para baixar"); acabou(f, tela);
   }
   public static IEnumerable<string> Testar() {
     Func<string, bool, string> ok = (n, x) => (x ? "PASSOU  " : "FALHOU  ") + n; var t = new DateTime(2026, 1, 1); long b = 1000; var v = new Vigilia(t); bool cedo = false; int m = 0; for (; m < 60; m++) { b += 60L * 5 * 1024 * 1024; cedo |= v.Acabou(b, true, false, t.AddMinutes(m)); }

@@ -66,7 +66,7 @@ partial class Inicio {
   void MontarAtalhos() {
     telaAtalhos.Children.Clear(); atalhos.Clear(); var l = new List<Alvo>(); Action<string, string, string, Action> por = (n, no, d, a) => l.Add(new Alvo { Nome = n, Nota = no, Des = d, F = a });
     if (Web.Discord() != null) por("Discord", Janelas.De("Discord").Count > 0 ? "Aberto" : "Conversas", "Discord", () => { daCasa = true; AbrirDiscord(); }); if (Web.Navegador() != null) por("Navegador", "Internet", "Navegador", () => { daCasa = true; AbrirNavegador(); });
-    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Capturas", NotaFotos(), "Captura", () => VerFotos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Baixar ou desligar", "Sair", Energia);
+    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Downloads", NotaBaixa(), "Baixar", VerStandby); por("Capturas", NotaFotos(), "Captura", () => VerFotos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Suspender, sair", "Sair", Energia);
     double vao = 14, w = (1920 - 2 * X0 - vao * (l.Count - 1)) / l.Count, x = 0; foreach (var a in l) { Botao(telaAtalhos, atalhos, a, x, w, 84); x += w + vao; } iAtalho = Math.Min(iAtalho, atalhos.Count - 1); Andares();
   }
   string NotaFotos() { return fotos.Count == 0 ? "Nenhuma ainda" : fotos.Count == 1 ? "1 foto" : fotos.Count + " fotos"; }

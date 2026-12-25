@@ -84,6 +84,7 @@ class Janela : Form {
     lado.Controls.Add(Seletor(new Rectangle(16, 604, 204, 38), Linha, out bLG, out bTV)); foreach (var b in new[] { bLG, bTV }) { b.Icone = null; dica.SetToolTip(b, "Usar esta tela agora"); } bLG.Click += (s, e) => Trocar(Tela.LG); bTV.Click += (s, e) => Trocar(Tela.TV);
     var bCon = Icone("console", "Modo console", new Rectangle(16, 656, 204, 44), Acento); bCon.Font = new Font("Segoe UI Semibold", 10.5f); bCon.Click += (s, e) => AbrirConsole(); lado.Controls.Add(bCon); dica.SetToolTip(bCon, "Tela cheia para o controle. No controle: segure Create + Options, ou View + Menu no Xbox");
     placa = Forma.Texto("", new Rectangle(17, 710, 208, 18), peq, Claro); giro = Forma.Texto("", new Rectangle(17, 729, 208, 18), peq, Claro); lado.Controls.Add(placa); lado.Controls.Add(giro); dica.SetToolTip(placa, "Placa de vídeo: temperatura, uso e memória");
+    cartaoBaixar = new CartaoBaixar { Bounds = new Rectangle(16, 462, 204, 98), Visible = false }; lado.Controls.Add(cartaoBaixar); dica.SetToolTip(cartaoBaixar, "Escolher o que o PC faz quando os downloads terminarem"); var mb = new ContextMenuStrip(); EscolhasFim(mb.Items); mb.Items.Add(new ToolStripSeparator()); mb.Items.Add("Apagar a tela agora", null, (s, e) => standby.Comecar(Handle, standby.Fim == "desligar" ? "desligar" : "suspender", true)); mb.Items.Add("Abrir os downloads da Steam", null, (s, e) => Abrir("steam://nav/downloads")); mb.Opening += (s, e) => MarcarFim(mb.Items); cartaoBaixar.Click += (s, e) => mb.Show(cartaoBaixar, 0, cartaoBaixar.Height + 4);
     // jogos: o escolhido em destaque, as capas embaixo
     var pj = new Panel { BackColor = Fundo }; palco = new Palco { Location = new Point(X0, 78) }; pj.Controls.Add(palco);
     abaPC = new Aba("Seus jogos") { Bounds = new Rectangle(X0, 24, 100, 38) }; abaPC.Click += (s, e) => IrAba(0); abaBaixar = new Aba("Para baixar") { Bounds = new Rectangle(X0 + 122, 24, 180, 38) }; abaBaixar.Click += (s, e) => IrAba(1); pj.Controls.Add(abaPC); pj.Controls.Add(abaBaixar);
@@ -153,7 +154,7 @@ class Janela : Form {
     if (l.Count > mostrar) { var m = Botao("Mostrar mais (" + (l.Count - mostrar) + ")", new Rectangle(CartaoJogo.M, Lugar(i + 4, true).Y, Palco.LARG, 42), Cinza); m.Click += (o, e) => { int y = -grade.AutoScrollPosition.Y; mostrar += 30; Jogos(); Mostra(); grade.AutoScrollPosition = new Point(0, y); }; grade.Controls.Add(m); }
   }
   void Andamento() {
-    bool pronto = false; foreach (var k in baixando) { int a = k.Key.Loja == "Steam" ? Contas.Andamento(k.Key.Id) : -1; if (a >= 100) pronto = true;
+    bool pronto = false; foreach (var k in baixando) { int a = k.Key.Loja == "Steam" ? Contas.Andamento(k.Key.Id) : -1; if (a >= 100) pronto = true; var vivo = rastreio == null ? null : rastreio.Agora; if (vivo != null && vivo.Id == k.Key.Id) a = Math.Max(0, vivo.Feito);
       Txt(k.Value, a >= 0 ? "Baixando: " + a + "%" : pedidos.Contains(k.Key.Id) ? "Confirme na " + k.Key.Loja : k.Key.Min > 0 ? k.Key.Loja + "  ·  " + Ficha.Tempo(k.Key.Min) + " jogados" : k.Key.Loja); k.Value.ForeColor = a >= 0 ? Color.White : Claro; }
     if (pronto) LerConta(true);
   }
@@ -202,9 +203,9 @@ class Janela : Form {
     if (!RegisterHotKey(h, 3, 0x4000 | 2 | 4, 0x7A)) motor.Log("AVISO: atalho Ctrl+Shift+F11 ja usado por outro programa");
     var ped = new EventWaitHandle(false, EventResetMode.AutoReset, Pedido.SINAL); Pedido.Pegar(dir); // joga fora pedido velho
     ThreadPool.RegisterWaitForSingleObject(ped, (o, t) => { try { BeginInvoke((Action)Atender); } catch (InvalidOperationException) { } }, null, -1, false);
-    standby = new Standby(motor.Log, Dormir); tc.Tick += (s, e) => { if (standby.Ativo) { standby.Passo(ctl.EmUso(), jogando); return; } if (abertosAntes == null || abertosAntes.Count > 0 || NoConsole()) { combo = 0; return; } combo = ctl.Combo() ? combo + 1 : 0; if (combo == 3) AbrirConsole(); }; tc.Start(); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) acordou = DateTime.Now; };
+    standby = new Standby(motor.Log, Terminou); rastreio = new Rastreio(Programa.PastaSteam(), Path.Combine(dir, "baixando_inicio.txt"), Standby.NomeDe); var tb = new System.Windows.Forms.Timer { Interval = 1000 }; tb.Tick += (s, e) => { try { Downloads(); } catch (Exception x) { tb.Stop(); motor.Log("ERRO nos downloads: " + x.Message); } }; tb.Start(); tc.Tick += (s, e) => { if (standby.Ativo) { bool apagada = standby.Apagada; standby.Passo(apagada && ctl.EmUso(), jogando, rastreio.Agora); if (apagada) return; } if (abertosAntes == null || abertosAntes.Count > 0 || NoConsole()) { combo = 0; return; } combo = ctl.Combo() ? combo + 1 : 0; if (combo == 3) AbrirConsole(); }; tc.Start(); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) acordou = DateTime.Now; };
     VisibleChanged += (s, e) => { if (!Visible) TopMost = false; };
-    var menu = new ContextMenuStrip(); menu.Items.Add("Abrir TelaJogos", null, (s, e) => Mostrar()); menu.Items.Add("Modo console", null, (s, e) => AbrirConsole()); menu.Items.Add("Baixar e suspender", null, (s, e) => standby.Comecar(Handle)); menu.Items.Add("Abrir Game Bar", null, (s, e) => GameBar()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add(pausa);
+    var menu = new ContextMenuStrip(); menu.Items.Add("Abrir TelaJogos", null, (s, e) => Mostrar()); menu.Items.Add("Modo console", null, (s, e) => AbrirConsole()); var mf = new ToolStripMenuItem("Quando os downloads terminarem"); EscolhasFim(mf.DropDownItems); menu.Opening += (s, e) => MarcarFim(mf.DropDownItems); menu.Items.Add(mf); menu.Items.Add("Abrir Game Bar", null, (s, e) => GameBar()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add(pausa);
     foreach (var o in opcoes) { var x = o; var mi = new ToolStripMenuItem(x.Texto); mi.Click += (s, e) => { x.Muda(); Mostra(); }; menu.Opening += (s, e) => mi.Checked = x.Valor(); menu.Items.Add(mi); }
     if (direto && comWindows && (DateTime.Now - Caixa.Boot()).TotalMinutes < 5) { var td = new System.Windows.Forms.Timer { Interval = 6000 }; td.Tick += (s, e) => { td.Dispose(); AbrirConsole(); }; td.Start(); } // so quando o PC acabou de ligar
     menu.Items.Add("Ver registro", null, (s, e) => Process.Start("notepad.exe", "\"" + Path.Combine(dir, "registro.txt") + "\""));
@@ -214,7 +215,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 29)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 30)"); turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -435,12 +436,26 @@ class Janela : Form {
     if (c.Baixa && !avisouBat) { avisouBat = true; if (ab.Count == 0 && !NoConsole()) Avisar("Bateria do controle em " + c.Nivel + "%", "Ligue o cabo quando puder.", ToolTipIcon.Info); } else if (c.Nivel > 25 || c.Carregando) avisouBat = false;
     if (acordou == DateTime.MinValue) return; if ((DateTime.Now - acordou).TotalSeconds > 90) { acordou = DateTime.MinValue; return; } if (direto && ab.Count == 0 && !NoConsole() && (c.Nivel >= 0 || ctl.Ligado && !ctl.Sony)) { acordou = DateTime.MinValue; motor.Log("PC acordou com o controle: modo console"); AbrirConsole(); }
   }
-  Standby standby; void Dormir() { Application.SetSuspendState(PowerState.Suspend, false, false); }
+  Standby standby; Rastreio rastreio; CartaoBaixar cartaoBaixar; string gravado = ""; int voltaBaixar; List<Baixa> naFila = new List<Baixa>();
+  // Terminou tudo. Com a tela apagada faz na hora; com a pessoa usando, conta 60 segundos e deixa cancelar.
+  void Terminou(string fim, bool apagada) {
+    if (!apagada) using (var f = new AvisoFim(fim, () => { ctl.EmUso(); return ctl.Novas().Count > 0; })) if (f.ShowDialog() != DialogResult.OK) { motor.Log("Downloads: a pessoa cancelou"); return; }
+    motor.Log("Downloads: " + fim + " o PC"); if (fim == "desligar") Process.Start(new ProcessStartInfo("shutdown.exe", "/s /t 0") { UseShellExecute = false, CreateNoWindow = true }); else Application.SetSuspendState(PowerState.Suspend, false, false);
+  }
+  void AoTerminar(string f) { if (f == "") { standby.Parar("fica ligado"); } else standby.Comecar(Handle, f, false); Downloads(); }
+  // Uma vez por segundo: mede o download, mostra na janela e conta para o modo console.
+  void Downloads() {
+    var d = rastreio.Passo(Rastreio.SteamDesde(), DateTime.Now, Standby.Recebidos); if (rastreio.Terminou != null) { motor.Log("Download terminado: " + rastreio.Terminou); if (!jogando && !NoConsole() && !standby.Apagada) Avisar("Download terminado", rastreio.Terminou, ToolTipIcon.Info); }
+    var chave = (d == null ? "" : "sim") + standby.Fim; if (d != null || chave != gravado) Download.Gravar(dir, d, standby.Fim); gravado = chave; if (Visible) { if (voltaBaixar++ % 15 == 0) naFila = Standby.Pendentes(); cartaoBaixar.Ver(d, naFila.Count, standby.Fim); }
+  }
+  public void ExemploDownload() { cartaoBaixar.Ver(new Download { Id = "1", Nome = "Baldur's Gate 3", Feito = 64, Vel = 23 << 20, Falta = 1500 }, 2, "desligar"); }
+  void EscolhasFim(ToolStripItemCollection l) { foreach (var x in Depois.Todos) { var f = x; l.Add(new ToolStripMenuItem(Depois.Texto(f), null, (s, e) => AoTerminar(f)) { Tag = f }); } }
+  void MarcarFim(ToolStripItemCollection l) { foreach (var i in l.OfType<ToolStripMenuItem>()) if (i.Tag is string) i.Checked = (string)i.Tag == standby.Fim; }
   bool usandoApp;
   void Atender() {
     var p = Pedido.Pegar(dir); if (p == null) return;
     if (p[0] == "alternar") Alternar(); else if (p[0] == "app") usandoApp = p.Length > 1 && p[1] == "1"; // navegador ou Discord na tela: nada deles pode ficar lento ou fechar
-    else if (p[0] == "standby") standby.Comecar(Handle); else if (p[0] == "desistir") doConsole = null;
+    else if (p[0] == "standby") standby.Comecar(Handle, p.Length > 1 && p[1] == "desligar" ? "desligar" : "suspender", true); else if (p[0] == "fim") AoTerminar(p.Length > 1 ? p[1] : ""); else if (p[0] == "desistir") doConsole = null;
     else if (p.Length > 1) {
       var g = motor.Jogos.FirstOrDefault(x => x.Nome == p[1]) ?? (Programa.Instalados().Any(x => x.Nome == p[1]) ? Outro(p[1]) : null); if (g == null) { motor.Log("Pedido desconhecido: " + p[1]); return; }
       if (p[0] == "casa") TrocarCasa(g);
