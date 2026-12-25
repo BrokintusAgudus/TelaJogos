@@ -16,7 +16,7 @@ using Microsoft.Win32;
 class Chave { public string Id; public Regex Rx; public string LG; }
 
 class Jogo {
-  public string Nome, Arquivo, Titulo, Abrir, Args; public string Casa = Tela.TV; public Func<string> Onde; public Func<Dictionary<string, string>, bool> Limitado; public List<string[]> Degraus = new List<string[]>(); public string[] Procs, Res; public List<Chave> Chaves = new List<Chave>();
+  public string Nome, Arquivo, Titulo, Abrir, Args; public string Casa = Tela.TV; public Func<string> Onde; public Func<Dictionary<string, string>, bool> Limitado, Pode, Gerados; public List<string[]> Degraus = new List<string[]>(); public string[] Procs, Res; public List<Chave> Chaves = new List<Chave>();
   public Jogo(string n, string a, params string[] p) { Nome = n; Arquivo = a; Procs = p; }
   public Jogo Info(string titulo, string res, string abrir = null, string args = null) { Titulo = titulo; Res = res.Split(' '); Abrir = abrir; Args = args; return this; }
   // Ajustes que pesam na placa, do que menos se nota para o que mais se nota: id, valor atual, valor mais leve, nome.
@@ -128,23 +128,31 @@ class Motor {
     var b = File.ReadAllBytes(g.Arquivo); var t = Trocar(g, E.GetString(b), o);
     File.WriteAllBytes(P("originais\\" + g.Nome + "-ultimo.bak"), b); Gravar(g.Arquivo, E.GetBytes(t.Key));
     foreach (var f in Directory.GetFiles(P("perfis"), g.Nome + ".*")) File.Delete(f);
-    new Busca(dir).Esquecer(g.Nome); Log(g.Nome + ": ajustes originais restaurados"); Passo(g, tela, false);
+    new Busca(dir).Esquecer(g.Nome); foreach (var x in new[] { Tela.TV, Tela.LG }) new Provas(dir).Tirar(g.Nome + "|" + x); Log(g.Nome + ": ajustes originais restaurados"); Passo(g, tela, false);
   }
   // O jogo tem limite de FPS e mesmo assim a placa ficou no maximo: baixa UM ajuste para a proxima vez. So com o jogo fechado.
   static readonly string[] niveis = { "Low", "Medium", "High" };
-  public string Aliviar(Jogo g, string tela) { return Mexer(g, tela, false); }
+  public string Aliviar(Jogo g, string tela) { var t = Mexer(g, tela, false, false); return t == null ? null : t.Nome; }
   // A placa sobrou a partida inteira: sobe UM ajuste, menos os que ja nao aguentaram.
-  public string Subir(Jogo g, string tela) { return Mexer(g, tela, true); }
-  string Mexer(Jogo g, string tela, bool subir) {
-    if (g.Limitado == null || tela == null || !File.Exists(g.Arquivo) || !File.Exists(Estado(g)) || File.ReadAllText(Estado(g)) != tela + "|0") return null;
-    var b = File.ReadAllBytes(g.Arquivo); var t = E.GetString(b); var v = Ler(g, t); if (!g.Limitado(v)) return null;
+  public string Subir(Jogo g, string tela) { var t = Mexer(g, tela, true, false); return t == null ? null : t.Nome; }
+  // O jogo esta criando quadros (DLSS/FSR)? Nesse caso o FPS medido e maior que o real.
+  public bool CriaQuadros(Jogo g) { try { return g.Gerados != null && File.Exists(g.Arquivo) && g.Gerados(Ler(g, E.GetString(File.ReadAllBytes(g.Arquivo)))); } catch (IOException) { return false; } }
+  public bool Desfazer(Jogo g, string tela, Mudanca p) {
+    if (!File.Exists(g.Arquivo) || !File.Exists(Estado(g)) || File.ReadAllText(Estado(g)) != tela + "|0") return false; var b = File.ReadAllBytes(g.Arquivo); var t = E.GetString(b); var v = Ler(g, t);
+    string x; if (!v.TryGetValue(p.Id, out x) || x != p.Para) return false; var novo = new Dictionary<string, string> { { p.Id, p.De } }; if (g.Chaves.Any(c => c.Id == p.Id + ".idx")) novo[p.Id + ".idx"] = Array.IndexOf(niveis, p.De).ToString();
+    File.WriteAllBytes(P("originais\\" + g.Nome + "-ultimo.bak"), b); Gravar(g.Arquivo, E.GetBytes(Trocar(g, t, novo).Key)); return true;
+  }
+  // Sem FPS medido so mexe em jogo com limite de FPS; medido, vale para qualquer um.
+  public Mudanca Mexer(Jogo g, string tela, bool subir, bool medido) {
+    if (g.Degraus.Count == 0 || tela == null || !File.Exists(g.Arquivo) || !File.Exists(Estado(g)) || File.ReadAllText(Estado(g)) != tela + "|0") return null;
+    var b = File.ReadAllBytes(g.Arquivo); var t = E.GetString(b); var v = Ler(g, t); if (g.Pode != null && !g.Pode(v) || !medido && (g.Limitado == null || !g.Limitado(v))) return null;
     var busca = new Busca(dir); var quem = g.Nome + "|" + tela;
     foreach (var d0 in subir ? g.Degraus.AsEnumerable().Reverse().Select(z => new[] { z[0], z[2], z[1], z[3] }) : g.Degraus) {
-      var d = d0; if (subir && (d[2] == "Ultra" || busca.Barrado(quem, d[0] + "=" + d[2]))) continue;
+      var d = d0; if (subir && (d[2] == "Ultra" || busca.Barrado(quem, d[0] + "=" + d[2])) || !subir && busca.Barrado(quem, "baixar:" + d[0] + "=" + d[2])) continue;
       string x; if (!v.TryGetValue(d[0], out x) || x != d[1]) continue; var novo = new Dictionary<string, string> { { d[0], d[2] } };
       if (g.Chaves.Any(c => c.Id == d[0] + ".idx")) { if (v[d[0] + ".idx"] != Array.IndexOf(niveis, d[1]).ToString()) continue; novo[d[0] + ".idx"] = Array.IndexOf(niveis, d[2]).ToString(); }
       File.WriteAllBytes(P("originais\\" + g.Nome + "-ultimo.bak"), b); Gravar(g.Arquivo, E.GetBytes(Trocar(g, t, novo).Key));
-      Log(g.Nome + ": " + d[0] + " " + d[1] + " -> " + d[2] + " em " + Tela.NomeDe(tela) + (subir ? " (placa com folga)" : " (placa no limite)")); if (!subir) busca.Barrar(quem, d[0] + "=" + d[1]); return d[3];
+      Log(g.Nome + ": " + d[0] + " " + d[1] + " -> " + d[2] + " em " + Tela.NomeDe(tela) + (subir ? " (placa com folga)" : " (placa no limite)")); if (!subir) busca.Barrar(quem, d[0] + "=" + d[1]); return new Mudanca { Id = d[0], De = d[1], Para = d[2], Nome = d[3] };
     }
     return null;
   }
@@ -289,12 +297,16 @@ static class Programa {
       .K("MaxframeRate", Q("name='MaxframeRate' value='([^']*)'"), "F");
     nm.Limitado = v => { double x; return v.ContainsKey("MaxframeRate") && double.TryParse(v["MaxframeRate"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x) && x <= 100; };
     foreach (var d in "ShadowQuality:Ultra:High:sombras|ReflectionsQuality:Ultra:High:reflexos|VolumetricsQuality:High:Medium:névoa|WaterQuality:High:Medium:água|ShadowQuality:High:Medium:sombras|ReflectionsQuality:High:Medium:reflexos|BaseQuality:Ultra:High:bases|VolumetricsQuality:Medium:Low:névoa|PostProcessingEffects:High:Medium:efeitos de imagem|PlanetQuality:Ultra:High:planetas|PlanetQuality:High:Medium:planetas|TerrainTessellation:High:Medium:relevo|BaseQuality:High:Medium:bases|ShadowQuality:Medium:Low:sombras|ReflectionsQuality:Medium:Low:reflexos".Split('|').Select(x => x.Split(':'))) nm.Degrau(d[0], d[1], d[2], d[3]);
+    nm.Gerados = v => v.ContainsKey("DLSSFrameGeneration") && v["DLSSFrameGeneration"] != "Off" && v["DLSSFrameGeneration"] != "false";
     l.Add(nm.Info("No Man's Sky", "ResolutionWidth ResolutionHeight", "steam://rungameid/275850"));
 
     var hd = new Jogo("Helldivers2", ra + @"\Arrowhead\Helldivers2\user_settings.config", "helldivers2")
       .K("larg", @"^screen_resolution = \[\s*(\d+)", "W").K("alt", @"^screen_resolution = \[\s*\d+\s+(\d+)", "H");
     foreach (var k in "resolution_mode_index fullscreen borderless_fullscreen vsync framerate_limit_enabled framerate_limit graphics_preset texture_quality upscaling_method upscaling_quality render_resolution_factor_index object_lod_quality shadows particle_quality reflection_quality space_quality terrain_quality volumetric_fog_quality volumetric_clouds_quality lighting_and_material_quality ssao_enabled motion_blur_enabled".Split(' '))
       hd.K(k, @"^\s*" + k + @" = ([^\r\n\[\{]+)");
+    // Os numeros destes dois jogos nao tem explicacao publica. 0 e 1 existem em todos: sobe so um nivel, e a partida seguinte julga.
+    hd.Limitado = v => v.ContainsKey("framerate_limit_enabled") && v["framerate_limit_enabled"].Trim() == "true";
+    foreach (var d in "reflection_quality:reflexos|volumetric_clouds_quality:nuvens|volumetric_fog_quality:névoa|shadows:sombras|space_quality:espaço|particle_quality:partículas|terrain_quality:terreno|lighting_and_material_quality:luz e materiais|object_lod_quality:detalhe ao longe".Split('|').Select(x => x.Split(':'))) hd.Degrau(d[0], "1", "0", d[1]);
     l.Add(hd.Info("Helldivers 2", "larg alt", "steam://rungameid/553850"));
 
     var ac = new Jogo("ACBlackFlag", doc + @"\Assassin's Creed Black Flag Resynced\ACBlackFlag.ini", "ACBlackFlag*", "ACBF*", "AssassinsCreedBlackFlag*");
@@ -302,6 +314,8 @@ static class Programa {
     foreach (var k in new[] { "FullscreenHeight", "WindowedHeight" }) ac.K(k, "^" + k + @"=([^\r\n]*)", "H");
     foreach (var k in "upscaler_type upscaler_mode framerate_limiter framerate_target dynamic_resolution_enabled frame_generation_type frame_generation_interpolation_count gi_mode Profile WindowMode VSyncMode RefreshRate textures_texturequality terrain_quality geometry_loadingdistance geometry_drawingdistance volumetriceffects_fogquality terrain_scatterdensity effects_particlequality effects_waterquality geometry_micropolygon raytracing_giquality character_quality lighting_lightquality raytracing_bvhquality effects_posteffects lighting_shadowquality character_hairstrands raytracing_gi lighting_screenspaceeffects volumetriceffects_cloudquality".Split(' '))
       ac.K(k, "^" + k + @"=([^\r\n]*)");
+    ac.Limitado = v => v.ContainsKey("framerate_limiter") && v["framerate_limiter"].Trim() == "1"; ac.Gerados = v => v.ContainsKey("frame_generation_interpolation_count") && v["frame_generation_interpolation_count"].Trim() != "0";
+    foreach (var d in "volumetriceffects_cloudquality:nuvens|lighting_screenspaceeffects:reflexos na tela|volumetriceffects_fogquality:névoa|effects_waterquality:água|lighting_shadowquality:sombras|effects_particlequality:partículas|terrain_scatterdensity:plantas|character_quality:personagens|terrain_quality:terreno|geometry_drawingdistance:distância".Split('|').Select(x => x.Split(':'))) ac.Degrau(d[0], "1", "0", d[1]);
     l.Add(ac.Info("Assassin's Creed Black Flag", "FullscreenWidth FullscreenHeight"));
 
     var lol = new Jogo("LeagueOfLegends", Riot() + @"\League of Legends\Config\game.cfg", "League of Legends", "LeagueClient")
@@ -319,6 +333,7 @@ static class Programa {
       cp.K(k, "\"name\": \"" + k + "\",[^{}]*?\"value\": ([^,\\s]+)");
     cp.Limitado = v => { double x; return v.ContainsKey("MaximumFPS_OnOff") && v["MaximumFPS_OnOff"].Trim() == "true" && double.TryParse(v["MaximumFPS_Value"], out x) && x <= 100; };
     foreach (var d in "CascadedShadowsResolution:High:Medium:sombras|MaxDynamicDecals:High:Medium:marcas no chão|SubsurfaceScatteringQuality:High:Medium:pele|VolumetricCloudsQuality:High:Medium:nuvens|CascadedShadowsRange:High:Medium:alcance das sombras|VolumetricCloudsQuality:Medium:Low:nuvens|CascadedShadowsResolution:Medium:Low:sombras|SubsurfaceScatteringQuality:Medium:Low:pele|MaxDynamicDecals:Medium:Low:marcas no chão|LODPreset:High:Medium:detalhe ao longe".Split('|').Select(x => x.Split(':'))) cp.Degrau(d[0], d[1], d[2], d[3]);
+    cp.Gerados = v => v.ContainsKey("FrameGeneration") && v["FrameGeneration"] != "Off" || v.ContainsKey("DLSSFrameGen") && v["DLSSFrameGen"].Trim() == "true";
     l.Add(cp.Info("Cyberpunk 2077", "Resolution", "steam://rungameid/1091500"));
 
     var dl = new Jogo("Deadlock", Deadlock(), "deadlock", "project8");
@@ -334,6 +349,8 @@ static class Programa {
     var re = new Jogo("ResidentEvilRequiem", Steam("3764200", "RESIDENT EVIL requiem BIOHAZARD requiem") + @"\config.ini", "re9");
     foreach (var k in "AOQuality AntiAliasing DrawQualityPreset EffectQuality FrameGeneration FrameRate HDRMode ImageQualityRate MeshQuality ParticleLightingEnable RayTracingSetting RefreshRate Resolution SSREnable SSSQuality ShadowQuality StrandsEnable TextureQuality TextureSamplerQuality TransparentBufferQuality UpscalingAlgorithm UpscalingQuality_DLSS VSync VisualQualityLevel VolumetricFogQuality".Split(' '))
       re.K(k, "^" + k + @"=([^\r\n]*)");
+    re.Pode = v => v.ContainsKey("UpscalingAlgorithm") && v["UpscalingAlgorithm"].Trim() == "DLSS"; re.Gerados = v => v.ContainsKey("FrameGeneration") && (v["FrameGeneration"].StartsWith("DLSS") || v["FrameGeneration"].StartsWith("FSR"));
+    re.Degrau("UpscalingQuality_DLSS", "MaxQuality", "Balanced", "nitidez do DLSS").Degrau("UpscalingQuality_DLSS", "Balanced", "MaxPerformance", "nitidez do DLSS"); // sem limite de FPS no arquivo: so mexe com FPS medido
     l.Add(re.Info("Resident Evil Requiem", "Resolution", "steam://rungameid/3764200"));
     foreach (var g in l) if (g.Nome == "Overwatch" || g.Nome == "Deadlock" || g.Nome == "LeagueOfLegends") g.Casa = Tela.LG; // jogos rapidos: a tela de mais Hz
     var lojas = Lojas.Listar(); foreach (var g in l) { // jogo da lista comprado em outra loja
@@ -406,12 +423,13 @@ static class Programa {
       Func<int, int, bool> cheia = (uso, k) => { var q = new Partida("X", d0); for (int i = 0; i < k; i++) q.Ler(60, uso, 1, 2, 8); return q.NoLimite; }; ok("placa no limite so com tempo suficiente", cheia(98, 40) && !cheia(98, 10) && !cheia(80, 40));
       Func<int, int, int, bool> sobra = (uso, mem, k) => { var q = new Partida("X", d0); for (int i = 0; i < k; i++) q.Ler(60, i % 20 == 0 ? 99 : uso, mem, 8188, 8); return q.Folga; }; ok("placa com folga so com tempo, uso baixo e memoria livre", sobra(50, 4000, 80) && !sobra(50, 4000, 30) && !sobra(85, 4000, 80) && !sobra(50, 7600, 80));
       Func<int, int, int, int> rumo = (ms, uso, meta) => { var q = new Partida("X", d0); for (int i = 0; i < 80; i++) q.Ler(60, uso, 4000, 8188, 8); for (int i = 0; i < 20000; i++) q.Q.Jogo.Por(1 + i * ms * 10000L); return q.Rumo(meta); }; ok("com FPS medido, vale o FPS e nao o uso da placa", rumo(16, 97, 60) == 0 && rumo(25, 97, 60) == -1 && rumo(25, 50, 60) == 0 && rumo(16, 50, 60) == 1 && rumo(16, 97, 0) == -1);
+      ok("cor do jogo sempre deixa a letra legivel", Forma.TestarCor());
       ok("conexao caiu", pt(65, 70, 5000, 2).Contains("conexão")); ok("partida curta nao conta", new Partida("X", d0).Fim(d0.AddMinutes(1)) == null);
       File.WriteAllLines(a[1], o.ToArray()); return 0;
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Verifica.Testar(a[1]) };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Verifica.Testar(a[1]) };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
@@ -485,7 +503,7 @@ static class Programa {
       var li = Lista(); foreach (var g in li) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo));
       Placa.Atualizar(); Thread.Sleep(2500);
       using (var j = new Janela(new Motor(a[1], li), a[1])) { j.ShowInTaskbar = false; j.StartPosition = FormStartPosition.Manual; j.Location = new Point(-5000, -5000); j.Show(); j.Exemplo(a[2]); Application.DoEvents();
-        using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 5; i++) { j.Pagina(i % 4); if (i == 4) j.ExemploBaixar(); if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
+        using (var b = new Bitmap(j.Width, j.Height)) for (int i = 0; i < 9; i++) { j.Pagina(i >= 5 ? 0 : i % 4); if (i > 5) j.ExemploCor(i - 5); if (i == 4) j.ExemploBaixar(); if (i == 5 && !j.ExemploSemArte()) return 9; if (i == 1) j.ExemploPC(); Application.DoEvents(); j.DrawToBitmap(b, new Rectangle(0, 0, j.Width, j.Height)); var o = j.PointToScreen(Point.Empty); using (var c = b.Clone(new Rectangle(o.X - j.Left, o.Y - j.Top, j.ClientSize.Width, j.ClientSize.Height), b.PixelFormat)) c.Save(i == 0 ? a[3] : Path.Combine(a[1], "pagina" + i + ".png")); }
         foreach (var w in new Form[] { new BoasVindas(), new NomesTelas() }) using (w) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], w is BoasVindas ? "boasvindas.png" : "nomes.png")); } } }
       return 0;
     }

@@ -96,13 +96,13 @@ class Ficha { // um jogo na tela de inicio
 }
 
 class Inicio : Window {
-  static readonly Color Azul = Color.FromRgb(74, 144, 255); static readonly FontFamily Letra = new FontFamily("Segoe UI Variable Display, Segoe UI"); const double LARG = 200, ALT = 300, VAO = 26, X0 = 110;
+  static readonly Color Acento = Color.FromRgb(0, 146, 138); static readonly FontFamily Letra = new FontFamily("Segoe UI Variable Display, Segoe UI"); const double LARG = 200, ALT = 300, VAO = 26, X0 = 110;
   readonly string dir; readonly List<Ficha> fichas; readonly Controle ctl = new Controle(); readonly Canvas raiz = new Canvas { Width = 1920, Height = 1080, ClipToBounds = true };
   readonly Image fundoA = Tela16(), fundoB = Tela16(); bool usaA; readonly Canvas fila = new Canvas(); readonly TranslateTransform rolagem = new TranslateTransform();
   readonly List<Border> cartoes = new List<Border>(); readonly Image logo = new Image { Width = 620, Height = 230, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
   readonly TextBlock titulo = Texto(66, FontWeights.SemiBold), info = Texto(23, FontWeights.Normal), ultima = Texto(22, FontWeights.Normal), hora = Texto(38, FontWeights.SemiBold), estado = Texto(20, FontWeights.Normal);
-  readonly Border pilula = new Border { CornerRadius = new CornerRadius(22), Background = new SolidColorBrush(Color.FromArgb(150, 30, 37, 56)), BorderBrush = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), BorderThickness = new Thickness(1) };
-  readonly StackPanel dicas = new StackPanel { Orientation = Orientation.Horizontal }; readonly Grid veu = new Grid { Width = 1920, Height = 1080, Background = new SolidColorBrush(Color.FromArgb(242, 8, 10, 16)), Visibility = Visibility.Collapsed };
+  readonly Border pilula = new Border { CornerRadius = new CornerRadius(22), Background = new SolidColorBrush(Color.FromArgb(150, 40, 40, 40)), BorderBrush = new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), BorderThickness = new Thickness(1) };
+  readonly StackPanel dicas = new StackPanel { Orientation = Orientation.Horizontal }; readonly Grid veu = new Grid { Width = 1920, Height = 1080, Background = new SolidColorBrush(Color.FromArgb(242, 10, 10, 10)), Visibility = Visibility.Collapsed };
   readonly Rectangle descanso = new Rectangle { Width = 1920, Height = 1080, Fill = Brushes.Black, Opacity = 0, IsHitTestVisible = false }; DateTime mexeu = DateTime.Now; bool dormindo; readonly Image grande = new Image { Width = 430, Height = 430, Opacity = 0 };
   readonly StackPanel painel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
   readonly DispatcherTimer rel = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) }; readonly Dictionary<string, BitmapImage> imagens = new Dictionary<string, BitmapImage>();
@@ -116,16 +116,16 @@ class Inicio : Window {
   public Inicio(string d, List<Ficha> f) {
     dir = d; fichas = f; Title = "TelaJogos - Modo console"; WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; Background = Brushes.Black; Cursor = Cursors.None; Topmost = true; ShowInTaskbar = true;
     RenderOptions.SetBitmapScalingMode(raiz, BitmapScalingMode.HighQuality); TextOptions.SetTextFormattingMode(raiz, TextFormattingMode.Ideal);
-    raiz.Background = new LinearGradientBrush(Color.FromRgb(20, 26, 44), Color.FromRgb(7, 9, 15), 60);
+    raiz.Background = new LinearGradientBrush(Color.FromRgb(30, 30, 30), Color.FromRgb(8, 8, 8), 60);
     raiz.Children.Add(fundoA); raiz.Children.Add(fundoB);
     Por(grande, 1330, 130); raiz.Children.Add(grande);
     raiz.Children.Add(Sombra(new Point(0, 0), new Point(1, 0), 235, 0, 0.75)); raiz.Children.Add(Sombra(new Point(0, 1), new Point(0, 0), 250, 0, 0.72));
-    raiz.Children.Add(new Rectangle { Width = 1920, Height = 230, Fill = new LinearGradientBrush(Color.FromArgb(225, 6, 8, 14), Color.FromArgb(0, 6, 8, 14), 90) });
+    raiz.Children.Add(new Rectangle { Width = 1920, Height = 230, Fill = new LinearGradientBrush(Color.FromArgb(225, 8, 8, 8), Color.FromArgb(0, 8, 8, 8), 90) });
     var marca = Texto(26, FontWeights.SemiBold); marca.Text = "TelaJogos"; Por(marca, X0, 52); raiz.Children.Add(marca);
     hora.Width = 400; hora.TextAlignment = TextAlignment.Right; Por(hora, 1920 - X0 - 400, 40); raiz.Children.Add(hora);
-    estado.Width = 900; estado.TextAlignment = TextAlignment.Right; estado.Foreground = new SolidColorBrush(Color.FromRgb(226, 231, 241)); estado.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.9 }; Por(estado, 1920 - X0 - 900, 94); raiz.Children.Add(estado);
+    estado.Width = 900; estado.TextAlignment = TextAlignment.Right; estado.Foreground = new SolidColorBrush(Color.FromRgb(235, 235, 235)); estado.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.9 }; Por(estado, 1920 - X0 - 900, 94); raiz.Children.Add(estado);
     Por(logo, X0, 210); raiz.Children.Add(logo); titulo.Width = 1100; titulo.TextWrapping = TextWrapping.Wrap; Por(titulo, X0, 290); raiz.Children.Add(titulo);
-    info.Margin = new Thickness(18, 7, 18, 9); pilula.Child = info; Por(pilula, X0, 462); raiz.Children.Add(pilula); ultima.Foreground = new SolidColorBrush(Color.FromRgb(190, 198, 214)); Por(ultima, X0 + 2, 526); raiz.Children.Add(ultima);
+    info.Margin = new Thickness(18, 7, 18, 9); pilula.Child = info; Por(pilula, X0, 462); raiz.Children.Add(pilula); ultima.Foreground = new SolidColorBrush(Color.FromRgb(200, 200, 200)); Por(ultima, X0 + 2, 526); raiz.Children.Add(ultima);
     fila.RenderTransform = rolagem; Por(fila, X0, 622); raiz.Children.Add(fila);
     for (int i = 0; i < f.Count; i++) { var c = Cartao(f[i]); int k = i; c.MouseLeftButtonUp += (s, e) => { if (modo != "") return; if (sel == k) Usar(Tecla.Ok); else Ir(k); }; Por(c, Lugar(i), 0); fila.Children.Add(c); cartoes.Add(c); }
     Por(dicas, X0, 996); raiz.Children.Add(dicas); veu.Children.Add(painel); raiz.Children.Add(veu); raiz.Children.Add(descanso);
@@ -141,7 +141,7 @@ class Inicio : Window {
   double Lugar(int i) { return i * (LARG + VAO) + (fichas[i].App != null ? 44 : 0); } // aplicativos ficam um pouco separados dos jogos
   Point mouse; bool mouseVisto;
   static Rectangle Sombra(Point a, Point b, byte de, byte ate, double fim) {
-    var g = new LinearGradientBrush { StartPoint = a, EndPoint = b }; g.GradientStops.Add(new GradientStop(Color.FromArgb(de, 6, 8, 14), 0)); g.GradientStops.Add(new GradientStop(Color.FromArgb(ate, 6, 8, 14), fim)); return new Rectangle { Width = 1920, Height = 1080, Fill = g };
+    var g = new LinearGradientBrush { StartPoint = a, EndPoint = b }; g.GradientStops.Add(new GradientStop(Color.FromArgb(de, 8, 8, 8), 0)); g.GradientStops.Add(new GradientStop(Color.FromArgb(ate, 8, 8, 8), fim)); return new Rectangle { Width = 1920, Height = 1080, Fill = g };
   }
   BitmapImage Img(string f, int larg) {
     if (f == null) return null; BitmapImage b; lock (imagens) if (imagens.TryGetValue(f, out b)) return b;
@@ -159,7 +159,7 @@ class Inicio : Window {
       var t = Texto(24, FontWeights.SemiBold); t.Text = f.G.Titulo; t.TextWrapping = TextWrapping.Wrap; t.TextAlignment = TextAlignment.Center; t.Margin = new Thickness(14, 0, 14, 0); p.Children.Add(t); dentro = p;
     }
     var cor = Cor(f);
-    return new Border { Width = LARG, Height = ALT, CornerRadius = new CornerRadius(10), Background = new LinearGradientBrush(cor, Color.FromRgb(18, 22, 34), 80), BorderThickness = new Thickness(3), BorderBrush = Brushes.Transparent,
+    return new Border { Width = LARG, Height = ALT, CornerRadius = new CornerRadius(10), Background = new LinearGradientBrush(cor, Color.FromRgb(20, 20, 20), 80), BorderThickness = new Thickness(3), BorderBrush = Brushes.Transparent,
       Child = new Border { Child = dentro, Clip = new RectangleGeometry(new Rect(0, 0, LARG - 6, ALT - 6), 7, 7) }, RenderTransformOrigin = new Point(0.5, 1), RenderTransform = new ScaleTransform(1, 1), Opacity = 0.72 };
   }
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int PrivateExtractIconsW(string f, int i, int l, int a, IntPtr[] h, int[] id, int n, int fl);
@@ -174,10 +174,10 @@ class Inicio : Window {
   void Ir(int k) {
     int antes = sel; sel = Math.Max(0, Math.Min(fichas.Count - 1, k)); var f = fichas[sel];
     for (int i = 0; i < cartoes.Count; i++) { if (i != sel && i != antes) continue; var c = cartoes[i]; bool s = i == sel; var z = (ScaleTransform)c.RenderTransform; Anima(z, ScaleTransform.ScaleXProperty, s ? 1.13 : 1, 190); Anima(z, ScaleTransform.ScaleYProperty, s ? 1.13 : 1, 190); Anima(c, OpacityProperty, s ? 1 : 0.72, 190);
-      c.BorderBrush = s ? Brushes.White : Brushes.Transparent; Panel.SetZIndex(c, s ? 2 : 1); c.Effect = s ? new DropShadowEffect { Color = Azul, BlurRadius = 38, ShadowDepth = 0, Opacity = 0.75 } : null; }
+      c.BorderBrush = s ? Brushes.White : Brushes.Transparent; Panel.SetZIndex(c, s ? 2 : 1); c.Effect = s ? new DropShadowEffect { Color = Acento, BlurRadius = 38, ShadowDepth = 0, Opacity = 0.75 } : null; }
     int cabem = 7; double max = Math.Max(0, Lugar(fichas.Count - 1) - (cabem - 1) * (LARG + VAO)); Anima(rolagem, TranslateTransform.XProperty, -Math.Min(max, Math.Max(0, sel - 3) * (LARG + VAO)), 260);
     var nova = usaA ? fundoB : fundoA; var velha = usaA ? fundoA : fundoB; nova.Source = Img(f.Fundo, 1920); Anima(nova, OpacityProperty, nova.Source == null ? 0 : 1, 380); Anima(velha, OpacityProperty, 0, 380); usaA = !usaA;
-    bool semArte = f.Fundo == null; raiz.Background = new LinearGradientBrush(semArte ? Color.FromRgb(12, 15, 25) : Color.FromRgb(20, 26, 44), semArte ? Cor(f) : Color.FromRgb(7, 9, 15), semArte ? 0 : 60); if (semArte) grande.Source = Icone(f); Anima(grande, OpacityProperty, semArte ? 0.9 : 0, 300);
+    bool semArte = f.Fundo == null; raiz.Background = new LinearGradientBrush(semArte ? Color.FromRgb(14, 14, 14) : Color.FromRgb(30, 30, 30), semArte ? Cor(f) : Color.FromRgb(8, 8, 8), semArte ? 0 : 60); if (semArte) grande.Source = Icone(f); Anima(grande, OpacityProperty, semArte ? 0.9 : 0, 300);
     var zoom = new ScaleTransform(1, 1, 1100, 300); nova.RenderTransform = zoom; foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) zoom.BeginAnimation(p, new DoubleAnimation(1, 1.05, TimeSpan.FromSeconds(14)));
     foreach (var e in new UIElement[] { logo, titulo, pilula, ultima }) { var d = new TranslateTransform(sel >= antes ? 26 : -26, 0); e.RenderTransform = d; Anima(d, TranslateTransform.XProperty, 0, 320); e.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320))); }
     var l = Img(f.Logo, 620); logo.Source = l; titulo.Text = l == null ? f.G.Titulo : ""; info.Text = f.Info; ultima.Text = f.Ultima; if (f.App != null) Dicas(Tecla.Ok, Tecla.Cima, Tecla.Quadrado, Tecla.L1, Tecla.Opcoes, Tecla.Voltar); else Dicas(Tecla.Ok, Tecla.Triangulo, Tecla.Cima, Tecla.Quadrado, Tecla.L1, Tecla.Opcoes, Tecla.Voltar);
@@ -188,9 +188,9 @@ class Inicio : Window {
     var g = new Grid { Width = 40, Height = 40, Margin = new Thickness(0, 0, 11, 0) }; bool ps = ctl.Sony || !ctl.Ligado;
     if (t == Tecla.L1 || t == Tecla.R1 || t == Tecla.Opcoes || t == Tecla.Criar) {
       var n = t == Tecla.L1 ? (ps ? "L1" : "LB") : t == Tecla.R1 ? (ps ? "R1" : "RB") : t == Tecla.Opcoes ? (ps ? "OPTIONS" : "MENU") : (ps ? "CREATE" : "VIEW"); g.Width = n.Length > 2 ? 104 : 54;
-      var x = Texto(17, FontWeights.Bold); x.Text = n; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(new Border { CornerRadius = new CornerRadius(10), BorderBrush = Brushes.White, BorderThickness = new Thickness(2), Height = 34, Background = new SolidColorBrush(Color.FromArgb(150, 20, 24, 34)), Child = x }); return g;
+      var x = Texto(17, FontWeights.Bold); x.Text = n; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(new Border { CornerRadius = new CornerRadius(10), BorderBrush = Brushes.White, BorderThickness = new Thickness(2), Height = 34, Background = new SolidColorBrush(Color.FromArgb(150, 26, 26, 26)), Child = x }); return g;
     }
-    g.Children.Add(new Ellipse { Fill = new SolidColorBrush(Color.FromRgb(26, 30, 42)), Stroke = new SolidColorBrush(Color.FromRgb(90, 98, 118)), StrokeThickness = 1.5 });
+    g.Children.Add(new Ellipse { Fill = new SolidColorBrush(Color.FromRgb(32, 32, 32)), Stroke = new SolidColorBrush(Color.FromRgb(104, 104, 104)), StrokeThickness = 1.5 });
     if (t == Tecla.Cima) { g.Children.Add(new Path { Data = Geometry.Parse("M20,9 L26,17 H14 Z M20,31 L26,23 H14 Z"), Fill = Brushes.White }); return g; }
     if (!ps) { var x = Texto(22, FontWeights.Bold); x.Text = t == Tecla.Ok ? "A" : t == Tecla.Voltar ? "B" : t == Tecla.Quadrado ? "X" : "Y"; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; x.Foreground = new SolidColorBrush(t == Tecla.Ok ? Color.FromRgb(120, 210, 90) : t == Tecla.Voltar ? Color.FromRgb(240, 90, 80) : t == Tecla.Quadrado ? Color.FromRgb(90, 160, 250) : Color.FromRgb(245, 200, 70)); g.Children.Add(x); return g; }
     var cor = t == Tecla.Ok ? Color.FromRgb(140, 178, 240) : t == Tecla.Voltar ? Color.FromRgb(240, 110, 108) : t == Tecla.Quadrado ? Color.FromRgb(224, 150, 205) : Color.FromRgb(88, 206, 172);
@@ -236,12 +236,12 @@ class Inicio : Window {
 
   void Painel(string m, string tit, string sub) { modo = m; painel.Children.Clear(); opcoes.Clear(); opcao = 0; veu.Opacity = 0; veu.Visibility = Visibility.Visible; Anima(veu, OpacityProperty, 1, 160);
     var a = Texto(46, FontWeights.SemiBold); a.Text = tit; a.TextAlignment = TextAlignment.Center; a.Margin = new Thickness(0, 0, 0, 10); painel.Children.Add(a);
-    if (sub != null) { var b = Texto(24, FontWeights.Normal); b.Text = sub; b.TextWrapping = TextWrapping.Wrap; b.MaxWidth = 1000; b.TextAlignment = TextAlignment.Center; b.Foreground = new SolidColorBrush(Color.FromRgb(196, 204, 220)); b.Margin = new Thickness(0, 0, 0, 26); painel.Children.Add(b); } }
+    if (sub != null) { var b = Texto(24, FontWeights.Normal); b.Text = sub; b.TextWrapping = TextWrapping.Wrap; b.MaxWidth = 1000; b.TextAlignment = TextAlignment.Center; b.Foreground = new SolidColorBrush(Color.FromRgb(205, 205, 205)); b.Margin = new Thickness(0, 0, 0, 26); painel.Children.Add(b); } }
   void Por(string t, Action f) {
     var x = Texto(27, FontWeights.SemiBold); x.Text = t; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; var o = new Opcao { T = t, F = f, B = new Border { Width = 560, Height = 70, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 7, 0, 7), Child = x } };
     o.B.MouseLeftButtonUp += (s, e) => o.F(); opcoes.Add(o); painel.Children.Add(o.B); Marcar();
   }
-  void Marcar() { for (int i = 0; i < opcoes.Count; i++) { bool s = i == opcao; opcoes[i].B.Background = new SolidColorBrush(s ? Azul : Color.FromRgb(34, 39, 54)); } }
+  void Marcar() { for (int i = 0; i < opcoes.Count; i++) { bool s = i == opcao; opcoes[i].B.Background = new SolidColorBrush(s ? Acento : Color.FromRgb(46, 46, 46)); } }
   void PeDoPainel() { var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(38, 34, 0, 0) }; if (opcoes.Count > 0) Dica(p, Tecla.Ok, "Escolher"); Dica(p, Tecla.Voltar, "Voltar"); painel.Children.Add(p); }
   void Fechar() { modo = ""; abrindo = null; veu.Visibility = Visibility.Collapsed; Topmost = true; }
   void NoPainel(Tecla t) {

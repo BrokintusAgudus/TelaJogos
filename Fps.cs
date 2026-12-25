@@ -35,6 +35,7 @@ class Medida {
   // -1 baixa os graficos, 1 sobe, 0 deixa como esta. Se o FPS cai com a placa folgada, a culpa nao e dos graficos.
   public static int Decidir(double fps, double piores, int meta, int usoMedio, int usoAlto, double memoria) {
     if (fps < meta * 0.93 || piores < meta * 0.6) return usoMedio >= 88 || usoAlto >= 97 ? -1 : 0;
+    if (fps >= meta * 1.4 && piores >= meta * 1.1 && memoria < 0.88) return 1; // jogo sem limite: a placa vive cheia, mas sobra FPS
     return fps >= meta * 0.97 && piores >= meta * 0.75 && usoAlto < 80 && memoria < 0.88 ? 1 : 0;
   }
 }
@@ -110,7 +111,7 @@ static class Historico {
     var b1 = faz(6001, i => i % 600 == 300 ? 90 : 1000 / 60.0); ok("fps: conta as travadas", b1.Travadas == 10 && b1.Fps > 57 && b1.Fps < 60); var c1 = faz(6001, i => i % 50 == 0 ? 40 : 1000 / 60.0); ok("fps: 1% piores", Math.Abs(c1.Piores - 25) < 0.5);
     var d = faz(2001, i => i == 1000 ? 8000 : 10); ok("fps: tela de carregar nao conta", d.Travadas == 0 && Math.Abs(d.Fps - 100) < 0.5); ok("fps: 30 firme nao e travada", faz(3000, i => 1000 / 30.0).Travadas == 0);
     var m = new Medida(); for (int i = 0; i < 50; i++) m.Jogo.Por(1 + i * 100000L); for (int i = 0; i < 15000; i++) m.Sistema.Por(1 + i * 100000L); ok("fps: jogo Vulkan usa a outra fonte", m.Boa == m.Sistema && m.Serve); ok("fps: vazio nao quebra", new Medida().Boa.Fps == 0 && new Contagem().Piores == 0 && !new Medida().Serve);
-    ok("graficos: baixa so se a placa for a culpada", Medida.Decidir(48, 40, 60, 96, 99, 0.8) == -1 && Medida.Decidir(48, 40, 60, 55, 70, 0.8) == 0); ok("graficos: 60 firme com a placa cheia fica como esta", Medida.Decidir(60, 55, 60, 93, 96, 0.8) == 0); ok("graficos: sobe com folga e sem travar", Medida.Decidir(60, 57, 60, 55, 70, 0.7) == 1 && Medida.Decidir(60, 40, 60, 55, 70, 0.7) == 0 && Medida.Decidir(60, 57, 60, 55, 70, 0.95) == 0);
+    ok("graficos: baixa so se a placa for a culpada", Medida.Decidir(48, 40, 60, 96, 99, 0.8) == -1 && Medida.Decidir(48, 40, 60, 55, 70, 0.8) == 0); ok("graficos: 60 firme com a placa cheia fica como esta", Medida.Decidir(60, 55, 60, 93, 96, 0.8) == 0); ok("graficos: sem limite de FPS, sobe se passar muito da meta", Medida.Decidir(95, 75, 60, 98, 99, 0.7) == 1 && Medida.Decidir(70, 60, 60, 98, 99, 0.7) == 0); ok("graficos: sobe com folga e sem travar", Medida.Decidir(60, 57, 60, 55, 70, 0.7) == 1 && Medida.Decidir(60, 40, 60, 55, 70, 0.7) == 0 && Medida.Decidir(60, 57, 60, 55, 70, 0.95) == 0);
     var x = Path.Combine(pasta, "hist"); Directory.CreateDirectory(x); File.WriteAllText(Arq(x), "lixo\r\n1\t2\t3\t4\t5\t6\t7\t8\t9\r\n"); Guardar(x, new Registro { Quando = new DateTime(2026, 1, 2, 3, 4, 0), Nome = "A", Titulo = "Jogo A", Tela = "T", Min = 9, Fps = 60, Piores = 51, Travadas = 1.5, Uso = 70 }); var l = Ler(x); ok("fps: historico vai e volta", l.Count == 1 && l[0].Fps == 60 && l[0].Travadas == 1.5 && l[0].Quando.Minute == 4);
     using (var e = new Escuta()) o.Add("escuta neste PC: codigo " + e.Ligar() + " | permissao " + Permissao.Vale); return o.ToArray();
   }
@@ -121,7 +122,7 @@ class JanelaPartidas : Form {
   public JanelaPartidas(string d, Action<string> l) {
     dir = d; log = l; Text = "FPS e partidas"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(720, 600);
     Controls.Add(new Label { Text = "FPS e partidas", Bounds = new Rectangle(22, 16, 600, 38), Font = new Font("Segoe UI Semibold", 18) });
-    var c = new Cartao { Bounds = new Rectangle(24, 62, 672, 76), BackColor = Janela.Linha }; c.Controls.Add(Forma.Texto("Medir o FPS dos jogos", new Rectangle(18, 11, 440, 24), new Font("Segoe UI Semibold", 11), Color.White)); estado = Forma.Texto("", new Rectangle(18, 38, 480, 22), new Font("Segoe UI", 9.5f), Janela.Claro); c.Controls.Add(estado); b = Janela.Botao("", new Rectangle(530, 18, 124, 40), Janela.Azul); b.Click += (s, e) => Mudar(); c.Controls.Add(b); Controls.Add(c);
+    var c = new Cartao { Bounds = new Rectangle(24, 62, 672, 76), BackColor = Janela.Linha }; c.Controls.Add(Forma.Texto("Medir o FPS dos jogos", new Rectangle(18, 11, 440, 24), new Font("Segoe UI Semibold", 11), Color.White)); estado = Forma.Texto("", new Rectangle(18, 38, 480, 22), new Font("Segoe UI", 9.5f), Janela.Claro); c.Controls.Add(estado); b = Janela.Botao("", new Rectangle(530, 18, 124, 40), Janela.Acento); b.Click += (s, e) => Mudar(); c.Controls.Add(b); Controls.Add(c);
     lista = new Panel { Bounds = new Rectangle(24, 154, 690, 434), AutoScroll = true }; Controls.Add(lista); Encher();
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); Janela.RolagemEscura(lista); }
@@ -130,7 +131,7 @@ class JanelaPartidas : Form {
     if (Permissao.Pedir(dir, ligar)) log("Medicao de FPS: " + (ligar ? Permissao.Estado(dir) : "desligada")); else log("Medicao de FPS: a permissao nao foi mudada"); Encher();
   }
   public void Encher() {
-    bool pediu = Permissao.Estado(dir) != ""; estado.Text = !pediu ? "Desligado. Sem isso, o app escolhe os gráficos só pelo uso da placa." : Permissao.Vale ? "Ligado. Só escuta o Windows, sem tocar no jogo." : "Quase lá: reinicie o PC para começar a medir."; b.Text = pediu ? "Desligar" : "Ligar"; b.BackColor = pediu ? Janela.Cinza : Janela.Azul;
+    bool pediu = Permissao.Estado(dir) != ""; estado.Text = !pediu ? "Desligado. Sem isso, o app escolhe os gráficos só pelo uso da placa." : Permissao.Vale ? "Ligado. Só escuta o Windows, sem tocar no jogo." : "Quase lá: reinicie o PC para começar a medir."; b.Text = pediu ? "Desligar" : "Ligar"; b.BackColor = pediu ? Janela.Cinza : Janela.Acento;
     lista.SuspendLayout(); foreach (Control c in lista.Controls.Cast<Control>().ToArray()) c.Dispose(); lista.Controls.Clear(); int y = 0; var peq = new Font("Segoe UI", 9); var semi = new Font("Segoe UI Semibold", 11.5f);
     Action<string> titulo = t => { lista.Controls.Add(Forma.Texto(t, new Rectangle(0, y, 660, 26), semi, Color.White)); y += 32; };
     var h = Historico.Ler(dir).GroupBy(x => x.Nome + "|" + x.Tela).OrderByDescending(x => x.Last().Quando).ToList(); titulo("Primeira medição e agora");
@@ -139,6 +140,7 @@ class JanelaPartidas : Form {
       c.Controls.Add(Forma.Texto(u.Titulo, new Rectangle(18, 14, 250, 24), semi, Color.White)); c.Controls.Add(Forma.Texto(Tela.NomeDe(u.Tela) + "  ·  " + u.Quando.ToString("dd/MM HH:mm"), new Rectangle(18, 40, 250, 20), peq, Janela.Claro));
       Action<int, string, string, string, bool> col = (x, n, de, para, pior) => { c.Controls.Add(Forma.Texto(n, new Rectangle(x, 14, 126, 18), peq, Janela.Claro)); c.Controls.Add(Forma.Texto(dois && de != para ? de + "  →  " + para : para, new Rectangle(x - 1, 34, 128, 28), new Font("Segoe UI Semibold", 13), pior ? Color.FromArgb(255, 178, 84) : Color.White)); };
       col(280, "FPS médio", p.Fps + "", u.Fps + "", dois && u.Fps < p.Fps * 0.95); col(410, "Nos 1% piores", p.Piores + "", u.Piores + "", dois && u.Piores < p.Piores * 0.9); col(540, "Travadas por min", p.Travadas.ToString("0.#"), u.Travadas.ToString("0.#"), dois && u.Travadas > p.Travadas + 1); lista.Controls.Add(c); }
+    var fe = new Provas(dir).Feitos(4); if (fe.Length > 0) { y += 6; titulo("O que o app ajustou"); foreach (var x in fe) { lista.Controls.Add(new Label { Text = x, Bounds = new Rectangle(0, y, 660, 38), Font = new Font("Segoe UI", 9.25f), ForeColor = Janela.Claro, UseMnemonic = false }); y += 42; } }
     y += 6; titulo("Últimas partidas"); string[] l = new string[0]; try { var f = Path.Combine(dir, "partidas.txt"); if (File.Exists(f)) l = File.ReadAllLines(f, Encoding.UTF8).Where(x => x.Trim() != "").Reverse().Take(8).ToArray(); } catch (IOException) { }
     if (l.Length == 0) l = new[] { "Nenhuma ainda." }; foreach (var x in l) { lista.Controls.Add(new Label { Text = x, Bounds = new Rectangle(0, y, 660, 38), Font = new Font("Segoe UI", 9.25f), ForeColor = Janela.Claro, UseMnemonic = false }); y += 42; } lista.ResumeLayout();
   }

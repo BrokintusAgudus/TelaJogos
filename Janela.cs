@@ -16,7 +16,7 @@ class Confirma : Form {
     Text = "TelaJogos"; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; TopMost = true;
     StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(440, 150); BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 11);
     var l = new Label { Bounds = new Rectangle(20, 12, 400, 72) };
-    var ok = Janela.Botao("Manter esta tela", new Rectangle(20, 92, 190, 40), Janela.Verde); ok.DialogResult = DialogResult.OK;
+    var ok = Janela.Botao("Manter esta tela", new Rectangle(20, 92, 190, 40), Janela.Acento); ok.DialogResult = DialogResult.OK;
     var no = Janela.Botao("Voltar", new Rectangle(230, 92, 190, 40), Janela.Cinza); no.DialogResult = DialogResult.Cancel;
     Controls.AddRange(new Control[] { l, ok, no }); AcceptButton = ok; CancelButton = no;
     Action m = () => l.Text = "Agora na: " + tela + "\nSe você não confirmar, volto em " + s + " segundos.\nSe estiver certo, aperte Enter."; m();
@@ -29,7 +29,7 @@ class NomesTelas : Form {
   readonly TextBox g, r; public string Grande { get { return g.Text; } } public string Rapida { get { return r == null ? g.Text : r.Text; } }
   public NomesTelas() {
     bool uma = Tela.Uma; Text = "Nomes das telas"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10.5f); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(420, uma ? 156 : 236);
-    g = Campo(Tela.Grande, 20); if (!uma) r = Campo(Tela.Rapida, 100); int y = ClientSize.Height - 58; var ok = Janela.Botao("Salvar", new Rectangle(20, y, 185, 40), Janela.Azul); ok.DialogResult = DialogResult.OK; var no = Janela.Botao("Cancelar", new Rectangle(215, y, 185, 40), Janela.Cinza); no.DialogResult = DialogResult.Cancel; Controls.Add(ok); Controls.Add(no); AcceptButton = ok; CancelButton = no;
+    g = Campo(Tela.Grande, 20); if (!uma) r = Campo(Tela.Rapida, 100); int y = ClientSize.Height - 58; var ok = Janela.Botao("Salvar", new Rectangle(20, y, 185, 40), Janela.Acento); ok.DialogResult = DialogResult.OK; var no = Janela.Botao("Cancelar", new Rectangle(215, y, 185, 40), Janela.Cinza); no.DialogResult = DialogResult.Cancel; Controls.Add(ok); Controls.Add(no); AcceptButton = ok; CancelButton = no;
   }
   TextBox Campo(Tela.Dados d, int y) {
     Controls.Add(new Label { Text = d.W + " x " + d.H + ", " + d.Hz + " Hz", Bounds = new Rectangle(18, y, 380, 22), ForeColor = Janela.Claro, Font = new Font("Segoe UI", 9.5f) }); var c = new Cartao { Bounds = new Rectangle(20, y + 24, 380, 38), BackColor = Janela.Linha }; var t = new TextBox { Text = d.Nome, MaxLength = 20, Bounds = new Rectangle(12, 9, 356, 22), BorderStyle = BorderStyle.None, BackColor = Janela.Linha, ForeColor = Color.White, AccessibleName = "Nome da tela" }; c.Controls.Add(t); Controls.Add(c); return t;
@@ -37,12 +37,13 @@ class NomesTelas : Form {
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); }
 }
 class Janela : Form {
-  public static readonly Color Fundo = Color.FromArgb(12, 15, 24), Linha = Color.FromArgb(24, 29, 43), Azul = Color.FromArgb(48, 112, 232), Verde = Azul, Cinza = Color.FromArgb(47, 54, 75), Claro = Color.FromArgb(170, 179, 200);
+  // Preto neutro. A cor do app sai da arte do jogo escolhido; Base vale quando a arte nao tem cor.
+  public static readonly Color Base = Color.FromArgb(0, 124, 118); public static Color Acento = Base, Realce = Color.FromArgb(38, 196, 184);
+  public static readonly Color Fundo = Color.FromArgb(16, 16, 16), Linha = Color.FromArgb(34, 34, 34), Cinza = Color.FromArgb(58, 58, 58), Claro = Color.FromArgb(178, 178, 178);
   readonly Motor motor; readonly string dir;
-  readonly Label tela, aviso, placa, queda, grau; readonly Caixa caixa; DateTime avisoErro; readonly Button bTV, bLG, bPS; readonly Nav[] navs; readonly Panel[] pags; readonly PaginaPC pc; readonly PaginaBaixar baixar; readonly Panel grade; Escuta escuta; int tentouFps; readonly Dictionary<string, int> ultimoFps = new Dictionary<string, int>(); readonly ToolTip dicaTela = new ToolTip(); readonly Medidor mUso, mMem; string lista0; bool convidou; readonly HashSet<Jogo> folga = new HashSet<Jogo>(); int aba, mostrar = 25; List<Titulo> conta; bool lendoConta; readonly Button abaPC, abaBaixar; readonly TextBox procurar; readonly Dictionary<Titulo, Label> baixando = new Dictionary<Titulo, Label>(); readonly HashSet<string> pedidos = new HashSet<string>(); readonly System.Windows.Forms.Timer tp = new System.Windows.Forms.Timer { Interval = 300 }; readonly Dictionary<Jogo, JogoUnreal> unreal = new Dictionary<Jogo, JogoUnreal>(); readonly List<Opcao> opcoes = new List<Opcao>(); bool direto, grafLigado = true; readonly string arqGraf; readonly Dictionary<Jogo, DateTime> aliviar = new Dictionary<Jogo, DateTime>();
+  readonly Label aviso, placa, queda, grau; readonly Caixa caixa; DateTime avisoErro; readonly Button bTV, bLG, bPS; readonly Nav[] navs; readonly Panel[] pags; readonly PaginaPC pc; readonly PaginaBaixar baixar; readonly Panel grade; Escuta escuta; int tentouFps; class Espera { public Registro R; public int Rumo, Meta; public string Tela; } readonly Dictionary<Jogo, Espera> pedido = new Dictionary<Jogo, Espera>(); readonly Dictionary<string, int> ultimoFps = new Dictionary<string, int>(); readonly ToolTip dicaTela = new ToolTip(); readonly Medidor mUso, mMem; string lista0; bool convidou; int aba, mostrar = 30; List<Titulo> conta; bool lendoConta; readonly Aba abaPC, abaBaixar; readonly TextBox procurar; readonly Dictionary<Titulo, Label> baixando = new Dictionary<Titulo, Label>(); readonly HashSet<string> pedidos = new HashSet<string>(); readonly System.Windows.Forms.Timer tp = new System.Windows.Forms.Timer { Interval = 300 }; readonly Dictionary<Jogo, JogoUnreal> unreal = new Dictionary<Jogo, JogoUnreal>(); readonly List<Opcao> opcoes = new List<Opcao>(); bool direto, grafLigado = true; readonly string arqGraf; readonly Dictionary<Jogo, DateTime> aliviar = new Dictionary<Jogo, DateTime>();
   class Opcao { public string Texto, Sub; public Func<bool> Valor; public Action Muda; public Chavinha C; }
-  readonly Auto auto; readonly Dictionary<Jogo, Partida> partidas = new Dictionary<Jogo, Partida>(); HashSet<string> ligadas = new HashSet<string>(); int leitura; volatile bool discoRuim; readonly string arqAuto, arqTelas; bool ligado = true; Jogo daVez; readonly Dictionary<Jogo, Button> casas = new Dictionary<Jogo, Button>();
-  readonly Dictionary<Jogo, Label> sit = new Dictionary<Jogo, Label>();
+  readonly Auto auto; readonly Dictionary<Jogo, Partida> partidas = new Dictionary<Jogo, Partida>(); HashSet<string> ligadas = new HashSet<string>(); int leitura; volatile bool discoRuim; readonly string arqAuto, arqTelas; bool ligado = true; Jogo daVez; readonly Dictionary<Jogo, CartaoJogo> cartoes = new Dictionary<Jogo, CartaoJogo>(); readonly Dictionary<string, Ficha> fichas = new Dictionary<string, Ficha>(); Jogo escolhido; readonly Palco palco; readonly Button bJogar, bCasa, bRest;
   readonly NotifyIcon icone = new NotifyIcon(); readonly ToolStripMenuItem pausa = new ToolStripMenuItem("Pausar") { CheckOnClick = true };
   readonly System.Windows.Forms.Timer tm = new System.Windows.Forms.Timer { Interval = 1000 };
   readonly Dictionary<string, Jogo> outros = new Dictionary<string, Jogo>(); readonly Dictionary<string, string> telasOutros = new Dictionary<string, string>(); string chave;
@@ -67,29 +68,32 @@ class Janela : Form {
     opcoes.Add(new Opcao { Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
     opcoes.Add(new Opcao { Texto = "Ligar o PC no modo console", Sub = "Abre direto na tela cheia, feita para o controle.", Valor = () => direto, Muda = () => { direto = !direto; Guardar(arqDireto, direto); } });
     opcoes.Add(new Opcao { Texto = "Abrir junto com o Windows", Sub = "Fica ao lado do relógio, sem atrapalhar.", Valor = ComWindows, Muda = () => { using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (ComWindows()) k.DeleteValue("TelaJogos", false); else k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado"); } });
-    ClientSize = new Size(LARGURA, ALTURA); var peq = new Font("Segoe UI", 9f); var semi = new Font("Segoe UI Semibold", 20);
-    // menu lateral
-    var lado = new Panel { Bounds = new Rectangle(0, 0, 196, ALTURA), BackColor = Lateral }; Controls.Add(lado); lado.Controls.Add(new Label { Text = "\uE7F4", Bounds = new Rectangle(18, 24, 34, 34), Font = new Font("Segoe MDL2 Assets", 16), ForeColor = Color.FromArgb(110, 162, 255), TextAlign = ContentAlignment.MiddleCenter }); lado.Controls.Add(new Label { Text = "TelaJogos", Bounds = new Rectangle(52, 24, 140, 34), Font = new Font("Segoe UI Semibold", 14.5f), TextAlign = ContentAlignment.MiddleLeft });
-    navs = new[] { new Nav("\uE7FC", "Jogos"), new Nav("\uE977", "Meu PC"), new Nav("\uE896", "Baixar"), new Nav("\uE713", "Ajustes") }; for (int i = 0; i < 4; i++) { int q = i; navs[i].Location = new Point(12, 84 + i * 50); navs[i].Click += (s, e) => Pagina(q); lado.Controls.Add(navs[i]); }
-    lado.Controls.Add(new Label { Text = "Placa de vídeo", Bounds = new Rectangle(18, 478, 160, 20), ForeColor = Claro, Font = peq }); grau = new Label { Bounds = new Rectangle(14, 496, 170, 42), Font = new Font("Segoe UI Semibold", 21), Text = "-" }; mUso = new Medidor("Uso") { Bounds = new Rectangle(20, 544, 156, 32), Font = peq }; mMem = new Medidor("Memória") { Bounds = new Rectangle(20, 584, 156, 32), Font = peq }; placa = new Label { Bounds = new Rectangle(18, 620, 164, 20), ForeColor = Claro, Font = peq, Text = "Lendo a placa..." }; lado.Controls.AddRange(new Control[] { grau, mUso, mMem, placa });
-    var bCon = Botao("Modo console", new Rectangle(14, 650, 168, 48), Azul); bCon.Font = new Font("Segoe UI Semibold", 11.5f); bCon.Click += (s, e) => AbrirConsole(); lado.Controls.Add(bCon); var dica = new ToolTip(); dica.SetToolTip(bCon, "No controle: segure Create + Options");
-    // jogos
-    var pj = new Panel { BackColor = Fundo }; tela = new Label { Bounds = new Rectangle(26, 22, 540, 42), Font = semi, Text = "Jogos" }; aviso = new Label { Bounds = new Rectangle(28, 64, 540, 22), ForeColor = Claro };
-    var sg = new Cartao { Bounds = new Rectangle(582, 30, 312, 46), BackColor = Linha, Visible = !Tela.Uma }; bLG = Botao(Tela.Rapida.Nome, new Rectangle(4, 4, 150, 38), Linha); bLG.Click += (s, e) => Trocar(Tela.LG); bTV = Botao(Tela.Grande.Nome, new Rectangle(158, 4, 150, 38), Linha); bTV.Click += (s, e) => Trocar(Tela.TV); sg.Controls.Add(bLG); sg.Controls.Add(bTV);
-    var sa = new Cartao { Bounds = new Rectangle(28, 100, 296, 42), BackColor = Linha }; abaPC = Botao("No PC", new Rectangle(4, 4, 110, 34), Cinza); abaPC.Click += (s, e) => Aba(0); abaBaixar = Botao("Para baixar", new Rectangle(118, 4, 174, 34), Linha); abaBaixar.Click += (s, e) => Aba(1); sa.Controls.Add(abaPC); sa.Controls.Add(abaBaixar);
-    var cx = new Cartao { Bounds = new Rectangle(582, 100, 312, 42), BackColor = Linha }; var lupa = new Label { Text = "\uE721", Bounds = new Rectangle(8, 1, 30, 38), Font = new Font("Segoe MDL2 Assets", 11), ForeColor = Claro, TextAlign = ContentAlignment.MiddleCenter }; procurar = new TextBox { Bounds = new Rectangle(42, 11, 258, 22), BorderStyle = BorderStyle.None, BackColor = Linha, ForeColor = Color.White, Font = new Font("Segoe UI", 10.5f), AccessibleName = "Procurar jogo" }; procurar.HandleCreated += (s, e) => SendMessage(procurar.Handle, 0x1501, (IntPtr)1, "Procurar jogo"); procurar.TextChanged += (s, e) => { tp.Stop(); tp.Start(); }; tp.Tick += (s, e) => { tp.Stop(); mostrar = 25; Jogos(); Mostra(); }; cx.Controls.Add(lupa); cx.Controls.Add(procurar);
-    grade = new Panel { Bounds = new Rectangle(28, 156, 890, 564), AutoScroll = true }; pj.Controls.AddRange(new Control[] { tela, aviso, sg, sa, cx, grade }); Jogos();
+    ClientSize = new Size(LARGURA, ALTURA); var peq = new Font("Segoe UI", 9f); var semi = new Font("Segoe UI Semibold", 22);
+    // faixa de icones
+    var lado = new Panel { Bounds = new Rectangle(0, 0, FAIXA, ALTURA), BackColor = Lateral }; Controls.Add(lado); var dica = new ToolTip();
+    navs = new[] { new Nav("\uE7FC", "Jogos"), new Nav("\uE977", "Meu PC"), new Nav("\uE896", "Baixar"), new Nav("\uE713", "Ajustes") }; for (int i = 0; i < 4; i++) { int q = i; navs[i].Location = new Point(0, 18 + i * 70); navs[i].Click += (s, e) => Pagina(q); lado.Controls.Add(navs[i]); }
+    var bCon = new Nav("\uE740", "Console") { Location = new Point(0, 18 + 4 * 70) }; bCon.Click += (s, e) => AbrirConsole(); lado.Controls.Add(bCon); dica.SetToolTip(bCon, "Tela cheia para o controle. No controle: segure Create + Options");
+    var mini = new Font("Segoe UI", 8f); grau = new Label { Bounds = new Rectangle(0, 622, FAIXA, 30), Font = new Font("Segoe UI Semibold", 14), Text = "-", TextAlign = ContentAlignment.MiddleCenter }; mUso = new Medidor("Placa") { Bounds = new Rectangle(10, 656, FAIXA - 20, 32), Font = mini }; mMem = new Medidor("Mem.") { Bounds = new Rectangle(10, 694, FAIXA - 20, 32), Font = mini }; placa = new Label { Bounds = new Rectangle(0, 732, FAIXA, 20), ForeColor = Claro, Font = mini, TextAlign = ContentAlignment.MiddleCenter }; lado.Controls.AddRange(new Control[] { grau, mUso, mMem, placa }); dica.SetToolTip(grau, "Temperatura da placa de vídeo"); dica.SetToolTip(mUso, "Uso da placa de vídeo"); dica.SetToolTip(mMem, "Memória da placa de vídeo em uso");
+    // jogos: a arte do jogo escolhido ocupa o topo, as capas ficam embaixo
+    var pj = new Panel { BackColor = Fundo }; palco = new Palco(); pj.Controls.Add(palco);
+    abaPC = new Aba("Seus jogos") { Bounds = new Rectangle(32, 20, 116, 44) }; abaPC.Click += (s, e) => IrAba(0); abaBaixar = new Aba("Para baixar") { Bounds = new Rectangle(164, 20, 178, 44) }; abaBaixar.Click += (s, e) => IrAba(1); palco.Controls.Add(abaPC); palco.Controls.Add(abaBaixar);
+    var sg = new Cartao { Bounds = new Rectangle(500, 22, 296, 40), BackColor = Linha, Visible = !Tela.Uma }; bLG = Botao(Tela.Rapida.Nome, new Rectangle(3, 3, 144, 34), Linha); bLG.Click += (s, e) => Trocar(Tela.LG); bTV = Botao(Tela.Grande.Nome, new Rectangle(149, 3, 144, 34), Linha); bTV.Click += (s, e) => Trocar(Tela.TV); sg.Controls.Add(bLG); sg.Controls.Add(bTV); palco.Controls.Add(sg); dica.SetToolTip(bLG, "Usar esta tela agora"); dica.SetToolTip(bTV, "Usar esta tela agora");
+    var cx = new Cartao { Bounds = new Rectangle(810, 22, 250, 40), BackColor = Linha }; var lupa = new Label { Text = "\uE721", Bounds = new Rectangle(8, 1, 30, 36), Font = new Font("Segoe MDL2 Assets", 11), ForeColor = Claro, TextAlign = ContentAlignment.MiddleCenter }; procurar = new TextBox { Bounds = new Rectangle(42, 10, 198, 22), BorderStyle = BorderStyle.None, BackColor = Linha, ForeColor = Color.White, Font = new Font("Segoe UI", 10.5f), AccessibleName = "Procurar jogo" }; procurar.HandleCreated += (s, e) => SendMessage(procurar.Handle, 0x1501, (IntPtr)1, "Procurar jogo"); procurar.TextChanged += (s, e) => { tp.Stop(); tp.Start(); }; tp.Tick += (s, e) => { tp.Stop(); mostrar = 30; Jogos(); Mostra(); }; cx.Controls.Add(lupa); cx.Controls.Add(procurar); palco.Controls.Add(cx);
+    bJogar = Botao("Jogar", new Rectangle(32, 312, 176, 48), Acento); bJogar.Font = new Font("Segoe UI Semibold", 13); bJogar.Click += (s, e) => { if (escolhido != null) Jogar(escolhido); };
+    bCasa = Botao("", new Rectangle(220, 312, 200, 48), Cinza); bCasa.Click += (s, e) => { if (escolhido != null) TrocarCasa(escolhido); }; bRest = Botao("\uE7A7", new Rectangle(432, 312, 48, 48), Cinza); bRest.Font = new Font("Segoe MDL2 Assets", 13); bRest.AccessibleName = "Restaurar gráficos"; bRest.Click += (s, e) => { if (escolhido != null) Restaurar(escolhido); }; dica.SetToolTip(bRest, "Restaurar os gráficos de antes do app"); palco.Controls.AddRange(new Control[] { bJogar, bCasa, bRest });
+    aviso = Forma.Texto("", new Rectangle(560, 386, 500, 22), new Font("Segoe UI", 9.25f), Claro); aviso.TextAlign = ContentAlignment.MiddleRight; palco.Controls.Add(aviso);
+    grade = new Panel { AutoScroll = true, BackColor = Fundo }; pj.Controls.Add(grade); Jogos();
     pc = new PaginaPC(d, m.Log); baixar = new PaginaBaixar(m.Log, () => { Jogos(); Pagina(0); Mostra(); });
     // ajustes
-    var pa = new Panel { BackColor = Fundo }; pa.Controls.Add(new Label { Text = "Ajustes", Bounds = new Rectangle(26, 22, 540, 42), Font = semi }); pa.Controls.Add(new Label { Text = "Valem para todos os jogos.", Bounds = new Rectangle(28, 64, 540, 22), ForeColor = Claro });
-    var ca = new Cartao { Bounds = new Rectangle(28, 104, 868, opcoes.Count * 54 + 16), BackColor = Linha }; int ya = 8; foreach (var o in opcoes) { var x = o; x.C = new Chavinha { Text = x.Texto, Sub = x.Sub, Bounds = new Rectangle(20, ya, 828, 52), Font = new Font("Segoe UI", 10.5f), ForeColor = Color.White }; x.C.Click += (s, e) => { x.Muda(); Mostra(); }; ca.Controls.Add(x.C); ya += 54; } pa.Controls.Add(ca);
-    int yb = ca.Bottom + 14; bPS = Botao("", new Rectangle(28, yb, 224, 42), Cinza); bPS.Click += (s, e) => TrocarPS(); var bGB = Botao("Abrir Game Bar", new Rectangle(262, yb, 170, 42), Cinza); bGB.Click += (s, e) => GameBar(); var bRe = Botao("Reconhecer telas de novo", new Rectangle(664, yb, 232, 42), Cinza); bRe.Click += (s, e) => Reconhecer(); var bNo = Botao("Mudar nomes das telas", new Rectangle(442, yb, 212, 42), Cinza); bNo.Click += (s, e) => Nomes(); pa.Controls.AddRange(new Control[] { bPS, bGB, bNo, bRe });
-    var ct = new Cartao { Bounds = new Rectangle(28, yb + 56, 868, 104), BackColor = Linha }; ct.Controls.Add(new Label { Text = "Atalhos", Bounds = new Rectangle(20, 12, 300, 22), Font = new Font("Segoe UI Semibold", 10.5f) }); ct.Controls.Add(new Label { Text = "Ctrl+Shift+F9 troca a tela  ·  Ctrl+Shift+F10 abre esta janela  ·  Ctrl+Shift+F11 abre o modo console", Bounds = new Rectangle(20, 38, 830, 22), ForeColor = Claro, Font = new Font("Segoe UI", 9.5f) }); queda = new Label { Bounds = new Rectangle(20, 68, 830, 22), ForeColor = Claro, Font = new Font("Segoe UI", 9.5f), AutoEllipsis = true }; ct.Controls.Add(queda); pa.Controls.Add(ct);
-    pags = new[] { pj, pc, baixar, pa }; foreach (var p in pags) { p.Bounds = new Rectangle(196, 0, 924, ALTURA); p.Visible = false; Controls.Add(p); } Pagina(0);
+    var pa = new Panel { BackColor = Fundo }; pa.Controls.Add(new Label { Text = "Ajustes", Bounds = new Rectangle(30, 22, 540, 44), Font = semi }); pa.Controls.Add(new Label { Text = "Valem para todos os jogos.", Bounds = new Rectangle(32, 68, 540, 22), ForeColor = Claro });
+    var ca = new Cartao { Bounds = new Rectangle(32, 110, 1028, opcoes.Count * 58 + 16), BackColor = Linha }; int ya = 8; foreach (var o in opcoes) { var x = o; x.C = new Chavinha { Text = x.Texto, Sub = x.Sub, Bounds = new Rectangle(20, ya, 988, 54), Font = new Font("Segoe UI", 10.5f), ForeColor = Color.White }; x.C.Click += (s, e) => { x.Muda(); Mostra(); }; ca.Controls.Add(x.C); ya += 58; } pa.Controls.Add(ca);
+    int yb = ca.Bottom + 14; bPS = Botao("", new Rectangle(32, yb, 248, 42), Cinza); bPS.Click += (s, e) => TrocarPS(); var bGB = Botao("Abrir Game Bar", new Rectangle(292, yb, 248, 42), Cinza); bGB.Click += (s, e) => GameBar(); var bRe = Botao("Reconhecer telas de novo", new Rectangle(812, yb, 248, 42), Cinza); bRe.Click += (s, e) => Reconhecer(); var bNo = Botao("Mudar nomes das telas", new Rectangle(552, yb, 248, 42), Cinza); bNo.Click += (s, e) => Nomes(); pa.Controls.AddRange(new Control[] { bPS, bGB, bNo, bRe });
+    var ct = new Cartao { Bounds = new Rectangle(32, yb + 56, 1028, 104), BackColor = Linha }; ct.Controls.Add(new Label { Text = "Atalhos", Bounds = new Rectangle(20, 12, 300, 22), Font = new Font("Segoe UI Semibold", 10.5f) }); ct.Controls.Add(new Label { Text = "Ctrl+Shift+F9 troca a tela  ·  Ctrl+Shift+F10 abre esta janela  ·  Ctrl+Shift+F11 abre o modo console", Bounds = new Rectangle(20, 38, 830, 22), ForeColor = Claro, Font = new Font("Segoe UI", 9.5f) }); queda = new Label { Bounds = new Rectangle(20, 68, 830, 22), ForeColor = Claro, Font = new Font("Segoe UI", 9.5f), AutoEllipsis = true }; ct.Controls.Add(queda); pa.Controls.Add(ct);
+    pags = new[] { pj, pc, baixar, pa }; foreach (var p in pags) { p.Bounds = new Rectangle(FAIXA, 0, Palco.LARG, ALTURA); p.Visible = false; Controls.Add(p); } Pagina(0);
     foreach (var x in Historico.Ler(d)) ultimoFps[x.Nome + "|" + x.Tela] = x.Fps; Icon = Desenho(); FormClosing += (s, e) => { if (!sair && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); } };
   }
 
-  const int LARGURA = 1120, ALTURA = 720; public static readonly Color Lateral = Color.FromArgb(17, 21, 33);
+  const int FAIXA = 88, LARGURA = FAIXA + Palco.LARG, ALTURA = 760; public static readonly Color Lateral = Color.FromArgb(10, 10, 10);
   public void Pagina(int i) { for (int k = 0; k < pags.Length; k++) { pags[k].Visible = k == i; navs[k].Sel = k == i; } if (i == 2) baixar.Atualizar(); if (i == 1 && !pc.Lido && Visible && Location.X > -4000) pc.Ler(); }
   public void ExemploPC() { pc.Encher(Verifica.Ver(dir)); }
   static bool ComWindows() { using (var k = Registry.CurrentUser.OpenSubKey(RUN)) return k != null && k.GetValue("TelaJogos") != null; }
@@ -98,25 +102,31 @@ class Janela : Form {
     bLG.Text = Tela.Rapida.Nome; bTV.Text = Tela.Grande.Nome; motor.Log("Nomes das telas: " + Tela.Grande.Nome + " e " + Tela.Rapida.Nome); Mostra();
   }
   void Reconhecer() { Telas.Esquecer(dir); Telas.Reconhecer(dir, motor.Log); MessageBox.Show(this, "Tela grande: " + Tela.Grande.Nome + "\nTela rápida: " + Tela.Rapida.Nome + "\n\nVou fechar e abrir o app para usar.", "TelaJogos"); sair = true; icone.Visible = false; Process.Start("cmd.exe", "/c timeout /t 2 /nobreak >nul & start \"\" \"" + Application.ExecutablePath + "\""); Application.Exit(); }
-  // Monta a grade: primeiro os jogos com ajuste proprio, depois os outros instalados.
+  // As capas, das jogadas ha pouco para as antigas. Clicar escolhe, dois cliques abrem.
   void Jogos() {
-    grade.SuspendLayout(); grade.AutoScrollPosition = Point.Empty; foreach (Control c in grade.Controls.Cast<Control>().ToArray()) c.Dispose(); grade.Controls.Clear(); casas.Clear(); sit.Clear(); int i = 0; var dica = new ToolTip(); baixando.Clear(); var ins = Programa.Instalados(); lista0 = string.Join("|", ins.Select(x => x.Nome).ToArray()); var busca = procurar.Text.Trim(); Func<string, bool> bate = t => busca == "" || System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(t, busca, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
-    if (aba == 1) { ParaBaixar(bate); grade.ResumeLayout(); return; }
-    var todos = motor.Jogos.Where(x => File.Exists(x.Arquivo)).Concat(ins.Select(x => Outro(x.Nome))).Where(x => bate(x.Titulo)).ToList(); int topo = 0;
-    if (busca == "") try { var f = Ficha.Todas(motor, dir).FirstOrDefault(x => x.App == null && x.Fundo != null && x.Jogado > 0 && todos.Any(y => y.Nome == x.G.Nome && y.Abrir != null)); if (f != null) { var g = todos.First(y => y.Nome == f.G.Nome); var d = new Destaque(f, g.Titulo) { Location = new Point(0, 0) }; sit[g] = d.Estado; Acoes(g, d, dica, 26, 168, 132, 170, 42, 42); grade.Controls.Add(d); todos.Remove(g); topo = Destaque.ALT + 20; } } catch (Exception x) { motor.Log("AVISO: destaque sem imagem: " + x.Message); }
-    foreach (var g in todos) { var p = new CartaoJogo(g) { Location = Lugar(i++, topo) }; sit[g] = p.Estado; Acoes(g, p, dica, 8, 203, 78, 30, 30, 32); grade.Controls.Add(p); }
-    if (i == 0 && topo == 0) Aviso(busca != "" ? "Nenhum jogo com esse nome." : "Nenhum jogo encontrado. Baixe um em Para baixar ou adicione o seu na página Baixar.");
-    grade.ResumeLayout();
+    bool meus = aba == 0; grade.SuspendLayout(); grade.AutoScrollPosition = Point.Empty; foreach (Control c in grade.Controls.Cast<Control>().ToArray()) c.Dispose(); grade.Controls.Clear(); cartoes.Clear(); baixando.Clear(); var ins = Programa.Instalados(); lista0 = string.Join("|", ins.Select(x => x.Nome).ToArray()); var busca = procurar.Text.Trim(); Func<string, bool> bate = t => busca == "" || System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(t, busca, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+    if (!meus) palco.Vazio(); foreach (var c in new Control[] { bJogar, bCasa, bRest, aviso }) c.Visible = false; int topo = meus ? Palco.ALT : Palco.BAIXO; grade.Bounds = new Rectangle(32, topo, 1056, ALTURA - topo);
+    if (!meus) { ParaBaixar(bate); grade.ResumeLayout(); return; }
+    var ordem = new List<string>(); try { fichas.Clear(); foreach (var f in Ficha.Todas(motor, dir).Where(x => x.App == null)) { fichas[f.G.Nome] = f; if (f.Jogado > 0) ordem.Add(f.G.Nome); } } catch (Exception x) { motor.Log("AVISO: sem dados das partidas: " + x.Message); }
+    var todos = motor.Jogos.Where(x => File.Exists(x.Arquivo)).Concat(ins.Select(x => Outro(x.Nome))).OrderBy(x => { int k = ordem.IndexOf(x.Nome); return k < 0 ? 9999 : k; }).ToList(); int i = 0;
+    foreach (var x in todos.Where(x => bate(x.Titulo))) { var g = x; var p = new CartaoJogo(g) { Location = Lugar(i++) }; p.Escolheu += () => Escolher(g); p.Abriu += () => { Escolher(g); if (g.Abrir != null) Jogar(g); }; cartoes[g] = p; grade.Controls.Add(p); }
+    if (i == 0) Aviso(busca != "" ? "Nenhum jogo com esse nome." : "Nenhum jogo encontrado. Baixe um em Para baixar ou adicione o seu na página Baixar.");
+    grade.ResumeLayout(); if (todos.Count == 0) { escolhido = null; palco.Vazio(); return; } Escolher(escolhido != null && todos.Contains(escolhido) ? escolhido : todos[0]);
   }
-  static Point Lugar(int i, int topo) { return new Point(i % 5 * 176, topo + i / 5 * (CartaoJogo.ALT + 16)); }
-  // Jogar, tela em que abre e restaurar, por cima da arte.
-  void Acoes(Jogo g, Control p, ToolTip dica, int x, int y, int l1, int l2, int l3, int h) {
-    var b = Botao(g.Abrir == null ? "Pela loja" : "Jogar", new Rectangle(x, y, l1, h), g.Abrir == null ? Cinza : Azul); b.Font = new Font("Segoe UI Semibold", h > 36 ? 11 : 9.25f); b.Enabled = g.Abrir != null; if (g.Abrir == null) b.ForeColor = Claro; b.Click += (s, e) => Jogar(g); p.Controls.Add(b); int v = h > 36 ? 10 : 5;
-    var cs = Botao("", new Rectangle(x + l1 + v, y, l2, h), Cinza); cs.Font = h > 36 ? new Font("Segoe UI", 10) : new Font("Segoe MDL2 Assets", 10); cs.Tag = h > 36; cs.Visible = !Tela.Uma; cs.Click += (s, e) => TrocarCasa(g); p.Controls.Add(cs); casas[g] = cs;
-    if (g.Arquivo != "") { var re = Botao("\uE7A7", new Rectangle(x + l1 + v + (Tela.Uma ? 0 : l2 + v), y, l3, h), Cinza); re.Font = new Font("Segoe MDL2 Assets", h > 36 ? 12 : 9); re.AccessibleName = "Restaurar gráficos"; re.Click += (s, e) => Restaurar(g); p.Controls.Add(re); dica.SetToolTip(re, "Restaurar os gráficos de antes do app"); }
+  static Point Lugar(int i) { return new Point(i % 6 * 174, i / 6 * (CartaoJogo.ALT + 14)); }
+  // Leva o jogo para o topo: arte, situacao e os botoes dele.
+  void Escolher(Jogo g) {
+    bool mudou = escolhido != g || !bJogar.Visible; escolhido = g; foreach (var c in cartoes) c.Value.Marcado = c.Key == g; if (!mudou) return;
+    Ficha f; fichas.TryGetValue(g.Nome, out f); palco.Mostrar(f, g); Tingir(palco.Cor); bJogar.Text = g.Abrir == null ? "Abra pela loja" : "Jogar"; bJogar.Enabled = g.Abrir != null; bJogar.BackColor = g.Abrir == null ? Cinza : Acento;
+    bJogar.Visible = aviso.Visible = true; bCasa.Visible = !Tela.Uma; bRest.Visible = g.Arquivo != ""; bRest.Left = Tela.Uma ? bCasa.Left : bCasa.Right + 12; Mostra();
   }
-  void Aba(int i) { aba = i; mostrar = 25; abaPC.BackColor = i == 0 ? Cinza : Linha; abaBaixar.BackColor = i == 1 ? Cinza : Linha; if (i == 1) LerConta(false); Jogos(); Mostra(); }
-  public void ExemploBaixar() { conta = Contas.ParaBaixar(); Aba(1); }
+  // Troca a cor do app inteiro pela do jogo.
+  void Tingir(Color c) { if (c == Acento) return; var antes = Acento; Acento = c; Realce = Forma.Brilho(c); Pintar(this, antes); }
+  static void Pintar(Control p, Color antes) { foreach (Control c in p.Controls) { if (c.BackColor == antes && c is Bot) c.BackColor = Acento; c.Invalidate(); Pintar(c, antes); } }
+  void IrAba(int i) { aba = i; mostrar = 30; abaPC.Sel = i == 0; abaBaixar.Sel = i == 1; if (i == 1) LerConta(false); Jogos(); Mostra(); }
+  public bool ExemploSemArte() { IrAba(0); var c = cartoes.FirstOrDefault(x => !fichas.ContainsKey(x.Key.Nome) || fichas[x.Key.Nome].Fundo == null); if (c.Value == null) return true; c.Value.Clicar(); return escolhido == c.Key && cartoes.Count(x => x.Value.Focused || x.Key == escolhido) >= 1; }
+  public void ExemploCor(int i) { IrAba(0); if (i < cartoes.Count) cartoes.ElementAt(i).Value.Clicar(); }
+  public void ExemploBaixar() { conta = Contas.ParaBaixar(); IrAba(1); }
   void Aviso(string t) { grade.Controls.Add(new Label { Text = t, Bounds = new Rectangle(4, 20, 850, 60), ForeColor = Claro, Font = new Font("Segoe UI", 11) }); }
   void LerConta(bool denovo) {
     if (lendoConta || conta != null && !denovo) return; lendoConta = true;
@@ -128,10 +138,10 @@ class Janela : Form {
     if (conta.Count == 0) { Aviso("Não encontrei jogos para baixar. Entre na sua conta na Steam ou na Epic, abra a biblioteca e volte aqui."); return; }
     var l = conta.Where(x => bate(x.Nome)).OrderBy(x => pedidos.Contains(x.Id) ? 0 : 1).ToList(); if (l.Count == 0) { Aviso("Nenhum jogo com esse nome."); return; } int i = 0;
     foreach (var t in l.Take(mostrar)) {
-      var x = t; var g = new Jogo("", "") { Titulo = x.Nome, Abrir = x.Loja == "Steam" ? "steam://rungameid/" + x.Id : null }; var p = new CartaoJogo(g) { Location = Lugar(i++, 0) }; baixando[x] = p.Estado;
-      var b = Botao("Baixar", new Rectangle(8, 203, 146, 32), Azul); b.Font = new Font("Segoe UI Semibold", 9.25f); b.Click += (o, e) => { Abrir(x.Instalar); pedidos.Add(x.Id); motor.Log("Pedido de download na " + x.Loja + ": " + x.Nome); Mostra(); }; p.Controls.Add(b); grade.Controls.Add(p);
+      var x = t; var g = new Jogo("", "") { Titulo = x.Nome, Abrir = x.Loja == "Steam" ? "steam://rungameid/" + x.Id : null }; var p = new CartaoJogo(g) { Location = Lugar(i++) }; baixando[x] = p.Estado;
+      var b = Botao("Baixar", new Rectangle(8, CartaoJogo.CAPA - 40, CartaoJogo.LARG - 16, 32), Cinza); b.Font = new Font("Segoe UI Semibold", 9.25f); b.Click += (o, e) => { Abrir(x.Instalar); pedidos.Add(x.Id); motor.Log("Pedido de download na " + x.Loja + ": " + x.Nome); Mostra(); }; p.Controls.Add(b); grade.Controls.Add(p);
     }
-    if (l.Count > mostrar) { var m = Botao("Mostrar mais (" + (l.Count - mostrar) + ")", new Rectangle(0, Lugar(i + 4, 0).Y, 866, 44), Cinza); m.Click += (o, e) => { int y = -grade.AutoScrollPosition.Y; mostrar += 25; Jogos(); Mostra(); grade.AutoScrollPosition = new Point(0, y); }; grade.Controls.Add(m); }
+    if (l.Count > mostrar) { var m = Botao("Mostrar mais (" + (l.Count - mostrar) + ")", new Rectangle(0, Lugar(i + 5).Y, 1028, 44), Cinza); m.Click += (o, e) => { int y = -grade.AutoScrollPosition.Y; mostrar += 30; Jogos(); Mostra(); grade.AutoScrollPosition = new Point(0, y); }; grade.Controls.Add(m); }
   }
   void Andamento() {
     bool pronto = false; foreach (var k in baixando) { int a = k.Key.Loja == "Steam" ? Contas.Andamento(k.Key.Id) : -1; if (a >= 100) pronto = true;
@@ -146,7 +156,7 @@ class Janela : Form {
 
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, string l);
   static Icon Desenho() {
-    var bmp = new Bitmap(32, 32); using (var az = new SolidBrush(Color.FromArgb(80, 142, 255))) using (var g = Graphics.FromImage(bmp)) {
+    var bmp = new Bitmap(32, 32); using (var az = new SolidBrush(Color.FromArgb(38, 196, 184))) using (var g = Graphics.FromImage(bmp)) {
       g.FillRectangle(az, 2, 5, 28, 18); g.FillRectangle(Brushes.Black, 5, 8, 22, 12);
       g.FillRectangle(az, 13, 23, 6, 4); g.FillRectangle(az, 9, 27, 14, 2); }
     return Icon.FromHandle(bmp.GetHicon());
@@ -200,7 +210,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 16)");
+    tm.Start(); motor.Log("App iniciado (versao 17)");
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -260,10 +270,11 @@ class Janela : Form {
       quente = ab.Count > 0 && (Placa.Termico || Placa.Temp >= 87) ? quente + 1 : 0;
       if (quente == 3 && (DateTime.Now - avisoQuente).TotalMinutes > 30) { avisoQuente = DateTime.Now; motor.Log("AVISO placa quente: " + Placa.Texto); Avisar("A placa de vídeo está quente", Placa.Temp + " °C. Ela diminui a velocidade para se proteger e o FPS cai. Confira as ventoinhas e a poeira.", ToolTipIcon.Warning); } }
     foreach (var g in partidas.Keys.Where(k => !ab.Contains(k)).ToArray()) {
-      var onde = naTela.ContainsKey(g) ? naTela[g] : atual; var td = onde == null ? null : Tela.De(onde); int meta = td == null ? 0 : td.Hz, rumo = partidas[g].Rumo(meta); if (rumo > 0) folga.Add(g); else folga.Remove(g);
+      var onde = naTela.ContainsKey(g) ? naTela[g] : atual; var td = onde == null ? null : Tela.De(onde); int meta = td == null ? 0 : td.Hz, rumo = partidas[g].Rumo(meta); 
       var md = partidas[g].Medido(DateTime.Now, g.Nome, onde ?? ""); naTela.Remove(g);
       if (md != null) { motor.Log("FPS de " + g.Nome + ": " + md.Fps + ", piores " + md.Piores + ", travadas/min " + md.Travadas.ToString("0.0") + " | quadros: jogo " + partidas[g].Q.Jogo.Quadros + ", Windows " + partidas[g].Q.Sistema.Quadros); try { Historico.Guardar(dir, md); ultimoFps[md.Nome + "|" + md.Tela] = md.Fps; } catch (IOException x) { motor.Log("ERRO ao guardar o FPS: " + x.Message); } }
-      if (grafLigado && rumo != 0 && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) aliviar[g] = DateTime.Now.AddSeconds(20); // espera o jogo terminar de gravar
+      if (rumo > 0 && motor.CriaQuadros(g)) rumo = 0; // parte do FPS e quadro gerado: nao sobe
+      if (grafLigado && (rumo != 0 || md != null) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) { pedido[g] = new Espera { R = md, Rumo = rumo, Meta = meta, Tela = onde }; aliviar[g] = DateTime.Now.AddSeconds(20); } // espera o jogo terminar de gravar
       var r = partidas[g].Fim(DateTime.Now, meta); partidas.Remove(g); if (r == null) continue;
       try { File.AppendAllText(Path.Combine(dir, "partidas.txt"), DateTime.Now.ToString("dd/MM HH:mm") + "  " + r + "\r\n", System.Text.Encoding.UTF8); } catch (IOException) { }
       Avisar("Resumo da partida", r, ToolTipIcon.Info);
@@ -331,8 +342,9 @@ class Janela : Form {
           Avisar(g.Titulo + " abriu antes do ajuste", "Feche e abra de novo para usar os gráficos certos.", ToolTipIcon.Warning);
         }
         foreach (var g in aliviar.Where(x => x.Value < DateTime.Now && !ab.Contains(x.Key)).Select(x => x.Key).ToArray()) { aliviar.Remove(g);
-          try { JogoUnreal u; var q = unreal.TryGetValue(g, out u) ? folga.Contains(g) ? Unreal.Subir(dir, u) : Unreal.Aliviar(dir, u) : folga.Contains(g) ? motor.Subir(g, Alvo(g)) : motor.Aliviar(g, Alvo(g)); if (u != null && q != null) motor.Log(g.Nome + (folga.Contains(g) ? ": subi " : ": baixei ") + q);
-            if (q != null) Avisar(folga.Contains(g) ? "Gráficos melhores em " + g.Titulo : "Gráficos mais leves em " + g.Titulo, (folga.Contains(g) ? "Sobrou desempenho. Subi um pouco: " : "O jogo pesou demais. Baixei um pouco: ") + q + ". Vale para a próxima vez.", ToolTipIcon.Info); } catch (Exception x) { motor.Log("ERRO ao aliviar " + g.Nome + ": " + x.Message); } }
+          Espera pd; if (!pedido.TryGetValue(g, out pd)) continue; pedido.Remove(g);
+          try { JogoUnreal u; unreal.TryGetValue(g, out u); if (u == null && pd.Tela != Alvo(g)) { motor.Log(g.Nome + ": rodou em outra tela, nao ajustei"); continue; }
+            var q = Ajustador.Passo(motor, dir, g, u, Alvo(g), pd.R, pd.Rumo, pd.Meta); if (q != null) Avisar(q[0], q[1], ToolTipIcon.Info); } catch (Exception x) { motor.Log("ERRO ao aliviar " + g.Nome + ": " + x.Message); } }
         // so abre os arquivos quando algo mudou, ou a cada 30 s
         var agora = string.Join("|", motor.Jogos.Select(g => Alvo(g) + ab.Contains(g)).ToArray());
         var r = agora != chave || n % 30 == 0 ? motor.Rodada(Alvo, g => ab.Contains(g)) : new List<string>(); chave = agora;
@@ -351,24 +363,24 @@ class Janela : Form {
   static void Txt(Control c, string s) { if (c.Text != s) c.Text = s; }
   static string Linhas(string res) { int h; return int.TryParse(res.Split('x').Last(), out h) ? h == 2160 ? "4K" : h + "p" : res; }
   public void Mostra() {
+    if (pags == null) return; // a janela ainda esta sendo montada
     if (atual != null) Txt(aviso, pausa.Checked ? "Pausado: não estou ajustando nada." : "Usando " + Tela.Frase(atual) + "." + (Tela.Uma ? "" : " Cada jogo abre na tela dele."));
-    bLG.BackColor = atual == Tela.LG ? Azul : Linha; bTV.BackColor = atual == Tela.TV ? Azul : Linha;
+    bLG.BackColor = atual == Tela.LG ? Cinza : Linha; bTV.BackColor = atual == Tela.TV ? Cinza : Linha;
     foreach (var o in opcoes) if (o.C != null) o.C.Checked = o.Valor();
     bLG.ForeColor = atual == Tela.LG ? Color.White : Claro; bTV.ForeColor = atual == Tela.TV ? Color.White : Claro; navs[1].Alerta = discoRuim;
     if (aba == 1) Andamento();
-    foreach (var k in sit) {
-      var alvo = Alvo(k.Key); var cb = casas[k.Key]; var casa = "Abre n" + Tela.Frase(k.Key.Casa); if (cb.AccessibleName != casa) { cb.AccessibleName = casa; dicaTela.SetToolTip(cb, casa + ". Clique para mudar."); } Txt(cb, true.Equals(cb.Tag) ? Tela.NomeDe(k.Key.Casa) : "\uE7F4"); cb.ForeColor = ligado ? Color.White : Color.Gray;
-      if (k.Key.Arquivo == "") { Txt(k.Value, abertosAntes != null && abertosAntes.Contains(k.Key) ? "Aberto" : Tela.Uma || true.Equals(cb.Tag) ? "Pronto para jogar" : Tela.NomeDe(k.Key.Casa)); continue; }
-      string res = motor.Resolucao(k.Key), s;
-      if (res == null) s = "Sem configuração";
-      else if (Aberto(k.Key)) s = motor.Pendente(k.Key, alvo) ? "Aberto, ajusto ao fechar" : "Aberto  ·  " + Linhas(res);
-      else s = motor.Pendente(k.Key, alvo) ? Tela.NomeDe(alvo) + "  ·  a ajustar" : Tela.NomeDe(alvo) + "  ·  " + (ultimoFps.ContainsKey(k.Key.Nome + "|" + alvo) ? ultimoFps[k.Key.Nome + "|" + alvo] + " FPS" : Linhas(res));
-      Txt(k.Value, s);
-    }
+    foreach (var k in cartoes) Txt(k.Value.Estado, Situacao(k.Key, false));
+    if (escolhido != null && aba == 0) { Txt(palco.Estado, Situacao(escolhido, true)); Txt(bCasa, "Abre n" + Tela.Frase(escolhido.Casa)); bCasa.ForeColor = ligado ? Color.White : Claro; if (bCasa.AccessibleName != bCasa.Text) { bCasa.AccessibleName = bCasa.Text; dicaTela.SetToolTip(bCasa, "Clique para mudar a tela deste jogo"); } }
     Txt(bPS, "Botão PS abre: " + (PSnaGameBar() ? "Game Bar" : "só a Steam"));
     var q = caixa.Ultima(); Txt(queda, q == null ? "Nenhum congelamento registrado pelo app até agora." : "Último desligamento inesperado: " + q);
     bool leu = Placa.Leitura > 0; Txt(grau, leu ? Placa.Temp > 0 ? Placa.Temp + " °C" : Placa.Uso + "%" : "-"); grau.ForeColor = Placa.Temp >= 85 ? Color.Orange : Color.White;
-    mUso.Por(leu ? Placa.Uso + "%" : "-", Placa.Uso / 100.0); mMem.Por(leu ? string.Format("{0:0.0} de {1:0.0} GB", Placa.Mem / 1024.0, Placa.MemTotal / 1024.0) : "-", Placa.MemTotal > 0 ? (double)Placa.Mem / Placa.MemTotal : 0); Txt(placa, !leu ? "Lendo a placa..." : turbo.Ativo ? "Turbo ligado" : ""); placa.ForeColor = Placa.Ruim ? Color.Orange : Claro;
+    mUso.Por(leu ? Placa.Uso + "%" : "-", Placa.Uso / 100.0); mMem.Por(leu ? string.Format("{0:0.0} GB", Placa.Mem / 1024.0) : "-", Placa.MemTotal > 0 ? (double)Placa.Mem / Placa.MemTotal : 0); Txt(placa, turbo.Ativo ? "Turbo ligado" : ""); placa.ForeColor = Placa.Ruim ? Color.Orange : Claro;
+  }
+  string Situacao(Jogo g, bool longa) {
+    var alvo = Alvo(g); int fps; string medido = ultimoFps.TryGetValue(g.Nome + "|" + alvo, out fps) ? fps + " FPS" : null, na = longa ? "" : Tela.NomeDe(alvo) + "  ·  ";
+    if (g.Arquivo == "") return abertosAntes != null && abertosAntes.Contains(g) ? "Aberto agora" : medido != null ? (longa ? medido + " na última partida" : medido) : longa ? "Pronto para jogar" : Tela.Uma ? "Pronto" : Tela.NomeDe(g.Casa);
+    string res = motor.Resolucao(g); if (res == null) return "Sem configuração"; bool falta = motor.Pendente(g, alvo); if (Aberto(g)) return falta ? "Aberto, ajusto ao fechar" : "Aberto  ·  " + Linhas(res);
+    return falta ? na + (longa ? "Ajusto os gráficos antes de abrir" : "a ajustar") : longa ? "Gráficos prontos em " + Linhas(res) + (medido != null ? "  ·  " + medido + " na última partida" : "") : na + (medido ?? Linhas(res));
   }
   public void Exemplo(string t) { atual = t; Mostra(); }
 

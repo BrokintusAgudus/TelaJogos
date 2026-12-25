@@ -1,4 +1,4 @@
-// O que este PC tem, a meta de graficos para ele, e o ajuste dos jogos feitos na Unreal.
+﻿// O que este PC tem, a meta de graficos para ele, e o ajuste dos jogos feitos na Unreal.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -75,20 +75,21 @@ static class Unreal {
   static bool Limitado(string t) { double v; var f = fps.Match(t); return f.Success && double.TryParse(f.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) && v > 0 && v <= 165 || Regex.IsMatch(t, @"^bUseVSync=True", RegexOptions.Multiline); }
   static Dictionary<string, int> Niveis(string t) { return ordem.Select(g => new { g, m = Rx(g).Match(t) }).Where(x => x.m.Success).ToDictionary(x => x.g, x => int.Parse(x.m.Groups[1].Value)); }
   // A placa passou a partida no maximo: baixa um grupo, um nivel, e anota para nao subir de novo.
-  public static string Aliviar(string dir, JogoUnreal j) {
-    var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); if (!Limitado(t)) return null; var n = Niveis(t); var g = ordem.Where(n.ContainsKey).Where(x => n[x] > 0).OrderByDescending(x => n[x]).FirstOrDefault(); if (g == null) return null; // do mais alto para o mais baixo; empate segue a ordem
-    Gravar(dir, j, b, Por(t, Rx(g), (n[g] - 1).ToString())); new Busca(dir).Barrar("unreal-" + j.Nome, g + "=" + n[g]); return nomes[g];
-  }
+  public static string Aliviar(string dir, JogoUnreal j) { var t = Mexer(dir, j, false, false); return t == null ? null : t.Nome; }
   // Sobrou placa a partida inteira: sobe o que esta mais baixo, ate o epico, menos o que ja nao aguentou.
-  public static string Subir(string dir, JogoUnreal j) {
-    var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); if (!Limitado(t)) return null; var n = Niveis(t); var c = new Busca(dir); var g = ordem.Reverse().Where(n.ContainsKey).Where(x => n[x] < 3 && !c.Barrado("unreal-" + j.Nome, x + "=" + (n[x] + 1))).OrderBy(x => n[x]).FirstOrDefault(); if (g == null) return null;
-    Gravar(dir, j, b, Por(t, Rx(g), (n[g] + 1).ToString())); return nomes[g];
+  public static string Subir(string dir, JogoUnreal j) { var t = Mexer(dir, j, true, false); return t == null ? null : t.Nome; }
+  public static Mudanca Mexer(string dir, JogoUnreal j, bool subir, bool medido) {
+    var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); if (!medido && !Limitado(t)) return null; var n = Niveis(t); var c = new Busca(dir); var q = "unreal-" + j.Nome; int s = subir ? 1 : -1;
+    var g = subir ? ordem.Reverse().Where(n.ContainsKey).Where(x => n[x] < 3 && !c.Barrado(q, x + "=" + (n[x] + 1))).OrderBy(x => n[x]).FirstOrDefault()
+      : ordem.Where(n.ContainsKey).Where(x => n[x] > 0 && !c.Barrado(q, "baixar:" + x + "=" + (n[x] - 1))).OrderByDescending(x => n[x]).FirstOrDefault(); if (g == null) return null; // do mais alto para o mais baixo; empate segue a ordem
+    Gravar(dir, j, b, Por(t, Rx(g), (n[g] + s).ToString())); if (!subir) c.Barrar(q, g + "=" + n[g]); return new Mudanca { Id = g, De = n[g].ToString(), Para = (n[g] + s).ToString(), Nome = nomes[g] };
   }
+  public static bool Desfazer(string dir, JogoUnreal j, Mudanca p) { if (!nomes.ContainsKey(p.Id)) return false; var b = File.ReadAllBytes(j.Arquivo); var t = E.GetString(b); var m = Rx(p.Id).Match(t); if (!m.Success || m.Groups[1].Value != p.Para) return false; Gravar(dir, j, b, Por(t, Rx(p.Id), p.De)); return true; }
   // Volta so os graficos; o resto do arquivo fica como esta.
   public static bool Voltar(string dir, string nome) {
     var c = Copia(dir, nome); var j = De(nome); if (j == null || !File.Exists(c)) return false; var o = E.GetString(File.ReadAllBytes(c)); var t = E.GetString(File.ReadAllBytes(j.Arquivo));
     foreach (var r in ordem.Concat(new[] { "Texture" }).Select(Rx).Concat(new[] { fps })) { var m = r.Match(o); if (m.Success) t = Por(t, r, m.Groups[1].Value); }
-    Motor.Gravar(j.Arquivo, E.GetBytes(t)); File.Delete(c); new Busca(dir).Esquecer("unreal-" + nome); return true;
+    Motor.Gravar(j.Arquivo, E.GetBytes(t)); File.Delete(c); new Busca(dir).Esquecer("unreal-" + nome); new Provas(dir).Tirar("unreal-" + nome); return true;
   }
   public static string[] Testar(string pasta) {
     var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n); var antes = Pasta; Pasta = Path.Combine(pasta, "local");
