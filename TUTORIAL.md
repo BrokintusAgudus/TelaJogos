@@ -87,6 +87,18 @@ Under **Customize** you choose the buttons, add programs and websites, and turn 
 
 The game must run in **borderless window**. In exclusive fullscreen, Windows doesn't let another window show on top.
 
+### Friends
+
+In the game menu or on the console home screen, open **Friends**. With Steam open and signed in, you see your friends with their picture and current game. Pick someone to join their game (when the lobby is open), invite them to play, send a ready-made message or chat.
+
+The app never asks for a password and keeps nothing outside your PC. Discord, Xbox, Battle.net and other stores don't let outside apps read the list: they appear under **Other apps** and open on their own screen.
+
+### Achievement notice
+
+When you unlock an achievement in a Steam game, a notice with sound appears at the top center of the screen. Steam's own notice stays in the corner. Achievements that fewer than 10% of players have appear in gold. Turn it off or see a sample under **Settings > Games and screens**.
+
+In exclusive full screen only the sound plays, so the game is not minimized. Games from other stores don't show notices here yet, because those stores don't save achievements in a way the app can read.
+
 ## 7. Start the PC in console mode
 
 Turn on **Settings > Start console mode with Windows**. If something goes wrong on one start, the next one is the normal Windows start.
@@ -108,7 +120,7 @@ Windows only shows game FPS to users with that permission. Under **Optimize > Me
 
 | Problem | What to do |
 |---|---|
-| The PS button also opens Steam or the Game Bar | In Steam, under Settings > Controller, turn off the guide button option. In the app window, under Settings, check the "PS button opens" button |
+| The PS button also opens Steam or the Game Bar | In Steam, under Settings > Controller > Advanced settings, turn off the **guide button chords** option and the option that makes the **guide button focus Steam**. Steam's PS + other button shortcuts stop working. In games where Steam handles the controller, it may still open. In the app window, under Settings, check the "PS button opens" button |
 | The menu doesn't show over the game | Set the game to borderless window |
 | The controller doesn't respond | Turn it off and on; the app finds it within seconds |
 | A game is missing from the list | Use the option to add a game already on this PC |

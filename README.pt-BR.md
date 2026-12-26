@@ -59,6 +59,8 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **O fundo acompanha o jogo.** Na Biblioteca e nas Capturas, a tela pega as cores da capa ou da foto escolhida. As capturas abrem em galeria: a foto grande, o jogo e a data ao lado, as outras numa fita.
 - **Sons com modo noturno.** Sons curtos e suaves em cada ação. Das 22h às 7h eles ficam bem baixinhos sozinhos; dá para deixar o noturno sempre ligado ou desligar os sons. O volume do jogo nunca muda.
 - **Controle em jogos que não aceitam controle.** Cada botão vira uma tecla, uma alavanca anda e a outra mira, ou a alavanca move o ponteiro. Dá para mudar todos os botões. Nunca funciona em jogo com anti-trapaça. No League of Legends, o app só completa os botões de controle na configuração do próprio jogo (modo WASD), com cópia e desfazer.
+- **Amigos.** Os seus amigos da Steam com foto e jogo, na tela inicial e por cima do jogo: entrar, chamar, mandar mensagem pronta ou conversar. Sem senha, lido da Steam já aberta no PC. Discord e outras lojas abrem na tela delas.
+- **Aviso de conquista.** Animado e com som, no alto e no centro, quando você ganha uma em um jogo da Steam, sem cobrir o aviso dela.
 - **Conquistas.** A tela inicial mostra quantas você tem em cada jogo da Steam, as últimas e as mais fáceis que faltam. Só lê o que a Steam já guardou no PC.
 - **Vitrine dos jogos.** Parado 5 minutos, o modo console passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
 - **Jogos no disco.** Lista os jogos da Steam por tamanho e mostra os que estão sem abrir há 3 meses. Desinstalar passa sempre pela pergunta da própria Steam.

@@ -367,7 +367,8 @@ static class Programa {
     return g.Procs.Any(p => p.EndsWith("*") ? h.Any(x => x.StartsWith(p.TrimEnd('*'), StringComparison.OrdinalIgnoreCase)) : h.Contains(p));
   }
 
-  [STAThread] static int Main(string[] a) { if (a.Length == 2 && a[0] == "--partida") return Casca.Partida(a[1]); if (a.Length > 0 && (a[0] == "--teste" || a[0] == "--turbo")) using (var eu = Process.GetCurrentProcess()) eu.PriorityClass = ProcessPriorityClass.Normal; // o teste nao herda a vez baixa de quem o abriu Idioma.Conferir();
+  [STAThread] static int Main(string[] a) { if (a.Length == 2 && a[0] == "--partida") return Casca.Partida(a[1]); if (a.Length > 0 && (a[0] == "--teste" || a[0] == "--turbo")) using (var eu = Process.GetCurrentProcess()) eu.PriorityClass = ProcessPriorityClass.Normal; // o teste nao herda a vez baixa de quem o abriu
+    Idioma.Conferir();
     string dir = AppDomain.CurrentDomain.BaseDirectory;
     // --teste <pasta> <tela> [jogo aberto]: uma rodada, usando so as copias em <pasta>\jogos
     if (a.Length >= 3 && a[0] == "--teste") {
@@ -431,7 +432,7 @@ static class Programa {
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Otimo.Testar(a[1]), () => BotoesMenu.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray(), () => Bateria.Testar().ToArray(), () => Standby.Testar().ToArray(), () => Rastreio.Testar(a[1]).ToArray(), () => Idioma.Testar().ToArray(), () => Cronometro.Testar(a[1]).ToArray(), () => NoDisco.Testar().ToArray(), () => Longe.Testar().ToArray(), () => Arranque.Testar(a[1]).ToArray(), () => Cortina.Testar().ToArray(), () => ProgramaAberto.Testar().ToArray(), () => Conquista.Testar(a[1]).ToArray(), () => Mapa.Testar(a[1]).ToArray(), () => Toque.Testar(a[1]).ToArray(), () => LolControle.Testar(a[1]).ToArray(), () => Troca.Testar().ToArray(), () => Quantas.Testar().ToArray(), () => Pronta.Testar().ToArray(), () => Primeiro.Testar(a[1]).ToArray(), () => Casca.Testar().ToArray(), () => Cena.Testar().ToArray() };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Otimo.Testar(a[1]), () => BotoesMenu.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Trofeus.Testar(a[1]).ToArray(), () => Amigos.Testar(a[1]).ToArray(), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray(), () => Bateria.Testar().ToArray(), () => Standby.Testar().ToArray(), () => Rastreio.Testar(a[1]).ToArray(), () => Idioma.Testar().ToArray(), () => Cronometro.Testar(a[1]).ToArray(), () => NoDisco.Testar().ToArray(), () => Longe.Testar().ToArray(), () => Arranque.Testar(a[1]).ToArray(), () => Cortina.Testar().ToArray(), () => ProgramaAberto.Testar().ToArray(), () => Conquista.Testar(a[1]).ToArray(), () => Mapa.Testar(a[1]).ToArray(), () => Toque.Testar(a[1]).ToArray(), () => LolControle.Testar(a[1]).ToArray(), () => Troca.Testar().ToArray(), () => Quantas.Testar().ToArray(), () => Pronta.Testar().ToArray(), () => Primeiro.Testar(a[1]).ToArray(), () => Casca.Testar().ToArray(), () => Cena.Testar().ToArray() };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
@@ -494,9 +495,11 @@ static class Programa {
       Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
       Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null); return 0;
     }
+    if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo
-    if (a.Length == 3 && a[0] == "--console-teste") {
-      var o = new List<string>(); try { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1])); } catch (Exception e) { o.Add("FALHOU  " + e); }
+    if ((a.Length == 3 || a.Length == 4) && a[0] == "--console-teste") {
+      int pt = a.Length == 4 ? int.Parse(a[3]) : 0;
+      var o = new List<string>(); try { if (pt != 2) { o.AddRange(Controle.Testar()); o.AddRange(Turbo.Testar()); } o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1], pt)); } catch (Exception e) { o.Add("FALHOU  " + e); }
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 1 && a[0] == "--peso") { Turbo.Peso(); return 0; } // programa pesado de mentira

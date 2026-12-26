@@ -87,6 +87,18 @@ Em **Personalizar** você escolhe os botões, põe programas e sites e liga o FP
 
 O jogo precisa estar em **janela sem borda**. Em tela cheia exclusiva, o Windows não deixa outra janela aparecer por cima.
 
+### Amigos
+
+No menu do jogo ou na tela inicial do console, abra **Amigos**. Com a Steam aberta e na sua conta, aparecem os seus amigos, com foto e o jogo de cada um. Escolha uma pessoa para entrar no jogo dela (quando a sala está aberta), chamar para jogar, mandar uma mensagem pronta ou conversar.
+
+O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.net e outras lojas não deixam ler a lista de fora: elas aparecem em **Outros aplicativos** e abrem na tela delas.
+
+### Aviso de conquista
+
+Ao ganhar uma conquista em um jogo da Steam, um aviso com som aparece no alto da tela, no centro. O aviso da Steam continua no canto. Conquistas que menos de 10% dos jogadores têm aparecem em dourado. Desligue ou veja um exemplo em **Configurações > Jogos e telas**.
+
+Em tela cheia exclusiva só o som toca, para não minimizar o jogo. Jogos de outras lojas ainda não avisam por aqui, porque elas não guardam as conquistas de um jeito que o app consiga ler.
+
 ## 7. Ligar o PC direto no modo console
 
 Ligue **Ajustes > Iniciar o modo console com o Windows**. Se algo der errado numa ligada, a seguinte volta a ser a normal do Windows.
@@ -108,7 +120,7 @@ O Windows só mostra o FPS dos jogos a quem tem essa permissão. Em **Otimizar >
 
 | Problema | O que fazer |
 |---|---|
-| O botão PS abre a Steam ou a Game Bar junto | Na Steam, em Configurações > Controle, desligue a opção do botão guia. Na janela do app, em Ajustes, veja o botão "Botão PS abre" |
+| O botão PS abre a Steam ou a Game Bar junto | Na Steam, em Configurações > Controle > Configurações avançadas, desligue **Ativar atalhos do botão central para controles** e **Botão Guia coloca a Steam em primeiro plano**. Com isso, os atalhos PS + outro botão da Steam param de funcionar. Em jogos em que a Steam cuida do controle, ela ainda pode abrir. Na janela do app, em Ajustes, veja o botão "Botão PS abre" |
 | O menu não aparece por cima do jogo | Ponha o jogo em janela sem borda |
 | O controle não responde | Desligue e ligue o controle; o app o encontra em alguns segundos |
 | Um jogo não aparece na lista | Use a parte de adicionar um jogo que já está no PC |

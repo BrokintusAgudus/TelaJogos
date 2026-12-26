@@ -43,6 +43,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Library.** Every game you own on Steam and Epic, installed or not, with covers, filters, search as you type and a random pick. Start a download without leaving console mode: the Steam window opens on top and the controller moves the pointer.
 - **Sounds with a night mode.** Short, soft sounds for every action. From 10 PM to 7 AM they get very quiet on their own; you can also keep night mode always on, or turn the sounds off. Game volume is never touched.
 - **Controller in games without controller support.** Each button becomes a key, one stick moves and the other aims, or the stick moves the pointer. You can change every button. It never runs in games with anti-cheat. For League of Legends, the app only fills in the controller buttons in the game's own settings (WASD mode), with a backup and undo.
+- **Friends.** Your Steam friends with picture and current game, on the home screen and over the game: join, invite, send a quick message or chat. No password, read from the Steam already open on the PC. Discord and other stores open on their own screen.
+- **Achievement notice.** An animated notice with sound at the top center when you unlock one in a Steam game, without covering Steam's own.
 - **Achievements.** The home screen shows how many you have in each Steam game, your latest ones and the easiest ones left. It only reads what Steam already saved on the PC.
 - **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
 - **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.

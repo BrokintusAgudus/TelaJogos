@@ -56,7 +56,7 @@ partial class Inicio {
 
     Action AcaoDe(BotoesMenu.Botao b) {
       switch (b.Alvo == "" ? b.Nome : "") {
-        case "Compartilhar": return Compartilhar; case "Amigos": return Amigos; case "Navegador": return () => Programa("apps"); case "Captura": return Captura; case "Som": return VerSom; case "Música": return () => VerToca(0); case "FPS": return TrocarFps;
+        case "Compartilhar": return Compartilhar; case "Amigos": return Amigos0; case "Navegador": return () => Programa("apps"); case "Captura": return Captura; case "Som": return VerSom; case "Música": return () => VerToca(0); case "FPS": return TrocarFps;
         case "Voltar para o Windows": return () => Fechar(() => Pedido.Mandar(dir, "windows"));
       } var alvo = b; return () => AbrirDoMenu(alvo);
     }

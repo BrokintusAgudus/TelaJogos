@@ -74,6 +74,7 @@ class Janela : Form {
     opcoes.Add(new Opcao { Id = "turbo", Texto = "Turbo durante o jogo e o modo console", Sub = "Programas de fundo cedem a vez. Os pesados, como exportar vídeo, ficam com 1/4 do processador.", Valor = () => turboLigado, Muda = () => { turboLigado = !turboLigado; Guardar(arqTurbo, turboLigado); } });
     opcoes.Add(new Opcao { Id = "graficos", Texto = "Procurar os melhores gráficos de cada jogo", Sub = "Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.", Valor = () => grafLigado, Muda = () => { grafLigado = !grafLigado; Guardar(arqGraf, grafLigado); } });
     opcoes.Add(new Opcao { Id = "menu", Texto = "Menu por cima do jogo", Sub = "No jogo, segure Create + Options (View + Menu no Xbox) ou aperte Ctrl+Shift+F11.", Valor = () => menuLigado, Muda = () => { menuLigado = !menuLigado; Guardar(Path.Combine(dir, "menu.txt"), menuLigado); } });
+    opcoes.Add(new Opcao { Id = "conquistas", Texto = "Aviso de conquista no jogo", Sub = "Aparece no alto da tela, com som, sem cobrir o aviso da Steam.", Valor = () => Trofeus.Ligado(dir), Muda = () => Guardar(Path.Combine(dir, "conquistas.txt"), !Trofeus.Ligado(dir)) });
     opcoes.Add(new Opcao { Id = "ps3", Texto = "Botão PS 3 vezes abre o modo console", Sub = "No controle de Xbox, o botão Xbox. Vale na área de trabalho, sem jogo aberto.", Valor = () => tresLigado, Muda = () => { tresLigado = !tresLigado; Guardar(Path.Combine(dir, "ps3.txt"), tresLigado); motor.Log("Botao PS 3 vezes: " + (tresLigado ? "ligado" : "desligado")); } });
     opcoes.Add(new Opcao { Texto = "Iniciar o modo console com o Windows", Sub = "O PC já liga na tela cheia. Vale também quando o controle acorda o PC da suspensão.", Valor = () => direto && ComWindows(), Muda = () => PorDireto(!(direto && ComWindows())) });
     try { var ac = Path.Combine(d, "completo.txt"); if (File.Exists(ac)) completo = File.ReadAllText(ac).Trim() != "nao"; } catch (IOException) { }
@@ -228,7 +229,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 47)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 48)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
