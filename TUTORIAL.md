@@ -73,6 +73,16 @@ The app backs up the game's file before changing it. To undo, open **Optimize > 
 
 Not every game allows its graphics to be changed from outside. For those, the app only shows what to choose inside the game. The time on the button is a target, not a promise: the result depends on the game and the PC.
 
+### Go back to a saved game
+
+After each session, the app keeps a copy of your progress when it finds the game's save folder. To go back to one:
+
+1. Close the game.
+2. On the home page, pick the game and open **More > Saved games**.
+3. Pick the date and confirm with **Go back to**. Your current progress is copied first, so you can undo this.
+
+If Steam asks which files to use, choose the ones on this PC. The copies are in `Documents\TelaJogos_saves`. To turn it off: **Settings > Games and screens > Copy saved games**.
+
 ## 5. Pick a display for each game
 
 In the app window, pick the game and click the display it should open on. Sound follows, and everything goes back when the game closes.

@@ -73,6 +73,16 @@ O app guarda uma cópia do arquivo do jogo antes de mudar. Para desfazer, abra *
 
 Nem todo jogo deixa mudar os gráficos por fora. Nesses, o app só mostra o que escolher dentro do jogo. O tempo que aparece no botão é a meta, não uma promessa: o resultado depende do jogo e do PC.
 
+### Voltar a um jogo salvo
+
+Depois de cada partida, o app guarda uma cópia do seu progresso quando acha a pasta dos jogos salvos. Para voltar a uma delas:
+
+1. Feche o jogo.
+2. Na página inicial, escolha o jogo e abra **Mais > Jogos salvos**.
+3. Escolha a data e confirme em **Voltar para**. O progresso de agora vira outra cópia antes, então dá para desfazer.
+
+Se a Steam perguntar quais arquivos usar, escolha os deste PC. As cópias ficam em `Documentos\TelaJogos_saves`. Para desligar: **Configurações > Jogos e telas > Copiar os jogos salvos**.
+
 ## 5. Escolher a tela de cada jogo
 
 Na janela do app, escolha o jogo e clique na tela em que ele deve abrir. O som vai junto, e tudo volta ao normal quando o jogo fecha.
