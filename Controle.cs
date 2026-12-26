@@ -5,6 +5,13 @@ using System.Runtime.InteropServices;
 
 enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes, PS }
 
+// O botao PS serve para duas coisas: um toque abre a lista ou o menu, segurar desliga o controle. So da para saber qual foi quando ele solta.
+class ToqueCurto {
+  public const int MAX = 800; DateTime desde; bool antes = true; // botao que ja estava apertado nao conta
+  public void Zerar() { antes = true; desde = DateTime.MinValue; }
+  public bool Passo(bool casa, DateTime t) { bool desceu = casa && !antes, subiu = !casa && antes; antes = casa; if (desceu) desde = t; if (!subiu) return false; bool foi = desde != DateTime.MinValue && (t - desde).TotalMilliseconds < MAX; desde = DateTime.MinValue; return foi; }
+}
+
 class Controle {
   [StructLayout(LayoutKind.Sequential)] struct INFO { public int tam, flags, x, y, z, r, u, v, botoes, num, pov, r1, r2; }
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct CAPS { public ushort mid, pid;
@@ -18,7 +25,7 @@ class Controle {
 
   // Todos os controles ligados ficam de ouvido aberto; vale o ultimo que a pessoa usou.
   class Fonte { public int Id; public bool X, Sony, Usando; public INFO I; public DateTime Usado; }
-  List<Fonte> fontes = new List<Fonte>(); Fonte atual; DateTime procurar; Tecla presa; DateTime repetir; int antes; bool primeira = true;
+  List<Fonte> fontes = new List<Fonte>(); Fonte atual; DateTime procurar; Tecla presa; DateTime repetir; int antes; bool primeira = true; readonly ToqueCurto casa = new ToqueCurto();
   public int Espera = 3; public bool Sony = true; public bool Ligado { get { return atual != null; } } public int Numero { get { return atual == null ? 0 : atual.Id; } }
   public string Nome { get { return atual == null ? "Nenhum controle" : Sony ? "Controle PlayStation" : "Controle Xbox"; } }
   public string Todos { get { return string.Join(" + ", fontes.ConvertAll(f => (f.Sony ? "PlayStation" : "Xbox") + (f == atual ? " (em uso)" : "")).ToArray()); } }
@@ -71,7 +78,7 @@ class Controle {
   bool Ler(out INFO i) { if (finge != null) return Fingir(out i);
     var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); TalvezProcurar(t); } var ac = System.Threading.Interlocked.Exchange(ref achadas, null); if (ac != null) fontes = ac; fontes.RemoveAll(f => !Reler(f)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
   }
-  void Assumir(Fonte d) { if (d == atual) return; bool troca = atual != null && d != null && fontes.Contains(atual); atual = d; if (d == null) return; Sony = d.Sony; primeira = !troca; if (troca) { antes = 0; presa = Tecla.Nada; } } // na troca, o botao que chamou ja vale
+  void Assumir(Fonte d) { if (d == atual) return; bool troca = atual != null && d != null && fontes.Contains(atual); atual = d; if (d == null) return; Sony = d.Sony; primeira = !troca; if (troca) { casa.Zerar(); casa.Passo(false, DateTime.MinValue); antes = 0; presa = Tecla.Nada; } } // na troca, o botao que chamou ja vale
 
   // Botoes que acabaram de ser apertados. Direcao segurada repete.
   public List<Tecla> Novas() { INFO i; return Ler(out i) ? Interpretar(i.botoes, i.pov, i.x, i.y, DateTime.Now) : new List<Tecla>(); }
@@ -101,13 +108,14 @@ class Controle {
   static void Alavanca(int x, int y, out double ox, out double oy) { double a = (x - 32768) / 32768.0, b = (y - 32768) / 32768.0, f = Math.Sqrt(a * a + b * b); if (f < 0.14) { ox = oy = 0; return; } double g = Math.Min(1, (f - 0.14) / 0.82) / f; ox = a * g; oy = b * g; }
 
   public List<Tecla> Interpretar(int b, int pov, int x, int y, DateTime t) {
-    var r = new List<Tecla>(); var dir = Tecla.Nada;
+    var r = new List<Tecla>(); var dir = Tecla.Nada; bool meio = (b & (Sony ? 0x1000 : 0x400)) != 0;
     if (pov >= 0 && pov < 36000) dir = pov >= 31500 || pov < 4500 ? Tecla.Cima : pov < 13500 ? Tecla.Dir : pov < 22500 ? Tecla.Baixo : Tecla.Esq;
     else if (!SoSetas) { int dx = x - 32768, dy = y - 32768; if (Math.Max(Math.Abs(dx), Math.Abs(dy)) > 19000) dir = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? Tecla.Dir : Tecla.Esq) : (dy > 0 ? Tecla.Baixo : Tecla.Cima); }
     var ordem = Sony ? new[] { Tecla.Quadrado, Tecla.Ok, Tecla.Voltar, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Nada, Tecla.Nada, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS }
                      : new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS };
-    if (primeira) { primeira = false; antes = b; presa = dir; repetir = t.AddMilliseconds(420); return r; } // botao que ja estava apertado ao abrir nao conta
-    for (int k = 0; k < ordem.Length; k++) if (ordem[k] != Tecla.Nada && (b & ~antes & (1 << k)) != 0) r.Add(ordem[k]);
+    if (primeira) { primeira = false; casa.Zerar(); casa.Passo(meio, t); antes = b; presa = dir; repetir = t.AddMilliseconds(420); return r; } // botao que ja estava apertado ao abrir nao conta
+    if (casa.Passo(meio, t)) r.Add(Tecla.PS);
+    for (int k = 0; k < ordem.Length - 1; k++) if (ordem[k] != Tecla.Nada && (b & ~antes & (1 << k)) != 0) r.Add(ordem[k]);
     antes = b;
     if (dir != presa) { presa = dir; repetir = t.AddMilliseconds(420); if (dir != Tecla.Nada) r.Add(dir); }
     else if (dir != Tecla.Nada && t >= repetir) { repetir = t.AddMilliseconds(130); r.Add(dir); }
@@ -119,7 +127,8 @@ class Controle {
     var c = new Controle(); Func<int, int, int, int, int, string> f = (b, pov, x, y, ms) => string.Join(",", c.Interpretar(b, pov, x, y, t.AddMilliseconds(ms)));
     ok("controle: botao ja apertado ao abrir nao conta", f(2, P, M, M, 0) == "" && f(0, P, M, M, 50) == "");
     ok("controle: X, bolinha, triangulo e quadrado", f(2, P, M, M, 100) == "Ok" && f(2, P, M, M, 150) == "" && f(4, P, M, M, 200) == "Voltar" && f(8, P, M, M, 250) == "Triangulo" && f(1, P, M, M, 300) == "Quadrado" && f(0, P, M, M, 350) == "");
-    c.Interpretar(4096, P, M, M, t.AddMilliseconds(360)); c.Interpretar(0, P, M, M, t.AddMilliseconds(370)); var gx = new Controle { Sony = false }; gx.Interpretar(0, P, M, M, t); ok("controle: botao PS e botao Xbox", string.Join(",", new Controle { primeira = false }.Interpretar(4096, P, M, M, t)) == "PS" && string.Join(",", gx.Interpretar(DoXbox(0x400, 0, 0, 0, 0, 0, 0).botoes, P, M, M, t)) == "PS");
+    var gx = new Controle { Sony = false }; gx.Interpretar(0, P, M, M, t); int xc = DoXbox(0x400, 0, 0, 0, 0, 0, 0).botoes; ok("controle: um toque no botao PS e no botao Xbox", f(4096, P, M, M, 360) == "" && f(0, P, M, M, 370) == "PS" && f(0, P, M, M, 375) == "" && gx.Interpretar(xc, P, M, M, t.AddMilliseconds(50)).Count == 0 && string.Join(",", gx.Interpretar(0, P, M, M, t.AddMilliseconds(200))) == "PS");
+    { var h = new Controle(); int q = 0; h.Interpretar(0, P, M, M, t); for (int ms = 50; ms < 11000; ms += 50) q += h.Interpretar(4096, P, M, M, t.AddMilliseconds(ms)).Count; q += h.Interpretar(0, P, M, M, t.AddMilliseconds(11000)).Count; ok("controle: segurar o PS para desligar nao abre nada", q == 0 && h.Interpretar(4096, P, M, M, t.AddMilliseconds(12000)).Count == 0 && h.Interpretar(0, P, M, M, t.AddMilliseconds(12100)).Count == 1); var l = new Controle(); l.Interpretar(4096, P, M, M, t); ok("controle: PS que ligou o controle nao conta", l.Interpretar(0, P, M, M, t.AddMilliseconds(100)).Count == 0); }
     ok("controle: setas", f(0, 9000, M, M, 400) == "Dir" && f(0, 27000, M, M, 450) == "Esq" && f(0, 0, M, M, 500) == "Cima" && f(0, 18000, M, M, 550) == "Baixo" && f(0, P, M, M, 600) == "");
     ok("controle: analogico, com folga no meio", f(0, P, 65000, M, 700) == "Dir" && f(0, P, 40000, M, 750) == "" && f(0, P, M, 500, 800) == "Cima" && f(0, P, M, M, 850) == "");
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");

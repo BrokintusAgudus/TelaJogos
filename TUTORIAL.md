@@ -57,7 +57,7 @@ To open console mode, press the **PS or Xbox button 3 times** on the desktop, ho
 | Circle (B on Xbox) | Back |
 | L1 and R1 | Switch between Games, Library, Apps and Captures |
 | Options (Menu on Xbox) | Power |
-| PS or Xbox | Open programs |
+| PS or Xbox | Open programs. Press again to go back to your video or app |
 
 To leave, choose **Back to Windows**.
 
@@ -103,7 +103,7 @@ The widget in the top right corner shows the song that is playing. **Square** pa
 
 ### Turn off the controller
 
-Hold **PS** or the **Xbox button** for 3 seconds, on any screen. With a DualSense on a USB dongle or cable, keep holding for about 10 seconds: only the controller itself can turn off in that case. You can disable this in Settings, Controller.
+Hold **PS** or the **Xbox button** for 3 seconds, on any screen. Your video or game stays on screen, so you can keep watching with the controller off. With a DualSense on a USB dongle or cable, keep holding for about 10 seconds: only the controller itself can turn off in that case. You can disable this in Settings, Controller.
 
 ### Friends
 

@@ -114,7 +114,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
 - **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art and time. During a game, a widget in the corner changes the song, pauses, shuffles and repeats without leaving the match, and starts Spotify hidden if it is closed.
 - **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. R3 or Settings brings the pointer back.
-- **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
+- **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.
 - **Pauses music when a game opens.** Works for games started from the console or outside it. Turn it off in Settings, Sound.
 - **Each app with its own backdrop.** The name, status and color of the selected program fill the screen. A program you already used shows its last picture, blurred and kept only in memory.
@@ -183,7 +183,7 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 | Ctrl+Shift+F11, or hold Create + Options (View + Menu on Xbox) | Console mode; with a game open, the game menu |
 | Ctrl+Shift+F12 | Enter and exit console mode, or bring Windows back while a game is open |
 | PS or Xbox button 3 times, on the desktop | Console mode (can be turned off in Settings) |
-| PS or Xbox button, in console mode | Open programs |
+| PS or Xbox button, in console mode | Open programs. Press it again to go back to your video or app |
 
 ## How to use
 

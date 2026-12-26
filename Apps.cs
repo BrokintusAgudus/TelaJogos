@@ -135,6 +135,7 @@ static class Janelas {
     RET v; if (Classe(h) != "Chrome_WidgetWin_1" && DwmGetWindowAttribute(h, 9, out v, 16) == 0) { c.l = v.l; c.r = v.r; c.b = v.b; if (maior == 0) c.t = v.t; } // a borda que nao se ve deixava uma fresta do lado
     int e = Folga(c.l - f.l), t0 = Folga(c.t - f.t, 160), d = Folga(f.r - c.r), b = Folga(f.b - c.b); int X = x0 - e, Y = barra - t0 - sobe, L = w + e + d, A = a - barra + t0 + b; Lembrar(h, true); if (f.l != X || f.t != Y || f.r - f.l != L || f.b - f.t != A) SetWindowPos(h, Acima, X, Y, L, A, 0x10 | 0x40 | 0x400); else if (Acima != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0) SetWindowPos(h, Acima, 0, 0, 0, 0, 0x13); else return; // ja esta por cima: mexer de novo esconderia o contorno
   }
+  public static void Inteira(IntPtr h, int w, int a) { if (IsIconic(h)) ShowWindow(h, 9); Lembrar(h, true); if (!Cheia(h, w, a)) SetWindowPos(h, Acima, 0, 0, w, a, 0x10 | 0x40 | 0x400); }
   public static bool Grande(IntPtr h) { RET r; return GetWindowRect(h, out r) && (IsIconic(h) || r.r - r.l >= 360 && r.b - r.t >= 260); }
   static int Folga(int v, int max = 24) { return v < 0 || v > max ? 0 : v; }
 }
@@ -319,13 +320,14 @@ partial class Inicio {
   void Entrar(IntPtr h) {
     Pedido.Mandar(dir, "app", "1"); Sumir(veu, 260); if (!Coberto) TirarCortina(520); /* a tela de aplicativos fica pronta por baixo: na volta ela ja esta la */ modo = "app"; W0 = GetSystemMetrics(0); H0 = GetSystemMetrics(1); FecharTeclado(); if (noDiscord) discord = h; else if (!solta && !outro) web = h; bots = Botoes.Ler(dir); botAntes = 0xFFFF; entrou = DateTime.Now; pula = false;
     if (!dentro) { dentro = true; soltar = true; clicando = direito = voltando = false; ctl.SoSetas = true; Topmost = solta; Rato.EmUso = ctl.EmUso; Rato.Filtro(true); Cursor = System.Windows.Input.Cursors.Arrow; fx = XA + LA / 2; fy = H0 / 2; Rato.SetCursorPos((int)fx, (int)fy); passoR = TimeSpan.Zero; vx = vy = vr = 0; CompositionTarget.Rendering += Andar; }
-    if (barra == null) { MontarBarra(); barra = new Faixa(barraTela); } Prender(h); DicasDaBarra(); barra.Em(XA, 0, LA, AltBarra); Focar(h); barra.Em(XA, 0, LA, AltBarra); if (Coberto) Carregar(h, antesApp.Contains(h)); LigarFoco();
+    if (barra == null) { MontarBarra(); barra = new Faixa(barraTela); } Prender(h); DicasDaBarra(); if (!cheia) barra.Em(XA, 0, LA, AltBarra); Focar(h); if (!cheia) barra.Em(XA, 0, LA, AltBarra); else barra.Hide(); if (Coberto) Carregar(h, antesApp.Contains(h)); LigarFoco();
   }
   // Aberto pelo menu do jogo, o Windows as vezes recusa a troca de janela; a tecla vazia libera.
   void Focar(IntPtr h) { if (Janelas.SetForegroundWindow(h) && Janelas.GetForegroundWindow() == h) return; keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); Janelas.SetForegroundWindow(h); }
   // O programa entra logo abaixo da barra, nunca por cima dela.
   void Lugar() { if (!Coberto) Janelas.Acima = barra != null && barra.IsVisible && !solta ? barra.Alca : new IntPtr(-1); }
-  void Prender(IntPtr h) { Lugar(); if (presas.All(x => x.H != h)) presas.Add(new Presa { Nome = NomeEmUso, H = h, Antes = Janelas.Guardar(h), Nossa = !antesApp.Contains(h) || nossos.Contains(h), Programa = outro || noDiscord }); bool outraJan = daFrente != h; daFrente = h; cheia = false; if (outraJan && dentro && foco != null) LigarFoco(); if (solta) Janelas.Centrar(h, W0, H0); else Janelas.Encaixar(h, LA, H0, AltBarra, 0, XA); }
+  void Prender(IntPtr h) { Lugar(); if (presas.All(x => x.H != h)) presas.Add(new Presa { Nome = NomeEmUso, H = h, Antes = Janelas.Guardar(h), Nossa = !antesApp.Contains(h) || nossos.Contains(h), Programa = outro || noDiscord }); bool outraJan = daFrente != h; daFrente = h; cheia = false; if (outraJan && dentro && foco != null) LigarFoco(); if (solta) Janelas.Centrar(h, W0, H0); else if (voltaInteira) { cheia = true; Janelas.Inteira(h, W0, H0); } else Janelas.Encaixar(h, LA, H0, AltBarra, 0, XA); voltaInteira = false; }
+  bool voltaInteira; // o video estava em tela cheia quando a pessoa saiu dele
   // Voltou para o console: os programas ficam recolhidos, sem aparecer atras. Um instante depois, para a tela do console ja estar cobrindo.
   void Recolher() { var l = presas.Select(x => x.H).ToList(); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) }; t.Tick += (s, e) => { t.Stop(); if (dentro || Coberto) return; foreach (var h in l) if (Janelas.IsWindow(h) && !Janelas.IsIconic(h)) Janelas.Esconder(h); if (!IsActive && modo != "fora") Frente(); }; t.Start(); }
   // Volta para a tela de aplicativos. O programa continua aberto, recolhido, com o som tocando.
@@ -400,7 +402,7 @@ partial class Inicio {
   // Chega na velocidade pedida aos poucos, em vez de num tranco; perto de zero, para de vez.
   static double Embalo(double v, double quer, double dt, double forca) { v = quer + (v - quer) * Math.Exp(-forca * dt); return quer == 0 && Math.Abs(v) < 6 ? 0 : v; }
   void Apertar(Tecla t) {
-    if (t == Tecla.PS) { SairDoApp(); if (sobre == null) VerAbertos(); } else if (t == Tecla.Criar) SairDoApp(); else if (t == Tecla.Cima || t == Tecla.Baixo || t == Tecla.Esq || t == Tecla.Dir) Pular(t); else Fazer(bots.De(t));
+    if (t == Tecla.PS) AbertosDoApp(); else if (t == Tecla.Criar) SairDoApp(); else if (t == Tecla.Cima || t == Tecla.Baixo || t == Tecla.Esq || t == Tecla.Dir) Pular(t); else Fazer(bots.De(t));
   }
   bool NoSpotify { get { return outro && string.Equals(exeApp, "Spotify", StringComparison.OrdinalIgnoreCase); } }
   // A mesma acao, do jeito que cada programa entende.
@@ -432,6 +434,8 @@ partial class Inicio {
   }
   public static string[] TestarApps() {
     var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
+    ok("abertos: o video volta sozinho quando o controle apaga", Sobrou(true, false, 0, 1) && Sobrou(true, true, 2.9, 3) && Sobrou(false, false, 0, 31) && !Sobrou(true, true, 0.5, 5) && !Sobrou(false, false, 0, 5));
+    { var la = new List<ProgramaAberto> { new ProgramaAberto { H = new IntPtr(1) }, new ProgramaAberto { H = new IntPtr(2) }, new ProgramaAberto { H = new IntPtr(3) } }; ok("abertos: de onde a pessoa veio fica em primeiro", string.Join("", Primeiro(la, new IntPtr(3)).Select(a => a.H.ToInt64())) == "312" && string.Join("", Primeiro(la, IntPtr.Zero).Select(a => a.H.ToInt64())) == "123"); }
     ok("fechar o console: fecha o que ele abriu e so isso", Fecha(true, false, false, false) && Fecha(true, true, false, false) && !Fecha(false, true, false, false) && Fecha(true, false, true, false) && !Fecha(true, true, true, false) && !Fecha(true, false, false, true));
     { var an = IOPath.Combine(IOPath.GetTempPath(), "telajogos_nossos_" + Guid.NewGuid().ToString("N").Substring(0, 8)); File.WriteAllText(an, "5\tSpotify\n6\tmsedge\nx\ty\n"); var ln = LerNossos(an, h => h.ToInt64() == 5 ? "Spotify" : "outro"); File.Delete(an); ok("fechar o console: nunca fecha janela que mudou de dono", ln.Count == 1 && ln[0].ToInt64() == 5); }
     ok("navegador: endereco, site e pesquisa", Web.Endereco("youtube.com") == "https://youtube.com/" && Web.Endereco("http://a.com/x") == "http://a.com/x" && Web.Endereco("gta 6 data") == "https://www.google.com/search?q=gta%206%20data" && Web.Endereco("  ") == null);

@@ -57,7 +57,7 @@ Para abrir o modo console, aperte o **botão PS ou Xbox 3 vezes** na área de tr
 | Círculo (B no Xbox) | Voltar |
 | L1 e R1 | Trocar entre Jogos, Biblioteca, Aplicativos e Capturas |
 | Options (Menu no Xbox) | Energia |
-| PS ou Xbox | Programas abertos |
+| PS ou Xbox | Programas abertos. Aperte de novo para voltar ao vídeo ou programa |
 
 Para sair, escolha **Voltar para o Windows**.
 
@@ -103,7 +103,7 @@ O widget no canto direito, no alto, mostra o que está tocando. **Quadrado** pau
 
 ### Desligar o controle
 
-Segure **PS** ou o **botão Xbox** por 3 segundos, em qualquer tela. Com o DualSense num adaptador USB ou no cabo, continue segurando por uns 10 segundos: nesse caso só o próprio controle consegue se desligar. Dá para tirar essa função em Configurações, Controle.
+Segure **PS** ou o **botão Xbox** por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela, então dá para assistir com o controle desligado. Com o DualSense num adaptador USB ou no cabo, continue segurando por uns 10 segundos: nesse caso só o próprio controle consegue se desligar. Dá para tirar essa função em Configurações, Controle.
 
 ### Amigos
 

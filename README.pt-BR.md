@@ -131,7 +131,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Três estilos de página inicial.** Fileira, Gaveta (a arte ocupa a tela e os jogos sobem com o direcional) ou Biblioteca. Em Configurações, Jogos e telas.
 - **Amigos separados por aplicativo.** Uma aba geral e uma para cada app do PC, com L1 e R1. A lista da Steam aparece aqui; Discord, Xbox e os outros abrem na tela deles, porque não deixam ler a lista de fora.
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
-- **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
+- **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.
 - **Pausa a música ao abrir um jogo.** Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
 - **Cada aplicativo com o fundo dele.** O nome, o estado e a cor do programa escolhido tomam a tela. O programa que você já usou mostra a última imagem dele, desfocada e guardada só na memória.
@@ -199,7 +199,7 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 | Ctrl+Shift+F11, ou segurar Create + Options (View + Menu no Xbox) | Modo console; com um jogo aberto, o menu do jogo |
 | Ctrl+Shift+F12 | Entrar e sair do modo console, ou trazer o Windows com um jogo aberto |
 | Botão PS ou Xbox 3 vezes, na área de trabalho | Modo console (dá para desligar em Ajustes) |
-| Botão PS ou Xbox, no modo console | Programas abertos |
+| Botão PS ou Xbox, no modo console | Programas abertos. Aperte de novo para voltar ao vídeo ou programa |
 
 ## Como usar
 

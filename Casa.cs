@@ -121,10 +121,18 @@ partial class Inicio {
   // Programas abertos: ir para um, com o controle virando mouse, ou fechar.
   List<ProgramaAberto> abertos = new List<ProgramaAberto>();
   void VerAbertos(List<ProgramaAberto> l = null) {
-    Toque.Tocar("abrir"); Sumir(telaApps, 260); abertos = (l ?? ProgramaAberto.Todos()).Take(7).ToList(); Painel("abertos", "Abertos", abertos.Count == 0 ? "Nenhum programa aberto agora." : null);
-    foreach (var a in abertos) { var x = a; var ic = Icone(new Ficha { Icone = x.Exe }); Por(x.Nome, () => IrPara(x), ic == null ? "Janela" : null, x.Titulo == x.Nome ? null : x.Titulo, ic); }
+    Toque.Tocar("abrir"); Sumir(telaApps, 260); abertos = Primeiro(l ?? ProgramaAberto.Todos(), veio).Take(7).ToList(); Painel("abertos", "Abertos", abertos.Count == 0 ? "Nenhum programa aberto agora." : null);
+    foreach (var a in abertos) { var x = a; var ic = Icone(new Ficha { Icone = x.Exe }); Por(x.Nome, () => { if (x.H != veio || !Retomar()) IrPara(x); }, ic == null ? "Janela" : null, x.Titulo == x.Nome ? null : x.Titulo, ic); } if (veio != IntPtr.Zero) Por("Página inicial", Fechar, "Janela");
     var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (abertos.Count > 0) { Dica(p, Tecla.Ok, "Ir para"); Dica(p, Tecla.Quadrado, "Fechar programa"); } Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
   }
+  // De onde a pessoa veio, quando a lista abriu por cima de um video ou programa. Voltar leva para la, e a lista nunca fica presa se o controle apagar.
+  IntPtr veio; bool veioLigado, veioInteira; DateTime veioCasa;
+  static IEnumerable<ProgramaAberto> Primeiro(List<ProgramaAberto> l, IntPtr h) { return l.OrderBy(a => h != IntPtr.Zero && a.H == h ? 0 : 1); }
+  void AbertosDoApp() { var h = solta ? IntPtr.Zero : daFrente; veioInteira = cheia; SairDoApp(); if (sobre != null) return; veio = Janelas.IsWindow(h) ? h : IntPtr.Zero; veioLigado = ctl.Ligado; veioCasa = DateTime.MaxValue; VerAbertos(); }
+  bool Retomar() { var h = veio; if (modo != "abertos" || h == IntPtr.Zero) return false; veio = IntPtr.Zero; if (!Janelas.IsWindow(h)) return false; voltaInteira = veioInteira; IrPara(abertos.FirstOrDefault(a => a.H == h) ?? new ProgramaAberto { H = h }); return true; }
+  // Controle apagou, esta sendo segurado para apagar, ou ninguem mexe: o video volta sozinho.
+  public static bool Sobrou(bool tinha, bool tem, double segura, double parado) { return tinha && !tem || segura >= 2.8 || parado >= 30; }
+  bool VoltaSozinho() { if (modo != "abertos" || veio == IntPtr.Zero) return false; var t = DateTime.Now; if (!ctl.BotaoCasa()) veioCasa = DateTime.MaxValue; else if (veioCasa == DateTime.MaxValue) veioCasa = t; return Sobrou(veioLigado, ctl.Ligado, veioCasa == DateTime.MaxValue ? 0 : (t - veioCasa).TotalSeconds, (t - mexeu).TotalSeconds) && Retomar(); }
   void IrPara(ProgramaAberto a) { if (!Janelas.IsWindow(a.H)) { VerAbertos(); return; } daCasa = true; exeApp = Janelas.Dono(a.H); if (Intocavel(a.H)) { Fechar(); Topmost = false; Focar(a.H); Esperar(() => Janelas.Aparece(a.H) && !Janelas.IsIconic(a.H), false); return; } noDiscord = exeApp == "Discord"; outro = !noDiscord && !string.Equals(exeApp, IOPath.GetFileNameWithoutExtension(Web.Navegador() ?? "?"), StringComparison.OrdinalIgnoreCase); antesApp = new HashSet<IntPtr> { a.H }; Fechar(); Entrar(a.H); }
   // Pede para fechar, como no X. Se o programa perguntar algo, ele continua na lista.
   void FecharAberto() { if (opcao >= abertos.Count) return; Toque.Tocar("voltar"); Janelas.Fechar(abertos[opcao].H); int q = opcao; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); if (modo != "abertos") return; VerAbertos(); opcao = Math.Max(0, Math.Min(q, opcoes.Count - 1)); Marcar(); }; t.Start(); }
