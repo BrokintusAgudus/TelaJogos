@@ -65,6 +65,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Idle screen with a clock.** After 5 minutes idle, your games' art moves slowly with a large clock, the date and the song playing.
 - **Your shortcuts and your buttons.** Put programs and sites on the home screen and choose what each controller button does. The arrows jump from button to button in programs that allow it.
 - **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
+- **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In Settings, Games and screens.
+- **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
 
 The app doesn't read or change game memory. In Overwatch, League of Legends, Deadlock and Helldivers 2, turbo doesn't touch the game process. The app doesn't search for games or recommend download sites; you are responsible for where your files come from.

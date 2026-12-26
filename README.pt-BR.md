@@ -71,6 +71,8 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
 - **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa e tempo. Durante o jogo, um widget no canto troca de música, pausa, embaralha e repete sem sair da partida, e abre o Spotify escondido se ele estiver fechado.
+- **Três estilos de página inicial.** Fileira, Gaveta (a arte ocupa a tela e os jogos sobem com o direcional) ou Biblioteca. Em Configurações, Jogos e telas.
+- **Amigos separados por aplicativo.** Uma aba geral e uma para cada app do PC, com L1 e R1. A lista da Steam aparece aqui; Discord, Xbox e os outros abrem na tela deles, porque não deixam ler a lista de fora.
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.

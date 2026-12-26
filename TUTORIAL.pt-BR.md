@@ -99,7 +99,7 @@ Segure **PS** ou o **botão Xbox** por 3 segundos, em qualquer tela. Com o DualS
 
 No menu do jogo ou na tela inicial do console, abra **Amigos**. Com a Steam aberta e na sua conta, aparecem os seus amigos, com foto e o jogo de cada um. Escolha uma pessoa para entrar no jogo dela (quando a sala está aberta), chamar para jogar, mandar uma mensagem pronta ou escrever a sua no teclado da tela. A Steam fica quieta no fundo.
 
-O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.net e outras lojas não deixam ler a lista de fora: elas aparecem em **Outros aplicativos** e abrem na tela delas.
+O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.net e outras lojas não deixam ler a lista de fora: cada uma tem a sua aba (L1 e R1) e abre na tela dela.
 
 ### Aviso de conquista
 
