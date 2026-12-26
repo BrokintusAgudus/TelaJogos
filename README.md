@@ -115,6 +115,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art and time. During a game, a widget in the corner changes the song, pauses, shuffles and repeats without leaving the match, and starts Spotify hidden if it is closed.
 - **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. R3 or Settings brings the pointer back.
 - **Mouse, if you want it.** In console mode, move the mouse and it appears. The wheel moves through games and lists, and right-click goes back. In apps, press L3 to turn the controller into a mouse. You can turn mouse use off in Settings.
+- **You choose the screens.** One screen at a time or both together, and which one console mode opens on. Watch a video on the TV while you use the monitor. In Settings, System, or in the icon next to the clock.
 - **Light on your PC.** Animations stop when nobody sees them, and the app gives memory back while you play.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.

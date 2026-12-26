@@ -132,6 +132,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Amigos separados por aplicativo.** Uma aba geral e uma para cada app do PC, com L1 e R1. A lista da Steam aparece aqui; Discord, Xbox e os outros abrem na tela deles, porque não deixam ler a lista de fora.
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
 - **Mouse, se quiser.** No modo console, mexa no mouse e ele aparece. A roda passa os jogos e as listas, e o botão direito volta. Nos aplicativos, aperte L3 para o controle virar mouse. Dá para desligar o mouse em Configurações.
+- **Você escolhe as telas.** Uma por vez ou as duas juntas, e em qual delas o modo console abre. Veja um vídeo na TV enquanto usa o monitor. Em Configurações, Sistema, ou no ícone ao lado do relógio.
 - **Leve no PC.** As animações param quando ninguém está vendo, e o app devolve memória enquanto você joga.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.

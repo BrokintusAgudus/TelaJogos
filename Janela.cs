@@ -215,9 +215,9 @@ class Janela : Form {
     if (!RegisterHotKey(h, 3, 0x4000 | 2 | 4, 0x7A)) motor.Log("AVISO: atalho Ctrl+Shift+F11 ja usado por outro programa");
     var ped = new EventWaitHandle(false, EventResetMode.AutoReset, Pedido.SINAL); Pedido.Pegar(dir); // joga fora pedido velho
     ThreadPool.RegisterWaitForSingleObject(ped, (o, t) => { try { BeginInvoke((Action)Atender); } catch (InvalidOperationException) { } }, null, -1, false);
-    standby = new Standby(motor.Log, Terminou); rastreio = new Rastreio(Programa.PastaSteam(), Path.Combine(dir, "baixando_inicio.txt"), Standby.NomeDe); var tb = new System.Windows.Forms.Timer { Interval = 1000 }; timer = Cronometro.Ler(dir, DateTime.Now); if (!timer.Ligada) timer.Parar(dir); tb.Tick += (s, e) => { try { Timer(); Downloads(); } catch (Exception x) { tb.Stop(); motor.Log("ERRO nos downloads: " + x.Message); } }; tb.Start(); tc.Tick += (s, e) => { Sessao(); VoltaRapida(); Segurou(); TresToques.Ouvir = PodeTres(); if (standby.Ativo) { bool apagada = standby.Apagada; standby.Passo(apagada && ctl.EmUso(), jogando, rastreio.Agora); if (apagada) return; } if (abertosAntes == null || abertosAntes.Count > 0 || NoConsole()) { combo = 0; return; } combo = ctl.Combo() ? combo + 1 : 0; if (combo == 3) AbrirConsole(); }; tc.Start(); TresToques.Iniciar(() => { try { BeginInvoke((Action)(() => { if (!PodeTres()) return; motor.Log("Botao PS 3 vezes: modo console"); AbrirConsole(true); })); } catch (InvalidOperationException) { } }, motor.Log); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) acordou = DateTime.Now; };
+    standby = new Standby(motor.Log, Terminou); rastreio = new Rastreio(Programa.PastaSteam(), Path.Combine(dir, "baixando_inicio.txt"), Standby.NomeDe); var tb = new System.Windows.Forms.Timer { Interval = 1000 }; timer = Cronometro.Ler(dir, DateTime.Now); if (!timer.Ligada) timer.Parar(dir); tb.Tick += (s, e) => { try { Timer(); Downloads(); DevolverTela(); } catch (Exception x) { tb.Stop(); motor.Log("ERRO nos downloads: " + x.Message); } }; tb.Start(); tc.Tick += (s, e) => { Sessao(); VoltaRapida(); Segurou(); TresToques.Ouvir = PodeTres(); if (standby.Ativo) { bool apagada = standby.Apagada; standby.Passo(apagada && ctl.EmUso(), jogando, rastreio.Agora); if (apagada) return; } if (abertosAntes == null || abertosAntes.Count > 0 || NoConsole()) { combo = 0; return; } combo = ctl.Combo() ? combo + 1 : 0; if (combo == 3) AbrirConsole(); }; tc.Start(); TresToques.Iniciar(() => { try { BeginInvoke((Action)(() => { if (!PodeTres()) return; motor.Log("Botao PS 3 vezes: modo console"); AbrirConsole(true); })); } catch (InvalidOperationException) { } }, motor.Log); Microsoft.Win32.SystemEvents.PowerModeChanged += (s, e) => { if (e.Mode == Microsoft.Win32.PowerModes.Resume) acordou = DateTime.Now; };
     VisibleChanged += (s, e) => { if (!Visible) TopMost = false; };
-    var menu = new ContextMenuStrip(); menu.Items.Add("Abrir TelaJogos", null, (s, e) => Mostrar()); menu.Items.Add("Modo console", null, (s, e) => AbrirConsole()); var mf = new ToolStripMenuItem("Quando os downloads terminarem"); EscolhasFim(mf.DropDownItems); menu.Opening += (s, e) => MarcarFim(mf.DropDownItems); menu.Items.Add(mf);
+    var menu = new ContextMenuStrip(); menu.Items.Add("Abrir TelaJogos", null, (s, e) => Mostrar()); menu.Items.Add("Modo console", null, (s, e) => AbrirConsole()); if (!Tela.Uma) { var mo = new ToolStripMenuItem("Tela do modo console"); foreach (var q0 in TelaConsole.Opcoes()) { var tq = q0; var mi0 = new ToolStripMenuItem(TelaConsole.Nome(tq)); mi0.Click += (s, e) => { if (TelaConsole.Gravar(dir, tq)) motor.Log("Tela do modo console: " + TelaConsole.Nome(tq)); }; menu.Opening += (s, e) => mi0.Checked = TelaConsole.Ler(dir) == tq; mo.DropDownItems.Add(mi0); } menu.Items.Add(mo); } var mf = new ToolStripMenuItem("Quando os downloads terminarem"); EscolhasFim(mf.DropDownItems); menu.Opening += (s, e) => MarcarFim(mf.DropDownItems); menu.Items.Add(mf);
     var mt = new ToolStripMenuItem("Timer para desligar"); foreach (var m0 in Cronometro.Tempos) { var m = m0; mt.DropDownItems.Add("Em " + Cronometro.Tempo(m), null, (s, e) => PorTimer("desligar", m)); } mt.DropDownItems.Add(new ToolStripSeparator()); var mq = new ToolStripMenuItem("", null, (s, e) => PorTimer("", 0)); mt.DropDownItems.Add(mq); menu.Opening += (s, e) => { mq.Enabled = timer.Ligada; mq.Text = timer.Ligada ? "Cancelar o timer" : "Nenhum timer ligado"; }; menu.Items.Add(mt); menu.Items.Add("Abrir Game Bar", null, (s, e) => GameBar()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add(pausa);
     foreach (var o in opcoes) { var x = o; var mi = new ToolStripMenuItem(x.Texto); mi.Click += (s, e) => { x.Muda(); Mostra(); }; menu.Opening += (s, e) => mi.Checked = x.Valor(); menu.Items.Add(mi); }
     Espera0(); var entrou = Entrada.Hora(); bool chegou = comWindows && Entrada.Agora(entrou, DateTime.Now) && Arranque.Primeira(dir, entrou); if (chegou && Arranque.Ligado(dir)) { esperando = Arranque.Comandos(dir); emFila = Arranque.Comandos(dir, "", "depois"); esperaDesde = DateTime.Now; }
@@ -230,7 +230,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 55)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 56)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -453,8 +453,18 @@ class Janela : Form {
   bool PodeTres() { return tresLigado && abertosAntes != null && abertosAntes.Count == 0 && !NoConsole() && !(standby != null && standby.Ativo); }
   bool NoConsole() { try { return console != null && !console.HasExited; } catch (InvalidOperationException) { return false; } }
   public static Process Adiantado; // o console que abriu no primeiro instante, com o PC ligando
-  void AbrirConsole(bool volta = false) {
-    if (NoConsole() || abertosAntes != null && abertosAntes.Count > 0) return; Hide(); conferirTelas = true; if (Adiantado == null) Preparo.Comecar(dir);
+  // Leva a imagem para a tela que a pessoa escolheu para o console, e devolve quando ele fecha.
+  string telaAntes, telaLevou;
+  void LevarTela() {
+    if (trocando || pausa.Checked) return; var de = Tela.Atual(); var d = TelaConsole.Destino(TelaConsole.Ler(dir), de, Troca.Conectadas()); if (d == null) return;
+    bool ok = Troca.Ir(d, false) != null; motor.Log("Modo console na tela escolhida: " + Tela.NomeDe(d) + (ok ? "" : " FALHOU")); if (!ok) return; if (telaAntes == null) telaAntes = de; telaLevou = d; cand = null; auto.Esquecer();
+  }
+  void DevolverTela() {
+    if (telaAntes == null || trocando || NoConsole() || doConsole != null || jogando) return; bool sim = TelaConsole.Devolve(telaAntes, telaLevou, Tela.Atual(), false, false); var a = telaAntes; telaAntes = null; if (!sim) return;
+    motor.Log("Saiu do modo console: de volta para " + Tela.NomeDe(a) + (Troca.Ir(a, false) != null ? "" : " FALHOU")); cand = null; auto.Esquecer();
+  }
+  void AbrirConsole(bool volta = false, bool doJogo = false) {
+    if (NoConsole() || abertosAntes != null && abertosAntes.Count > 0) return; Hide(); conferirTelas = true; if (!doJogo && Adiantado == null) LevarTela(); if (Adiantado == null) Preparo.Comecar(dir);
     try { if (Adiantado != null) { console = Adiantado; Adiantado = null; motor.Log("Modo console aberto antes do resto"); } else if (volta && Pronto()) { console = adianto; adianto = null; ordemVai.Set(); motor.Log("Modo console ja estava carregado"); } else console = Process.Start(new ProcessStartInfo(Application.ExecutablePath, volta ? "--console volta" : "--console") { UseShellExecute = false }); motor.Log("Modo console aberto"); } catch (Exception x) { motor.Log("ERRO modo console: " + x.Message); return; }
     PrepararPC();
   }
@@ -573,7 +583,7 @@ class Janela : Form {
   void VoltarAoConsole(HashSet<Jogo> ab) {
     if (doConsole == null) return; if (ab.Count > 0) { if (ab.Contains(doConsole)) { if (!consoleViu) { trouxe = false; viuJogo = DateTime.Now; } consoleViu = true; TrazerJogo(doConsole); } semJogo = 0; return; }
     if (!consoleViu && !NoConsole() && (DateTime.Now - consolePediu).TotalMinutes > 5) { doConsole = null; return; } // o jogo nunca abriu
-    if (consoleViu && ++semJogo >= (rapida ? 1 : 3)) { doConsole = null; abertosAntes = ab; AbrirConsole(true); }
+    if (consoleViu && ++semJogo >= (rapida ? 1 : 3)) { doConsole = null; abertosAntes = ab; AbrirConsole(true, true); }
   }
 
   // Quando a janela do jogo some, o Windows puxa para a frente o programa que estava atras. A arte do jogo cobre na hora, ate o console voltar.

@@ -525,6 +525,7 @@ static class Programa {
     var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "TelaJogos_mostrar");
     if (!nova) { if (!a.Contains("--minimizado")) ev.Set(); return 0; } // ja esta rodando: so mostra a janela
     var passos = new List<string>(); var rel = Stopwatch.StartNew(); Action<string> marca = n => passos.Add(n + " " + rel.ElapsedMilliseconds);
+    if (a.Contains("--minimizado") && Primeiro.Deve(dir, Entrada.Hora(), DateTime.Now)) try { var tc0 = TelaConsole.Destino(TelaConsole.Ler(dir), Tela.Atual(), Troca.Conectadas()); if (tc0 != null) { Troca.So = Quantas.Ler(dir) != "duas"; Troca.Ir(tc0, false); marca("tela"); } } catch (Exception) { }
     if (a.Contains("--minimizado") && Primeiro.Cobrir(dir)) { marca("cobriu"); Preparo.Comecar(dir); try { Janela.Adiantado = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--console") { UseShellExecute = false }); Primeiro.Ate(Janela.Adiantado.Id); } catch (Exception) { } marca("console"); }
     Lojas.Manual = Path.Combine(dir, "adicionados.txt"); var diz = new Motor(dir, new List<Jogo>()); Telas.Reconhecer(dir, diz.Log); marca("telas");
     var li0 = Lista(); marca("jogos"); var mo0 = new Motor(dir, li0); marca("motor"); var jan = new Janela(mo0, dir); marca("janela"); jan.Ligar(ev, a.Contains("--minimizado")); marca("pronto"); mo0.Log("Tempos (ms): " + string.Join(", ", passos.ToArray()));
