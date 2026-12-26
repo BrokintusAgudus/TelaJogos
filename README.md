@@ -37,7 +37,11 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Your libraries.** Finds games from Steam, Epic, GOG and Xbox, plus the ones you add. It reads lists already on your PC, with no password.
 - **Settings inside the console.** Sound (volume, output, stereo or surround, quality, console sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
 - **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
-- **Music on the home screen.** Shows what is playing in Spotify or the browser, with pause, next and previous.
+- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with pause, next and previous. Spotify also opens on top of the game.
+- **Pauses music when a game opens.** Works for games started from the console or outside it. Turn it off in Settings, Sound.
+- **Each app with its own backdrop.** The name, status and color of the selected program fill the screen. A program you already used shows its last picture, blurred and kept only in memory.
+- **Keyboard that follows the field.** The console pulls the program up, shows what you type above the keys, and Search finds the program's own search box.
+- **Idle screen with a clock.** After 5 minutes idle, your games' art moves slowly with a large clock, the date and the song playing.
 - **Your shortcuts and your buttons.** Put programs and sites on the home screen and choose what each controller button does. The arrows jump from button to button in programs that allow it.
 - **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.

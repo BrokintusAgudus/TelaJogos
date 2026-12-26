@@ -65,7 +65,10 @@ class Controle {
     if (a == null || !fs.Contains(a)) { foreach (var f in fs) if (novo == null && f.Usando) novo = f; return novo ?? (fs.Count > 0 ? fs[fs.Count - 1] : null); }
     return novo != null && (novo.Sony || !ps) ? novo : a;
   }
-  bool Ler(out INFO i) {
+  // So nos testes: um arquivo faz o papel do controle. Sem a variavel no ambiente, nada disto roda.
+  static readonly string finge = Environment.GetEnvironmentVariable("TELAJOGOS_CONTROLE_TESTE"); static readonly Fonte falsa = new Fonte { Id = 99, Sony = true, Usando = true, I = new INFO { pov = 65535, x = 32768, y = 32768, z = 32768, r = 32768, u = 32768 } };
+  bool Fingir(out INFO i) { try { var p = System.IO.File.ReadAllText(finge).Trim().Split(' '); if (p.Length == 2) { falsa.I.botoes = int.Parse(p[0]); falsa.I.pov = int.Parse(p[1]); } } catch (Exception) { } if (atual != falsa) { atual = falsa; Sony = true; primeira = false; } i = falsa.I; return true; }
+  bool Ler(out INFO i) { if (finge != null) return Fingir(out i);
     var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); TalvezProcurar(t); } var ac = System.Threading.Interlocked.Exchange(ref achadas, null); if (ac != null) fontes = ac; fontes.RemoveAll(f => !Reler(f)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
   }
   void Assumir(Fonte d) { if (d == atual) return; bool troca = atual != null && d != null && fontes.Contains(atual); atual = d; if (d == null) return; Sony = d.Sony; primeira = !troca; if (troca) { antes = 0; presa = Tecla.Nada; } } // na troca, o botao que chamou ja vale

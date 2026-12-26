@@ -51,7 +51,11 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
 - **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
-- **Música na tela inicial.** Mostra o que está tocando no Spotify ou no navegador, com pausar, próxima e anterior.
+- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com pausar, próxima e anterior. O Spotify também abre por cima do jogo.
+- **Pausa a música ao abrir um jogo.** Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
+- **Cada aplicativo com o fundo dele.** O nome, o estado e a cor do programa escolhido tomam a tela. O programa que você já usou mostra a última imagem dele, desfocada e guardada só na memória.
+- **Teclado que acompanha o campo.** O console puxa o programa para cima, mostra o que você digita acima das teclas e o Pesquisar acha a busca do programa sozinho.
+- **Tela de descanso com as horas.** Depois de 5 minutos parado, a arte dos jogos passa devagar com a hora grande, a data e a música que está tocando.
 - **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
 - **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).

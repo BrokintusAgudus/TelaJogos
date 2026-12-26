@@ -790,3 +790,93 @@ O jogo cuida do controle. Escolha um modo acima para trocar os botões.	The game
 Quadrado / X	Square / X	Cuadrado / X	Carré / X	Quadrat / X
 Bolinha / B	Circle / B	Círculo / B	Rond / B	Kreis / B
 Triângulo / Y	Triangle / Y	Triángulo / Y	Triangle / Y	Dreieck / Y
+Configurações	Settings	Ajustes	Réglages	Einstellungen
+Sistema	System	Sistema	Système	System
+Jogos e telas	Games and screens	Juegos y pantallas	Jeux et écrans	Spiele und Bildschirme
+Modo	Mode	Modo	Mode	Modus
+Mudar	Change	Cambiar	Changer	Ändern
+Mudo	Muted	Silenciado	Muet	Stumm
+Lendo	Reading	Leyendo	Lecture	Wird gelesen
+Senha	Password	Contraseña	Mot de passe	Passwort
+Entrar	Enter	Entrar	Entrée	Eingabe
+Noturno	Night	Nocturno	Nuit	Nacht
+Ligados	On	Activados	Activés	Ein
+Desligados	Off	Desactivados	Désactivés	Aus
+Noturno das 22h às 7h	Night from 10 pm to 7 am	Nocturno de 22 h a 7 h	Nuit de 22 h à 7 h	Nacht von 22 bis 7 Uhr
+Silencioso	Quiet	Silencioso	Silencieux	Leise
+Equilibrado	Balanced	Equilibrado	Équilibré	Ausgewogen
+Máximo	Maximum	Máximo	Maximum	Maximum
+Estéreo	Stereo	Estéreo	Stéréo	Stereo
+Média	Medium	Media	Moyenne	Mittel
+Lenta	Slow	Lenta	Lente	Langsam
+Rápida	Fast	Rápida	Rapide	Schnell
+Muito lenta	Very slow	Muy lenta	Très lente	Sehr langsam
+Muito rápida	Very fast	Muy rápida	Très rapide	Sehr schnell
+Tira o som do PC inteiro	Mutes the whole PC	Silencia todo el PC	Coupe le son de tout le PC	Schaltet den ganzen PC stumm
+Onde o som sai	Sound output	Salida de sonido	Sortie du son	Tonausgabe
+TV, monitor, caixa ou fone	TV, monitor, speakers or headset	TV, monitor, altavoces o auriculares	TV, écran, enceintes ou casque	TV, Monitor, Lautsprecher oder Kopfhörer
+Tipo de som	Sound type	Tipo de sonido	Type de son	Klangart
+Quantas caixas o jogo usa	How many speakers the game uses	Cuántos altavoces usa el juego	Nombre d'enceintes utilisées par le jeu	Wie viele Lautsprecher das Spiel nutzt
+Esta saída só tem um tipo	This output has only one type	Esta salida solo tiene un tipo	Cette sortie n'a qu'un seul type	Diese Ausgabe hat nur eine Art
+Qualidade	Quality	Calidad	Qualité	Qualität
+Para jogos, 48 kHz é o natural	48 kHz is the natural choice for games	Para juegos, 48 kHz es lo natural	Pour les jeux, 48 kHz est le choix naturel	Für Spiele ist 48 kHz üblich
+Som espacial e efeitos	Spatial sound and effects	Sonido espacial y efectos	Son spatial et effets	Raumklang und Effekte
+Na tela do Windows, com o controle	On the Windows screen, with the controller	En la pantalla de Windows, con el mando	Dans l'écran de Windows, à la manette	Im Windows-Fenster, mit dem Controller
+Sons do console	Console sounds	Sonidos de la consola	Sons de la console	Konsolentöne
+O modo noturno deixa tudo bem baixinho	Night mode makes everything very quiet	El modo nocturno baja mucho el volumen	Le mode nuit rend tout très discret	Der Nachtmodus macht alles sehr leise
+Pausar a música ao abrir um jogo	Pause music when a game opens	Pausar la música al abrir un juego	Mettre la musique en pause au lancement d'un jeu	Musik beim Spielstart anhalten
+Dá para tocar de novo no menu do jogo	You can play it again from the game menu	Puedes reanudarla en el menú del juego	Vous pouvez la relancer depuis le menu du jeu	Im Spielmenü kannst du sie wieder starten
+Jogo na TV, som na TV	Game on the TV, sound on the TV	Juego en la TV, sonido en la TV	Jeu sur la TV, son sur la TV	Spiel auf dem TV, Ton auf dem TV
+Esta saída não aceitou a troca. Ficou como estava.	This output refused the change. Nothing was changed.	Esta salida no aceptó el cambio. Todo sigue igual.	Cette sortie a refusé le changement. Rien n'a changé.	Diese Ausgabe hat die Änderung abgelehnt. Alles bleibt wie zuvor.
+Menos calor e barulho. O FPS pode cair	Less heat and noise. FPS may drop	Menos calor y ruido. Los FPS pueden bajar	Moins de chaleur et de bruit. Les FPS peuvent baisser	Weniger Wärme und Lärm. FPS können sinken
+Força quando precisa, descanso quando dá	Power when needed, rest when possible	Potencia cuando hace falta, descanso cuando se puede	De la puissance au besoin, du repos sinon	Leistung bei Bedarf, sonst Ruhe
+Tudo para o jogo. A ventoinha pode subir	Everything for the game. Fans may speed up	Todo para el juego. El ventilador puede subir	Tout pour le jeu. Le ventilateur peut accélérer	Alles für das Spiel. Die Lüfter können lauter werden
+Você misturou os ajustes	You mixed the settings	Mezclaste los ajustes	Vous avez mélangé les réglages	Du hast die Einstellungen gemischt
+Programas de fundo cedem a vez durante o jogo	Background programs give way during the game	Los programas de fondo ceden el paso durante el juego	Les programmes en arrière-plan cèdent la place pendant le jeu	Hintergrundprogramme treten beim Spielen zurück
+Melhores gráficos sozinho	Best graphics automatically	Mejores gráficos automáticos	Meilleurs graphismes automatiques	Beste Grafik automatisch
+Ajusta cada jogo pelo FPS e pela folga da placa	Tunes each game by FPS and spare GPU power	Ajusta cada juego según los FPS y el margen de la gráfica	Règle chaque jeu selon les FPS et la marge du GPU	Passt jedes Spiel nach FPS und Grafikreserve an
+Ver o PC agora	See the PC now	Ver el PC ahora	Voir le PC maintenant	PC jetzt ansehen
+Temperatura, uso e memória	Temperature, usage and memory	Temperatura, uso y memoria	Température, utilisation et mémoire	Temperatur, Auslastung und Speicher
+O Windows deste PC não tem o plano {0}. Ficou como estava.	Windows on this PC has no {0} plan. Nothing was changed.	El Windows de este PC no tiene el plan {0}. Todo sigue igual.	Le Windows de ce PC n'a pas le mode {0}. Rien n'a changé.	Windows auf diesem PC hat keinen Plan {0}. Alles bleibt wie zuvor.
+Abrir direto	Open directly	Abrir directo	Ouvrir directement	Direkt öffnen
+Abrir direto, sem launcher	Open directly, no launcher	Abrir directo, sin launcher	Ouvrir directement, sans launcher	Direkt öffnen, ohne Launcher
+Pula a janela do launcher nos jogos que deixam	Skips the launcher window in games that allow it	Salta la ventana del launcher en los juegos que lo permiten	Passe la fenêtre du launcher dans les jeux qui le permettent	Überspringt das Launcher-Fenster, wo das Spiel es erlaubt
+Este jogo sabe pular a janela do launcher. Você cai direto nele.	This game can skip the launcher window. You go straight into it.	Este juego sabe saltarse el launcher. Entras directo.	Ce jeu sait passer le launcher. Vous arrivez directement dedans.	Dieses Spiel kann den Launcher überspringen. Du landest direkt darin.
+O app abre o programa do jogo, sem o launcher. Se a loja dele exigir, o launcher aparece mesmo assim.	The app opens the game itself, without the launcher. If its store requires it, the launcher still appears.	La app abre el juego sin el launcher. Si su tienda lo exige, el launcher aparece igualmente.	L'app ouvre le jeu sans le launcher. Si sa boutique l'exige, le launcher apparaît quand même.	Die App öffnet das Spiel ohne Launcher. Wenn der Store ihn verlangt, erscheint er trotzdem.
+Pular o launcher: ligado	Skip the launcher: on	Saltar el launcher: activado	Passer le launcher : activé	Launcher überspringen: ein
+Pular o launcher: desligado	Skip the launcher: off	Saltar el launcher: desactivado	Passer le launcher : désactivé	Launcher überspringen: aus
+Ir para a tela do jogo	Go to the game's screen	Ir a la pantalla del juego	Aller à l'écran du jeu	Zum Bildschirm des Spiels wechseln
+Cada jogo abre na tela que você escolheu para ele	Each game opens on the screen you chose for it	Cada juego se abre en la pantalla que elegiste	Chaque jeu s'ouvre sur l'écran choisi pour lui	Jedes Spiel öffnet auf dem gewählten Bildschirm
+Só agora, sem mudar os jogos	Just now, without changing the games	Solo ahora, sin cambiar los juegos	Juste maintenant, sans changer les jeux	Nur jetzt, ohne die Spiele zu ändern
+Segure Create + Options, ou View + Menu no Xbox	Hold Create + Options, or View + Menu on Xbox	Mantén Create + Options, o View + Menu en Xbox	Maintenez Create + Options, ou View + Menu sur Xbox	Create + Options halten, bei Xbox View + Menü
+Navegador, Discord, Spotify e os seus programas	Browser, Discord, Spotify and your programs	Navegador, Discord, Spotify y tus programas	Navigateur, Discord, Spotify et vos programmes	Browser, Discord, Spotify und deine Programme
+Botões nos jogos sem controle	Buttons in games without controller support	Botones en juegos sin mando	Boutons dans les jeux sans manette	Tasten in Spielen ohne Controller
+Velocidade do ponteiro	Pointer speed	Velocidad del puntero	Vitesse du pointeur	Zeigergeschwindigkeit
+Setas pulam de botão em botão	D-pad jumps between buttons	La cruceta salta entre botones	La croix saute de bouton en bouton	Steuerkreuz springt von Taste zu Taste
+Desligado, valem como as setas do teclado	When off, they act as keyboard arrows	Desactivado, valen como las flechas del teclado	Désactivé, elles agissent comme les flèches du clavier	Wenn aus, wirken sie wie die Pfeiltasten
+Iniciar com o Windows	Start with Windows	Iniciar con Windows	Démarrer avec Windows	Mit Windows starten
+O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo.	The app next to the clock did not answer. Open TelaJogos and try again.	La app junto al reloj no respondió. Abre TelaJogos e inténtalo de nuevo.	L'app près de l'horloge n'a pas répondu. Ouvrez TelaJogos et réessayez.	Die App neben der Uhr hat nicht geantwortet. Öffne TelaJogos und versuche es erneut.
+Esconde a área de trabalho enquanto o console está aberto	Hides the desktop while the console is open	Oculta el escritorio mientras la consola está abierta	Masque le bureau tant que la console est ouverte	Blendet den Desktop aus, solange die Konsole offen ist
+Programas e sites na tela inicial	Programs and sites on the home screen	Programas y sitios en la pantalla de inicio	Programmes et sites sur l'écran d'accueil	Programme und Seiten auf dem Startbildschirm
+Suspender, timer, desligar	Sleep, timer, shut down	Suspender, temporizador, apagar	Veille, minuteur, arrêt	Energie sparen, Timer, Ausschalten
+Escolha onde escrever	Choose where to type	Elige dónde escribir	Choisissez où écrire	Wähle, wo du schreiben willst
+O que você digita aqui fica escondido	What you type here stays hidden	Lo que escribes aquí queda oculto	Ce que vous tapez ici reste masqué	Was du hier eingibst, bleibt verborgen
+Tocando agora	Now playing	Sonando ahora	Lecture en cours	Läuft gerade
+Nada tocando agora.	Nothing playing now.	No suena nada ahora.	Rien en lecture.	Gerade läuft nichts.
+Nada tocando agora. Abra o Spotify e escolha uma música.	Nothing playing now. Open Spotify and pick a song.	No suena nada ahora. Abre Spotify y elige una canción.	Rien en lecture. Ouvrez Spotify et choisissez un titre.	Gerade läuft nichts. Öffne Spotify und wähle einen Titel.
+Por cima do jogo, com o controle	On top of the game, with the controller	Encima del juego, con el mando	Par-dessus le jeu, à la manette	Über dem Spiel, mit dem Controller
+Suas músicas, playlists e podcasts	Your songs, playlists and podcasts	Tus canciones, listas y pódcasts	Vos titres, playlists et podcasts	Deine Songs, Playlists und Podcasts
+Loja, biblioteca e amigos em tela cheia	Store, library and friends in full screen	Tienda, biblioteca y amigos a pantalla completa	Boutique, bibliothèque et amis en plein écran	Shop, Bibliothek und Freunde im Vollbild
+Game Pass e os seus jogos do Xbox	Game Pass and your Xbox games	Game Pass y tus juegos de Xbox	Game Pass et vos jeux Xbox	Game Pass und deine Xbox-Spiele
+Programa do seu PC	Program on your PC	Programa de tu PC	Programme de votre PC	Programm auf deinem PC
+Um programa ou site que você usa	A program or site you use	Un programa o sitio que usas	Un programme ou site que vous utilisez	Ein Programm oder eine Seite, die du nutzt
+Vídeos, músicas e transmissões	Videos, music and streams	Vídeos, música y directos	Vidéos, musique et directs	Videos, Musik und Streams
+Transmissões ao vivo	Live streams	Transmisiones en directo	Diffusions en direct	Livestreams
+Músicas no navegador	Music in the browser	Música en el navegador	Musique dans le navigateur	Musik im Browser
+Pesquise ou abra qualquer site	Search or open any site	Busca o abre cualquier sitio	Cherchez ou ouvrez n'importe quel site	Suche oder öffne jede Seite
+Aberto há pouco tempo	Opened recently	Abierto hace poco	Ouvert récemment	Kürzlich geöffnet
+Personalizado	Custom	Personalizado	Personnalisé	Eigene Auswahl
+Bem lenta	Very slow	Muy lenta	Très lente	Sehr langsam
+Bem rápida	Very fast	Muy rápida	Très rapide	Sehr schnell
+←  →   Mudar	←  →   Change	←  →   Cambiar	←  →   Changer	←  →   Ändern
+←  →   Trocar	←  →   Change	←  →   Cambiar	←  →   Changer	←  →   Ändern

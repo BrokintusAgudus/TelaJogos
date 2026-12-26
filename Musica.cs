@@ -38,6 +38,12 @@ class Musica {
 static class Tocador {
   public static volatile Musica Agora; public static volatile int Vez; public static volatile bool Parado; static volatile bool fim; static Thread fio; static readonly AutoResetEvent ja = new AutoResetEvent(false); static volatile string ordem; static string capaDe; static BitmapSource capa; static int semCapa;
   public static void Ligar() { if (fio != null) return; fio = new Thread(Rodar) { IsBackground = true, Priority = ThreadPriority.BelowNormal }; fio.SetApartmentState(ApartmentState.MTA); fio.Start(); }
+  // Abriu um jogo: o que estiver tocando no PC pausa. Devolve os programas que pararam.
+  public static void PausarTudo(Action<string> fim) { ThreadPool.QueueUserWorkItem(_ => { try { var n = Pausar(); if (n != "" && fim != null) fim(n); } catch (Exception) { } }); }
+  [MethodImpl(MethodImplOptions.NoInlining)] static string Pausar() { var g = Espera(GlobalSystemMediaTransportControlsSessionManager.RequestAsync()); if (g == null) return ""; var n = new List<string>(); foreach (var s in g.GetSessions()) if (s.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing && Espera(s.TryPauseAsync())) n.Add(Musica.Programa(s.SourceAppUserModelId)); return string.Join(", ", n.ToArray()); }
+  static string ArqPausa(string dir) { return IOPath.Combine(Mapa.Teste ?? dir, "pausar_musica.txt"); }
+  public static bool PausaNoJogo(string dir) { try { return !File.Exists(ArqPausa(dir)) || File.ReadAllText(ArqPausa(dir)).Trim() != "nao"; } catch (IOException) { return true; } }
+  public static void PorPausa(string dir, bool v) { try { File.WriteAllText(ArqPausa(dir), v ? "sim" : "nao"); } catch (IOException) { } }
   public static void Desligar() { fim = true; ja.Set(); }
   public static void Mandar(string o) { ordem = o; ja.Set(); }
   static void Rodar() {

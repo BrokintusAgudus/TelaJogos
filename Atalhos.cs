@@ -104,6 +104,7 @@ class Contorno : Window {
   readonly DispatcherTimer some = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) }; public bool Aceso;
   public Contorno() { WindowStyle = WindowStyle.None; AllowsTransparency = true; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true; Focusable = false; Background = Brushes.Transparent; IsHitTestVisible = false; Left = Top = -4000; Width = Height = 10; Content = new Border { BorderBrush = Brushes.White, BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(10) }; SourceInitialized += (s, e) => { var h = new WindowInteropHelper(this).Handle; Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x08000000 | 0x80 | 0x20); }; some.Tick += (s, e) => Apagar(); }
   public void Em(Rect r) { if (!IsVisible) Show(); Janelas.SetWindowPos(new WindowInteropHelper(this).Handle, new IntPtr(-1), (int)r.X - 6, (int)r.Y - 6, (int)r.Width + 12, (int)r.Height + 12, 0x10 | 0x40); BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(Aceso ? 0.5 : 0, 1, TimeSpan.FromMilliseconds(160))); Aceso = true; some.Stop(); some.Start(); }
+  public void Subir() { if (Aceso) Janelas.SetWindowPos(new WindowInteropHelper(this).Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); }
   public void Apagar() { if (!Aceso) return; Aceso = false; some.Stop(); BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(140))); }
 }
 
@@ -147,9 +148,11 @@ partial class Inicio {
 
   // ---- Qualquer programa dentro do console
   void AbrirPrograma(string nome, string alvo, string exe) {
-    if (alvo == null) return; if (Mapa.Protegido(nome, null)) { AbrirFora(nome, alvo); return; } noDiscord = false; outro = true; var ja = new HashSet<IntPtr>(ProgramaAberto.Todos().Select(x => x.H)); antesApp = ja; exeApp = exe ?? "";
-    if (exe != null) { var h0 = Janelas.De(exe).FirstOrDefault(); if (h0 != IntPtr.Zero) { Entrar(h0); return; } } Abrindo("Abrindo " + nome, alvo, "", () => NovaJanela(ja, exe), 45, true);
+    if (alvo == null) return; nomeApp = nome; if (Mapa.Protegido(nome, null)) { AbrirFora(nome, alvo); return; } noDiscord = false; outro = true; var ja = new HashSet<IntPtr>(ProgramaAberto.Todos().Select(x => x.H)); antesApp = ja; exeApp = exe ?? "";
+    if (exe != null) { var h0 = Janelas.De(exe).FirstOrDefault(); if (h0 != IntPtr.Zero) { Entrar(h0); return; } } var aberta = ProgramaAberto.Todos().FirstOrDefault(x => MesmoNome(nome, x.Exe, x.Nome) && Janelas.Grande(x.H)); if (aberta != null) { exeApp = Janelas.Dono(aberta.H); Entrar(aberta.H); return; } // ja estava aberto: entra direto
+    Abrindo("Abrindo " + nome, alvo, "", () => NovaJanela(ja, exe), 45, true);
   }
+  public static bool MesmoNome(string nome, string exe, string programa) { Func<string, string> so = s => System.Text.RegularExpressions.Regex.Replace((s ?? "").ToLowerInvariant(), "[^a-z0-9]", ""); var n = so(nome); if (n.Length < 4) return false; var e = so(IOPath.GetFileNameWithoutExtension(exe ?? "")); return e.StartsWith(n) || so(programa) == n; }
   // A janela que apareceu depois do pedido; ou, se o programa ja estava aberto, a que ele trouxe para a frente.
   IntPtr NovaJanela(HashSet<IntPtr> ja, string exe) { var l = ProgramaAberto.Todos(); var n = l.FirstOrDefault(x => !ja.Contains(x.H) && (exe == null || string.Equals(Janelas.Dono(x.H), exe, StringComparison.OrdinalIgnoreCase)) && Janelas.Grande(x.H)); if (n == null && exe == null) { var fr = Janelas.GetForegroundWindow(); if (fr != Alca0) n = l.FirstOrDefault(x => x.H == fr && Janelas.Grande(fr)); } return n == null ? IntPtr.Zero : n.H; }
   // Jogo com anti-trapaca nunca recebe clique nem tecla daqui: fica com a tela toda e com o controle.
