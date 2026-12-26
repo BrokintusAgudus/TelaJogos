@@ -105,6 +105,7 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 | Ctrl+Shift+F10 | Open the window |
 | Ctrl+Shift+F11, or hold Create + Options (View + Menu on Xbox) | Console mode; with a game open, the game menu |
 | Ctrl+Shift+F12 | Enter and exit console mode, or bring Windows back while a game is open |
+| PS or Xbox button 3 times, on the desktop | Console mode (can be turned off in Settings) |
 | PS or Xbox button, in console mode | Open programs |
 
 ## How to use

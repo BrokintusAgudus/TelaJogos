@@ -121,6 +121,7 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 | Ctrl+Shift+F10 | Abrir a janela |
 | Ctrl+Shift+F11, ou segurar Create + Options (View + Menu no Xbox) | Modo console; com um jogo aberto, o menu do jogo |
 | Ctrl+Shift+F12 | Entrar e sair do modo console, ou trazer o Windows com um jogo aberto |
+| Botão PS ou Xbox 3 vezes, na área de trabalho | Modo console (dá para desligar em Ajustes) |
 | Botão PS ou Xbox, no modo console | Programas abertos |
 
 ## Como usar

@@ -435,7 +435,7 @@ static class Programa {
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
-    if (a.Length == 2 && a[0] == "--ps") { File.WriteAllLines(a[1], BotaoPS.Testar()); return 0; } // filtro do botao PS, sem tocar no teclado
+    if (a.Length == 2 && a[0] == "--ps") { File.WriteAllLines(a[1], BotaoPS.Testar().Concat(TresToques.Testar())); return 0; } // filtro do botao PS, sem tocar no teclado
     if (a.Length == 1 && a[0] == "--dormir") { Thread.Sleep(20000); return 0; } // faz o papel de um jogo no teste
     // --outros <arquivo>: confere a deteccao dos jogos da Steam fora da lista e a medicao de processador
     if (a.Length == 2 && a[0] == "--outros") {
