@@ -367,7 +367,7 @@ class Janela : Form {
     try { var avs = som.Passo(t, somLigado && !pausa.Checked); if (avs != null) Avisar("Som n" + Tela.Frase(Tela.TV), avs, ToolTipIcon.Warning); } catch (Exception x) { motor.Log("ERRO som: " + x.Message); }
     if (nova || n % 10 == 0) ligadas = Troca.Conectadas(); ConferirTelas(t); if (cand == null) return;
     {
-      var foto = Vigia.Foto(); procs = new HashSet<string>(foto.Values, StringComparer.OrdinalIgnoreCase); var ab = new HashSet<Jogo>(motor.Jogos.Where(Aberto)); foreach (var p in Vigia.Outros(foto)) if (p != "JogoTeste") ab.Add(Outro(p));
+      var foto = Vigia.Foto(); if (rapida) foto = SemEncerrado(foto, pidJan); procs = new HashSet<string>(foto.Values, StringComparer.OrdinalIgnoreCase); var ab = new HashSet<Jogo>(motor.Jogos.Where(Aberto)); foreach (var p in Vigia.Outros(foto)) if (p != "JogoTeste") ab.Add(Outro(p));
       if (abertosAntes != null) foreach (var g in ab) if (!abertosAntes.Contains(g)) { VerPesado(g); if (Tocador.PausaNoJogo(dir)) Tocador.PausarTudo(q => motor.Log("Jogo aberto: pausei " + q)); break; }
       if (daVez == null || !ab.Contains(daVez)) daVez = ab.FirstOrDefault() ?? daVez;
       auto.Destino = ligado && daVez != null ? daVez.Casa : null; auto.Ficar = doConsole != null || NoConsole();
@@ -544,16 +544,25 @@ class Janela : Form {
     finally { SetThreadDpiAwarenessContext(antes); }
   }
   // A janela do jogo sumiu: o console ja carrega, escondido, e aparece no instante em que o jogo termina de fechar.
-  Process adianto; EventWaitHandle ordemVai, ordemDesiste; IntPtr ultimaJan; uint pidJan; bool rapida; DateTime sumiuEm;
+  Process adianto; EventWaitHandle ordemVai, ordemDesiste, ordemPrepara; IntPtr ultimaJan; uint pidJan; bool rapida; DateTime sumiuEm;
   bool Pronto() { try { return adianto != null && !adianto.HasExited; } catch (InvalidOperationException) { return false; } }
   void Desistir() { sumiuEm = DateTime.MinValue; if (adianto == null) return; if (Pronto()) ordemDesiste.Set(); adianto = null; }
   static bool Acabou(uint pid) { try { using (var p = Process.GetProcessById((int)pid)) return p.HasExited; } catch (ArgumentException) { return true; } catch (InvalidOperationException) { return true; } catch (System.ComponentModel.Win32Exception) { return false; } }
+  // Uma vez por partida, e so com memoria sobrando.
+  DateTime adiantei; void Adiantar(bool calmo) {
+    try { if (ordemVai == null) { ordemVai = new EventWaitHandle(false, EventResetMode.ManualReset, Inicio.VAI); ordemDesiste = new EventWaitHandle(false, EventResetMode.ManualReset, Inicio.DESISTE); ordemPrepara = new EventWaitHandle(false, EventResetMode.ManualReset, Inicio.PREPARA); } ordemPrepara.Reset(); ordemVai.Reset(); ordemDesiste.Reset(); if (NoConsole()) return; adianto = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--console adianta") { UseShellExecute = false }); if (calmo) { adianto.PriorityClass = ProcessPriorityClass.BelowNormal; motor.Log("Console preparado para a volta"); } } catch (Exception x) { motor.Log("AVISO: adiantar o console: " + x.Message); }
+  }
+  // Jogo pesado demora a sair da lista do Windows depois de encerrar: insiste por alguns segundos em vez de desistir na primeira.
+  DateTime tentou; public static bool Insiste(DateTime sumiu, DateTime agora) { return (agora - sumiu).TotalSeconds < 12; }
+  public static Dictionary<uint, string> SemEncerrado(Dictionary<uint, string> foto, uint pid) { return pid == 0 || !foto.ContainsKey(pid) ? foto : foto.Where(x => x.Key != pid).ToDictionary(x => x.Key, x => x.Value); }
   void VoltaRapida() {
     if (doConsole == null || !consoleViu) { ultimaJan = IntPtr.Zero; Desistir(); return; } if (janJogo != IntPtr.Zero && janJogo != ultimaJan && Janelas.IsWindow(janJogo)) { ultimaJan = janJogo; Janelas.GetWindowThreadProcessId(janJogo, out pidJan); }
-    if (ultimaJan == IntPtr.Zero || Janelas.IsWindow(ultimaJan) || (DateTime.Now - viuJogo).TotalSeconds < (Acabou(pidJan) ? 15 : 60)) { Desistir(); return; } // jogo que acabou de abrir troca de janela sozinho; o que ja encerrou de vez, nao
-    if (sumiuEm == DateTime.MinValue) { sumiuEm = DateTime.Now; motor.Log("A janela do jogo fechou"); try { if (ordemVai == null) { ordemVai = new EventWaitHandle(false, EventResetMode.ManualReset, Inicio.VAI); ordemDesiste = new EventWaitHandle(false, EventResetMode.ManualReset, Inicio.DESISTE); } ordemVai.Reset(); ordemDesiste.Reset(); if (!NoConsole()) adianto = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--console adianta") { UseShellExecute = false }); } catch (Exception x) { motor.Log("AVISO: adiantar o console: " + x.Message); } }
+    if (ultimaJan == IntPtr.Zero) { sumiuEm = DateTime.MinValue; return; } double aberto = (DateTime.Now - viuJogo).TotalSeconds;
+    if (Janelas.IsWindow(ultimaJan)) { if (sumiuEm != DateTime.MinValue) { Desistir(); adiantei = DateTime.MinValue; } if (aberto >= 45 && !Pronto() && viuJogo != adiantei) { adiantei = viuJogo; if (Medidores.LivreGB() >= 6) Adiantar(true); } return; }
+    if (aberto < (Acabou(pidJan) ? 15 : 60)) { sumiuEm = DateTime.MinValue; return; } // jogo que acabou de abrir troca de janela sozinho; o que ja encerrou de vez, nao
+    if (sumiuEm == DateTime.MinValue) { sumiuEm = DateTime.Now; motor.Log("A janela do jogo fechou"); if (!Pronto()) Adiantar(false); if (Pronto()) ordemPrepara.Set(); }
     try { using (var p = Process.GetProcessById((int)pidJan)) if (!p.HasExited) return; } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { return; }
-    rapida = true; modoAte = DateTime.MinValue; try { Passo(); } finally { rapida = false; } if (doConsole == null) motor.Log("De volta ao console " + (int)(DateTime.Now - sumiuEm).TotalMilliseconds + " ms depois de a janela do jogo fechar"); else ultimaJan = IntPtr.Zero;
+    if ((DateTime.Now - tentou).TotalMilliseconds < 200) return; tentou = DateTime.Now; rapida = true; modoAte = DateTime.MinValue; try { Passo(); } finally { rapida = false; } if (doConsole == null) motor.Log("De volta ao console " + (int)(DateTime.Now - sumiuEm).TotalMilliseconds + " ms depois de a janela do jogo fechar"); else if (!Insiste(sumiuEm, DateTime.Now)) { motor.Log("Volta rapida: o jogo ainda aparece aberto, espero o normal"); ultimaJan = IntPtr.Zero; }
   }
   // Fechou o jogo aberto pelo modo console: volta para a tela de inicio na mesma tela. So a pessoa muda de tela.
   void VoltarAoConsole(HashSet<Jogo> ab) {

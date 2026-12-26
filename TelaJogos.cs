@@ -444,7 +444,7 @@ static class Programa {
       ok("jogo da Steam e reconhecido", Vigia.PastaDe(C + @"Baldurs Gate 3\bin\bg3.exe") == "Baldurs Gate 3" && Vigia.PastaDe(C + @"ProjectZomboid\ProjectZomboid64.exe") == "ProjectZomboid");
       ok("ferramenta nao e jogo", Vigia.PastaDe(C + @"DSX\DSX.exe") == null && Vigia.PastaDe(C + @"Lossless Scaling\LosslessScaling.exe") == null);
       ok("jogo da lista nao conta duas vezes", Vigia.PastaDe(C + @"Deadlock\game\bin\win64\deadlock.exe") == null);
-      ok("aviso de erro do jogo nao conta", Vigia.PastaDe(C + @"Aniimo\UnityCrashHandler64.exe") == null); ok("programa comum nao conta", Vigia.PastaDe(@"C:\Windows\explorer.exe") == null && Vigia.PastaDe(null) == null);
+      ok("aviso de erro do jogo nao conta", Vigia.PastaDe(C + @"Aniimo\UnityCrashHandler64.exe") == null); { var fz = new Dictionary<uint, string> { { 7, "re9" }, { 8, "steam" } }; ok("volta rapida: jogo encerrado some da lista", Janela.SemEncerrado(fz, 7).Count == 1 && Janela.SemEncerrado(fz, 7).ContainsKey(8) && Janela.SemEncerrado(fz, 9).Count == 2 && Janela.SemEncerrado(fz, 0) == fz); var h0 = DateTime.Now; ok("volta rapida: insiste, mas nao para sempre", Janela.Insiste(h0, h0.AddSeconds(5)) && !Janela.Insiste(h0, h0.AddSeconds(13))); } ok("programa comum nao conta", Vigia.PastaDe(@"C:\Windows\explorer.exe") == null && Vigia.PastaDe(null) == null);
       var foto = Vigia.Foto(); var antigos = Process.GetProcesses().Select(p => p.ProcessName).Distinct().ToList();
       ok("lista leve ve os mesmos programas (" + foto.Count + ")", antigos.Count(x => !foto.Values.Contains(x)) <= 3);
       ok("jogo aberto de verdade e percebido", Vigia.Outros(foto).Contains("JogoTeste")); ok("e na segunda olhada tambem", Vigia.Outros(Vigia.Foto()).Contains("JogoTeste"));

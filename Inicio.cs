@@ -441,13 +441,17 @@ partial class Inicio : Window {
   }
   // Adiantado: tudo ja carregado, escondido, esperando so a ordem de aparecer. Sem ordem, sai quieto.
   public const string VAI = "TelaJogos_console_vai", DESISTE = "TelaJogos_console_desiste";
-  static bool EsperarOrdem() { using (var a = new EventWaitHandle(false, EventResetMode.ManualReset, VAI)) using (var b = new EventWaitHandle(false, EventResetMode.ManualReset, DESISTE)) return WaitHandle.WaitAny(new WaitHandle[] { a, b }, 25000) == 0; }
+  public const string PREPARA = "TelaJogos_prepara";
+  static bool EsperarOrdem(string qual) { using (var a = new EventWaitHandle(false, EventResetMode.ManualReset, qual)) using (var b = new EventWaitHandle(false, EventResetMode.ManualReset, DESISTE)) while (true) { int q = WaitHandle.WaitAny(new WaitHandle[] { a, b }, 10000); if (q != WaitHandle.WaitTimeout) return q == 0; Mutex dono; if (!Mutex.TryOpenExisting("TelaJogos_unico", out dono)) return false; dono.Dispose(); } } // dorme ate a ordem; se o app principal sumiu, sai
   public static void Rodar(string dir, Func<Motor> motor, bool abrir, string sobre = null, bool adianta = false) {
     var m = motor(); DateTime desde0; using (var eu = Process.GetCurrentProcess()) desde0 = eu.StartTime;
-    SetProcessDpiAwarenessContext(new IntPtr(-2)); bool nova; using (var mx = new Mutex(true, "TelaJogos_console", out nova)) {
-      if (!nova) { if (abrir || sobre != null) return; try { if (!mx.WaitOne(8000)) return; } catch (AbandonedMutexException) { } } Inicio tela = null; // volta do jogo: o app que estava por cima dele ainda pode estar saindo
- var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-      app.DispatcherUnhandledException += (s, e) => { m.Log("ERRO modo console: " + e.Exception); e.Handled = true; if (tela != null) try { tela.SoltarApps(false); } catch (Exception) { } app.Shutdown(); }; if (adianta) { new Inicio(dir, Ficha.Todas(m, dir), false); if (!EsperarOrdem()) return; desde0 = DateTime.Now; m = motor(); } tela = new Inicio(dir, Ficha.Todas(m, dir), abrir); app.MainWindow = tela; tela.ContentRendered += (s, e) => { if (sobre == null) m.Log("Modo console na tela em " + (int)(DateTime.Now - desde0).TotalMilliseconds + " ms"); }; if (sobre != null) { var q = sobre.Split(':'); long h; if (q.Length == 2 && long.TryParse(q[1], out h)) { tela.sobre = q[0]; tela.jogoAtras = new IntPtr(h); tela.casa.Opacity = 0; } } app.Run(tela);
+    SetProcessDpiAwarenessContext(new IntPtr(-2)); Application app = null; Inicio tela = null;
+    // Adiantado: carrega tudo com o jogo aberto, em vez baixa, e dorme. O lugar do console so e tomado depois da ordem, para nao barrar os apps por cima do jogo.
+    if (adianta) { app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose }; new Inicio(dir, Ficha.Todas(m, dir), false); if (!EsperarOrdem(PREPARA)) return; using (var eu = Process.GetCurrentProcess()) eu.PriorityClass = ProcessPriorityClass.Normal; m = motor(); tela = new Inicio(dir, Ficha.Todas(m, dir), false); if (!EsperarOrdem(VAI)) return; desde0 = DateTime.Now; } // a janela do jogo sumiu: monta a tela; o jogo encerrou: mostra
+    bool nova; using (var mx = new Mutex(true, "TelaJogos_console", out nova)) {
+      if (!nova) { if (abrir || sobre != null) return; try { if (!mx.WaitOne(8000)) return; } catch (AbandonedMutexException) { } } // volta do jogo: o app que estava por cima dele ainda pode estar saindo
+ if (app == null) app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+      app.DispatcherUnhandledException += (s, e) => { m.Log("ERRO modo console: " + e.Exception); e.Handled = true; if (tela != null) try { tela.SoltarApps(false); } catch (Exception) { } app.Shutdown(); }; if (tela == null) tela = new Inicio(dir, Ficha.Todas(m, dir), abrir); app.MainWindow = tela; tela.ContentRendered += (s, e) => { if (sobre == null) m.Log("Modo console na tela em " + (int)(DateTime.Now - desde0).TotalMilliseconds + " ms"); }; if (sobre != null) { var q = sobre.Split(':'); long h; if (q.Length == 2 && long.TryParse(q[1], out h)) { tela.sobre = q[0]; tela.jogoAtras = new IntPtr(h); tela.casa.Opacity = 0; } } app.Run(tela);
     }
   }
   // Desenha as telas em arquivos, sem mostrar nada e sem mandar pedidos.
@@ -499,6 +503,7 @@ class Medidores {
   [StructLayout(LayoutKind.Sequential)] struct MEM { public uint tam, uso; public ulong total, livre, a, b, c, d, e; }
   [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MEM m);
   [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long parado, out long nucleo, out long usuario);
+  public static double LivreGB() { var m = new MEM { tam = (uint)Marshal.SizeOf(typeof(MEM)) }; return GlobalMemoryStatusEx(ref m) ? m.livre / 1073741824.0 : 0; }
   long p0, t0; public double Cpu = -1, Ram; public string RamTexto = "";
   public void Ler() { long p, n, u; if (GetSystemTimes(out p, out n, out u)) { long t = n + u; if (t0 > 0 && t > t0) Cpu = 100.0 * (1 - (double)(p - p0) / (t - t0)); p0 = p; t0 = t; } var m = new MEM { tam = (uint)Marshal.SizeOf(typeof(MEM)) }; if (GlobalMemoryStatusEx(ref m)) { Ram = m.uso; RamTexto = Espaco.Tam((int)((m.total - m.livre) >> 20)) + " de " + Espaco.Tam((int)(m.total >> 20)); } }
 }
