@@ -1071,3 +1071,29 @@ Os jogos ficam sempre na tela	Your games are always on screen	Los juegos están 
 Este app não deixa ler a lista de fora. Ela abre na tela dele.	This app doesn't let others read its list. It opens on its own screen.	Esta app no deja leer su lista desde fuera. Se abre en su propia pantalla.	Cette appli ne laisse pas lire sa liste. Elle s'ouvre sur son propre écran.	Diese App lässt ihre Liste nicht auslesen. Sie öffnet sich im eigenen Fenster.
 Ver os amigos	See friends	Ver los amigos	Voir les amis	Freunde ansehen
 Procurar de novo	Look again	Buscar otra vez	Chercher encore	Erneut suchen
+Jogos salvos	Saved games	Partidas guardadas	Sauvegardes	Spielstände
+Guarde uma cópia do seu progresso	Keep a copy of your progress	Guarda una copia de tu progreso	Gardez une copie de votre progression	Sichere deinen Fortschritt
+Última cópia	Last copy	Última copia	Dernière copie	Letzte Kopie
+O app guarda uma cópia do seu progresso depois de cada partida. Ficam as 5 mais novas.	The app keeps a copy of your progress after every session. The 5 newest stay.	La app guarda una copia de tu progreso después de cada partida. Quedan las 5 más nuevas.	L'app garde une copie de votre progression après chaque partie. Les 5 plus récentes restent.	Die App sichert deinen Fortschritt nach jeder Partie. Die 5 neuesten bleiben.
+A cópia automática está desligada. Ligue em Configurações, Jogos e telas.	Automatic copies are off. Turn them on in Settings, Games and screens.	La copia automática está desactivada. Actívala en Configuración, Juegos y pantallas.	La copie automatique est désactivée. Activez-la dans Paramètres, Jeux et écrans.	Die automatische Sicherung ist aus. Schalte sie in Einstellungen, Spiele und Bildschirme ein.
+Copiar agora	Copy now	Copiar ahora	Copier maintenant	Jetzt sichern
+Copiando	Copying	Copiando	Copie en cours	Wird gesichert
+Devolvendo	Restoring	Restaurando	Restauration	Wird wiederhergestellt
+Um instante.	One moment.	Un momento.	Un instant.	Einen Moment.
+Cópia guardada.	Copy saved.	Copia guardada.	Copie enregistrée.	Kopie gespeichert.
+Nada mudou desde a última cópia.	Nothing changed since the last copy.	Nada cambió desde la última copia.	Rien n'a changé depuis la dernière copie.	Seit der letzten Kopie hat sich nichts geändert.
+Não achei onde este jogo guarda o progresso.	I couldn't find where this game keeps your progress.	No encontré dónde guarda este juego el progreso.	Je n'ai pas trouvé où ce jeu garde la progression.	Ich habe nicht gefunden, wo dieses Spiel den Fortschritt speichert.
+Este jogo guarda o progresso no servidor dele.	This game keeps your progress on its own server.	Este juego guarda el progreso en su servidor.	Ce jeu garde la progression sur son serveur.	Dieses Spiel speichert den Fortschritt auf seinem Server.
+Os arquivos deste jogo são grandes demais para copiar sozinho.	This game's files are too big to copy automatically.	Los archivos de este juego son demasiado grandes para copiarlos.	Les fichiers de ce jeu sont trop gros pour être copiés.	Die Dateien dieses Spiels sind zu groß zum Sichern.
+O disco está quase cheio. Libere espaço primeiro.	The disk is almost full. Free up space first.	El disco está casi lleno. Libera espacio primero.	Le disque est presque plein. Libérez d'abord de l'espace.	Die Festplatte ist fast voll. Schaffe zuerst Platz.
+Voltar a esta cópia?	Go back to this copy?	¿Volver a esta copia?	Revenir à cette copie ?	Zu dieser Kopie zurück?
+O progresso de agora vira outra cópia antes, então dá para desfazer. Se a Steam perguntar, escolha os arquivos deste PC.	Your current progress is copied first, so you can undo this. If Steam asks, choose the files on this PC.	Tu progreso actual se copia antes, así que puedes deshacerlo. Si Steam pregunta, elige los archivos de este PC.	Votre progression actuelle est copiée avant, vous pouvez donc annuler. Si Steam demande, choisissez les fichiers de ce PC.	Dein jetziger Fortschritt wird vorher gesichert, du kannst es also rückgängig machen. Fragt Steam nach, wähle die Dateien auf diesem PC.
+Não mexer	Leave as is	No tocar	Ne rien changer	Nichts ändern
+Voltar para	Go back to	Volver a	Revenir à	Zurück zu
+Feche o jogo primeiro.	Close the game first.	Cierra el juego primero.	Fermez d'abord le jeu.	Schließe zuerst das Spiel.
+Pronto. O jogo abre com o progresso dessa cópia.	Done. The game opens with the progress from that copy.	Listo. El juego se abre con el progreso de esa copia.	C'est fait. Le jeu s'ouvre avec la progression de cette copie.	Fertig. Das Spiel startet mit dem Fortschritt dieser Kopie.
+Não deu certo	It didn't work	No funcionó	Cela n'a pas marché	Das hat nicht geklappt
+Copiar os jogos salvos	Copy saved games	Copiar las partidas guardadas	Copier les sauvegardes	Spielstände sichern
+Guarda uma cópia do seu progresso depois de cada partida	Keeps a copy of your progress after every session	Guarda una copia de tu progreso después de cada partida	Garde une copie de votre progression après chaque partie	Sichert deinen Fortschritt nach jeder Partie
+sem espaço para guardar o que está no jogo agora	no room to keep what is in the game now	no hay espacio para guardar lo que está en el juego ahora	pas de place pour garder ce qui est dans le jeu	kein Platz, um den jetzigen Stand zu sichern
+a cópia está vazia	the copy is empty	la copia está vacía	la copie est vide	die Kopie ist leer

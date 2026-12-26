@@ -24,6 +24,7 @@ Press **Optimize** next to any game. The app reads your hardware and shows the t
 |---|---|
 | **Any game it finds** | Opens on the right display with sound following, frees processor and memory while you play, and gives you a summary afterwards |
 | **Many Unreal Engine games** | Also adjusts the graphics files to fit your PC |
+| **Many Unity games** | Also sets the resolution that fits your graphics card and display |
 | **Games with their own profile** | Also keeps one graphics profile per display. Today: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch and Resident Evil Requiem |
 | **Games that block outside changes** | Tells you the target to choose inside the game |
 
@@ -46,6 +47,12 @@ Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot. For Steam an
 ![Apps screen with Discord, Spotify, browser and streaming](docs/apps-en.jpg)
 
 Discord, Spotify, YouTube, Netflix and the browser open inside console mode. A frame moves from button to button, so you don't need a mouse.
+
+## Your progress, kept safe
+
+![Saved games with copies to go back to](docs/saves-en.jpg)
+
+After each session, the app keeps a copy of your saved game on your PC. Something went wrong? Go back to any of the last 5 copies with the controller, and undo it if you change your mind. It finds the saves of many Steam, Unity and Unreal games by itself; online games keep progress on their own servers.
 
 ## Friends and achievements
 
@@ -117,6 +124,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
 - **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In Settings, Games and screens.
 - **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
+- **Saved games.** Copies your progress after each session into Documents\TelaJogos_saves and brings back any of the last 5 copies from More > Saved games. For games with very large save folders, it keeps the newest saves, up to 300 MB. Turn it off in Settings, Games and screens.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
 
 </details>

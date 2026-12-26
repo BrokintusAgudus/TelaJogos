@@ -230,7 +230,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 51)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 52)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -293,6 +293,10 @@ class Janela : Form {
       BeginInvoke((Action)(() => Avisar("O disco " + string.Join(", ", c.ToArray()) + " tem erros", "Copie o que for importante e reinicie o PC para o Windows consertar.", ToolTipIcon.Warning)));
     } catch (Exception e) { motor.Log("AVISO: nao consegui ver os discos: " + e.Message); } });
   }
+  // Fim da partida: espera o jogo terminar de gravar e guarda uma copia do progresso, em vez baixa.
+  void CopiarSaves(Jogo g) {
+    if (!Saves.Ligado(dir)) return; var t = new Thread(() => { Thread.Sleep(20000); if (Programa.Aberto(g, Programa.Processos())) return; try { var x = Saves.Copiar(g.Titulo, Saves.Pastas(g)); if (x != "nada" && x != "igual") motor.Log("Jogos salvos de " + g.Titulo + ": " + (x == "copiou" ? "copia guardada" : x == "grande" ? "passam do limite, nao copiei" : "disco quase cheio, nao copiei")); } catch (Exception e) { motor.Log("AVISO: jogos salvos de " + g.Titulo + ": " + e.Message); } }) { IsBackground = true, Priority = ThreadPriority.Lowest }; t.Start();
+  }
   void Partidas(HashSet<Jogo> ab) {
     foreach (var g in ab) if (!partidas.ContainsKey(g)) partidas[g] = new Partida(g.Titulo, DateTime.Now);
     Medir(ab);
@@ -307,7 +311,7 @@ class Janela : Form {
       if (md != null) { motor.Log("FPS de " + g.Nome + ": " + md.Fps + ", piores " + md.Piores + ", travadas/min " + md.Travadas.ToString("0.0") + " | quadros: jogo " + partidas[g].Q.Jogo.Quadros + ", Windows " + partidas[g].Q.Sistema.Quadros); try { Historico.Guardar(dir, md); ultimoFps[md.Nome + "|" + md.Tela] = md.Fps; } catch (IOException x) { motor.Log("ERRO ao guardar o FPS: " + x.Message); } }
       if (rumo > 0 && motor.CriaQuadros(g)) rumo = 0; // parte do FPS e quadro gerado: nao sobe
       if (grafLigado && (rumo != 0 || md != null) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) { pedido[g] = new Espera { R = md, Rumo = rumo, Meta = meta, Tela = onde }; aliviar[g] = DateTime.Now.AddSeconds(20); } // espera o jogo terminar de gravar
-      var r = partidas[g].Fim(DateTime.Now, meta); partidas.Remove(g); if (r == null) continue;
+      var r = partidas[g].Fim(DateTime.Now, meta); partidas.Remove(g); CopiarSaves(g); if (r == null) continue;
       try { File.AppendAllText(Path.Combine(dir, "partidas.txt"), DateTime.Now.ToString("dd/MM HH:mm") + "  " + r + "\r\n", System.Text.Encoding.UTF8); } catch (IOException) { }
       Avisar("Resumo da partida", r, ToolTipIcon.Info);
     }

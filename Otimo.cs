@@ -74,17 +74,17 @@ static class Otimo {
   static int UsoDe(string dir, Jogo g) { try { var f = Path.Combine(dir, "partidas.txt"); if (!File.Exists(f)) return -1; var l = File.ReadAllLines(f, Encoding.UTF8).LastOrDefault(x => x.Contains("  " + g.Titulo + ":")); var u = l == null ? null : Regex.Match(l, @"uso m.dio (\d+)%"); return u != null && u.Success ? int.Parse(u.Groups[1].Value) : -1; } catch (IOException) { return -1; } }
   // Subir a resolucao so com folga provada: placa cheia, ou pressa, ficam no maximo na de agora.
   public static int[] SemPesar(int[] quer, int[] agora, string modo, int uso) { return agora == null || agora[1] >= quer[1] || modo != "rapido" && uso >= 0 && uso < 75 ? quer : agora; }
-  static int[] ResDo(string dir, Jogo g, string tela, string modo, Maquina m, Tela.Dados d) { return SemPesar(Res(modo, m.Forca, d.W, d.H), DeAgora(dir, g, tela), modo, UsoDe(dir, g)); }
+  static int[] ResDo(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina m, Tela.Dados d) { var a = u != null && u.Registro != null ? Unity.DeAntes(dir, u) : DeAgora(dir, g, tela); if (a != null && a[0] == 0) a = new[] { d.W, d.H }; return SemPesar(Res(modo, m.Forca, d.W, d.H), a, modo, UsoDe(dir, g)); }
   static bool TemRes(Jogo g) { return g.Chaves.Any(c => c.LG == "W") || g.Nome == "ResidentEvilRequiem"; }
   // Jogo feito na Unreal que nao esta na lista: descobre pela pasta dele.
   public static JogoUnreal DaUnreal(string pasta) {
-    try { if (pasta == null || !Directory.Exists(pasta)) return null; foreach (var d in new[] { pasta }.Concat(Directory.GetDirectories(pasta))) { var bin = Path.Combine(d, @"Binaries\Win64"); if (!Directory.Exists(bin)) continue; foreach (var e in Directory.GetFiles(bin, "*-Win64-Shipping.exe")) { var u = Unreal.De(Regex.Replace(Path.GetFileName(e), "-Win64-Shipping.exe$", "", RegexOptions.IgnoreCase)); if (u != null) return u; } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return null;
+    try { if (pasta == null || !Directory.Exists(pasta)) return null; foreach (var d in new[] { pasta }.Concat(Directory.GetDirectories(pasta))) { var bin = Path.Combine(d, @"Binaries\Win64"); if (!Directory.Exists(bin)) continue; foreach (var e in Directory.GetFiles(bin, "*-Win64-Shipping.exe")) { var u = Unreal.De(Regex.Replace(Path.GetFileName(e), "-Win64-Shipping.exe$", "", RegexOptions.IgnoreCase)); if (u != null) return u; } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return Mapa.Protegido(Path.GetFileName((pasta ?? "").TrimEnd('\\')), pasta) ? null : Unity.De(pasta); // com anti-trapaca, nao mexe
   }
 
   public static Plano Planejar(string dir, Jogo g, JogoUnreal u, string tela, string modo) { return Planejar(dir, g, u, tela, modo, Maquina.Atual); }
   static Plano Planejar(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina m) {
     var d = Tela.De(tela) ?? Tela.Grande; var p = new Plano { Modo = modo, Hz = d.Hz, Fps = FpsDo(modo, d.Hz), Mexe = !string.IsNullOrEmpty(g.Arquivo) && File.Exists(g.Arquivo) || u != null };
-    var r = ResDo(dir, g, tela, modo, m, d); p.Resolucao = r[0] + "x" + r[1]; var h = Historico.Ler(dir).LastOrDefault(x => x.Nome == g.Nome && x.Tela == tela); p.Medido = h == null ? 0 : h.Fps; p.Passos = g.Nome == "ResidentEvilRequiem" && p.Medido == 0 ? 0 : Quantos(modo, p.Fps, p.Medido, d.Hz); // nele o degrau e a nitidez do DLSS: sem medir, fica no equilibrado
+    var r = ResDo(dir, g, u, tela, modo, m, d); p.Resolucao = r[0] + "x" + r[1]; var h = Historico.Ler(dir).LastOrDefault(x => x.Nome == g.Nome && x.Tela == tela); p.Medido = h == null ? 0 : h.Fps; p.Passos = g.Nome == "ResidentEvilRequiem" && p.Medido == 0 ? 0 : Quantos(modo, p.Fps, p.Medido, d.Hz); // nele o degrau e a nitidez do DLSS: sem medir, fica no equilibrado
     p.Resumo = (u != null || TemRes(g) ? Nome(r) + "  ·  " : "") + "meta de " + p.Fps + " FPS  ·  " + Milis(p.Ms) + " por quadro"; p.Meta = "Meta de " + p.Fps + " FPS" + (u != null || TemRes(g) ? "  ·  " + Nome(r) : ""); return p;
   }
   static string Nome(int[] r) { return r[1] == 2160 ? "4K" : r[1] == 1440 ? "Quad HD" : r[1] == 1080 ? "Full HD" : r[0] + "x" + r[1]; }
@@ -92,8 +92,9 @@ static class Otimo {
   // Devolve o que mudou, em palavras, ou lanca o erro. So com o jogo fechado.
   public static string Aplicar(string dir, Jogo g, JogoUnreal u, string tela, string modo) { return Aplicar(dir, g, u, tela, modo, Maquina.Atual); }
   static string Aplicar(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina maq) {
-    var p = Planejar(dir, g, u, tela, modo, maq); var d = Tela.De(tela) ?? Tela.Grande; var res = ResDo(dir, g, tela, modo, maq, d); var fez = new List<string>(); int baixou = 0;
-    if (u != null) { int teto = maq.TetoUnreal(res[1]); if (modo == "rapido" && maq.Forca < 5) teto = Math.Max(0, teto - 1); if (Unreal.Otimizar(dir, u, teto, Math.Min(3, maq.Forca), p.Fps, res[0], res[1])) fez.Add("gráficos"); }
+    var p = Planejar(dir, g, u, tela, modo, maq); var d = Tela.De(tela) ?? Tela.Grande; var res = ResDo(dir, g, u, tela, modo, maq, d); var fez = new List<string>(); int baixou = 0;
+    if (u != null && u.Registro != null) Unity.Otimizar(dir, u, res[0], res[1], res[0] == d.W && res[1] == d.H);
+    else if (u != null) { int teto = maq.TetoUnreal(res[1]); if (modo == "rapido" && maq.Forca < 5) teto = Math.Max(0, teto - 1); if (Unreal.Otimizar(dir, u, teto, Math.Min(3, maq.Forca), p.Fps, res[0], res[1])) fez.Add("gráficos"); }
     else if (p.Mexe) {
       var m = new Motor(dir, new List<Jogo> { g }); m.Passo(g, tela, false); if (m.TelaAplicada(g) != tela + "|0") m.Passo(g, tela, false);
       if (m.TemAntes(g, tela)) m.VoltarAntes(g, tela, false); else m.GuardarAntes(g, tela); new Busca(dir).Esquecer(g.Nome + "|" + tela); new Provas(dir).Tirar(g.Nome + "|" + tela);
@@ -103,7 +104,7 @@ static class Otimo {
     Anotar(dir, g.Nome, tela, modo, p.Fps); if (u == null && p.Mexe) { var m = new Motor(dir, new List<Jogo> { g }); var a0 = m.Antes(g, tela); var a1 = m.Valores(g); int n = a0 == null ? 0 : a1.Count(x => a0.ContainsKey(x.Key) && !x.Key.EndsWith(".idx") && a0[x.Key].Trim() != x.Value.Trim()); return n == 0 ? "" : n + (n == 1 ? " ajuste mudou" : " ajustes mudaram"); } return p.Resumo;
   }
   public static void Voltar(string dir, Jogo g, JogoUnreal u, string tela) {
-    if (u != null) Unreal.VoltarOtimo(dir, u); else if (!string.IsNullOrEmpty(g.Arquivo) && File.Exists(g.Arquivo)) { var m = new Motor(dir, new List<Jogo> { g }); m.Passo(g, tela, false); m.VoltarAntes(g, tela, true); new Busca(dir).Esquecer(g.Nome + "|" + tela); new Provas(dir).Tirar(g.Nome + "|" + tela); m.Log(g.Nome + ": otimizacao desfeita"); }
+    if (u != null && u.Registro != null) Unity.Voltar(dir, u); else if (u != null) Unreal.VoltarOtimo(dir, u); else if (!string.IsNullOrEmpty(g.Arquivo) && File.Exists(g.Arquivo)) { var m = new Motor(dir, new List<Jogo> { g }); m.Passo(g, tela, false); m.VoltarAntes(g, tela, true); new Busca(dir).Esquecer(g.Nome + "|" + tela); new Provas(dir).Tirar(g.Nome + "|" + tela); m.Log(g.Nome + ": otimizacao desfeita"); }
     Anotar(dir, g.Nome, tela, "", 0);
   }
 

@@ -70,7 +70,23 @@ partial class Inicio {
   void VerMais(Ficha f) {
     Toque.Tocar("abrir"); Painel("mais", f.G.Titulo, null); var id = Ficha.Numero(f.G); if (f.Total > 0) Por("Conquistas", () => VerConquistas(f), "Trofeu", f.Feitas + " de " + f.Total); int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) Por("Capturas", () => VerFotos(f), "Captura", q == 1 ? "1 foto" : q + " fotos");
     if (PedeControle(f)) Por("Controle", () => VerControle(f), "Controle", "O que cada botão faz"); if (!Tela.Uma && f.App == null) Por("Tela: " + Tela.NomeDe(f.G.Casa), () => { TrocarTela(); VerMais(f); }, "Tela", "Aperte para trocar"); if (Direto.Tem(f.G)) Por(Direto.Ligado(dir, f.G) ? "Pular o launcher: ligado" : "Pular o launcher: desligado", () => VerLauncher(f), "Janela");
-    if (Regex.IsMatch(id ?? "", @"^\d+$") && Web.Navegador() != null) { Por("Guias", () => { Fechar(); daCasa = true; AbrirSite("https://steamcommunity.com/app/" + id + "/guides/"); }, "Guias", "Dicas de outros jogadores"); Por("Página na loja", () => { Fechar(); daCasa = true; AbrirSite("https://store.steampowered.com/app/" + id + "/"); }, "Loja"); } if (opcoes.Count == 0) Por("Voltar", Fechar); PeDoPainel(); Marcar();
+    if (Regex.IsMatch(id ?? "", @"^\d+$") && Web.Navegador() != null) { Por("Guias", () => { Fechar(); daCasa = true; AbrirSite("https://steamcommunity.com/app/" + id + "/guides/"); }, "Guias", "Dicas de outros jogadores"); Por("Página na loja", () => { Fechar(); daCasa = true; AbrirSite("https://store.steampowered.com/app/" + id + "/"); }, "Loja"); } if (f.App == null) { var cs = Saves.Copias(f.G.Titulo); Por("Jogos salvos", () => VerSaves(f), "Baixar", cs.Count == 0 ? "Guarde uma cópia do seu progresso" : Idioma.T("Última cópia") + ": " + Saves.Dia(Saves.Quando(cs[0]), DateTime.Now)); }
+    if (opcoes.Count == 0) Por("Voltar", Fechar); PeDoPainel(); Marcar();
+  }
+  // Copias do progresso: guardar agora ou voltar a uma antiga.
+  void VerSaves(Ficha f, string feito = null) {
+    Toque.Tocar("abrir"); var cs = Saves.Copias(f.G.Titulo); Painel("saves", "Jogos salvos", feito ?? (Saves.Ligado(dir) ? "O app guarda uma cópia do seu progresso depois de cada partida. Ficam as 5 mais novas." : "A cópia automática está desligada. Ligue em Configurações, Jogos e telas."));
+    Por("Copiar agora", () => FazerSave(f, "Copiando", () => { var x = Saves.Copiar(f.G.Titulo, Saves.Pastas(f.G)); return x == "copiou" ? "Cópia guardada." : x == "igual" ? "Nada mudou desde a última cópia." : x == "nada" ? Saves.NoServidor(f.G.Titulo) ? "Este jogo guarda o progresso no servidor dele." : "Não achei onde este jogo guarda o progresso." : x == "grande" ? "Os arquivos deste jogo são grandes demais para copiar sozinho." : "O disco está quase cheio. Libere espaço primeiro."; }), "Baixar");
+    foreach (var c0 in cs.Take(Saves.QUANTAS + 1)) { var c = c0; Por(Saves.Dia(Saves.Quando(c), DateTime.Now), () => VoltarSave(f, c), "Desfazer", c.Length < 1 << 20 ? Math.Max(1, c.Length >> 10) + " KB" : (c.Length >> 20) + " MB"); }
+    PeDoPainel(); Marcar();
+  }
+  void VoltarSave(Ficha f, System.IO.FileInfo c) {
+    Painel("saves", "Voltar a esta cópia?", "O progresso de agora vira outra cópia antes, então dá para desfazer. Se a Steam perguntar, escolha os arquivos deste PC."); Por("Não mexer", () => VerSaves(f), "Desfazer");
+    Por(Idioma.T("Voltar para") + " " + Saves.Dia(Saves.Quando(c), DateTime.Now), () => { if (Rodando(f.G, null)) { VerSaves(f, "Feche o jogo primeiro."); return; } FazerSave(f, "Devolvendo", () => { Saves.Restaurar(f.G.Titulo, c.FullName, Saves.Pastas(f.G)); return "Pronto. O jogo abre com o progresso dessa cópia."; }); }, "Baixar"); PeDoPainel(); Marcar();
+  }
+  bool salvando;
+  void FazerSave(Ficha f, string nome, Func<string> faz) {
+    if (salvando) return; salvando = true; Painel("saves", nome, "Um instante."); Marcar(); new Thread(() => { string s; try { s = faz(); } catch (Exception x) { s = Idioma.T("Não deu certo") + ": " + x.Message; } Dispatcher.BeginInvoke((Action)(() => { salvando = false; if (modo == "saves") VerSaves(f, s); })); }) { IsBackground = true }.Start();
   }
   static bool Rodando(Jogo g, JogoUnreal u) { var h = Programa.Processos(); return Programa.Aberto(g, h) || u != null && h.Any(x => x.StartsWith(u.Nome + "-Win", StringComparison.OrdinalIgnoreCase)); }
   // Otimizar para este PC: mostra o que leu, a meta de cada jeito e o que vai fazer.

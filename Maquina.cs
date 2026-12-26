@@ -42,7 +42,7 @@ class Maquina {
 }
 
 // Muitos jogos feitos na Unreal guardam os graficos no mesmo formato, em AppData\Local\<jogo>\Saved\Config.
-class JogoUnreal { public string Nome, Arquivo; }
+class JogoUnreal { public string Nome, Arquivo, Registro; } // Registro: jogo da Unity, que guarda a tela no registro do Windows
 static class Unreal {
   static readonly Encoding E = Encoding.GetEncoding(28591);
   // jogos online de competicao: nao mexe

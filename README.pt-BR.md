@@ -24,6 +24,7 @@ Aperte **Otimizar** ao lado de qualquer jogo. O app lê as suas peças e mostra 
 |---|---|
 | **Qualquer jogo que ele encontra** | Abre na tela certa com o som junto, libera processador e memória enquanto você joga e mostra um resumo no fim |
 | **Muitos jogos feitos na Unreal** | Também ajusta os arquivos de gráficos para o seu PC |
+| **Muitos jogos feitos na Unity** | Também põe a resolução certa para a sua placa e a sua tela |
 | **Jogos com perfil próprio** | Também guarda um perfil de gráficos por tela. Hoje: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem |
 | **Jogos que não deixam mudar por fora** | Diz qual meta escolher dentro do jogo |
 
@@ -46,6 +47,12 @@ Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net e Riot. Na Steam e na 
 ![Tela de aplicativos com Discord, Spotify, navegador e vídeo](docs/apps-pt.jpg)
 
 Discord, Spotify, YouTube, Netflix e o navegador abrem dentro do modo console. Uma moldura anda de botão em botão, então você não precisa de mouse.
+
+## O seu progresso guardado
+
+![Jogos salvos com cópias para voltar](docs/saves-pt.jpg)
+
+Depois de cada partida, o app guarda no seu PC uma cópia do jogo salvo. Deu algo errado? Volte a qualquer uma das 5 últimas cópias pelo controle, e desfaça se mudar de ideia. Ele acha sozinho os jogos salvos de muitos jogos da Steam, da Unity e da Unreal; jogos online guardam o progresso no servidor deles.
 
 ## Amigos e conquistas
 
@@ -133,6 +140,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
 - **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
+- **Jogos salvos.** Copia o seu progresso depois de cada partida para Documentos\TelaJogos_saves e devolve qualquer uma das 5 últimas cópias em Mais > Jogos salvos. Em jogos com pastas muito grandes, guarda os jogos salvos mais novos, até 300 MB. Desliga em Configurações, Jogos e telas.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
 
 </details>
