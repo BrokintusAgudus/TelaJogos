@@ -132,7 +132,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Idle screen with a clock.** After 5 minutes idle, your games' art moves slowly with a large clock, the date and the song playing.
 - **Your shortcuts and your buttons.** Put programs and sites on the home screen and choose what each controller button does. The arrows jump from button to button in programs that allow it.
 - **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
-- **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In Settings, Games and screens.
+- **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In the Customize button.
 - **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
 - **Saved games.** Copies your progress after each session into Documents\TelaJogos_saves and brings back any of the last 5 copies from More > Saved games. For games with very large save folders, it keeps the newest saves, up to 300 MB. Turn it off in Settings, Games and screens.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
