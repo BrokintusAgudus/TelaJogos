@@ -68,7 +68,7 @@ partial class Inicio {
   // Chegou no fim da fila: ela da um tranquinho e volta.
   double rolagemAlvo; void Limite(int lado) { if (Calmo) return; mRola.V -= lado * 700; Levar(mRola, rolagemAlvo); Toque.Tocar("limite"); }
   // A moldura do jogo escolhido respira devagar.
-  void Respirar() { var b = new SolidColorBrush(Colors.White); moldura.BorderBrush = b; if (!Calmo) b.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(1500)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); }
+  void Respirar() { var b = new SolidColorBrush(Colors.White); moldura.BorderBrush = b; if (!Calmo) Volta(b, Brush.OpacityProperty, new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(1500)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); }
   ScaleTransform zoomAgora; // o da arte que esta na tela
   void Mergulhar(bool sim) { if (zoomAgora != null && !Calmo) Escala(zoomAgora, sim ? 1.16 : 1.03, sim ? 2600 : 700); }
   int linhaNova = -1; void Linha(FrameworkElement b) { if (linhaNova < 0 || Calmo) return; int v = 40 + linhaNova++ * 34; Entra(De(b).T, TranslateTransform.YProperty, 18, 0, v, 340); Entra(b, OpacityProperty, 0, 1, v, 260); }

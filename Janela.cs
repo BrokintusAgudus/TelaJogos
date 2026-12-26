@@ -230,7 +230,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 54)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 55)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -379,7 +379,7 @@ class Janela : Form {
       Jogo la = null; var idLa = iniciador.Passo(x => ab.Any(g => NumeroDe(g) == x)); if (idLa != null && ab.Count == 0) { la = DoNumero(idLa); if (la != null) { if (daVez != la) motor.Log("Iniciador aberto: " + la.Titulo); daVez = la; auto.Destino = ligado ? la.Casa : null; } }
       if (ab.Count == 0 && la == null ? DateTime.Now > modoAte : pausa.Checked || !ligado) Modo.Voltar(motor.Log); else if (ab.Count == 0 && la == null && DateTime.Now < pressa && daVez != null && daVez.Res != null) Modo.Ajustar(motor.Resolucao(daVez), t, motor.Log); else if (ab.Count > 0 || la != null) { modoAte = DateTime.Now.AddSeconds(3); if (n % 10 == 0 || DateTime.Now < pressa || modoDe != daVez.Nome + t) { modoDe = daVez.Nome + t; Modo.Ajustar(daVez.Res == null ? null : motor.Resolucao(daVez), t, motor.Log); } }
       var av = auto.Passo(t, ab.Count > 0 || la != null, pausa.Checked); if (av != null) Avisar("Troca de tela", av, ToolTipIcon.Warning);
-      if (ab.Count > 0 && daVez != null && ab.Contains(daVez)) Assentar(daVez); mapeador.Passo(dir, ab.Count > 0 ? daVez : null, !pausa.Checked); MenuDoJogo(ab); Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab); VoltarAJanela(ab); Pilha(ab); jogando = ab.Count > 0; if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
+      if (ab.Count > 0 && daVez != null && ab.Contains(daVez)) Assentar(daVez); mapeador.Passo(dir, ab.Count > 0 ? daVez : null, !pausa.Checked); MenuDoJogo(ab); Partidas(ab); bool noConsole = doConsole != null || NoConsole(); if (!NoConsole() || ab.Count > 0) usandoApp = false; turbo.Passo((ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked, ab, foto); VoltarAoConsole(ab); VoltarAJanela(ab); Pilha(ab); if (ab.Count > 0 && !jogando) enxugar = DateTime.Now.AddSeconds(20); if (DateTime.Now > enxugar && !Visible) { enxugar = DateTime.MaxValue; Memoria.Soltar(true); } jogando = ab.Count > 0; if ((!pausa.Checked || ab.Count == 0) && !usandoApp) folga.Passo(ab.Count > 0, noConsole, DateTime.Now);
       if (!pausa.Checked) {
         foreach (var g in ab) if (abertosAntes != null && !abertosAntes.Contains(g) && motor.Pendente(g, Alvo(g))) {
           motor.Log(g.Nome + " abriu antes do ajuste");
@@ -449,6 +449,7 @@ class Janela : Form {
     if (!segLigado || !segura.Passo(ctl.BotaoCasa(), DateTime.Now)) return; bool sony; int id; ctl.QuemCasa(out sony, out id);
     ThreadPool.QueueUserWorkItem(_ => { DesligaControle.Fim f; try { f = DesligaControle.Agora(true, sony, id); } catch (Exception x) { motor.Log("ERRO ao desligar o controle: " + x.Message); return; } motor.Log("Segurou o botao do meio: " + DesligaControle.Frase(f, true)); try { BeginInvoke((Action)(() => RecadoTela.Mostrar(DesligaControle.Frase(f, true)))); } catch (InvalidOperationException) { } });
   }
+  DateTime enxugar = DateTime.Now.AddSeconds(30); // memoria que so serviu para abrir volta para o PC, e de novo quando um jogo comeca
   bool PodeTres() { return tresLigado && abertosAntes != null && abertosAntes.Count == 0 && !NoConsole() && !(standby != null && standby.Ativo); }
   bool NoConsole() { try { return console != null && !console.HasExited; } catch (InvalidOperationException) { return false; } }
   public static Process Adiantado; // o console que abriu no primeiro instante, com o PC ligando

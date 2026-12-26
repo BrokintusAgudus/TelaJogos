@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes, PS }
+enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes, PS, L3 }
 
 // O botao PS serve para duas coisas: um toque abre a lista ou o menu, segurar desliga o controle. So da para saber qual foi quando ele solta.
 class ToqueCurto {

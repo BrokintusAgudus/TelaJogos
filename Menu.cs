@@ -211,6 +211,7 @@ partial class Inicio {
     // O teste mexe nos botoes: usa uma pasta dele, nunca a da pessoa.
     static string CopiaDeTeste(string pasta, string dir) { var d = IOPath.Combine(pasta, "menu_teste"); Directory.CreateDirectory(d); try { var a = IOPath.Combine(dir, "artes"); if (Directory.Exists(a)) { Directory.CreateDirectory(IOPath.Combine(d, "artes")); foreach (var f in Directory.GetFiles(a, "1091500*")) File.Copy(f, IOPath.Combine(d, "artes", IOPath.GetFileName(f)), true); } File.Delete(IOPath.Combine(d, "menu_botoes.txt")); } catch (IOException) { } return d; }
     public void Rodar(Application app) {
+      var enx = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) }; enx.Tick += (s, e) => { if (aberto) return; enx.Stop(); Memoria.Soltar(true); }; enx.Start();
       rel.Interval = TimeSpan.FromMilliseconds(50); rel.Tick += (s, e) => Tique(); rel.Start(); foreach (var p in new[] { new KeyValuePair<string, Action>(ABRE, () => { if (aberto) { if ((DateTime.Now - abriu).TotalMilliseconds > 700) Fechar(null); } else Mostrar(); }), new KeyValuePair<string, Action>(FIM, () => app.Shutdown()) }) { var f = p.Value; var ev = new EventWaitHandle(false, EventResetMode.AutoReset, p.Key); ThreadPool.RegisterWaitForSingleObject(ev, (o, t) => app.Dispatcher.BeginInvoke(f), null, -1, false); }
     }
     public static string[] Testar(string pasta, string dir) {

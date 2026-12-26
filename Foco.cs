@@ -151,7 +151,7 @@ partial class Inicio {
   bool esperaCortina; void DepoisDaCortina() { if (esperaCortina) return; esperaCortina = true; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; t.Tick += (o, e) => { if (dentro && Coberto) return; t.Stop(); esperaCortina = false; if (dentro && ComFoco && foco != null && foco.Tem) foco.Mudou(foco.Aqui); }; t.Start(); }
   void LigarFoco() {
     if (!bots.Moldura || solta || !dentro) { PararFoco(); return; }
-    if (foco == null) { foco = new Foco(); foco.Mudou = r => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)(() => { if (!ComFoco) return; if (Coberto) { DepoisDaCortina(); return; } if (contorno == null) contorno = new Contorno(); contorno.Guiar(r); if (!contouFoco) { contouFoco = true; Estacionar(); DicasDaBarra(); } })); }
+    if (foco == null) { foco = new Foco(); foco.Mudou = r => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)(() => { if (!ComFoco || ratoNaMao) return; Despertar(); if (Coberto) { DepoisDaCortina(); return; } if (contorno == null) contorno = new Contorno(); contorno.Guiar(r); if (!contouFoco) { contouFoco = true; Estacionar(); DicasDaBarra(); } })); }
     contouFoco = false; foco.Entrar(daFrente, AreaDoApp);
   }
   void PararFoco() { if (foco != null) foco.Parar(); if (contorno != null) contorno.Apagar(); contouFoco = false; }

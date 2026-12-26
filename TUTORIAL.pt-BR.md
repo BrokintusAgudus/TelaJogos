@@ -57,6 +57,8 @@ Para abrir o modo console, aperte o **botão PS ou Xbox 3 vezes** na área de tr
 | Círculo (B no Xbox) | Voltar |
 | L1 e R1 | Trocar entre Jogos, Biblioteca, Aplicativos e Capturas |
 | Options (Menu no Xbox) | Energia |
+| L3 (LS no Xbox), dentro dos aplicativos | Troca entre a moldura e o ponteiro de mouse |
+| Mouse | A roda passa os jogos e as listas, o botão direito volta |
 | PS ou Xbox | Programas abertos. Aperte de novo para voltar ao vídeo ou programa |
 
 Para sair, escolha **Voltar para o Windows**.

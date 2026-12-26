@@ -57,6 +57,8 @@ To open console mode, press the **PS or Xbox button 3 times** on the desktop, ho
 | Circle (B on Xbox) | Back |
 | L1 and R1 | Switch between Games, Library, Apps and Captures |
 | Options (Menu on Xbox) | Power |
+| L3 (LS on Xbox), inside apps | Switch between the frame and a mouse pointer |
+| Mouse | Wheel moves through games and lists, right-click goes back |
 | PS or Xbox | Open programs. Press again to go back to your video or app |
 
 To leave, choose **Back to Windows**.
