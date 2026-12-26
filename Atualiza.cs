@@ -13,8 +13,9 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 57;
-  const string ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
+  public const int VERSAO = 58;
+  // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
+  const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   public class Nova { public int Versao; public string Link, Soma; public long Tam; public string[] Notas = new string[0]; }
   // "" = ainda nao olhou; olhando, igual, nova, baixando, pronta, trocando, erro
   public static volatile string Fase = ""; public static volatile string Erro; public static volatile int Pct; public static volatile Nova Achada;
@@ -33,10 +34,13 @@ static class Atualiza {
     return ls.Skip(i + 1).TakeWhile(x => !x.StartsWith("**") && !x.StartsWith("SHA")).Where(x => x.StartsWith("- ")).Select(x => x.Substring(2)).ToArray();
   }
   static HttpWebRequest Pedir(string u) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; var p = (HttpWebRequest)WebRequest.Create(u); p.UserAgent = "TelaJogos"; p.Timeout = p.ReadWriteTimeout = 15000; return p; }
+  static string Texto(string u) { using (var r = Pedir(u).GetResponse()) using (var l = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return l.ReadToEnd(); }
+  // Respondeu que nao, ou nem respondeu: so no segundo caso a internet e suspeita.
+  static string Porque(bool respondeu) { return respondeu ? "O GitHub está ocupado. Tente daqui a pouco." : "Sem resposta do GitHub. Confira a internet."; }
   static readonly object trava = new object();
-  static void Fazer(Action f, Action fim) { ThreadPool.QueueUserWorkItem(_ => { lock (trava) { try { f(); } catch (WebException) { Fase = "erro"; Erro = "Sem resposta do GitHub. Confira a internet."; } catch (UnauthorizedAccessException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (IOException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (Exception) { Fase = "erro"; Erro = "Não consegui atualizar. Ficou como estava."; } } if (fim != null) fim(); }); }
+  static void Fazer(Action f, Action fim) { ThreadPool.QueueUserWorkItem(_ => { lock (trava) { try { f(); } catch (WebException e) { Fase = "erro"; Erro = Porque(e.Response != null); } catch (UnauthorizedAccessException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (IOException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (Exception) { Fase = "erro"; Erro = "Não consegui atualizar. Ficou como estava."; } } if (fim != null) fim(); }); }
   public static bool Ocupada { get { return Fase == "olhando" || Fase == "baixando" || Fase == "trocando"; } }
-  public static void Olhar(Action fim) { if (Ocupada) return; Fase = "olhando"; Fazer(() => { string j; using (var r = Pedir(ONDE).GetResponse()) using (var l = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) j = l.ReadToEnd(); var n = Ler(j); if (n == null) { Fase = "erro"; Erro = "Não entendi a resposta do GitHub."; return; } Achada = n; Fase = n.Versao > VERSAO ? "nova" : "igual"; }, fim); }
+  public static void Olhar(Action fim) { if (Ocupada) return; Fase = "olhando"; Fazer(() => { Nova n = null; try { n = Ler(Texto(RESUMO)); } catch (WebException) { } if (n == null) n = Ler(Texto(ONDE)); if (n == null) { Fase = "erro"; Erro = "Não entendi a resposta do GitHub."; return; } Achada = n; Fase = n.Versao > VERSAO ? "nova" : "igual"; }, fim); }
   public static string Novo(string dir) { return Path.Combine(dir, "TelaJogos_novo.exe"); }
   public static void Baixar(string dir, Action anda, Action fim) {
     var n = Achada; if (n == null || Ocupada) return; Pct = 0; Fase = "baixando"; Fazer(() => {
@@ -84,6 +88,7 @@ static class Atualiza {
     yield return r("atualizar: recusa outro endereco, sem assinatura ou resposta estranha", Ler(js("v99", "https://github.com/outro/TelaJogos/releases/download/v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "../../x/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "v99/TelaJogos.exe", "")) == null && Ler(js("beta", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler("[]") == null);
     var c = "**Português**\r\n- Um\r\n- Dois\r\n\r\n**English**\r\n- One\r\n\r\nSHA-256: x"; yield return r("atualizar: novidades no idioma certo", string.Join("|", DasNotas(c, true)) == "Um|Dois" && string.Join("|", DasNotas(c, false)) == "One");
     var a = Path.Combine(pasta, "atualiza_teste.exe"); File.WriteAllBytes(a, Encoding.ASCII.GetBytes("MZabc")); string h; using (var s = SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(a))).Replace("-", "").ToLowerInvariant(); bool ok = Confere(a, new Nova { Tam = 5, Soma = h }), mal = Confere(a, new Nova { Tam = 5, Soma = soma }) || Confere(a, new Nova { Tam = 6, Soma = h }); File.Delete(a); yield return r("atualizar: arquivo trocado no caminho nao instala", ok && !mal);
+    yield return r("atualizar: GitHub ocupado nao culpa a internet", Porque(true).IndexOf("internet") < 0 && Porque(false).IndexOf("internet") > 0);
     var t = Mapa.Teste; Mapa.Teste = pasta; File.Delete(Arq(pasta)); var d = new DateTime(2026, 1, 2); bool v0 = Hora(pasta, d); Olhou(pasta, d); bool v1 = Hora(pasta, d), v2 = Hora(pasta, d.AddDays(1)), v3 = PrimeiraVez(pasta, 99), v4 = PrimeiraVez(pasta, 99); PorAvisa(pasta, false); bool v5 = Hora(pasta, d.AddDays(2)); File.Delete(Arq(pasta)); Mapa.Teste = t; yield return r("atualizar: olha uma vez por dia, avisa uma vez por versao e da para desligar", v0 && !v1 && v2 && v3 && !v4 && !v5);
   }
 }
