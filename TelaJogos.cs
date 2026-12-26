@@ -495,7 +495,7 @@ static class Programa {
       Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
       Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null); return 0;
     }
-    if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
+    if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--conquistas") return Trofeus.Guardar(dir, a[1], a[2]); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo
     if ((a.Length == 3 || a.Length == 4) && a[0] == "--console-teste") {
       int pt = a.Length == 4 ? int.Parse(a[3]) : 0;

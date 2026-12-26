@@ -37,7 +37,7 @@ static class Amigos {
     using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam\ActiveProcess")) { if (k == null) return null; var u = k.GetValue("ActiveUser") as int?; var d = k.GetValue("SteamClientDll64") as string; if (u == null || u == 0 || !File.Exists(d ?? "")) return null; var l = Process.GetProcessesByName("steam"); foreach (var p in l) p.Dispose(); return l.Length > 0 ? d : null; }
   }
   // Processo curto: se a Steam mudar por dentro e algo der errado, quem para e ele, nunca o console.
-  static bool Rodar(string args, int ms) { try { using (var p = Process.Start(new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath, args) { UseShellExecute = false, CreateNoWindow = true })) { if (p.WaitForExit(ms)) return p.ExitCode == 0; p.Kill(); return false; } } catch (System.ComponentModel.Win32Exception) { return false; } catch (InvalidOperationException) { return false; } }
+  public static bool Rodar(string args, int ms) { try { using (var p = Process.Start(new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath, args) { UseShellExecute = false, CreateNoWindow = true })) { if (p.WaitForExit(ms)) return p.ExitCode == 0; p.Kill(); return false; } } catch (System.ComponentModel.Win32Exception) { return false; } catch (InvalidOperationException) { return false; } }
   public static bool Atualizar() { return SteamAberta && Rodar("--amigos", 9000); }
   public static bool Mandar(ulong id, string texto) { return SteamAberta && Rodar("--amigo-mensagem " + id + " " + Convert.ToBase64String(Encoding.UTF8.GetBytes(texto)), 7000); }
 
@@ -52,9 +52,20 @@ static class Amigos {
   [StructLayout(LayoutKind.Sequential)] struct JOGO { public ulong Id; public uint Ip; public ushort Porta, Consulta; public ulong Sala; }
   static T Fn<T>(IntPtr o, int i) where T : class { return Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(o), i * IntPtr.Size), typeof(T)) as T; }
   static string Utf8(IntPtr p) { if (p == IntPtr.Zero) return ""; int n = 0; while (n < 512 && Marshal.ReadByte(p, n) != 0) n++; var b = new byte[n]; Marshal.Copy(p, b, 0, n); return Encoding.UTF8.GetString(b); }
-  static int Com(Func<IntPtr, IntPtr, int> f) {
-    var d = Dll(); if (d == null || IntPtr.Size != 8) return 2; var h = LoadLibraryEx(d, IntPtr.Zero, 8); if (h == IntPtr.Zero) return 3; var pc = GetProcAddress(h, "CreateInterface"); if (pc == IntPtr.Zero) return 3; var c = ((FCriar)Marshal.GetDelegateForFunctionPointer(pc, typeof(FCriar)))("SteamClient020", IntPtr.Zero); if (c == IntPtr.Zero) return 4;
-    int cano = Fn<FNum>(c, 0)(c); if (cano == 0) return 5; int eu = Fn<FNum1>(c, 2)(c, cano); try { if (eu == 0) return 6; var am = Fn<FParte>(c, 8)(c, eu, cano, "SteamFriends017"); var ut = Fn<FUtil>(c, 9)(c, cano, "SteamUtils010"); return am == IntPtr.Zero || ut == IntPtr.Zero ? 7 : f(am, ut); } finally { if (eu != 0) Fn<FSolta>(c, 4)(c, cano, eu); Fn<FSim1>(c, 1)(c, cano); }
+  static int Com(Func<IntPtr, IntPtr, int> f) { return Com4((c, eu, cano) => { var am = Fn<FParte>(c, 8)(c, eu, cano, "SteamFriends017"); var ut = Fn<FUtil>(c, 9)(c, cano, "SteamUtils010"); return am == IntPtr.Zero || ut == IntPtr.Zero ? 7 : f(am, ut); }); }
+  static IntPtr dll; static int Com4(Func<IntPtr, int, int, int> f) {
+    var d = Dll(); if (d == null || IntPtr.Size != 8) return 2; var h = LoadLibraryEx(d, IntPtr.Zero, 8); if (h == IntPtr.Zero) return 3; dll = h; var pc = GetProcAddress(h, "CreateInterface"); if (pc == IntPtr.Zero) return 3; var c = ((FCriar)Marshal.GetDelegateForFunctionPointer(pc, typeof(FCriar)))("SteamClient020", IntPtr.Zero); if (c == IntPtr.Zero) return 4;
+    int cano = Fn<FNum>(c, 0)(c); if (cano == 0) return 5; int eu = Fn<FNum1>(c, 2)(c, cano); try { if (eu == 0) return 6; return f(c, eu, cano); } finally { if (eu != 0) Fn<FSolta>(c, 4)(c, cano, eu); Fn<FSim1>(c, 1)(c, cano); }
+  }
+  // Conquistas feitas de um jogo aberto. So as funcoes de leitura: pedir, contar, nome, texto e "foi feita, e quando".
+  [return: MarshalAs(UnmanagedType.I1)] delegate bool FPede(IntPtr o); delegate IntPtr FNome(IntPtr o, uint i); [return: MarshalAs(UnmanagedType.I1)] delegate bool FFeita(IntPtr o, IntPtr n, out byte sim, out uint q); delegate IntPtr FAtributo(IntPtr o, IntPtr n, [MarshalAs(UnmanagedType.LPStr)] string k);
+  [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)] delegate bool FRecado(int cano, byte[] b); [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void FSoltaRecado(int cano);
+  public static int Feitas(uint jogo, int espera, List<Feito> l) {
+    Environment.SetEnvironmentVariable("SteamAppId", jogo.ToString()); Environment.SetEnvironmentVariable("SteamGameId", jogo.ToString());
+    return Com4((c, eu, cano) => {
+      var s = Fn<FParte>(c, 13)(c, eu, cano, "STEAMUSERSTATS_INTERFACE_VERSION012"); if (s == IntPtr.Zero) return 7; Fn<FPede>(s, 0)(s); var quantas = Fn<FNum>(s, 14); var nome = Fn<FNome>(s, 15); var feita = Fn<FFeita>(s, 9); var texto = Fn<FAtributo>(s, 12); var a = GetProcAddress(dll, "Steam_BGetCallback"); var b = GetProcAddress(dll, "Steam_FreeLastCallback"); if (a == IntPtr.Zero || b == IntPtr.Zero) return 3; var recado = (FRecado)Marshal.GetDelegateForFunctionPointer(a, typeof(FRecado)); var solta = (FSoltaRecado)Marshal.GetDelegateForFunctionPointer(b, typeof(FSoltaRecado)); var bf = new byte[256];
+      for (int v = 0; v < 40; v++) { while (recado(cano, bf)) solta(cano); l.Clear(); int n = quantas(s); for (uint i = 0; i < n && i < 5000; i++) { var p = nome(s, i); byte sim; uint q; if (p != IntPtr.Zero && feita(s, p, out sim, out q) && sim != 0) l.Add(new Feito { Chave = Utf8(p), Quando = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(q).ToLocalTime(), Nome = Utf8(texto(s, p, "name")), Des = Utf8(texto(s, p, "desc")) }); } if (l.Count > 0 && l.Count >= espera) break; Thread.Sleep(100); } return l.Count > 0 ? 0 : 8;
+    });
   }
   // --amigos
   public static int Guardar(string dir) {

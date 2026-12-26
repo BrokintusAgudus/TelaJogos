@@ -14,14 +14,14 @@ using System.Windows.Shapes;
 using IOPath = System.IO.Path;
 
 class Conquista {
-  public string Nome, Des; public bool Feita, Oculta; public DateTime Quando; public double Quantos; // Quantos = % dos jogadores que tem
+  public string Nome, Des, Icone = ""; public bool Feita, Oculta; public DateTime Quando; public double Quantos; // Quantos = % dos jogadores que tem
   // A conta usada por ultimo, quando ha mais de uma no PC.
   public static string Pasta(string steam) { try { var u = IOPath.Combine(steam, "userdata"); return !Directory.Exists(u) ? null : Directory.GetDirectories(u).Select(c => IOPath.Combine(c, @"config\librarycache")).Where(p => File.Exists(IOPath.Combine(p, "achievement_progress.json"))).OrderByDescending(p => File.GetLastWriteTime(IOPath.Combine(p, "achievement_progress.json"))).FirstOrDefault(); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
   // Numero do jogo -> feitas e total.
   public static Dictionary<string, int[]> Progresso(string pasta) {
     var r = new Dictionary<string, int[]>(); if (pasta == null) return r;
     try { foreach (Match m in Regex.Matches(File.ReadAllText(IOPath.Combine(pasta, "achievement_progress.json")), "\"appid\":(\\d+),\"unlocked\":(\\d+),\"total\":(\\d+)")) { int f, t; if (int.TryParse(m.Groups[2].Value, out f) && int.TryParse(m.Groups[3].Value, out t) && t > 0 && f <= t) r[m.Groups[1].Value] = new[] { f, t }; }
-      foreach (var a in Directory.GetFiles(pasta, "*.json").Where(x => Regex.IsMatch(IOPath.GetFileName(x), @"^\d+\.json$"))) { var s = File.ReadAllText(a); int f, t; if (int.TryParse(Regex.Match(s, "\"nAchieved\":(\\d+)").Groups[1].Value, out f) && int.TryParse(Regex.Match(s, "\"nTotal\":(\\d+)").Groups[1].Value, out t) && t > 0 && f <= t) r[IOPath.GetFileNameWithoutExtension(a)] = new[] { f, t }; } // o resumo so tem alguns jogos
+      foreach (var a in Directory.GetFiles(pasta, "*.json").Where(x => Regex.IsMatch(IOPath.GetFileName(x), @"^\d+\.json$"))) { var s = File.ReadAllText(a); int f, t; if (int.TryParse(Regex.Match(s, "\"nAchieved\":(\\d+)").Groups[1].Value, out f) && int.TryParse(Regex.Match(s, "\"nTotal\":(\\d+)").Groups[1].Value, out t) && t > 0 && f <= t) { var k = IOPath.GetFileNameWithoutExtension(a); int[] ja; if (!r.TryGetValue(k, out ja) || f >= ja[0]) r[k] = new[] { f, t }; } } // o resumo so tem alguns jogos
     } catch (IOException) { } catch (UnauthorizedAccessException) { } return r;
   }
   public static List<Conquista> Lista(string pasta, string id) {
@@ -31,7 +31,7 @@ class Conquista {
       foreach (var par in tudo.OfType<object[]>().Where(x => x.Length == 2 && (x[0] as string) == "achievements")) { var cx = par[1] as Dictionary<string, object>; object d; if (cx == null || !cx.TryGetValue("data", out d)) continue; var dd = d as Dictionary<string, object>; if (dd == null) continue;
         foreach (var k in new[] { "vecHighlight", "vecUnachieved" }) { object l; if (!dd.TryGetValue(k, out l) || !(l is object[])) continue; foreach (var c in ((object[])l).OfType<Dictionary<string, object>>()) {
           Func<string, object> v = n => { object o; return c.TryGetValue(n, out o) ? o : null; }; var nome = v("strName") as string; if (string.IsNullOrWhiteSpace(nome) || r.Any(x => x.Nome == nome)) continue; var q = v("rtUnlocked"); var p = v("flAchieved");
-          r.Add(new Conquista { Nome = nome, Des = v("strDescription") as string ?? "", Feita = true.Equals(v("bAchieved")), Oculta = true.Equals(v("bHidden")), Quando = q == null ? DateTime.MinValue : new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(Convert.ToDouble(q, CultureInfo.InvariantCulture)).ToLocalTime(), Quantos = p == null ? 0 : Convert.ToDouble(p, CultureInfo.InvariantCulture) });
+          r.Add(new Conquista { Icone = Regex.Match(v("strImage") as string ?? "", @"[0-9a-f]{40}\.(jpg|png)$").Value, Nome = nome, Des = v("strDescription") as string ?? "", Feita = true.Equals(v("bAchieved")), Oculta = true.Equals(v("bHidden")), Quando = q == null ? DateTime.MinValue : new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(Convert.ToDouble(q, CultureInfo.InvariantCulture)).ToLocalTime(), Quantos = p == null ? 0 : Convert.ToDouble(p, CultureInfo.InvariantCulture) });
         } } }
     } catch (Exception) { r.Clear(); } return r; // formato mudou: fica so o total
   }

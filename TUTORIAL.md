@@ -95,7 +95,7 @@ The app never asks for a password and keeps nothing outside your PC. Discord, Xb
 
 ### Achievement notice
 
-When you unlock an achievement in a Steam game, a notice with sound appears at the top center of the screen. Steam's own notice stays in the corner. Achievements that fewer than 10% of players have appear in gold. Turn it off or see a sample under **Settings > Games and screens**.
+When you unlock an achievement in a Steam game, a notice with sound appears at the top center of the screen. Steam's own notice stays in the corner. Achievements that fewer than 10% of players have appear in gold. It shows the picture, the game, your account total and how many players have that achievement. The app follows the total Steam keeps on the PC and asks the running Steam which one it was, with no password and without changing anything. In games with anti-cheat it shows the notice without asking which one. Turn it off or see your latest achievement under **Settings > Games and screens**.
 
 In exclusive full screen only the sound plays, so the game is not minimized. Games from other stores don't show notices here yet, because those stores don't save achievements in a way the app can read.
 

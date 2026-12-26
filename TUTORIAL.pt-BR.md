@@ -95,7 +95,7 @@ O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.n
 
 ### Aviso de conquista
 
-Ao ganhar uma conquista em um jogo da Steam, um aviso com som aparece no alto da tela, no centro. O aviso da Steam continua no canto. Conquistas que menos de 10% dos jogadores têm aparecem em dourado. Desligue ou veja um exemplo em **Configurações > Jogos e telas**.
+Ao ganhar uma conquista em um jogo da Steam, um aviso com som aparece no alto da tela, no centro. O aviso da Steam continua no canto. Conquistas que menos de 10% dos jogadores têm aparecem em dourado. Ele mostra a imagem, o nome do jogo, o total da sua conta e quantos jogadores têm aquela conquista. O app acompanha o total que a Steam guarda no PC e pergunta à Steam aberta qual foi, sem senha e sem alterar nada. Em jogos com proteção contra trapaça, ele avisa sem perguntar qual foi. Desligue ou veja a sua última conquista em **Configurações > Jogos e telas**.
 
 Em tela cheia exclusiva só o som toca, para não minimizar o jogo. Jogos de outras lojas ainda não avisam por aqui, porque elas não guardam as conquistas de um jeito que o app consiga ler.
 
