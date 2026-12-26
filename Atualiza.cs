@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 59;
+  public const int VERSAO = 60;
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   public class Nova { public int Versao; public string Link, Soma; public long Tam; public string[] Notas = new string[0]; }

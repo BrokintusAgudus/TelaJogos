@@ -116,6 +116,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. R3 or Settings brings the pointer back.
 - **Mouse, if you want it.** In console mode, move the mouse and it appears. The wheel moves through games and lists, and right-click goes back. In apps, press L3 to turn the controller into a mouse. You can turn mouse use off in Settings.
 - **You choose the screens.** One screen at a time or both together, and which one console mode opens on. Watch a video on the TV while you play on the monitor: the video keeps its sound and speed. In Settings, System, or in the icon next to the clock.
+- **Favorites and hidden games.** Pin the games you play most to the start of the home screen and hide the ones you don't want to see. Hidden games stay in the Library.
+- **Break reminder.** If you want, a short note shows over the game every 1, 2 or 3 hours. Off by default.
 - **Your week.** See how much you played on each of the last 7 days and which games took your time. It stays on your PC.
 - **Updates inside the app.** Press Check for updates in Settings. The app downloads the new version from this page, checks that the file is the original and restarts. If the new one doesn't open, the old one comes back. It looks for a new version once a day and never installs by itself. You can turn that off.
 - **Light on your PC.** Animations stop when nobody sees them, and the app gives memory back while you play.
