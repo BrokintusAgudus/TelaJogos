@@ -60,13 +60,17 @@ static class Troca {
     yield return (n != null && (int)(n[2].b >> 32) == 0 && (int)(uint)n[2].c == 0 && (int)(n[0].b >> 32) == -1920 && (int)(uint)n[0].c == 540 && (uint)n[0].b == 21 && n[1].b == 99 && Principal(m, 1) == null && Marshal.SizeOf(typeof(MODE)) == 64 ? "PASSOU  " : "FALHOU  ") + "duas telas ligadas: so muda a principal, as duas continuam";
   }
 
+  public static bool So; // a pessoa quer uma tela por vez
+  public static int Ligadas() { PATH[] p; MODE[] m; return Ler(2, out p, out m) ? p.Length : 0; }
+  // Liga todas as telas lado a lado, como o Win+P faz, com a escolhida sendo a principal.
+  public static bool Juntar(string tela) { if (SetDisplayConfig(0, null, 0, null, 0x4 | APLICAR) != 0) return false; Thread.Sleep(1200); if (Tela.Atual() != tela) Ir(tela, false); return true; }
   // Devolve uma acao que desfaz a troca, ou null se nao deu. Com soValidar o Windows so confere, sem mudar nada.
   public static Func<bool> Ir(string tela, bool soValidar) {
     PATH[] antes, todos; MODE[] ma, mt;
     if (!Ler(2, out antes, out ma) || antes.Length == 0 || !Ler(1, out todos, out mt)) return null;
     var c = todos.Where(x => x.t.disp != 0 && Id(x).Contains("#" + tela + "#")).OrderBy(x => x.s.id == antes[0].s.id ? 0 : 1).ToArray();
     if (c.Length == 0) return null;
-    if (antes.Length > 1 && antes.Select(x => x.s.id).Distinct().Count() == antes.Length) { // a pessoa usa as duas ao mesmo tempo: so muda qual e a principal
+    if (!So && antes.Length > 1 && antes.Select(x => x.s.id).Distinct().Count() == antes.Length) { // a pessoa usa as duas ao mesmo tempo: so muda qual e a principal
       var dona = antes.FirstOrDefault(x => Id(x).Contains("#" + tela + "#")); if (dona.flags != 0) { var novo = Principal(ma, dona.s.modo); if (novo != null && SetDisplayConfig((uint)antes.Length, antes, (uint)novo.Length, novo, DADA | AJUSTAR | VALIDAR) == 0 && (soValidar || SetDisplayConfig((uint)antes.Length, antes, (uint)novo.Length, novo, DADA | AJUSTAR | APLICAR) == 0)) return () => SetDisplayConfig((uint)antes.Length, antes, (uint)ma.Length, ma, DADA | AJUSTAR | (soValidar ? VALIDAR : APLICAR)) == 0; }
     }
     var q = c[0]; q.flags = 1; q.s.modo = q.t.modo = 0xffffffff; var um = new[] { q };

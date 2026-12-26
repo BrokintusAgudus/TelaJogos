@@ -35,7 +35,7 @@ class Foto {
 }
 
 partial class Inicio {
-  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public FrameworkElement Fala; public bool Forte; public ImageSource Figura; }
+  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public FrameworkElement Fala; public Brush Fundo; public bool Forte; public ImageSource Figura; }
   readonly Canvas telaAcoes = new Canvas(), telaAtalhos = new Canvas(); readonly List<Alvo> acoes = new List<Alvo>(), atalhos = new List<Alvo>(); int andar = 1, iAcao, iAtalho; bool daCasa; List<Foto> fotos = new List<Foto>(); int volume = -1;
   const double YACOES = 520, YATALHOS = 948, BOLA = 60;
 
@@ -93,7 +93,7 @@ partial class Inicio {
 
   // O andar escolhido fica claro; os outros descansam.
   void Andares() {
-    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; bool naDoca = l == atalhos; a.B.Background = cheio ? Brushes.White : naDoca ? Brushes.Transparent : new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : naDoca ? Brushes.Transparent : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); if (a.Fala == null) { Focar(a.B, s); continue; } Anima(a.B, FrameworkElement.WidthProperty, s ? Aberta(a) : BOLA, 300); Anima(a.Fala, OpacityProperty, s ? 1 : 0, s ? 320 : 120); } };
+    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && andar == 1; Brush cor = cheio ? new SolidColorBrush(CHAO) : Brushes.White; bool naDoca = l == atalhos; a.B.Background = cheio ? Brushes.White : naDoca ? Brushes.Transparent : a.Fundo ?? new SolidColorBrush(Color.FromArgb(150, 24, 24, 28)); a.B.BorderBrush = cheio ? Brushes.White : naDoca ? Brushes.Transparent : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); if (a.Fala == null) { Focar(a.B, s); continue; } Anima(a.B, FrameworkElement.WidthProperty, s ? Aberta(a) : BOLA, 300); Anima(a.Fala, OpacityProperty, s ? 1 : 0, s ? 320 : 120); } };
     pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); Anima(moldura, OpacityProperty, andar == 1 ? 1 : 0, 160); Dicas();
   }
   bool Mudar(int k) { if (k < 0 || k > 2 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 0) iAcao = 0; andar = k; Toque.Tocar("mover"); Andares(); return true; }

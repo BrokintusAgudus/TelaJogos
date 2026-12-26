@@ -38,7 +38,8 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e em Energia, no modo console.
 - **Modo console completo.** Com o modo console na tela, a área de trabalho e a barra somem, e voltam quando você sai, mesmo se o app parar. Com "Iniciar o modo console com o Windows" ligado, os outros programas do início esperam você ir para a área de trabalho. Som, controle, vídeo e proteção abrem na hora.
 - **Trocar de programa pelo controle.** O botão PS ou Xbox mostra os programas abertos. Dá para ir a um deles, com o controle virando mouse, ou fechar.
-- **Duas telas ligadas ao mesmo tempo.** Quem usa as duas juntas continua com as duas: o app só muda qual é a principal.
+- **Uma tela por vez ou as duas juntas.** O app pergunta na primeira vez e cumpre: apaga a que não está em uso, ou deixa as duas e só muda qual é a principal. Dá para mudar em Ajustes.
+- **O jogo cobre a tela inteira e fica na frente.** Se o Windows voltar a TV para outra resolução, o app corrige. Se outro programa ficar na frente, o jogo vem.
 - **Biblioteca.** Todos os jogos que você tem na Steam e na Epic, instalados ou não, com capas, filtros, busca que filtra enquanto você digita e sorteio. Dá para baixar sem sair do modo console: a janela da Steam abre por cima e o controle move o ponteiro.
 - **Sons com modo noturno.** Sons curtos e suaves em cada ação. Das 22h às 7h eles ficam bem baixinhos sozinhos; dá para deixar o noturno sempre ligado ou desligar os sons. O volume do jogo nunca muda.
 - **Controle em jogos que não aceitam controle.** Cada botão vira uma tecla, uma alavanca anda e a outra mira, ou a alavanca move o ponteiro. Dá para mudar todos os botões. Nunca funciona em jogo com anti-trapaça. No League of Legends, o app só completa os botões de controle na configuração do próprio jogo (modo WASD), com cópia e desfazer.
@@ -51,7 +52,7 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
 - **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
-- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com pausar, próxima e anterior. O Spotify também abre por cima do jogo.
+- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa, tempo, volume, pausar, próxima e anterior. O Spotify também abre por cima do jogo.
 - **Pausa a música ao abrir um jogo.** Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
 - **Cada aplicativo com o fundo dele.** O nome, o estado e a cor do programa escolhido tomam a tela. O programa que você já usou mostra a última imagem dele, desfocada e guardada só na memória.
 - **Teclado que acompanha o campo.** O console puxa o programa para cima, mostra o que você digita acima das teclas e o Pesquisar acha a busca do programa sozinho.

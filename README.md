@@ -13,6 +13,7 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 ## What it does
 
 - **Console mode.** A full-screen home driven by a DualSense or Xbox controller: your games, Discord, browser, screen sharing, captures, sound and power. It prepares the PC while it opens.
+- **One screen at a time, or both.** The app asks once and sticks to it. Change it anytime in Settings.
 - **The right display for each game.** Desk monitor or TV, picked per game. Sound follows the picture. Games with a launcher switch at the launcher.
 - **Graphics per display.** Keeps one graphics profile per display and applies it while the game is closed. Supported: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch, Resident Evil Requiem, and many Unreal games. Other games still get the right display, turbo and a session summary.
 - **Every change is tested.** With FPS measurement on, the next session judges each change. If it didn't help, the app undoes it.
@@ -37,7 +38,7 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Your libraries.** Finds games from Steam, Epic, GOG and Xbox, plus the ones you add. It reads lists already on your PC, with no password.
 - **Settings inside the console.** Sound (volume, output, stereo or surround, quality, console sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
 - **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
-- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with pause, next and previous. Spotify also opens on top of the game.
+- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art, time, volume, pause, next and previous. Spotify also opens on top of the game.
 - **Pauses music when a game opens.** Works for games started from the console or outside it. Turn it off in Settings, Sound.
 - **Each app with its own backdrop.** The name, status and color of the selected program fill the screen. A program you already used shows its last picture, blurred and kept only in memory.
 - **Keyboard that follows the field.** The console pulls the program up, shows what you type above the keys, and Search finds the program's own search box.
