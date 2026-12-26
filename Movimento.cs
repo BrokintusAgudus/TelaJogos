@@ -27,7 +27,7 @@ partial class Inicio {
   readonly List<Mola> molas = new List<Mola>(); bool molando; TimeSpan molaR; readonly Mola mRola = new Mola(), mAnda = new Mola(), mAnelX = new Mola { Forca = 20 }, mAnelY = new Mola { Forca = 20 };
   void Levar(Mola m, double alvo, bool ja = false) { m.Alvo = alvo; if (ja || Calmo) { m.X = alvo; m.V = 0; m.Por(alvo); return; } if (m.Parada) return; if (!molas.Contains(m)) molas.Add(m); if (!molando) { molando = true; molaR = TimeSpan.Zero; CompositionTarget.Rendering += Molas; } }
   void Molas(object s, EventArgs e) {
-    var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == molaR) return; double dt = molaR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.034, (rt - molaR).TotalSeconds); molaR = rt;
+    var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == molaR) return; double dt = molaR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.1, (rt - molaR).TotalSeconds); molaR = rt;
     for (int i = molas.Count - 1; i >= 0; i--) { var m = molas[i]; m.Passo(dt); m.Por(m.X); if (m.Parada) molas.RemoveAt(i); } if (molas.Count == 0) { molando = false; CompositionTarget.Rendering -= Molas; }
   }
   // A tela que sai continua visivel por cima, sumindo e deslizando, enquanto a nova chega por baixo: nunca um corte seco.

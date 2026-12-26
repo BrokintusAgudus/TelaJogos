@@ -60,6 +60,7 @@ static class Saude {
 // Junta as leituras da placa durante um jogo e resume quando ele fecha.
 class Partida {
   public volatile string Vilao; readonly string titulo; readonly DateTime ini; int n, soma, quente, magro, cheio; double mem, tot = 1;
+  public DateTime Desde { get { return ini; } }
   public Partida(string t, DateTime i) { titulo = t; ini = i; }
   public bool NoLimite { get { return n >= 30 && cheio * 2 >= n; } } // 5 minutos ou mais, e na metade do tempo a placa estava no maximo
   readonly List<int> usos = new List<int>();

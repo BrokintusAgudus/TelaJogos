@@ -52,7 +52,7 @@ Discord, Spotify, YouTube, Netflix e o navegador abrem dentro do modo console. U
 
 ![Jogos salvos com cópias para voltar](docs/saves-pt.jpg)
 
-Depois de cada partida, o app guarda no seu PC uma cópia do jogo salvo. Deu algo errado? Volte a qualquer uma das 5 últimas cópias pelo controle, e desfaça se mudar de ideia. Ele acha sozinho os jogos salvos de muitos jogos da Steam, da Unity e da Unreal; jogos online guardam o progresso no servidor deles.
+Depois de cada partida, o app guarda no seu PC uma cópia do jogo salvo. Deu algo errado? Volte a qualquer uma das 5 últimas cópias pelo controle, e desfaça se mudar de ideia. Ele acha sozinho os jogos salvos de muitos jogos da Steam, da Unity e da Unreal, e nos outros aprende a pasta depois que você joga e salva uma vez; jogos online guardam o progresso no servidor deles.
 
 ## Amigos e conquistas
 

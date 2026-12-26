@@ -75,7 +75,7 @@ Nem todo jogo deixa mudar os gráficos por fora. Nesses, o app só mostra o que 
 
 ### Voltar a um jogo salvo
 
-Depois de cada partida, o app guarda uma cópia do seu progresso quando acha a pasta dos jogos salvos. Para voltar a uma delas:
+Depois de cada partida, o app guarda uma cópia do seu progresso quando acha a pasta dos jogos salvos. Se não conhece o jogo, jogue e salve uma vez: ele vê qual pasta mudou e lembra dela. Para voltar a uma delas:
 
 1. Feche o jogo.
 2. Na página inicial, escolha o jogo e abra **Mais > Jogos salvos**.

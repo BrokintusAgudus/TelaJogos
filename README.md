@@ -52,7 +52,7 @@ Discord, Spotify, YouTube, Netflix and the browser open inside console mode. A f
 
 ![Saved games with copies to go back to](docs/saves-en.jpg)
 
-After each session, the app keeps a copy of your saved game on your PC. Something went wrong? Go back to any of the last 5 copies with the controller, and undo it if you change your mind. It finds the saves of many Steam, Unity and Unreal games by itself; online games keep progress on their own servers.
+After each session, the app keeps a copy of your saved game on your PC. Something went wrong? Go back to any of the last 5 copies with the controller, and undo it if you change your mind. It finds the saves of many Steam, Unity and Unreal games by itself, and for other games it learns the folder after you play and save once; online games keep progress on their own servers.
 
 ## Friends and achievements
 

@@ -75,7 +75,7 @@ Not every game allows its graphics to be changed from outside. For those, the ap
 
 ### Go back to a saved game
 
-After each session, the app keeps a copy of your progress when it finds the game's save folder. To go back to one:
+After each session, the app keeps a copy of your progress when it finds the game's save folder. If it doesn't know the game, play and save once: it sees which save folder changed and remembers it. To go back to one:
 
 1. Close the game.
 2. On the home page, pick the game and open **More > Saved games**.

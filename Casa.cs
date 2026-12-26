@@ -76,7 +76,7 @@ partial class Inicio {
   // Copias do progresso: guardar agora ou voltar a uma antiga.
   void VerSaves(Ficha f, string feito = null) {
     Toque.Tocar("abrir"); var cs = Saves.Copias(f.G.Titulo); Painel("saves", "Jogos salvos", feito ?? (Saves.Ligado(dir) ? "O app guarda uma cópia do seu progresso depois de cada partida. Ficam as 5 mais novas." : "A cópia automática está desligada. Ligue em Configurações, Jogos e telas."));
-    Por("Copiar agora", () => FazerSave(f, "Copiando", () => { var x = Saves.Copiar(f.G.Titulo, Saves.Pastas(f.G)); return x == "copiou" ? "Cópia guardada." : x == "igual" ? "Nada mudou desde a última cópia." : x == "nada" ? Saves.NoServidor(f.G.Titulo) ? "Este jogo guarda o progresso no servidor dele." : "Não achei onde este jogo guarda o progresso." : x == "grande" ? "Os arquivos deste jogo são grandes demais para copiar sozinho." : "O disco está quase cheio. Libere espaço primeiro."; }), "Baixar");
+    Por("Copiar agora", () => FazerSave(f, "Copiando", () => { var x = Saves.Copiar(f.G.Titulo, Saves.Pastas(f.G)); return x == "copiou" ? "Cópia guardada." : x == "igual" ? "Nada mudou desde a última cópia." : x == "nada" ? Saves.NoServidor(f.G.Titulo) ? "Este jogo guarda o progresso no servidor dele." : "Ainda não sei onde este jogo guarda o progresso. Jogue e salve uma vez: o app aprende sozinho." : x == "grande" ? "Os arquivos deste jogo são grandes demais para copiar sozinho." : "O disco está quase cheio. Libere espaço primeiro."; }), "Baixar");
     foreach (var c0 in cs.Take(Saves.QUANTAS + 1)) { var c = c0; Por(Saves.Dia(Saves.Quando(c), DateTime.Now), () => VoltarSave(f, c), "Desfazer", c.Length < 1 << 20 ? Math.Max(1, c.Length >> 10) + " KB" : (c.Length >> 20) + " MB"); }
     PeDoPainel(); Marcar();
   }
