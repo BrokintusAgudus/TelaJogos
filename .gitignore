@@ -11,4 +11,6 @@
 !idiomas.tsv
 !docs/
 !docs/*.png
+!docs/*.jpg
+!docs/*.gif
 palco.txt

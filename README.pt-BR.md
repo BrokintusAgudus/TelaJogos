@@ -1,26 +1,76 @@
+<div align="center">
+
 # TelaJogos
 
-[English](README.md) · **Português**
+**Transforme o seu PC em um console. Cada jogo ajustado para a sua máquina.**
 
-App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, monta uma meta de gráficos para ela e cuida de cada jogo: tela certa, som, turbo e gráficos.
+[**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.pt-BR.md) · [English](README.md)
 
-![Modo console do TelaJogos](docs/console.png)
+Grátis e de código aberto · Windows 10 e 11 · Controles de PlayStation e Xbox
 
-![Janela do TelaJogos](docs/janela.png)
+![TelaJogos abrindo e passando pelos jogos com o controle](docs/tour.gif)
 
-![Otimizar um jogo para o seu PC](docs/otimizar.png)
+</div>
 
-![Biblioteca](docs/biblioteca.png)
+O TelaJogos acha os jogos que você já tem, lê a sua placa de vídeo, o processador e a tela, e entrega uma tela inicial cheia para jogar do sofá. Sem teclado, sem área de trabalho e sem janela de launcher atrapalhando.
+
+## Feito para o seu PC e para os seus jogos
+
+![Painel Otimizar com duas metas para este PC](docs/optimize-pt.jpg)
+
+Aperte **Otimizar** ao lado de qualquer jogo. O app lê as suas peças e mostra a meta para a sua tela: **Resposta rápida** ou **Imagem bonita**. Nada é fixo para um PC só, e um botão devolve tudo como estava.
+
+| O seu jogo | O que o TelaJogos faz |
+|---|---|
+| **Qualquer jogo que ele encontra** | Abre na tela certa com o som junto, libera processador e memória enquanto você joga e mostra um resumo no fim |
+| **Muitos jogos feitos na Unreal** | Também ajusta os arquivos de gráficos para o seu PC |
+| **Jogos com perfil próprio** | Também guarda um perfil de gráficos por tela. Hoje: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem |
+| **Jogos que não deixam mudar por fora** | Diz qual meta escolher dentro do jogo |
+
+Se você ligar a medição de FPS, as partidas seguintes conferem as mudanças nos jogos compatíveis, e o que não ajudou é desfeito.
+
+## Tudo por cima do jogo
+
+![Menu por cima do jogo com compartilhar e música](docs/overlay-pt.jpg)
+
+Compartilhe, fale com amigos, troque a música, tire uma captura ou mude o volume de cada app sem sair da partida. São janelas comuns do Windows: nada entra no jogo.
+
+## Todos os seus jogos em um lugar só
+
+![Biblioteca com capas](docs/library-pt.jpg)
+
+Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net e Riot. Na Steam e na Epic, também os jogos que você tem e não instalou. Sem senha: ele lê as listas que já estão no seu PC.
+
+## Aplicativos pelo controle
+
+![Tela de aplicativos com Discord, Spotify, navegador e vídeo](docs/apps-pt.jpg)
+
+Discord, Spotify, YouTube, Netflix e o navegador abrem dentro do modo console. Uma moldura anda de botão em botão, então você não precisa de mouse.
+
+## Amigos e conquistas
+
+| Amigos | Conquistas |
+|---|---|
+| ![Lista de amigos](docs/friends-pt.jpg) | ![Aviso de conquista](docs/achievement-pt.jpg) |
+| Veja quem está jogando, entre, convide ou escreva uma mensagem com o controle. | Um aviso com som no alto da tela quando você ganha uma na Steam. |
+
+## Quando você sai de perto, e na mesa
+
+| Vitrine | Janela no Windows |
+|---|---|
+| ![Vitrine com relógio e arte dos jogos](docs/showcase-pt.jpg) | ![Janela do TelaJogos](docs/window-pt.jpg) |
+| A arte dos seus jogos passa devagar com um relógio grande. | Os mesmos jogos e ajustes com mouse e teclado. |
 
 ## Comece aqui
 
-1. Baixe o `TelaJogos.exe` em [Releases](https://github.com/BrokintusAgudus/TelaJogos/releases), ou [compile pelo código](TUTORIAL.pt-BR.md#1-instalar) com um comando.
-2. Ponha numa pasta só dele e abra.
+1. [Baixe o `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), ou [compile pelo código](TUTORIAL.pt-BR.md#1-instalar) com um comando.
+2. Ponha numa pasta só dele e abra. Ele oferece verificar o seu PC primeiro.
 3. Na área de trabalho, aperte o botão PS ou Xbox 3 vezes para abrir o modo console.
 
 O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, as telas, o menu no jogo, os problemas comuns e como remover o app.
 
-## O que ele faz
+<details>
+<summary><b>Ver tudo o que ele faz</b></summary>
 
 - **Conhece o PC.** Na primeira vez, pede para verificar peças, telas, Windows e jogos. Mostra o que atrapalha, ajusta com um clique e sabe desfazer.
 - **Acha os jogos.** Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net, Riot e os que você adicionar.
@@ -84,6 +134,8 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
+
+</details>
 
 O app não lê nem altera a memória dos jogos. Em Overwatch, League of Legends, Deadlock e Helldivers 2, o turbo não mexe no processo do jogo.
 
@@ -161,3 +213,5 @@ O `testar.ps1` confere tudo usando cópias dos arquivos dos jogos, e precisa que
 O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, faça um fork, edite, rode o `compilar.ps1` e abra um pull request. As traduções ficam em [idiomas.tsv](idiomas.tsv), uma linha por texto.
 
 Nomes, logos e artes dos jogos são dos seus donos. O TelaJogos não tem ligação com Sony, Microsoft, Valve ou qualquer editora de jogos.
+
+<sub>Os amigos e as músicas das imagens são exemplos. As imagens do menu no jogo e da conquista mostram os painéis reais do app sobre a arte de um jogo.</sub>

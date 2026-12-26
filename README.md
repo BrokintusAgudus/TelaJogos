@@ -1,26 +1,76 @@
+<div align="center">
+
 # TelaJogos
 
-**English** · [Português](README.pt-BR.md)
+**Turn your PC into a console. Every game, tuned for your machine.**
 
-A Windows app that makes a gaming PC feel like a console. It checks the machine, sets a graphics target for it, and takes care of each game: the right display, sound, turbo and graphics settings.
+[**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.md) · [Português](README.pt-BR.md)
 
-![TelaJogos console mode](docs/console.png)
+Free and open source · Windows 10 and 11 · PlayStation and Xbox controllers
 
-![TelaJogos window](docs/janela.png)
+![TelaJogos opening and browsing games with a controller](docs/tour.gif)
 
-![Optimize a game for your PC](docs/otimizar.png)
+</div>
 
-![Library](docs/biblioteca.png)
+TelaJogos finds the games you already have, reads your graphics card, processor and display, and gives you one full-screen home to play from the couch. No keyboard, no desktop, no launcher windows in the way.
+
+## Made for your PC and your games
+
+![Optimize panel with two targets for this PC](docs/optimize-en.jpg)
+
+Press **Optimize** next to any game. The app reads your hardware and shows the target for your display: **Fast response** or **Best picture**. Nothing is fixed to one machine, and one press puts everything back.
+
+| Your game | What TelaJogos does |
+|---|---|
+| **Any game it finds** | Opens on the right display with sound following, frees processor and memory while you play, and gives you a summary afterwards |
+| **Many Unreal Engine games** | Also adjusts the graphics files to fit your PC |
+| **Games with their own profile** | Also keeps one graphics profile per display. Today: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch and Resident Evil Requiem |
+| **Games that block outside changes** | Tells you the target to choose inside the game |
+
+If you turn on FPS measurement, the next sessions check the changes in supported games, and what didn't help is undone.
+
+## Everything over the game
+
+![Menu over the game with sharing and music](docs/overlay-en.jpg)
+
+Share, talk to friends, change the song, take a capture or set the volume of each app without leaving the match. They are ordinary Windows windows: nothing is injected into the game.
+
+## All your games in one place
+
+![Library with covers](docs/library-en.jpg)
+
+Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot. For Steam and Epic, also the games you own and haven't installed. No password: it reads the lists already on your PC.
+
+## Apps, driven by the controller
+
+![Apps screen with Discord, Spotify, browser and streaming](docs/apps-en.jpg)
+
+Discord, Spotify, YouTube, Netflix and the browser open inside console mode. A frame moves from button to button, so you don't need a mouse.
+
+## Friends and achievements
+
+| Friends | Achievements |
+|---|---|
+| ![Friends list](docs/friends-en.jpg) | ![Achievement notice](docs/achievement-en.jpg) |
+| See who is playing, join, invite or write a message with the controller. | A notice with sound at the top of the screen when you unlock one on Steam. |
+
+## When you step away, and at the desk
+
+| Showcase | Desktop window |
+|---|---|
+| ![Showcase with clock and game art](docs/showcase-en.jpg) | ![TelaJogos window](docs/window-en.jpg) |
+| Your games' art moves slowly with a large clock. | The same games and settings with mouse and keyboard. |
 
 ## Start here
 
-1. Download `TelaJogos.exe` from [Releases](https://github.com/BrokintusAgudus/TelaJogos/releases), or [build it from source](TUTORIAL.md#1-install) with one command.
-2. Put it in a folder of its own and open it.
+1. [Download `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), or [build it from source](TUTORIAL.md#1-install) with one command.
+2. Put it in a folder of its own and open it. It offers to check your PC first.
 3. On the desktop, press the PS or Xbox button 3 times to open console mode.
 
 The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, displays, the in-game menu, common problems and how to remove the app.
 
-## What it does
+<details>
+<summary><b>See everything it does</b></summary>
 
 - **Console mode.** A full-screen home driven by a DualSense or Xbox controller: your games, Discord, browser, screen sharing, captures, sound and power. It prepares the PC while it opens.
 - **One screen at a time, or both.** The app asks once and sticks to it. Change it anytime in Settings.
@@ -68,6 +118,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In Settings, Games and screens.
 - **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
+
+</details>
 
 The app doesn't read or change game memory. In Overwatch, League of Legends, Deadlock and Helldivers 2, turbo doesn't touch the game process. The app doesn't search for games or recommend download sites; you are responsible for where your files come from.
 
@@ -145,3 +197,5 @@ Displays are detected automatically. Changed monitors? Use Settings and detect t
 The source code is all here, under the [MIT license](LICENSE): use it, change it and share it. Found a bug or have an idea? Open an [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). To send a change, fork the project, edit, run `compilar.ps1` and open a pull request. Translations are in [idiomas.tsv](idiomas.tsv), one line per text.
 
 Game names, logos and artwork belong to their owners. TelaJogos is not affiliated with Sony, Microsoft, Valve or any game publisher.
+
+<sub>Friends and songs in the pictures are examples. The in-game menu and achievement pictures show the app's real panels placed over game artwork.</sub>
