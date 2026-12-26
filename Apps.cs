@@ -94,6 +94,12 @@ static class Janelas {
   public static bool Aparece(IntPtr h) { return IsWindow(h) && IsWindowVisible(h); }
   // Janelas da Steam, inclusive as pequenas de confirmar.
   public static List<IntPtr> DaSteam() { var l = new List<IntPtr>(); EnumWindows((h, x) => { RET r; if (IsWindowVisible(h) && Classe(h) == "SDL_app" && GetWindowRect(h, out r) && r.r - r.l >= 300 && r.b - r.t >= 120 && Dono(h) == "steamwebhelper") l.Add(h); return true; }, IntPtr.Zero); return l; }
+  // Janelas de verdade na tela agora: sem as escondidas, as de ferramenta e as que nao pegam foco.
+  [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int Velada(IntPtr h, int a, out int v, int t);
+  public static List<IntPtr> Soltas() { var l = new List<IntPtr>(); EnumWindows((h, x) => { int v, w, a; if (!IsWindowVisible(h) || IsIconic(h) || (GetWindowLong(h, -20) & 0x08000080) != 0 || Velada(h, 14, out v, 4) == 0 && v != 0) return true; Medida(h, out w, out a); var c = Classe(h); if (w >= 300 && a >= 150 && c != "Progman" && c != "WorkerW" && c != "Shell_TrayWnd") l.Add(h); return true; }, IntPtr.Zero); return l; }
+  public static List<IntPtr> Todas() { var l = new List<IntPtr>(); EnumWindows((h, x) => { l.Add(h); return true; }, IntPtr.Zero); return l; }
+  public static void Medida(IntPtr h, out int w, out int a) { RET r; GetWindowRect(h, out r); w = r.r - r.l; a = r.b - r.t; }
+  public static void NoMeio(IntPtr h, int w, int a) { int l, b; Medida(h, out l, out b); SetWindowPos(h, IntPtr.Zero, (w - l) / 2, (a - b) / 2, 0, 0, 0x1 | 0x10); }
   public static IntPtr Tampado, Acima = new IntPtr(-1); // onde entra o programa: por cima de tudo, ou logo abaixo da tela de carregamento. Zero = ainda coberto
   public static void Centrar(IntPtr h, int w, int a) { Lembrar(h, true); RET r; GetWindowRect(h, out r); SetWindowPos(h, Acima, (w - r.r + r.l) / 2, (a - r.b + r.t) / 2, 0, 0, 0x1 | 0x10 | 0x40); }
   public static LUGAR Guardar(IntPtr h) { var l = new LUGAR { tam = Marshal.SizeOf(typeof(LUGAR)) }; GetWindowPlacement(h, ref l); return l; }

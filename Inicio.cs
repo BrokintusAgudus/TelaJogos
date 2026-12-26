@@ -249,7 +249,7 @@ partial class Inicio : Window {
     g.Children.Add(new Path { Data = Geometry.Parse(d), Stroke = Brushes.White, StrokeThickness = 2.6, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round }); return g;
   }
   void Dica(Panel p, Tecla t, string s, bool fim = false) { var g = Lado(); g.Background = Brushes.Transparent; g.Margin = new Thickness(0, 0, fim ? 0 : 30, 0); var b = Botao(t); b.LayoutTransform = new ScaleTransform(0.78, 0.78); g.Children.Add(b); var x = Texto(s, 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); x.VerticalAlignment = VerticalAlignment.Center; x.Margin = new Thickness(0, 0, 0, 2); g.Children.Add(x); g.MouseLeftButtonUp += (o, e) => { e.Handled = true; Usar(t); }; p.Children.Add(g); }
-  void Dicas() { dicas.Children.Clear(); bool jogo = fichas.Count > 0; if (jogo || andar == 2) Dica(dicas, Tecla.Ok, andar == 1 ? "Jogar" : "Escolher"); if (jogo && andar == 1 && !Tela.Uma) Dica(dicas, Tecla.Triangulo, "Trocar tela"); Dica(dicas, Tecla.Voltar, andar == 1 || !jogo ? "Ir para o Windows" : "Jogos", true); }
+  void Dicas() { dicas.Children.Clear(); bool jogo = fichas.Count > 0; if (jogo || andar == 2) Dica(dicas, Tecla.Ok, andar == 1 ? "Jogar" : "Escolher"); if (jogo && andar == 1 && !Tela.Uma) Dica(dicas, Tecla.Triangulo, "Trocar tela"); if (andar == 1 || !jogo) Dica(dicas, Tecla.Opcoes, "Energia", true); else Dica(dicas, Tecla.Voltar, "Jogos", true); }
   void VerDicas(bool sim) { if (dicasVisiveis == sim) return; dicasVisiveis = sim; Anima(dicas, OpacityProperty, sim ? 1 : 0, sim ? 200 : 700); }
 
   // No alto fica so a hora. O resto aparece quando ha algo para saber.
@@ -265,7 +265,7 @@ partial class Inicio : Window {
     if (dentro) return; if (achar != null && tique % 12 == 0) Procurar(); if (dentro) return;
     if (!preparo.ContainsKey(Preparo.FIM) && tique % 8 == 0) { preparo = Preparo.Ler(dir); if (preparo.ContainsKey(Preparo.FIM)) Relogio(); }
     if (tique++ % 60 == 0) { Relogio(); Baixas(); if (modo == "saude") { Placa.Atualizar(); med.Ler(); Numeros(); } else if (modo == "" && !dormindo && abertura == null && abrindo == null && tique % 300 < 60) Notas(); }
-    if (tique % 10 == 0) Adotar(); if (tique % 15 == 0 && !dormindo && abertura == null && abrindo == null && fichas.Count > 0) { OlharMusica(); OlharApps(); if (modo == "") OlharTelas(); } if (tique % 600 == 1) Placa.Atualizar(); if (abrindo != null && tique % 30 == 0) VerAbriu();
+    if (tique % 10 == 0) Adotar(); if (tique % 15 == 0 && !dormindo && abertura == null && abrindo == null && fichas.Count > 0) { OlharMusica(); OlharApps(); if (modo == "") OlharTelas(); } if (tique % 600 == 1) Placa.Atualizar(); if (abrindo != null && tique % 30 == 0) { VerAbriu(); if (fechou) return; } if (lancMouse) return;
     if (dicasVisiveis && abertura == null && (DateTime.Now - mexeu).TotalSeconds > 4) VerDicas(false);
     ctl.EmUso(); var novas = ctl.Novas(); if (IsActive && (abrindo == null || modo != "")) foreach (var t in novas) { SetThreadExecutionState(1 | 2); Receber(t); } else if (Coberto && modo == "abrindoapp" && novas.Contains(Tecla.Voltar)) { Frente(); Receber(Tecla.Voltar); } else if (!IsActive && !dentro && sobre == null && abrindo == null && achar == null && !foraSteam && novas.Contains(Tecla.PS)) { VoltarDeFora(); Acordar(); Topmost = true; Frente(); VerAbertos(); } // o Windows nao conta o controle como uso e apagaria a tela
     if (!dormindo && abrindo == null && abertura == null && modo == "" && (DateTime.Now - mexeu).TotalMinutes >= 5) Dormir(); else if (dormindo && tique % 30 == 0) Vitrine();
@@ -283,7 +283,7 @@ partial class Inicio : Window {
   void Usar(Tecla t) {
     if (t == Tecla.PS) { if (sobre != null || achar != null || abrindo != null) return; if (dentro) SairDoApp(); if (tecAberto) FecharTeclado(); if (modo == "abertos") Fechar(); else VerAbertos(); return; }
     if (tecAberto) { NoTeclado(t); return; } if (dentro) { if (t == Tecla.Voltar && solta) SairDoApp(); else if (t == Tecla.Voltar) Rato.Tecla(0x25, 0x12); else if (t != Tecla.Ok) Apertar(t); return; } if (modo == "biblioteca") { NosLivros(t); return; } if (modo == "apps") { NosApps(t); return; } if (modo == "config") { NaConfig(t); return; } if (modo == "capturas" || modo == "foto") { NasFotos(t); return; } if (modo == "volume" && (t == Tecla.Esq || t == Tecla.Dir)) { AjustarVolume(t == Tecla.Dir ? 5 : -5); return; } if (modo != "") { NoPainel(t); return; } if (abrindo != null) return;
-    if (NaCasa(t)) return; if (t == Tecla.Voltar) { Close(); return; }
+    if (NaCasa(t)) return; if (t == Tecla.Voltar) { Energia(); return; } // ir para o Windows so de proposito, pelo menu
     if (t == Tecla.Opcoes) { Energia(); return; } if (t == Tecla.Quadrado) { VerSaude(); return; }
     if (t == Tecla.R1 || t == Tecla.L1) { Aba(t == Tecla.R1 ? 1 : 3); return; }
     if (fichas.Count == 0) return;
@@ -390,24 +390,25 @@ partial class Inicio : Window {
     if (ctl.Ligado && !EhLol(f) && Contas.Suporte(Ficha.Numero(f.G)) == "" && !Mapa.Todos(dir).ContainsKey(f.G.Nome) && !Mapa.Protegido(f.G.Titulo, null) && !Mapa.Protegido(f.G.Nome, PastaDe(f))) { VerControle(f, true); return; } Lancou(f);
   }
   void Lancou(Ficha f) {
-    if (!Pedido.Mandar(dir, "jogar", f.G.Nome, f.Id)) { SemApp(); return; }
-    abrindo = f; desde = DateTime.Now; Topmost = false; Lancar(f); // avisos da Steam precisam aparecer por cima
+    recolhi = 0; RecolherSteam();
+    try { File.WriteAllText(Cena.Arq(dir), f.Fundo ?? ""); } catch (IOException) { } if (!Pedido.Mandar(dir, "jogar", f.G.Nome, f.Id)) { SemApp(); return; }
+    abrindo = f; desde = DateTime.Now; ComecarPalco(f); Topmost = false; Lancar(f); // avisos da Steam precisam aparecer por cima
     try { var a = IOPath.Combine(dir, "jogados.txt"); var l = (File.Exists(a) ? File.ReadAllLines(a) : new string[0]).Where(x => !x.StartsWith(f.G.Nome + "\t")).ToList(); l.Add(f.G.Nome + "\t" + (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds); File.WriteAllLines(a, l.ToArray()); } catch (IOException) { }
   }
   // Tudo sai da frente: fica a arte, a logo no centro e uma linha fina andando enquanto o jogo abre.
   void Lancar(Ficha f) {
     Mergulhar(true); modo = "abrindo"; opcoes.Clear(); lanc.Children.Clear(); lanc.Background = new SolidColorBrush(Color.FromArgb(120, 4, 4, 6)); Anima(frente, OpacityProperty, 0, 260); Anima(marca, OpacityProperty, 0, 260);
-    var b = new Grid { Width = 1920, Height = 300 }; var l = Logo(f.Logo); if (l != null) b.Children.Add(new Image { Source = l, MaxWidth = 560, MaxHeight = 200, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 30, ShadowDepth = 0, Opacity = 0.6 } }); else { var t = Texto(70, FontWeights.SemiBold); t.Text = f.G.Titulo; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Bottom; b.Children.Add(t); } Por(b, 0, 296); lanc.Children.Add(b);
-    var trilho = new Canvas { Width = 360, Height = 3, ClipToBounds = true, Background = B(60, 255) }; var corre = new TranslateTransform(-130, 0); trilho.Children.Add(new Rectangle { Width = 130, Height = 3, Fill = Brushes.White, RenderTransform = corre }); corre.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-130, 360, TimeSpan.FromMilliseconds(1500)) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); Por(trilho, 780, 650); lanc.Children.Add(trilho);
-    recado.Text = "Ajustando os gráficos e a tela"; recado.Width = 1920; recado.TextAlignment = TextAlignment.Center; Por(recado, 0, 680); lanc.Children.Add(recado); var g = new Grid { Width = 1920 - 2 * X0 }; var p = Lado(); p.HorizontalAlignment = HorizontalAlignment.Right; Dica(p, Tecla.Voltar, "Voltar", true); g.Children.Add(p); Por(g, X0, 996); lanc.Children.Add(g);
+    var b = new Grid { Width = 1920, Height = 300 }; var l = Logo(f.Logo); if (l != null) b.Children.Add(new Image { Source = l, MaxWidth = 560, MaxHeight = 200, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 30, ShadowDepth = 0, Opacity = 0.6 } }); else { var t = Texto(70, FontWeights.SemiBold); t.Text = f.G.Titulo; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Bottom; b.Children.Add(t); } Por(b, 0, 296); lanc.Children.Add(b); palcoLogo = b; Movel(b, 960, 300);
+    var trilho = new Canvas { Width = 360, Height = 3, ClipToBounds = true, Background = B(60, 255) }; var corre = new TranslateTransform(-130, 0); trilho.Children.Add(new Rectangle { Width = 130, Height = 3, Fill = Brushes.White, RenderTransform = corre }); corre.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-130, 360, TimeSpan.FromMilliseconds(1500)) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); Por(trilho, 780, 650); lanc.Children.Add(trilho); palcoTrilho = trilho; Movel(trilho, 180, 0); Movel(recado, 960, 0);
+    recado.Text = "Ajustando os gráficos e a tela"; recado.Width = 1920; recado.TextAlignment = TextAlignment.Center; Por(recado, 0, 680); lanc.Children.Add(recado); var g = new Grid { Width = 1920 - 2 * X0 }; var p = Lado(); p.HorizontalAlignment = HorizontalAlignment.Right; palcoPe = p; Dica(p, Tecla.Voltar, "Voltar", true); g.Children.Add(p); Por(g, X0, 996); lanc.Children.Add(g);
     Vez(lanc); lanc.IsHitTestVisible = true; lanc.Visibility = Visibility.Visible; lanc.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360)));
   }
   void VerAbriu() {
     var foto = Vigia.Foto(); var h = new HashSet<string>(foto.Values, StringComparer.OrdinalIgnoreCase);
     bool ab = abrindo.G.Procs.Length > 0 ? Programa.Aberto(abrindo.G, h) : Vigia.Outros(foto).Contains(abrindo.G.Nome); double seg = (DateTime.Now - desde).TotalSeconds; recado.Text = ab ? "Entrando no jogo" : seg < 5 ? "Ajustando os gráficos e a tela" : "Esperando o jogo abrir";
     if (!ab) viu = DateTime.MinValue; else if (viu == DateTime.MinValue) viu = DateTime.Now;
-    if (ab && (!IsActive || (DateTime.Now - viu).TotalSeconds > 12)) { Close(); return; }
-    if (!ab && opcoes.Count == 0 && seg > 60) { var g = abrindo; Painel("abrindo", g.G.Titulo + " está demorando", "A Steam pode estar atualizando o jogo ou mostrando algum aviso."); Por("Continuar esperando", () => { desde = DateTime.Now; opcoes.Clear(); veu.Visibility = Visibility.Collapsed; }); Por("Ver o Windows", Close); PeDoPainel(); }
+    if (OlharPalco(ab) || ab && (DateTime.Now - viu).TotalSeconds > 60) { LargarLancador(); Close(); return; } if (lancador != IntPtr.Zero) recado.Text = "Continue na janela do launcher";
+    if (!ab && lancador == IntPtr.Zero && opcoes.Count == 0 && seg > 60) { var g = abrindo; Painel("abrindo", g.G.Titulo + " está demorando", "A Steam pode estar atualizando o jogo ou mostrando algum aviso."); Por("Continuar esperando", () => { desde = DateTime.Now; opcoes.Clear(); veu.Visibility = Visibility.Collapsed; }); Por("Ver o Windows", Close); PeDoPainel(); }
   }
 
   // Janela sempre do tamanho da tela principal, mesmo quando a imagem muda da TV para o LG.

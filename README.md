@@ -23,7 +23,8 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
 - **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings or in the console's Power menu. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
 - **Loading screen.** When you open an app, a screen covers everything until its content is ready. Back in console mode, the app is tucked away and never shows behind.
-- **Full console mode.** While console mode is on screen, the desktop and taskbar are hidden, and they come back when you leave, even if the app stops working. With "Start console mode with Windows" on, other startup programs wait until you go to the desktop. Audio, controller, graphics and security programs still start right away.
+- **Full console mode.** With "Start console mode with Windows" on, TelaJogos opens before the Windows desktop, which loads hidden behind it. The desktop and taskbar stay hidden while games open, run and close. To go to Windows, choose Power > "Go to Windows", or press Ctrl+Shift+F12 with a game open. Each time the PC turns on, the app restores the normal Windows start first and only takes over again after console mode has opened correctly, so if something fails, the next start is the normal one.
+- **Launchers inside the console.** While a game opens, its artwork fills the screen and the launcher window sits alone in the middle. The controller works as a mouse there, except in games with anti-cheat protection, and stops as soon as the game appears.
 - **Switch apps with the controller.** The PS or Xbox button lists open programs. Go to one, with the controller as a mouse, or close it.
 - **Two displays on at once.** If you use both at the same time, the app only changes which one is the main display.
 - **Library.** Every game you own on Steam and Epic, installed or not, with covers, filters, search as you type and a random pick. Start a download without leaving console mode: the Steam window opens on top and the controller moves the pointer.
@@ -100,7 +101,7 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 | Ctrl+Shift+F9 | Switch display |
 | Ctrl+Shift+F10 | Open the window |
 | Ctrl+Shift+F11, or hold Create + Options (View + Menu on Xbox) | Console mode; with a game open, the game menu |
-| Ctrl+Shift+F12 | Enter and exit console mode |
+| Ctrl+Shift+F12 | Enter and exit console mode, or bring Windows back while a game is open |
 | PS or Xbox button, in console mode | Open programs |
 
 ## How to use

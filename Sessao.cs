@@ -84,15 +84,20 @@ static class Arranque {
   }
 }
 
-// O PC acabou de ligar direto no modo console: tela preta ja no primeiro instante, antes de carregar o resto do app. Sai quando a janela do console aparece, ou em 15 s.
+// O PC acabou de ligar direto no modo console: tela preta ja no primeiro instante, antes de carregar o resto do app. Sai quando a janela do console aparece, ou em 90 s.
 class Primeiro : Form {
-  static volatile bool fim; static volatile int console; Primeiro() { FormBorderStyle = FormBorderStyle.None; BackColor = Color.Black; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = Screen.PrimaryScreen.Bounds; TopMost = true; }
-  protected override bool ShowWithoutActivation { get { return true; } }
+  static volatile bool fim; static volatile int console; Primeiro() { FormBorderStyle = FormBorderStyle.None; BackColor = Color.Black; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = Screen.PrimaryScreen.Bounds; TopMost = true; DoubleBuffered = true; }
+  readonly DateTime nasceu = DateTime.Now; protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80; return p; } }
+  // As quatro barras da marca respirando, para uma ligada lenta nao parecer travada. So aparecem depois de um segundo e meio.
+  protected override void OnPaint(PaintEventArgs e) {
+    double t = (DateTime.Now - nasceu).TotalSeconds - 1.5; if (t <= 0) return; double u = Height / 1080.0; var alt = new[] { 0.49, 0.76, 1.0, 0.64 }; int cx = Width / 2, ba = (int)(Height / 2 + 48 * u); double entra = Math.Min(1, t / 0.8);
+    for (int i = 0; i < 4; i++) { double o = 0.5 + 0.5 * Math.Sin(t * 2.6 - i * 0.7); int c = (int)((60 + 150 * o) * entra), h = (int)(96 * u * alt[i]), l = (int)(15 * u); using (var b = new SolidBrush(Color.FromArgb(c, c, c))) e.Graphics.FillRectangle(b, cx + (int)((i - 2) * 23 * u + 4 * u), ba - h, l, h); }
+  }
   static bool Diz(string dir, string a, string v) { var f = Path.Combine(dir, a); return File.Exists(f) && File.ReadAllText(f).Trim() == v; }
   public static bool Deve(string dir, DateTime entrou, DateTime agora) { try { return Diz(dir, "direto.txt", "sim") && !Diz(dir, "completo.txt", "nao") && Entrada.Agora(entrou, agora) && !Diz(dir, "arranque_vez.txt", entrou.ToString("yyyy-MM-dd HH:mm:ss")); } catch (IOException) { return false; } }
-  public static void Cobrir(string dir) {
-    if (!Deve(dir, Entrada.Hora(), DateTime.Now)) return; var t = new System.Threading.Thread(() => { try { using (var f = new Primeiro()) { var de = DateTime.Now; var r = new System.Windows.Forms.Timer { Interval = 60 }; int vista = 0; r.Tick += (s, e) => { if (NaTela() && ++vista > 4) fim = true; if (fim || (DateTime.Now - de).TotalSeconds > 15) { r.Stop(); f.Close(); } }; r.Start(); Application.Run(f); } } catch (Exception) { } }); t.IsBackground = true; t.SetApartmentState(System.Threading.ApartmentState.STA); t.Start();
+  public static bool Cobrir(string dir) {
+    if (!Deve(dir, Entrada.Hora(), DateTime.Now)) return false; var t = new System.Threading.Thread(() => { try { using (var f = new Primeiro()) { var de = DateTime.Now; var r = new System.Windows.Forms.Timer { Interval = 40 }; int vista = 0; r.Tick += (s, e) => { f.Invalidate(); if (NaTela() && ++vista > 6) fim = true; if (fim || (DateTime.Now - de).TotalSeconds > 90) { r.Stop(); f.Close(); } }; r.Start(); Application.Run(f); } } catch (Exception) { } }); t.IsBackground = true; t.SetApartmentState(System.Threading.ApartmentState.STA); t.Start(); return true;
   }
   public static void Sair() { fim = true; }
   public static void Ate(int pid) { console = pid; } // sai quando a janela do console ja estiver na tela
@@ -113,16 +118,24 @@ class Cortina : Form {
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80; return p; } } // nunca pega o foco nem aparece no Alt+Tab
   static void Barra(bool sim) { var h = FindWindowW("Shell_TrayWnd", null); if (h != IntPtr.Zero && IsWindowVisible(h) != sim) ShowWindow(h, sim ? 8 : 0); }
-  // Quando o console esta na tela, ou enquanto um jogo pedido por ele abre e fecha. Com o jogo rodando a barra volta: a pessoa pode precisar do Windows.
-  public static bool Quer(bool console, bool pediu, bool viu, bool jogando, double segundos) { return console || pediu && !jogando && (viu || segundos < 60); }
+  // Do modo console ate a pessoa pedir o Windows: vale tambem com o jogo abrindo, rodando e fechando. Ctrl+Shift+F12 devolve o Windows na hora.
+  public static bool Quer(bool console, bool pediu, bool jogando, bool sessao) { return console || sessao && (pediu || jogando); }
   public void Passo(bool sim) {
-    if (sim) { var b = Screen.PrimaryScreen.Bounds; if (!posta) { posta = true; try { File.WriteAllText(marca, ""); vigia = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false }); } catch (Exception x) { log("AVISO: area de trabalho continua a mostra: " + x.Message); posta = false; sim = false; } if (sim) { Barra(false); Bounds = b; Show(); SetWindowPos(Handle, new IntPtr(1), b.X, b.Y, b.Width, b.Height, 0x10); } } else if (Bounds != b) SetWindowPos(Handle, new IntPtr(1), b.X, b.Y, b.Width, b.Height, 0x10); }
-    else if (posta) { posta = false; Barra(true); Hide(); try { File.Delete(marca); if (vigia != null && !vigia.HasExited) vigia.Kill(); } catch (Exception) { } if (vigia != null) vigia.Dispose(); vigia = null; }
+    if (sim) { var b = Screen.PrimaryScreen.Bounds; if (!posta) { posta = true; try { File.WriteAllText(marca, ""); vigia = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--guarda " + Process.GetCurrentProcess().Id) { UseShellExecute = false }); } catch (Exception x) { log("AVISO: area de trabalho continua a mostra: " + x.Message); posta = false; sim = false; } if (sim) { Barra(false); Bounds = b; Show(); Cobrir(); } } else { Barra(false); if (Bounds != b) { SetWindowPos(Handle, IntPtr.Zero, b.X, b.Y, b.Width, b.Height, 0x14); Invalidate(); } } }
+    else if (posta) { posta = false; Barra(true); Hide(); Arte(null); try { File.Delete(marca); if (vigia != null && !vigia.HasExited) vigia.Kill(); } catch (Exception) { } if (vigia != null) vigia.Dispose(); vigia = null; }
   }
+  // Na frente de tudo que a pessoa ja tinha aberto; o console, o launcher e o jogo ficam na frente dela.
+  public void Cobrir() { if (!posta) return; SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); SetWindowPos(Handle, new IntPtr(-2), 0, 0, 0, 0, 0x13); }
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+  public void Atras(IntPtr h) { if (posta && h != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0) SetWindowPos(Handle, h, 0, 0, 0, 0, 0x13); }
+  Bitmap arte; public void Arte(string arq) {
+    var velha = arte; arte = null; try { if (!string.IsNullOrEmpty(arq) && File.Exists(arq)) using (var o = Image.FromFile(arq)) arte = new Bitmap(o, new Size(Math.Min(1920, o.Width), Math.Max(1, o.Height * Math.Min(1920, o.Width) / o.Width))); } catch (Exception) { } if (velha != null) velha.Dispose(); Invalidate();
+  }
+  protected override void OnPaint(PaintEventArgs e) { if (arte == null) return; double k = Math.Max((double)Width / arte.Width, (double)Height / arte.Height); int w = (int)(arte.Width * k) + 1, a = (int)(arte.Height * k) + 1; e.Graphics.DrawImage(arte, (Width - w) / 2, (Height - a) / 2, w, a); using (var b = new SolidBrush(Color.FromArgb(150, 4, 4, 6))) e.Graphics.FillRectangle(b, ClientRectangle); }
   // O app caiu com a barra escondida: devolve ao abrir de novo.
   public static void Socorro(string dir) { var m = Path.Combine(dir, "cortina.txt"); try { if (File.Exists(m)) { Barra(true); File.Delete(m); } } catch (IOException) { Barra(true); } }
   public static void Vigiar(string dir, int pid) { try { using (var p = Process.GetProcessById(pid)) p.WaitForExit(); } catch (ArgumentException) { } Socorro(dir); }
-  public static IEnumerable<string> Testar() { yield return (Quer(true, false, false, false, 0) && Quer(false, true, false, false, 20) && !Quer(false, true, false, false, 61) && !Quer(false, true, true, true, 5) && Quer(false, true, true, false, 900) && !Quer(false, false, false, false, 0) ? "PASSOU  " : "FALHOU  ") + "area de trabalho: some so no console e na troca para o jogo"; }
+  public static IEnumerable<string> Testar() { yield return (Quer(true, false, false, false) && Quer(false, true, false, true) && Quer(false, true, true, true) && Quer(false, false, true, true) && !Quer(false, false, true, false) && !Quer(false, true, true, false) && !Quer(false, false, false, true) ? "PASSOU  " : "FALHOU  ") + "area de trabalho: some no console e no jogo aberto por ele, e volta quando a pessoa pede"; }
 }
 
 // Programas abertos com janela, o usado por ultimo primeiro.

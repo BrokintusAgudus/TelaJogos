@@ -37,7 +37,8 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Timer para desligar.** Suspende ou desliga depois de 30 minutos a 3 horas, com aviso de 60 segundos para cancelar.
 - **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e em Energia, no modo console. Com isso ligado, o app também tira a espera que o Windows faz antes de abrir os programas do início e cobre a tela assim que começa. Desligou, tudo volta como estava.
 - **Tela de carregamento.** Ao abrir um aplicativo, uma tela cobre tudo até o conteúdo dele estar pronto. Ao voltar para o console, o aplicativo fica recolhido, sem aparecer atrás.
-- **Modo console completo.** Com o modo console na tela, a área de trabalho e a barra somem, e voltam quando você sai, mesmo se o app parar. Com "Iniciar o modo console com o Windows" ligado, os outros programas do início esperam você ir para a área de trabalho. Som, controle, vídeo e proteção abrem na hora.
+- **Modo console completo.** Com "Iniciar o modo console com o Windows" ligado, o TelaJogos abre antes da área de trabalho, que carrega escondida atrás dele. A área de trabalho e a barra ficam escondidas também com o jogo abrindo, rodando e fechando. Para ir ao Windows, use Energia > "Ir para o Windows" ou, com um jogo aberto, Ctrl+Shift+F12. A cada ligada, o app primeiro devolve o início normal do Windows e só assume de novo depois que o modo console abriu bem: se algo falhar, a ligada seguinte é a comum.
+- **Launcher dentro do console.** Enquanto o jogo abre, a arte dele cobre a tela e a janela do launcher fica sozinha no meio. Ali o controle vira mouse, menos nos jogos com anti-trapaça, e para assim que o jogo aparece.
 - **Trocar de programa pelo controle.** O botão PS ou Xbox mostra os programas abertos. Dá para ir a um deles, com o controle virando mouse, ou fechar.
 - **Uma tela por vez ou as duas juntas.** O app pergunta na primeira vez e cumpre: apaga a que não está em uso, ou deixa as duas e só muda qual é a principal. Dá para mudar em Ajustes.
 - **O jogo cobre a tela inteira e fica na frente.** Se o Windows voltar a TV para outra resolução, o app corrige. Se outro programa ficar na frente, o jogo vem.
@@ -115,7 +116,7 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 | Ctrl+Shift+F9 | Trocar de tela |
 | Ctrl+Shift+F10 | Abrir a janela |
 | Ctrl+Shift+F11, ou segurar Create + Options (View + Menu no Xbox) | Modo console; com um jogo aberto, o menu do jogo |
-| Ctrl+Shift+F12 | Entrar e sair do modo console |
+| Ctrl+Shift+F12 | Entrar e sair do modo console, ou trazer o Windows com um jogo aberto |
 | Botão PS ou Xbox, no modo console | Programas abertos |
 
 ## Como usar

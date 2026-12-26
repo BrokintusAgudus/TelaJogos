@@ -196,13 +196,13 @@ class Janela : Form {
   protected override void WndProc(ref Message m) {
     if (m.Msg == 0x312 && m.WParam.ToInt32() == 2) Alternar();
     else if (m.Msg == 0x312 && m.WParam.ToInt32() == 3) { if (abertosAntes != null && abertosAntes.Count > 0) Inicio.Chamar(false); else AbrirConsole(); }
-    else if (m.Msg == 0x312 && m.WParam.ToInt32() == 4) { if (NoConsole()) { try { if (!console.CloseMainWindow()) motor.Log("AVISO: o modo console nao fechou pelo atalho"); } catch (InvalidOperationException) { } } else AbrirConsole(); }
+    else if (m.Msg == 0x312 && m.WParam.ToInt32() == 4) { if (NoConsole()) { try { if (!console.CloseMainWindow()) motor.Log("AVISO: o modo console nao fechou pelo atalho"); } catch (InvalidOperationException) { } } else if (sessao) { sessao = false; doConsole = null; motor.Log("Pelo atalho: o Windows voltou com o jogo aberto"); } else AbrirConsole(); }
     else if (m.Msg == 0x312) { if (Visible) Hide(); else { Mostrar(); TopMost = true; } }
     base.WndProc(ref m);
   }
 
   const string RUN = @"Software\Microsoft\Windows\CurrentVersion\Run";
-  public void Ligar(EventWaitHandle mostrar, bool comWindows) {
+  public void Ligar(EventWaitHandle mostrar, bool comWindows) { VigiarFrente();
     var h = Handle; // cria a janela sem mostrar
     if (!RegisterHotKey(h, 1, 0x4000 | 2 | 4, 0x79)) motor.Log("AVISO: atalho Ctrl+Shift+F10 ja usado por outro programa");
     if (!RegisterHotKey(h, 2, 0x4000 | 2 | 4, 0x78)) motor.Log("AVISO: atalho Ctrl+Shift+F9 ja usado por outro programa");
@@ -227,7 +227,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 43)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 44)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -421,17 +421,26 @@ class Janela : Form {
 
   // Modo console: a tela de inicio e outro programa; aqui chegam os pedidos dela.
   // A sessao de console: area de trabalho escondida e programas do inicio esperando.
-  Mapeador mapeador; Cortina cortina; bool completo = true, abriuConsole; List<string> esperando; DateTime esperaDesde; bool subindo;
-  void Espera0() { try { bool ja = direto && ComWindows(); if (ja || Arranque.ComPressa(dir)) Arranque.Apressar(dir, ja); if (direto && completo && ComWindows()) { int n = Arranque.Aplicar(dir); motor.Log("Inicio do Windows: " + n + " programas esperam o modo console"); } else if (Arranque.Ligado(dir)) { Arranque.Desfazer(dir); motor.Log("Inicio do Windows: programas de volta ao normal"); } } catch (Exception x) { motor.Log("AVISO: inicio do Windows: " + x.Message); } }
+  Mapeador mapeador; Cortina cortina; bool completo = true, abriuConsole; List<string> esperando; DateTime esperaDesde; bool subindo, sessao, armou; int porAtras; DateTime firme;
+  // O console abriu bem e a barra do Windows existe: a proxima ligada tambem comeca pelo TelaJogos.
+  void Armar(bool la) {
+    if (armou || !direto || !completo || !ComWindows()) return; if (!Casca.Barra()) { firme = DateTime.MinValue; return; } if (firme == DateTime.MinValue) firme = DateTime.Now; if ((DateTime.Now - firme).TotalSeconds < 20) return;
+    armou = true; try { bool ja = Casca.Armada(); Casca.Armar(Application.ExecutablePath); if (!ja) motor.Log("Proxima ligada: o TelaJogos abre antes do Windows"); } catch (Exception x) { motor.Log("AVISO: abrir antes do Windows: " + x.Message); }
+  }
+  void Desarmar() { armou = false; firme = DateTime.MinValue; if (direto && completo && ComWindows()) return; try { Casca.Desarmar(); } catch (Exception x) { motor.Log("AVISO: devolver o inicio do Windows: " + x.Message); } }
+  void Espera0() { Desarmar(); try { bool ja = direto && ComWindows(); if (ja || Arranque.ComPressa(dir)) Arranque.Apressar(dir, ja); if (direto && completo && ComWindows()) { int n = Arranque.Aplicar(dir); motor.Log("Inicio do Windows: " + n + " programas esperam o modo console"); } else if (Arranque.Ligado(dir)) { Arranque.Desfazer(dir); motor.Log("Inicio do Windows: programas de volta ao normal"); } } catch (Exception x) { motor.Log("AVISO: inicio do Windows: " + x.Message); } }
   void Sessao() {
-    bool la = NoConsole(); cortina.Passo(completo && !pausa.Checked && (subindo || Cortina.Quer(la, doConsole != null, consoleViu, jogando, (DateTime.Now - consolePediu).TotalSeconds)));
+    bool la = NoConsole(); if (la) sessao = true; else if (doConsole == null && !jogando) sessao = false; if (doConsole != null && la && (DateTime.Now - consolePediu).TotalMilliseconds > 500 && porAtras++ < 3) try { console.Refresh(); cortina.Atras(console.MainWindowHandle); } catch (InvalidOperationException) { }
+    if (janJogo != IntPtr.Zero && !la && !Visivel(janJogo)) Trocou(Janelas.GetForegroundWindow());
+    Armar(la); cortina.Passo(completo && !pausa.Checked && (subindo || Cortina.Quer(la, doConsole != null, jogando, sessao)));
     if (la) abriuConsole = true; if (esperando == null || la || doConsole != null || jogando || !abriuConsole && (DateTime.Now - esperaDesde).TotalSeconds < 60) return;
     var l = esperando; esperando = null; if (l.Count > 0) motor.Log("Area de trabalho: abrindo " + Arranque.Abrir(l, motor.Log) + " programas que esperavam");
   }
   bool NoConsole() { try { return console != null && !console.HasExited; } catch (InvalidOperationException) { return false; } }
+  public static Process Adiantado; // o console que abriu no primeiro instante, com o PC ligando
   void AbrirConsole(bool volta = false) {
-    if (NoConsole() || abertosAntes != null && abertosAntes.Count > 0) return; Hide(); conferirTelas = true; Preparo.Comecar(dir);
-    try { console = Process.Start(new ProcessStartInfo(Application.ExecutablePath, volta ? "--console volta" : "--console") { UseShellExecute = false }); motor.Log("Modo console aberto"); } catch (Exception x) { motor.Log("ERRO modo console: " + x.Message); return; }
+    if (NoConsole() || abertosAntes != null && abertosAntes.Count > 0) return; Hide(); conferirTelas = true; if (Adiantado == null) Preparo.Comecar(dir);
+    try { if (Adiantado != null) { console = Adiantado; Adiantado = null; motor.Log("Modo console aberto antes do resto"); } else console = Process.Start(new ProcessStartInfo(Application.ExecutablePath, volta ? "--console volta" : "--console") { UseShellExecute = false }); motor.Log("Modo console aberto"); } catch (Exception x) { motor.Log("ERRO modo console: " + x.Message); return; }
     PrepararPC();
   }
   // Deixa o PC pronto para qualquer jogo assim que o modo console abre. Tudo aqui tem volta, e cada etapa anota o que aconteceu de verdade.
@@ -499,7 +508,7 @@ class Janela : Form {
     else if (p.Length > 1) {
       var g = motor.Jogos.FirstOrDefault(x => x.Nome == p[1]) ?? (Programa.Instalados().Any(x => x.Nome == p[1]) ? Outro(p[1]) : null); if (g == null) { motor.Log("Pedido desconhecido: " + p[1]); return; }
       if (p[0] == "casa") TrocarCasa(g);
-      else if (p[0] == "jogar") { int id; if (g.Abrir == null && p.Length > 2 && int.TryParse(p[2], out id)) g.Abrir = "steam://rungameid/" + id; doConsole = g; consolePediu = DateTime.Now; consoleViu = false; semJogo = 0; Jogar(g); daJanela = null; }
+      else if (p[0] == "jogar") { int id; if (g.Abrir == null && p.Length > 2 && int.TryParse(p[2], out id)) g.Abrir = "steam://rungameid/" + id; doConsole = g; porAtras = 0; janJogo = IntPtr.Zero; jaEstavam = new HashSet<IntPtr>(Janelas.Todas()); try { cortina.Arte(File.Exists(Cena.Arq(dir)) ? File.ReadAllText(Cena.Arq(dir)) : null); } catch (IOException) { } consolePediu = DateTime.Now; consoleViu = false; semJogo = 0; Jogar(g); daJanela = null; }
     }
   }
   // O jogo abriu atras de outro programa: vem para a frente uma vez, assim que a janela dele aparece. So a janela; nenhuma tecla vai para o jogo.
@@ -523,6 +532,16 @@ class Janela : Form {
     if (consoleViu && ++semJogo >= 3) { doConsole = null; abertosAntes = ab; AbrirConsole(true); }
   }
 
+  // Quando a janela do jogo some, o Windows puxa para a frente o programa que estava atras. A arte do jogo cobre na hora, ate o console voltar.
+  delegate void NaFrente(IntPtr k, uint e, IntPtr h, int o, int c, uint t, uint m); [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint a, uint b, IntPtr d, NaFrente f, uint p, uint t, uint x); [DllImport("user32.dll", EntryPoint = "IsWindowVisible")] static extern bool Visivel(IntPtr h);
+  NaFrente vigiaFrente; IntPtr janJogo; HashSet<IntPtr> jaEstavam = new HashSet<IntPtr>(); // o que a pessoa ja tinha aberto antes de apertar Jogar
+  static bool DoJogo(IntPtr h, string dono, Jogo g) { if (g.Procs.Length > 0) return Cena.EhDoJogo(dono, g.Procs); uint p; GetWindowThreadProcessId(h, out p); var c = Vigia.Caminho(p); return c != null && Vigia.PastaDe(c) == g.Nome; }
+  void VigiarFrente() { vigiaFrente = (k, e, h, o, c, t, m) => { try { Trocou(h); } catch (Exception x) { motor.Log("AVISO: troca de janela: " + x.Message); } }; SetWinEventHook(3, 3, IntPtr.Zero, vigiaFrente, 0, 0, 0); }
+  void Trocou(IntPtr h) {
+    var g = doConsole; if (!sessao || g == null || h == IntPtr.Zero) { janJogo = IntPtr.Zero; return; } var dono = Janelas.Dono(h); if (DoJogo(h, dono, g)) { janJogo = h; return; }
+    if (janJogo != IntPtr.Zero && !Visivel(janJogo) && jaEstavam.Contains(h) && !dono.StartsWith("TelaJogos", StringComparison.OrdinalIgnoreCase)) cortina.Cobrir();
+  }
+
   DateTime pressa, modoAte; string modoDe; // depois do botao Jogar, a tela espera o jogo aparecer
   void Jogar(Jogo g) {
     var t = Tela.Atual(); procs = Programa.Processos();
@@ -532,6 +551,7 @@ class Janela : Form {
     }
     daJanela = g; janelaViu = false; janelaSem = 0;
     try { var cd = Direto.Ligado(dir, g) ? Direto.Caso_(g) : null; if (cd != null) { Process.Start(new ProcessStartInfo(cd.Exe, cd.Args) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(cd.Exe) }); motor.Log("Abrindo " + g.Nome + " direto, sem launcher"); Mostra(); return; } } catch (Exception x) { motor.Log("AVISO: abrir direto nao deu certo: " + x.Message); }
+    var ps = Programa.PastaSteam(); if (g.Onde == null && g.Abrir != null && g.Abrir.StartsWith("steam://") && ps != null && File.Exists(Path.Combine(ps, "steam.exe")) && !procs.Contains("steam")) try { Process.Start(new ProcessStartInfo(Path.Combine(ps, "steam.exe"), "-silent " + g.Abrir) { UseShellExecute = true, WorkingDirectory = ps }); motor.Log("Abrindo " + g.Nome + " com a Steam calada"); Mostra(); return; } catch (Exception x) { motor.Log("AVISO: Steam calada: " + x.Message); }
     try { Process.Start(new ProcessStartInfo(g.Onde != null ? g.Onde() : g.Abrir, g.Args ?? "") { UseShellExecute = true, WorkingDirectory = File.Exists(g.Abrir) ? Path.GetDirectoryName(g.Abrir) : "" }); motor.Log("Abrindo " + g.Nome); }
     catch (Exception x) { motor.Log("ERRO ao abrir " + g.Nome + ": " + x.Message); MessageBox.Show(this, "Não consegui abrir " + g.Titulo + ".\n" + x.Message, "TelaJogos"); }
     Mostra();
