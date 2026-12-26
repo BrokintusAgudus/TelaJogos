@@ -56,7 +56,7 @@ partial class Inicio {
   // Nos aplicativos com moldura, o ponteiro mora no canto. Se saiu de la sem o controle, e a mao da pessoa no mouse: a moldura sai da frente ate o controle voltar.
   public static bool Saiu(int x, int y, int w, int h) { return Math.Abs(x - (w - 1)) > 6 || Math.Abs(y - (h - 1)) > 6; }
   void OlharRato(bool controle) {
-    if (!comRato || !ComFoco || !contouFoco) { if (ratoNaMao && !ComFoco) ratoNaMao = false; return; } if (ratoNaMao) { if (!controle) return; ratoNaMao = false; Estacionar(); if (!foco.Aqui.IsEmpty) foco.Mudou(foco.Aqui); return; }
+    if (!comRato || !ComFoco || !contouFoco) { if (ratoNaMao && !ComFoco) ratoNaMao = false; return; } if (ratoNaMao) { if (!controle) return; ratoNaMao = false; Estacionar(); if (!foco.Aqui.IsEmpty) foco.Mudou(foco.Moldura); return; }
     if (controle || clicando || direito || guardaMouse != DateTime.MinValue) return; Rato.PT p; if (Rato.GetCursorPos(out p) && Saiu(p.x, p.y, W0, H0)) { ratoNaMao = true; if (contorno != null) contorno.Apagar(); }
   }
 

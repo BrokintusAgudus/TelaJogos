@@ -133,6 +133,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
 - **Mouse, se quiser.** No modo console, mexa no mouse e ele aparece. A roda passa os jogos e as listas, e o botão direito volta. Nos aplicativos, aperte L3 para o controle virar mouse. Dá para desligar o mouse em Configurações.
 - **Você escolhe as telas.** Uma por vez ou as duas juntas, e em qual delas o modo console abre. Veja um vídeo na TV enquanto joga no monitor: o vídeo mantém o som e a velocidade. Em Configurações, Sistema, ou no ícone ao lado do relógio.
+- **Sua semana.** Veja quanto você jogou em cada um dos últimos 7 dias e em quais jogos. Fica só no seu PC.
 - **Atualiza por dentro.** Aperte Procurar atualização em Ajustes. O app baixa a versão nova desta página, confere se o arquivo é o original e reabre. Se a nova não abrir, a de antes volta. Ele procura uma vez por dia e nunca instala sozinho. Dá para desligar.
 - **Leve no PC.** As animações param quando ninguém está vendo, e o app devolve memória enquanto você joga.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
