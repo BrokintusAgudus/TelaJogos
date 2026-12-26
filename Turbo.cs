@@ -41,7 +41,7 @@ class Turbo {
       if (!ativo) { ativo = true; passo = 0; ligou = DateTime.Now; antes = null; pesados = null; contados.Clear(); }
       bool jogo = abertos.Any(); if (jogo != acesa) { acesa = jogo; SetThreadExecutionState(jogo ? 0x80000000 | 1 | 2 : 0x80000000); } // no modo console sem jogo, o PC ainda pode descansar
       if (passo++ % 15 == 0) { Baixar(foto); Subir(abertos, foto); if (passo == 1) log("Turbo ligado: " + mexidos.Count + " programas de fundo cederam a vez"); }
-      if (passo % 5 == 1) Medir(); var p = pesados; if (p != null) { pesados = null; Segurar(p, foto, abertos); }
+      if (passo % 3 == 0) Soltar(OutraTela.Agora()); if (passo % 5 == 1) Medir(); var p = pesados; if (p != null) { pesados = null; Segurar(p, foto, abertos); }
     } else if (ativo) Parar();
   }
   public void Parar() {
@@ -63,8 +63,12 @@ class Turbo {
       if (mexidos.Count == 0) { File.Delete(arq); return; } ligou = File.GetLastWriteTime(arq); ativo = true; Parar(); } catch (IOException) { }
   }
   void Baixar(Dictionary<uint, string> foto) {
-    int n0 = mexidos.Count; foreach (var f in foto.Where(x => fundo.Contains(x.Value))) { int pid = (int)f.Key; if (mexidos.ContainsKey(pid)) continue; string nome = f.Value;
+    int n0 = mexidos.Count; var vendo = OutraTela.Agora(); Soltar(vendo); foreach (var f in foto.Where(x => fundo.Contains(x.Value) && !vendo.Contains(x.Value))) { int pid = (int)f.Key; if (mexidos.ContainsKey(pid)) continue; string nome = f.Value;
       Com(pid, p => { if (p.PriorityClass != ProcessPriorityClass.Normal) return; var i = p.StartTime; p.PriorityClass = ProcessPriorityClass.BelowNormal; mexidos[pid] = new Mexido { Nome = nome, Ini = i, Prio = true }; }); } if (mexidos.Count != n0) Anotar();
+  }
+  // Passou a aparecer na outra tela: volta ao normal na hora.
+  void Soltar(HashSet<string> vendo) {
+    if (vendo.Count == 0) return; foreach (var k in mexidos.Where(x => x.Value.Nome != null && vendo.Contains(x.Value.Nome)).ToList()) { var m = k.Value; Com(k.Key, p => { if (Math.Abs((p.StartTime - m.Ini).TotalSeconds) > 1) return; if (m.Prio && p.PriorityClass == ProcessPriorityClass.BelowNormal) p.PriorityClass = ProcessPriorityClass.Normal; if (m.Afin != 0) p.ProcessorAffinity = (IntPtr)m.Afin; }); mexidos.Remove(k.Key); } Anotar();
   }
   // Quanto do processador cada programa usou desde a ultima olhada. Fora da linha principal.
   void Medir() {
@@ -77,7 +81,7 @@ class Turbo {
   void Segurar(List<KeyValuePair<int, int>> l, Dictionary<uint, string> foto, IEnumerable<Jogo> abertos) {
     long canto = Canto(Environment.ProcessorCount); if (canto == 0) return; uint fr; GetWindowThreadProcessId(GetForegroundWindow(), out fr); int frente = (int)fr; Mexido m; bool mudou = false;
     if (mexidos.TryGetValue(frente, out m) && m.Afin != 0) { Com(frente, p => { p.ProcessorAffinity = (IntPtr)m.Afin; m.Afin = 0; mudou = true; }); log("Turbo: " + m.Nome + " esta na frente, soltei"); }
-    foreach (var x in l) { int pid = x.Key; string nome; if (pid == frente || !foto.TryGetValue((uint)pid, out nome) || mexidos.TryGetValue(pid, out m) && m.Afin != 0) continue; var so = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { nome };
+    foreach (var x in l) { int pid = x.Key; string nome; if (pid == frente || !foto.TryGetValue((uint)pid, out nome) || mexidos.TryGetValue(pid, out m) && m.Afin != 0 || OutraTela.Agora().Contains(nome)) continue; var so = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { nome };
       if (abertos.Any(g => Programa.Aberto(g, so)) || !PodeSegurar(nome, Vigia.Caminho((uint)pid))) continue;
       Com(pid, p => { long era = (long)p.ProcessorAffinity; if ((era & canto) == 0) return; if (m == null) m = new Mexido { Nome = nome, Ini = p.StartTime }; p.ProcessorAffinity = (IntPtr)(era & canto); m.Afin = era == canto ? Todos() : era; if (p.PriorityClass == ProcessPriorityClass.Normal) { p.PriorityClass = ProcessPriorityClass.BelowNormal; m.Prio = true; } mexidos[pid] = m; mudou = true;
         if (contados.Add(nome)) log("Turbo: " + nome + " usava " + x.Value + "% do processador, agora fica em " + Environment.ProcessorCount / 4 + " de " + Environment.ProcessorCount + " linhas"); }); m = null; }

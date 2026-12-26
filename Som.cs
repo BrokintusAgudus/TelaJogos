@@ -71,7 +71,7 @@ static partial class Audio {
 
 class Som {
   readonly Func<Dictionary<string, string>> ativas; readonly Func<string> padrao; readonly Func<string, bool> usar; readonly Func<string, string> monitor; readonly Action<string> log;
-  string tela, antes, tv, ultimo; int falta;
+  string tela, antes, tv, ultimo; int falta; public string Onde { get { return tela; } }
   const int ESPERA = 30; // a saida de som da TV demora alguns segundos para aparecer
   public Som(Func<Dictionary<string, string>> a, Func<string> p, Func<string, bool> u, Func<string, string> m, Action<string> l) { ativas = a; padrao = p; usar = u; monitor = m; log = l; }
 

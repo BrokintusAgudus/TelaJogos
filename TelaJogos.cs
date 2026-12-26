@@ -521,6 +521,7 @@ static class Programa {
         foreach (var w in new Form[] { new BoasVindas(), new NomesTelas(), new PerguntaTelas(), new JanelaBotoes(a[1], new Motor(a[1], Lista()).Jogos), new JanelaEspaco(a[1], x => { }), new JanelaDisco(x => { }), new JanelaLonge(x => { }) }) using (w) { w.ShowInTaskbar = false; w.StartPosition = FormStartPosition.Manual; w.Location = new Point(-5000, -5000); w.Show(); if (w is JanelaEspaco) ((JanelaEspaco)w).Encher(Espaco.Ver()); if (w is JanelaDisco) ((JanelaDisco)w).Encher(NoDisco.Todos(), DateTime.Now); if (w is JanelaLonge) ((JanelaLonge)w).Encher(Longe.Ver()); Application.DoEvents(); using (var b = new Bitmap(w.Width, w.Height)) { w.DrawToBitmap(b, new Rectangle(0, 0, w.Width, w.Height)); b.Save(Path.Combine(a[1], w is BoasVindas ? "boasvindas.png" : w is JanelaBotoes ? "botoes.png" : w is JanelaEspaco ? "espaco.png" : w is JanelaDisco ? "disco.png" : w is PerguntaTelas ? "telas.png" : w is JanelaLonge ? "longe.png" : "nomes.png")); } } }
       return 0;
     }
+    if (a.Length >= 3 && a[0] == "--trocar") return Atualiza.Ajudar(a, new Motor(Path.GetDirectoryName(a[2]), new List<Jogo>()).Log);
     bool nova; var mx = new Mutex(true, "TelaJogos_unico", out nova);
     var ev = new EventWaitHandle(false, EventResetMode.AutoReset, "TelaJogos_mostrar");
     if (!nova) { if (!a.Contains("--minimizado")) ev.Set(); return 0; } // ja esta rodando: so mostra a janela
@@ -530,7 +531,7 @@ static class Programa {
     Lojas.Manual = Path.Combine(dir, "adicionados.txt"); var diz = new Motor(dir, new List<Jogo>()); Telas.Reconhecer(dir, diz.Log); marca("telas");
     var li0 = Lista(); marca("jogos"); var mo0 = new Motor(dir, li0); marca("motor"); var jan = new Janela(mo0, dir); marca("janela"); jan.Ligar(ev, a.Contains("--minimizado")); marca("pronto"); mo0.Log("Tempos (ms): " + string.Join(", ", passos.ToArray()));
     BotaoPS.Iniciar(dir, () => !Janela.PSnaGameBar());
-    if (!a.Contains("--minimizado")) jan.Mostrar();
+    if (!a.Contains("--minimizado")) jan.Mostrar(); if (a.Contains("--volta-console")) jan.VoltaConsole(); Atualiza.Limpar(dir);
     Application.Run(); GC.KeepAlive(mx); return 0;
   }
 }

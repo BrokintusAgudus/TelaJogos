@@ -1,0 +1,122 @@
+// Atualizar o app por dentro dele. Ve a versao nova na pagina publica do GitHub, baixa, confere a assinatura do arquivo e troca.
+// Nunca troca sozinho: quem aperta e a pessoa. Se a versao nova nao abrir, a de antes volta.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+static class Atualiza {
+  public const int VERSAO = 57;
+  const string ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
+  public class Nova { public int Versao; public string Link, Soma; public long Tam; public string[] Notas = new string[0]; }
+  // "" = ainda nao olhou; olhando, igual, nova, baixando, pronta, trocando, erro
+  public static volatile string Fase = ""; public static volatile string Erro; public static volatile int Pct; public static volatile Nova Achada;
+
+  public static Nova Ler(string json) {
+    var o = new JavaScriptSerializer { MaxJsonLength = 4000000 }.DeserializeObject(json) as Dictionary<string, object>; if (o == null) return null; Func<Dictionary<string, object>, string, string> s = (d, k) => { object v; return d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; };
+    int n; if (!int.TryParse(s(o, "tag_name").TrimStart('v', 'V'), out n)) return null; object l; if (!o.TryGetValue("assets", out l) || !(l is object[])) return null;
+    var a = ((object[])l).OfType<Dictionary<string, object>>().FirstOrDefault(x => s(x, "name") == "TelaJogos.exe"); if (a == null) return null; var soma = s(a, "digest"); long t; long.TryParse(s(a, "size"), out t);
+    var r = new Nova { Versao = n, Link = s(a, "browser_download_url"), Soma = soma.StartsWith("sha256:") ? soma.Substring(7).ToLowerInvariant() : "", Tam = t, Notas = DasNotas(s(o, "body"), Idioma.Qual == "pt") }; return Serve(r) ? r : null;
+  }
+  // So o arquivo da pagina oficial, com assinatura e tamanho de programa.
+  public static bool Serve(Nova n) { return n.Link.StartsWith(DAQUI, StringComparison.Ordinal) && n.Link.EndsWith("/TelaJogos.exe") && n.Link.IndexOf("..") < 0 && n.Soma.Length == 64 && n.Soma.All(c => Uri.IsHexDigit(c)) && n.Tam > 100000 && n.Tam < 80000000; }
+  // As novidades vem em dois blocos, **Portugues** e **English**.
+  public static string[] DasNotas(string corpo, bool pt) {
+    var ls = corpo.Replace("\r", "").Split('\n').Select(x => x.Trim()).ToList(); int i = ls.FindIndex(x => x.StartsWith("**") && x.StartsWith("**Portug") == pt); if (i < 0) i = -1;
+    return ls.Skip(i + 1).TakeWhile(x => !x.StartsWith("**") && !x.StartsWith("SHA")).Where(x => x.StartsWith("- ")).Select(x => x.Substring(2)).ToArray();
+  }
+  static HttpWebRequest Pedir(string u) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; var p = (HttpWebRequest)WebRequest.Create(u); p.UserAgent = "TelaJogos"; p.Timeout = p.ReadWriteTimeout = 15000; return p; }
+  static readonly object trava = new object();
+  static void Fazer(Action f, Action fim) { ThreadPool.QueueUserWorkItem(_ => { lock (trava) { try { f(); } catch (WebException) { Fase = "erro"; Erro = "Sem resposta do GitHub. Confira a internet."; } catch (UnauthorizedAccessException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (IOException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (Exception) { Fase = "erro"; Erro = "Não consegui atualizar. Ficou como estava."; } } if (fim != null) fim(); }); }
+  public static bool Ocupada { get { return Fase == "olhando" || Fase == "baixando" || Fase == "trocando"; } }
+  public static void Olhar(Action fim) { if (Ocupada) return; Fase = "olhando"; Fazer(() => { string j; using (var r = Pedir(ONDE).GetResponse()) using (var l = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) j = l.ReadToEnd(); var n = Ler(j); if (n == null) { Fase = "erro"; Erro = "Não entendi a resposta do GitHub."; return; } Achada = n; Fase = n.Versao > VERSAO ? "nova" : "igual"; }, fim); }
+  public static string Novo(string dir) { return Path.Combine(dir, "TelaJogos_novo.exe"); }
+  public static void Baixar(string dir, Action anda, Action fim) {
+    var n = Achada; if (n == null || Ocupada) return; Pct = 0; Fase = "baixando"; Fazer(() => {
+      var tmp = Path.Combine(dir, "TelaJogos_baixando.tmp"); try {
+        using (var r = Pedir(n.Link).GetResponse()) { if (r.ResponseUri.Scheme != "https") throw new InvalidDataException(); using (var e = r.GetResponseStream()) using (var s = File.Create(tmp)) { var b = new byte[65536]; long t = 0; int q; while ((q = e.Read(b, 0, b.Length)) > 0) { t += q; if (t > n.Tam) throw new InvalidDataException(); s.Write(b, 0, q); int p = (int)(100 * t / n.Tam); if (p != Pct) { Pct = p; if (anda != null) anda(); } } } }
+        if (!Confere(tmp, n)) { Fase = "erro"; Erro = "O arquivo chegou diferente do original. Não instalei."; return; } File.Delete(Novo(dir)); File.Move(tmp, Novo(dir)); Fase = "pronta";
+      } finally { try { File.Delete(tmp); } catch (IOException) { } } }, fim);
+  }
+  public static bool Confere(string arq, Nova n) { var i = new FileInfo(arq); if (!i.Exists || i.Length != n.Tam) return false; using (var f = File.OpenRead(arq)) { if (f.ReadByte() != 'M' || f.ReadByte() != 'Z') return false; f.Position = 0; using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(f)).Replace("-", "").ToLowerInvariant() == n.Soma; } }
+
+  // O programa aberto nao pode ser apagado, mas pode mudar de nome: ele vira o antigo e fica de ajudante ate o novo abrir.
+  public static bool Trocar(string dir, string exe, bool console) {
+    var velho = Path.Combine(dir, ANTIGO); var n = Achada; if (n == null || !Confere(Novo(dir), n)) { Fase = "erro"; Erro = "O arquivo chegou diferente do original. Não instalei."; return false; }
+    try { Fase = "trocando"; File.Delete(velho); File.Move(exe, velho); try { File.Move(Novo(dir), exe); } catch (Exception) { File.Move(velho, exe); throw; }
+      try { Process.Start(new ProcessStartInfo(velho, "--trocar " + Process.GetCurrentProcess().Id + " \"" + exe + "\"" + (console ? " console" : "")) { UseShellExecute = false }); } catch (Exception) { File.Move(exe, Novo(dir)); File.Move(velho, exe); throw; } return true;
+    } catch (Exception) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; return false; }
+  }
+  static bool Vivo() { Mutex m; if (!Mutex.TryOpenExisting("TelaJogos_unico", out m)) return false; m.Dispose(); return true; }
+  // O ajudante: espera o app sair, abre o novo e confere. Nao abriu, desfaz.
+  public static int Ajudar(string[] a, Action<string> log) {
+    int pid; if (a.Length < 3 || !int.TryParse(a[1], out pid)) return 1; var exe = a[2]; var eu = Application.ExecutablePath; try { using (var p = Process.GetProcessById(pid)) if (!p.WaitForExit(10000)) p.Kill(); } catch (ArgumentException) { } catch (InvalidOperationException) { }
+    for (int i = 0; i < 20 && Vivo(); i++) Thread.Sleep(200); var nome = Path.GetFileNameWithoutExtension(exe); foreach (var p in Process.GetProcessesByName(nome)) using (p) try { if (!p.WaitForExit(1500)) p.Kill(); } catch (Exception) { } // o console e o menu usam o arquivo de antes
+    var arg = "--minimizado" + (a.Length > 3 && a[3] == "console" ? " --volta-console" : ""); if (Abriu(exe, arg)) { log("App atualizado"); return 0; }
+    log("ERRO: a versao nova nao abriu, voltei para a de antes"); try { var ruim = exe + ".ruim"; File.Delete(ruim); File.Move(exe, ruim); File.Copy(eu, exe); File.Delete(ruim); } catch (Exception e) { log("ERRO ao voltar a versao: " + e.Message); } Abriu(exe, arg); return 2;
+  }
+  static bool Abriu(string exe, string arg) { try { using (var p = Process.Start(new ProcessStartInfo(exe, arg) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) })) { for (int i = 0; i < 60; i++) { if (p.WaitForExit(250)) return false; if (i >= 16 && Vivo()) return true; } return Vivo(); } } catch (Exception) { return false; } } // aberto por 4 segundos ou mais
+  public static void Limpar(string dir) { ThreadPool.QueueUserWorkItem(_ => { var v = Path.Combine(dir, ANTIGO); for (int i = 0; i < 6 && File.Exists(v); i++) { Thread.Sleep(10000); try { File.Delete(v); } catch (IOException) { } catch (UnauthorizedAccessException) { } } }); }
+
+  // Uma olhada por dia, so para avisar. Desligada, o app nao fala com o GitHub sozinho.
+  static string Arq(string dir) { return Path.Combine(Mapa.Teste ?? dir, "atualizar.txt"); }
+  static string[] Lido(string dir) { try { if (File.Exists(Arq(dir))) { var p = File.ReadAllText(Arq(dir)).Split('\t'); if (p.Length == 3) return p; } } catch (IOException) { } return new[] { "sim", "", "0" }; }
+  static void Por(string dir, string[] p) { try { File.WriteAllText(Arq(dir), string.Join("\t", p)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+  public static bool Avisa(string dir) { return Lido(dir)[0] != "nao"; } public static void PorAvisa(string dir, bool v) { var p = Lido(dir); p[0] = v ? "sim" : "nao"; Por(dir, p); }
+  public static bool Hora(string dir, DateTime agora) { var p = Lido(dir); return p[0] != "nao" && p[1] != agora.ToString("yyyy-MM-dd"); }
+  public static void Olhou(string dir, DateTime agora) { var p = Lido(dir); p[1] = agora.ToString("yyyy-MM-dd"); Por(dir, p); }
+  public static bool PrimeiraVez(string dir, int versao) { var p = Lido(dir); if (p[2] == versao.ToString()) return false; p[2] = versao.ToString(); Por(dir, p); return true; }
+
+  public static string Frase() {
+    switch (Fase) { case "olhando": return Idioma.T("Procurando..."); case "igual": return Idioma.T("Você já tem a versão mais nova"); case "nova": return string.Format(Idioma.T("Atualizar para a versão {0}"), Achada.Versao); case "baixando": return string.Format(Idioma.T("Baixando: {0}%"), Pct); case "pronta": return Idioma.T("Pronta. Aperte para instalar"); case "trocando": return Idioma.T("Instalando..."); case "erro": return Idioma.T(Erro ?? ""); } return Idioma.T("Procurar atualização");
+  }
+
+  public static IEnumerable<string> Testar(string pasta) {
+    Func<string, bool, string> r = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var soma = new string('a', 64); Func<string, string, string, string> js = (tag, link, dig) => "{\"tag_name\":\"" + tag + "\",\"body\":\"**Português**\\n- Um\\n- Dois\\n\\n**English**\\n- One\\n\\nSHA-256: x\",\"assets\":[{\"name\":\"outro.zip\",\"size\":1},{\"name\":\"TelaJogos.exe\",\"size\":1383936,\"digest\":\"" + dig + "\",\"browser_download_url\":\"" + link + "\"}]}";
+    var bom = Ler(js("v99", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)); yield return r("atualizar: le versao, tamanho e assinatura", bom != null && bom.Versao == 99 && bom.Tam == 1383936 && bom.Soma == soma);
+    yield return r("atualizar: recusa outro endereco, sem assinatura ou resposta estranha", Ler(js("v99", "https://github.com/outro/TelaJogos/releases/download/v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "../../x/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "v99/TelaJogos.exe", "")) == null && Ler(js("beta", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler("[]") == null);
+    var c = "**Português**\r\n- Um\r\n- Dois\r\n\r\n**English**\r\n- One\r\n\r\nSHA-256: x"; yield return r("atualizar: novidades no idioma certo", string.Join("|", DasNotas(c, true)) == "Um|Dois" && string.Join("|", DasNotas(c, false)) == "One");
+    var a = Path.Combine(pasta, "atualiza_teste.exe"); File.WriteAllBytes(a, Encoding.ASCII.GetBytes("MZabc")); string h; using (var s = SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(a))).Replace("-", "").ToLowerInvariant(); bool ok = Confere(a, new Nova { Tam = 5, Soma = h }), mal = Confere(a, new Nova { Tam = 5, Soma = soma }) || Confere(a, new Nova { Tam = 6, Soma = h }); File.Delete(a); yield return r("atualizar: arquivo trocado no caminho nao instala", ok && !mal);
+    var t = Mapa.Teste; Mapa.Teste = pasta; File.Delete(Arq(pasta)); var d = new DateTime(2026, 1, 2); bool v0 = Hora(pasta, d); Olhou(pasta, d); bool v1 = Hora(pasta, d), v2 = Hora(pasta, d.AddDays(1)), v3 = PrimeiraVez(pasta, 99), v4 = PrimeiraVez(pasta, 99); PorAvisa(pasta, false); bool v5 = Hora(pasta, d.AddDays(2)); File.Delete(Arq(pasta)); Mapa.Teste = t; yield return r("atualizar: olha uma vez por dia, avisa uma vez por versao e da para desligar", v0 && !v1 && v2 && v3 && !v4 && !v5);
+  }
+}
+
+partial class Janela {
+  // ---- Botao em Ajustes e no icone ao lado do relogio
+  Button bNova;
+  void MostraNova() { if (bNova == null) return; bNova.Text = Atualiza.Frase(); bNova.Enabled = !Atualiza.Ocupada; }
+  void NaJanela(Action f) { try { BeginInvoke(f); } catch (InvalidOperationException) { } }
+  void Atualizar() {
+    if (Atualiza.Fase == "nova") Atualiza.Baixar(dir, () => NaJanela(MostraNova), () => NaJanela(() => { MostraNova(); if (Atualiza.Fase == "pronta") Instalar(false); })); else if (Atualiza.Fase == "pronta") Instalar(false); else Atualiza.Olhar(() => NaJanela(MostraNova)); MostraNova();
+  }
+  // Com jogo aberto, espera: a troca fecha o app.
+  void Instalar(bool console) {
+    if (jogando) { Avisar("Atualização pronta", "Feche o jogo para instalar.", ToolTipIcon.Info); return; } if (!Atualiza.Trocar(dir, Application.ExecutablePath, console)) { motor.Log("ERRO ao atualizar: " + Atualiza.Erro); MostraNova(); return; }
+    motor.Log("Atualizando para a versao " + Atualiza.Achada.Versao); if (NoConsole()) try { this.console.CloseMainWindow(); } catch (InvalidOperationException) { } sair = true; icone.Visible = false; Application.Exit();
+  }
+  DateTime olhouNova = DateTime.Now; // um minuto depois de abrir, e de hora em hora ve se ja e outro dia
+  void VerNova() {
+    if ((DateTime.Now - olhouNova).TotalMinutes < 1) return; olhouNova = DateTime.Now.AddHours(1); if (jogando || Atualiza.Ocupada || !Atualiza.Hora(dir, DateTime.Now)) return; Atualiza.Olhou(dir, DateTime.Now);
+    Atualiza.Olhar(() => NaJanela(() => { MostraNova(); if (Atualiza.Fase == "nova" && Atualiza.PrimeiraVez(dir, Atualiza.Achada.Versao)) { motor.Log("Versao nova no GitHub: " + Atualiza.Achada.Versao); if (!NoConsole()) Avisar("Saiu uma versão nova do TelaJogos", "Abra Ajustes para atualizar.", ToolTipIcon.Info); } if (Atualiza.Fase == "erro") Atualiza.Fase = ""; }));
+  }
+  // Pedido do modo console: ele ja baixou e conferiu; aqui baixa de novo so se faltar.
+  void InstalarDoConsole() { Atualiza.Olhar(() => { if (Atualiza.Fase != "nova") { NaJanela(MostraNova); return; } if (File.Exists(Atualiza.Novo(dir)) && Atualiza.Confere(Atualiza.Novo(dir), Atualiza.Achada)) { NaJanela(() => Instalar(true)); return; } Atualiza.Baixar(dir, null, () => NaJanela(() => { MostraNova(); if (Atualiza.Fase == "pronta") Instalar(true); })); }); }
+  public void VoltaConsole() { var t = new System.Windows.Forms.Timer { Interval = 1500 }; t.Tick += (s, e) => { if (abertosAntes == null) return; t.Dispose(); AbrirConsole(); }; t.Start(); }
+}
+
+partial class Inicio {
+  // ---- Configuracoes > Sistema
+  Ajuste DaNova() {
+    Ajuste a = null; Action v = () => Dispatcher.BeginInvoke((Action)(() => { if (ajustes.Contains(a)) { EscreverAjuste(a, false); var n = Atualiza.Achada; cfgAviso.Text = Atualiza.Fase == "erro" ? Atualiza.Erro : Atualiza.Fase == "nova" && n.Notas.Length > 0 ? string.Join("  ·  ", n.Notas.Take(2).ToArray()) : ""; } }));
+    a = new Ajuste { Nome = "Atualizar o app", Sub = () => Atualiza.Fase == "" || Atualiza.Fase == "erro" ? string.Format(Idioma.T("Versão {0}. Aperte para procurar uma nova"), Atualiza.VERSAO) : Atualiza.Frase(), Abre = () => {
+      if (Mapa.Teste != null) return; if (Atualiza.Fase == "nova") Atualiza.Baixar(dir, v, () => { v(); if (Atualiza.Fase == "pronta") Mandar(v); }); else if (Atualiza.Fase == "pronta") Mandar(v); else Atualiza.Olhar(v); v(); } }; return a;
+  }
+  void Mandar(Action v) { Atualiza.Fase = "trocando"; if (!Pedido.Mandar(dir, "atualizar")) { Atualiza.Fase = "erro"; Atualiza.Erro = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; } v(); }
+}

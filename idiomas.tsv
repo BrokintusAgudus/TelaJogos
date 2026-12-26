@@ -1103,3 +1103,23 @@ Usar o mouse	Use the mouse	Usar el ratón	Utiliser la souris	Maus verwenden
 Mexa nele e ele aparece. O botão direito volta	Move it and it appears. Right-click goes back	Muévelo y aparece. El botón derecho vuelve atrás	Bougez-la et elle apparaît. Le clic droit revient en arrière	Bewegen, dann erscheint sie. Rechtsklick geht zurück
 Tela do modo console	Console mode screen	Pantalla del modo consola	Écran du mode console	Bildschirm für den Konsolenmodus
 Vale na próxima vez que ele abrir. Ao sair, a imagem volta	Applies next time it opens. When you leave, the picture goes back	Se aplica la próxima vez que se abra. Al salir, la imagen vuelve	S'applique à la prochaine ouverture. En quittant, l'image revient	Gilt ab dem nächsten Öffnen. Beim Verlassen kehrt das Bild zurück
+Procurando...	Checking...	Buscando...	Recherche...	Suche läuft...
+Você já tem a versão mais nova	You have the latest version	Ya tienes la última versión	Vous avez la dernière version	Du hast die neueste Version
+Atualizar para a versão {0}	Update to version {0}	Actualizar a la versión {0}	Passer à la version {0}	Auf Version {0} aktualisieren
+Baixando: {0}%	Downloading: {0}%	Descargando: {0}%	Téléchargement : {0}%	Download: {0}%
+Pronta. Aperte para instalar	Ready. Press to install	Lista. Pulsa para instalar	Prête. Appuyez pour installer	Bereit. Zum Installieren drücken
+Instalando...	Installing...	Instalando...	Installation...	Wird installiert...
+Procurar atualização	Check for updates	Buscar actualización	Rechercher une mise à jour	Nach Updates suchen
+Sem resposta do GitHub. Confira a internet.	No reply from GitHub. Check your internet.	GitHub no responde. Revisa tu internet.	GitHub ne répond pas. Vérifiez votre connexion.	GitHub antwortet nicht. Prüfe deine Internetverbindung.
+Não consegui gravar na pasta do app.	I couldn't write to the app folder.	No pude escribir en la carpeta de la app.	Impossible d'écrire dans le dossier de l'application.	In den App-Ordner konnte nicht geschrieben werden.
+Não consegui atualizar. Ficou como estava.	I couldn't update. Nothing was changed.	No pude actualizar. Todo quedó como estaba.	Mise à jour impossible. Rien n'a changé.	Update nicht möglich. Alles bleibt, wie es war.
+Não entendi a resposta do GitHub.	I couldn't read GitHub's reply.	No entendí la respuesta de GitHub.	Réponse de GitHub illisible.	Die Antwort von GitHub war nicht lesbar.
+O arquivo chegou diferente do original. Não instalei.	The file doesn't match the original. I didn't install it.	El archivo no coincide con el original. No lo instalé.	Le fichier ne correspond pas à l'original. Il n'a pas été installé.	Die Datei stimmt nicht mit dem Original überein. Nicht installiert.
+Atualização pronta	Update ready	Actualización lista	Mise à jour prête	Update bereit
+Feche o jogo para instalar.	Close the game to install it.	Cierra el juego para instalarla.	Fermez le jeu pour l'installer.	Schließe das Spiel, um es zu installieren.
+Saiu uma versão nova do TelaJogos	A new version of TelaJogos is out	Hay una versión nueva de TelaJogos	Une nouvelle version de TelaJogos est sortie	Eine neue Version von TelaJogos ist da
+Abra Ajustes para atualizar.	Open Settings to update.	Abre Ajustes para actualizar.	Ouvrez les Réglages pour mettre à jour.	Öffne die Einstellungen zum Aktualisieren.
+Atualizar o app	Update the app	Actualizar la app	Mettre à jour l'application	App aktualisieren
+Versão {0}. Aperte para procurar uma nova	Version {0}. Press to check for a new one	Versión {0}. Pulsa para buscar una nueva	Version {0}. Appuyez pour chercher une nouvelle version	Version {0}. Zum Suchen nach einer neuen drücken
+Avisar de versão nova	New version alerts	Avisar de versión nueva	Signaler les nouvelles versions	Bei neuer Version benachrichtigen
+Olha no GitHub uma vez por dia. Nunca instala sozinho	Checks GitHub once a day. Never installs by itself	Mira en GitHub una vez al día. Nunca instala solo	Consulte GitHub une fois par jour. N'installe jamais seul	Prüft GitHub einmal täglich. Installiert nie von selbst

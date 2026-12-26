@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
@@ -30,12 +31,14 @@ partial class Inicio {
   // ---- Dentro de um programa: 2 segundos sem mexer no controle e a leitura passa de cada quadro para 30 vezes por segundo.
   DispatcherTimer soneca; bool cochila, limpou; DateTime tocou;
   void Comecou() { cochila = limpou = false; tocou = DateTime.Now; CompositionTarget.Rendering -= Andar; CompositionTarget.Rendering += Andar; }
-  void Parou() { CompositionTarget.Rendering -= Andar; cochila = false; if (soneca != null) soneca.Stop(); rel.Interval = TimeSpan.FromMilliseconds(16); }
+  void Parou() { if (limpou) Vizinhos(); CompositionTarget.Rendering -= Andar; cochila = false; if (soneca != null) soneca.Stop(); rel.Interval = TimeSpan.FromMilliseconds(16); }
   void Cochilar() {
     if (cochila || !dentro || tecAberto || Coberto || (DateTime.Now - tocou).TotalSeconds < 2) return; cochila = true; CompositionTarget.Rendering -= Andar; rel.Interval = TimeSpan.FromMilliseconds(64);
     if (soneca == null) { soneca = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(33) }; soneca.Tick += (s, e) => { if (!dentro || !cochila) { soneca.Stop(); return; } Passo(0.033); if ((DateTime.Now - tocou).TotalSeconds < 2) Despertar(); }; } soneca.Start();
-    if (!limpou) { limpou = true; Memoria.Soltar(false); }
+    if (!limpou) { limpou = true; EnxugarArtes(); Memoria.Soltar(true); }
   }
+  // Com um programa na frente, ninguem ve as artes dos jogos vizinhos nem as da Biblioteca. Voltam sozinhas quando a pagina aparece.
+  void EnxugarArtes() { var a = sel < fichas.Count ? Melhor(fichas[sel]) : null; lock (imagens) foreach (var k in imagens.Where(x => x.Value != null && x.Value.PixelWidth >= 1200 && (a == null || !x.Key.StartsWith(a + "|"))).Select(x => x.Key).ToList()) imagens.Remove(k); var velho = usaA ? fundoB : fundoA; if (velho.Opacity < 0.01) velho.Source = null; }
   void Despertar() { tocou = DateTime.Now; if (!cochila) return; cochila = false; soneca.Stop(); rel.Interval = TimeSpan.FromMilliseconds(16); passoR = TimeSpan.Zero; if (dentro) CompositionTarget.Rendering += Andar; }
 
   // ---- Mouse
