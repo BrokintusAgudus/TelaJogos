@@ -1,0 +1,115 @@
+# TelaJogos tutorial
+
+**English** · [Português](TUTORIAL.pt-BR.md) · [Back to the start](README.md)
+
+1. [Install](#1-install)
+2. [First run](#2-first-run)
+3. [Use it with a controller](#3-use-it-with-a-controller)
+4. [Optimize a game](#4-optimize-a-game)
+5. [Pick a display for each game](#5-pick-a-display-for-each-game)
+6. [Menu over the game](#6-menu-over-the-game)
+7. [Start the PC in console mode](#7-start-the-pc-in-console-mode)
+8. [Measure FPS](#8-measure-fps)
+9. [Turn it off or remove it](#9-turn-it-off-or-remove-it)
+10. [Common problems](#10-common-problems)
+
+## 1. Install
+
+You need 64-bit Windows 10 or 11.
+
+**Ready-made program**
+
+1. Open [Releases](https://github.com/BrokintusAgudus/TelaJogos/releases) and download `TelaJogos.exe`.
+2. Put it in a folder of its own, such as `Documents\TelaJogos`. The app keeps its settings and backups there.
+3. Open `TelaJogos.exe`.
+
+The program has no paid digital signature, so Windows may say it doesn't know the publisher. If you'd rather not trust the ready-made file, build it yourself: it takes one command and gives you the same program.
+
+**Build from source**
+
+There is nothing to install: the compiler comes with Windows. Get the code from **Code > Download ZIP**, extract it, open PowerShell in the folder and run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\compilar.ps1
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+The first command builds the program. The second starts it, adds a desktop shortcut and makes it open with Windows.
+
+## 2. First run
+
+The app asks to look at your PC. Click **Check my PC**: it reads your parts, displays and installed games. Nothing changes in Windows unless you click, and you can undo it.
+
+With more than one display, it asks whether you want **one at a time** or **both together**.
+
+After that, the app stays next to the clock. Click its icon to open the window.
+
+## 3. Use it with a controller
+
+It works with PlayStation (DualSense) and Xbox controllers.
+
+To open console mode, press the **PS or Xbox button 3 times** on the desktop, hold **Create + Options** (View + Menu on Xbox), or press Ctrl+Shift+F11.
+
+| Button | What it does |
+|---|---|
+| D-pad or stick | Move through your games |
+| Cross (A on Xbox) | Open |
+| Circle (B on Xbox) | Back |
+| L1 and R1 | Switch between Games, Library, Apps and Captures |
+| Options (Menu on Xbox) | Power |
+| PS or Xbox | Open programs |
+
+To leave, choose **Back to Windows**.
+
+Don't want the 3 presses? Turn off **Settings > PS button 3 times opens console mode**.
+
+## 4. Optimize a game
+
+1. In console mode, pick the game and move up to **Optimize**.
+2. Choose **Fast response** (more FPS and a quicker controller) or **Best picture**.
+3. Start the game.
+
+The app backs up the game's file before changing it. To undo, open **Optimize > Put it back as it was**.
+
+Not every game allows its graphics to be changed from outside. For those, the app only shows what to choose inside the game. The time on the button is a target, not a promise: the result depends on the game and the PC.
+
+## 5. Pick a display for each game
+
+In the app window, pick the game and click the display it should open on. Sound follows, and everything goes back when the game closes.
+
+Changed monitors or TVs? Use **Settings > Detect displays again**.
+
+## 6. Menu over the game
+
+With a game open, press the **PS or Xbox button**. You can share your screen, talk to friends, open the browser, take a capture, control music, set the volume of each program and close the game.
+
+Under **Customize** you choose the buttons, add programs and websites, and turn on FPS in the corner.
+
+The game must run in **borderless window**. In exclusive fullscreen, Windows doesn't let another window show on top.
+
+## 7. Start the PC in console mode
+
+Turn on **Settings > Start console mode with Windows**. If something goes wrong on one start, the next one is the normal Windows start.
+
+To wake the PC with the controller or start it from afar, see [Turn on the PC with the controller](README.md#turn-on-the-pc-with-the-controller).
+
+## 8. Measure FPS
+
+Windows only shows game FPS to users with that permission. Under **Optimize > Measure real FPS**, accept the Windows prompt and restart the PC. After that, the app compares sessions and undoes a change that didn't help.
+
+## 9. Turn it off or remove it
+
+1. For each game you optimized, use **Put it back as it was**.
+2. In **Settings**, turn off **Start console mode with Windows** and **Start with Windows**.
+3. Right-click the icon next to the clock and choose **Exit**.
+4. Delete the app folder and the shortcut.
+
+## 10. Common problems
+
+| Problem | What to do |
+|---|---|
+| The PS button also opens Steam or the Game Bar | In Steam, under Settings > Controller, turn off the guide button option. In the app window, under Settings, check the "PS button opens" button |
+| The menu doesn't show over the game | Set the game to borderless window |
+| The controller doesn't respond | Turn it off and on; the app finds it within seconds |
+| A game is missing from the list | Use the option to add a game already on this PC |
+| Something else went wrong | Right-click the app icon, open the log and tell us in [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues). Before pasting the log, check that it shows nothing you'd rather keep private |

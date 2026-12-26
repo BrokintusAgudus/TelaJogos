@@ -3,6 +3,9 @@
 !.gitignore
 !README.md
 !README.pt-BR.md
+!TUTORIAL.md
+!TUTORIAL.pt-BR.md
+!LICENSE
 !*.cs
 !*.ps1
 !idiomas.tsv

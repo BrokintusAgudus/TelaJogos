@@ -8,7 +8,17 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 
 ![Janela do TelaJogos](docs/janela.png)
 
-![Downloads: progresso e desligar ao terminar](docs/downloads.png)
+![Otimizar um jogo para o seu PC](docs/otimizar.png)
+
+![Biblioteca](docs/biblioteca.png)
+
+## Comece aqui
+
+1. Baixe o `TelaJogos.exe` em [Releases](https://github.com/BrokintusAgudus/TelaJogos/releases), ou [compile pelo código](TUTORIAL.pt-BR.md#1-instalar) com um comando.
+2. Ponha numa pasta só dele e abra.
+3. Na área de trabalho, aperte o botão PS ou Xbox 3 vezes para abrir o modo console.
+
+O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, as telas, o menu no jogo, os problemas comuns e como remover o app.
 
 ## O que ele faz
 
@@ -138,3 +148,9 @@ O `instalar.ps1` liga o app, cria um atalho na área de trabalho e faz ele abrir
 As telas são reconhecidas sozinhas. Trocou de monitor? Use Ajustes > Reconhecer telas de novo.
 
 O `testar.ps1` confere tudo usando cópias dos arquivos dos jogos, e precisa que os jogos da lista estejam instalados.
+
+## Quer melhorar?
+
+O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, faça um fork, edite, rode o `compilar.ps1` e abra um pull request. As traduções ficam em [idiomas.tsv](idiomas.tsv), uma linha por texto.
+
+Nomes, logos e artes dos jogos são dos seus donos. O TelaJogos não tem ligação com Sony, Microsoft, Valve ou qualquer editora de jogos.

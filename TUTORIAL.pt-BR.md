@@ -1,0 +1,115 @@
+# Tutorial do TelaJogos
+
+[English](TUTORIAL.md) · **Português** · [Voltar ao início](README.pt-BR.md)
+
+1. [Instalar](#1-instalar)
+2. [Primeira vez](#2-primeira-vez)
+3. [Usar com o controle](#3-usar-com-o-controle)
+4. [Otimizar um jogo](#4-otimizar-um-jogo)
+5. [Escolher a tela de cada jogo](#5-escolher-a-tela-de-cada-jogo)
+6. [Menu por cima do jogo](#6-menu-por-cima-do-jogo)
+7. [Ligar o PC direto no modo console](#7-ligar-o-pc-direto-no-modo-console)
+8. [Medir o FPS](#8-medir-o-fps)
+9. [Desligar ou remover](#9-desligar-ou-remover)
+10. [Problemas comuns](#10-problemas-comuns)
+
+## 1. Instalar
+
+Precisa do Windows 10 ou 11 de 64 bits.
+
+**Programa pronto**
+
+1. Abra [Releases](https://github.com/BrokintusAgudus/TelaJogos/releases) e baixe `TelaJogos.exe`.
+2. Ponha o arquivo numa pasta só dele, por exemplo `Documentos\TelaJogos`. O app guarda as configurações e as cópias de segurança nessa pasta.
+3. Abra o `TelaJogos.exe`.
+
+O programa não tem assinatura digital paga, então o Windows pode avisar que não conhece o autor. Se preferir não confiar no arquivo pronto, compile você mesmo: é um comando e o resultado é o mesmo programa.
+
+**Compilar pelo código**
+
+Não precisa instalar nada: o compilador já vem com o Windows. Baixe o código em **Code > Download ZIP**, extraia, abra o PowerShell na pasta e rode:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\compilar.ps1
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+O primeiro cria o programa. O segundo abre o app, põe um atalho na área de trabalho e faz ele abrir junto com o Windows.
+
+## 2. Primeira vez
+
+O app pergunta se pode olhar o seu PC. Clique em **Verificar meu PC**: ele lê as peças, as telas e os jogos instalados. Nada muda no Windows sem você clicar, e dá para desfazer.
+
+Com mais de uma tela, ele pergunta se você quer **uma por vez** ou **as duas juntas**.
+
+Depois, o app fica ao lado do relógio. Clique no ícone para abrir a janela.
+
+## 3. Usar com o controle
+
+Funciona com controle de PlayStation (DualSense) e de Xbox.
+
+Para abrir o modo console, aperte o **botão PS ou Xbox 3 vezes** na área de trabalho, segure **Create + Options** (View + Menu no Xbox) ou aperte Ctrl+Shift+F11.
+
+| Botão | O que faz |
+|---|---|
+| Setas ou alavanca | Andar pelos jogos |
+| X (A no Xbox) | Abrir |
+| Círculo (B no Xbox) | Voltar |
+| L1 e R1 | Trocar entre Jogos, Biblioteca, Aplicativos e Capturas |
+| Options (Menu no Xbox) | Energia |
+| PS ou Xbox | Programas abertos |
+
+Para sair, escolha **Voltar para o Windows**.
+
+Não quer os 3 toques? Desligue em **Ajustes > Botão PS 3 vezes abre o modo console**.
+
+## 4. Otimizar um jogo
+
+1. No modo console, escolha o jogo e suba até **Otimizar**.
+2. Escolha **Resposta rápida** (mais FPS e controle respondendo antes) ou **Imagem bonita**.
+3. Aperte **Jogar agora**.
+
+O app guarda uma cópia do arquivo do jogo antes de mudar. Para desfazer, abra **Otimizar > Voltar como estava**.
+
+Nem todo jogo deixa mudar os gráficos por fora. Nesses, o app só mostra o que escolher dentro do jogo. O tempo que aparece no botão é a meta, não uma promessa: o resultado depende do jogo e do PC.
+
+## 5. Escolher a tela de cada jogo
+
+Na janela do app, escolha o jogo e clique na tela em que ele deve abrir. O som vai junto, e tudo volta ao normal quando o jogo fecha.
+
+Trocou de monitor ou de TV? Use **Ajustes > Reconhecer telas de novo**.
+
+## 6. Menu por cima do jogo
+
+Com um jogo aberto, aperte o **botão PS ou Xbox**. Dá para compartilhar a tela, falar com amigos, abrir o navegador, tirar uma captura, controlar a música, mudar o volume de cada programa e fechar o jogo.
+
+Em **Personalizar** você escolhe os botões, põe programas e sites e liga o FPS no canto da tela.
+
+O jogo precisa estar em **janela sem borda**. Em tela cheia exclusiva, o Windows não deixa outra janela aparecer por cima.
+
+## 7. Ligar o PC direto no modo console
+
+Ligue **Ajustes > Iniciar o modo console com o Windows**. Se algo der errado numa ligada, a seguinte volta a ser a normal do Windows.
+
+Para acordar o PC pelo controle ou ligar de longe, veja [Ligar o PC pelo controle](README.pt-BR.md#ligar-o-pc-pelo-controle).
+
+## 8. Medir o FPS
+
+O Windows só mostra o FPS dos jogos a quem tem essa permissão. Em **Otimizar > Medir o FPS de verdade**, aceite o aviso do Windows e reinicie o PC. Depois disso, o app compara as partidas e desfaz o ajuste que não ajudou.
+
+## 9. Desligar ou remover
+
+1. Em cada jogo que você otimizou, use **Voltar como estava**.
+2. Em **Ajustes**, desligue **Iniciar o modo console com o Windows** e **Abrir junto com o Windows**.
+3. Clique com o botão direito no ícone ao lado do relógio e escolha **Sair**.
+4. Apague a pasta do app e o atalho.
+
+## 10. Problemas comuns
+
+| Problema | O que fazer |
+|---|---|
+| O botão PS abre a Steam ou a Game Bar junto | Na Steam, em Configurações > Controle, desligue a opção do botão guia. Na janela do app, em Ajustes, veja o botão "Botão PS abre" |
+| O menu não aparece por cima do jogo | Ponha o jogo em janela sem borda |
+| O controle não responde | Desligue e ligue o controle; o app o encontra em alguns segundos |
+| Um jogo não aparece na lista | Use a parte de adicionar um jogo que já está no PC |
+| Outra coisa deu errado | Clique com o botão direito no ícone do app, abra **Ver registro** e conte o que houve em [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues). Antes de colar o registro, confira se não há nada que você não queira mostrar |

@@ -8,7 +8,17 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 
 ![TelaJogos window](docs/janela.png)
 
-![Downloads: progress and shut down when done](docs/downloads.png)
+![Optimize a game for your PC](docs/otimizar.png)
+
+![Library](docs/biblioteca.png)
+
+## Start here
+
+1. Download `TelaJogos.exe` from [Releases](https://github.com/BrokintusAgudus/TelaJogos/releases), or [build it from source](TUTORIAL.md#1-install) with one command.
+2. Put it in a folder of its own and open it.
+3. On the desktop, press the PS or Xbox button 3 times to open console mode.
+
+The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, displays, the in-game menu, common problems and how to remove the app.
 
 ## What it does
 
@@ -122,3 +132,9 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 Displays are detected automatically. Changed monitors? Use Settings and detect the displays again.
 
 `testar.ps1` runs the tests on copies of the game files, and needs the listed games installed. The code and its comments are in Portuguese.
+
+## Improve it
+
+The source code is all here, under the [MIT license](LICENSE): use it, change it and share it. Found a bug or have an idea? Open an [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). To send a change, fork the project, edit, run `compilar.ps1` and open a pull request. Translations are in [idiomas.tsv](idiomas.tsv), one line per text.
+
+Game names, logos and artwork belong to their owners. TelaJogos is not affiliated with Sony, Microsoft, Valve or any game publisher.
