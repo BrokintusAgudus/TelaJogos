@@ -15,7 +15,7 @@ static class Audio {
     [PreserveSig] int Activate(ref Guid g, int c, IntPtr p, out IntPtr o); [PreserveSig] int OpenPropertyStore(int m, out IntPtr p); [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id); [PreserveSig] int GetState(out int e); }
   // Interface interna do Windows (a mesma que os programas de trocar som usam). So a penultima funcao e chamada; as outras guardam lugar.
   [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IPolitica {
-    void a(); void b(); void c(); void d(); void e(); void f(); void g(); void h(); void i(); void j(); [PreserveSig] int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id, int papel); void k(); }
+    void a(); [PreserveSig] int GetFormato([MarshalAs(UnmanagedType.LPWStr)] string id, int padrao, out IntPtr f); void c(); [PreserveSig] int SetFormato([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr f, IntPtr mistura); void e(); void f(); void g(); void h(); void i(); void j(); [PreserveSig] int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id, int papel); void k(); }
 
   static string Id(IAparelho a) { string s; return a.GetId(out s) == 0 ? s : null; }
   // Saidas de som ligadas agora: codigo -> nome.
@@ -31,6 +31,7 @@ static class Audio {
     var k = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render\" + id.Substring(id.LastIndexOf('.') + 1) + @"\Properties";
     return ((Registry.GetValue(k, "{a45c254e-df1c-4efd-8020-67d146a850e0},2", null) as string) ?? "").Trim();
   }
+  public static string Aparelho(string id) { var k = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render\" + id.Substring(id.LastIndexOf('.') + 1) + @"\Properties"; return ((Registry.GetValue(k, "{b3f8fa53-0004-438e-9003-51a46e139bfc},6", null) as string) ?? "").Trim(); }
   public static string Padrao() {
     var e = (IEnumerador)new Enumerador(); IAparelho a = null;
     try { return e.GetDefaultAudioEndpoint(0, 1, out a) == 0 ? Id(a) : null; } finally { if (a != null) Marshal.ReleaseComObject(a); Marshal.ReleaseComObject(e); }
@@ -46,6 +47,22 @@ static class Audio {
   public static bool Volume(int n) { return NoVolume(false, v => { var g = Guid.Empty; return v.SetNivel(Math.Max(0, Math.Min(100, n)) / 100f, ref g) == 0; }); }
   public static bool Mudo() { return NoVolume(false, v => { bool m; return v.GetMudo(out m) == 0 && m; }); }
   public static bool Mudo(bool m) { return NoVolume(false, v => { var g = Guid.Empty; return v.SetMudo(m, ref g) >= 0; }); }
+  // ---- Tipo de som: quantas caixas e a qualidade. So aparece o que a saida aceita de verdade.
+  [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ICliente { void a(); void b(); void c(); void d(); [PreserveSig] int Aceita(int modo, IntPtr f, IntPtr perto); }
+  public class Formato { public int Canais, Hz, Bits, Caixa; public string Som { get { return Canais == 8 ? "Surround 7.1" : Canais == 6 ? "Surround 5.1" : Canais == 1 ? "Mono" : "Estéreo"; } } public string Nivel { get { return Bits + " bits, " + (Hz % 1000 == 0 ? (Hz / 1000).ToString() : (Hz / 1000.0).ToString("0.0")) + " kHz"; } } public bool Igual(Formato f) { return f != null && f.Canais == Canais && f.Hz == Hz && f.Bits == Bits; } }
+  static readonly Guid PCM = new Guid("00000001-0000-0010-8000-00aa00389b71");
+  static IntPtr Escrever(Formato f) { var p = Marshal.AllocCoTaskMem(40); int bloco = f.Canais * f.Caixa / 8; Marshal.WriteInt16(p, 0, unchecked((short)0xFFFE)); Marshal.WriteInt16(p, 2, (short)f.Canais); Marshal.WriteInt32(p, 4, f.Hz); Marshal.WriteInt32(p, 8, f.Hz * bloco); Marshal.WriteInt16(p, 12, (short)bloco); Marshal.WriteInt16(p, 14, (short)f.Caixa); Marshal.WriteInt16(p, 16, 22); Marshal.WriteInt16(p, 18, (short)f.Bits); Marshal.WriteInt32(p, 20, f.Canais == 8 ? 0x63F : f.Canais == 6 ? 0x3F : f.Canais == 1 ? 4 : 3); Marshal.Copy(PCM.ToByteArray(), 0, new IntPtr(p.ToInt64() + 24), 16); return p; }
+  static Formato Ler(IntPtr p) { var f = new Formato { Canais = Marshal.ReadInt16(p, 2), Hz = Marshal.ReadInt32(p, 4), Caixa = Marshal.ReadInt16(p, 14) }; f.Bits = (ushort)Marshal.ReadInt16(p, 0) == 0xFFFE ? Marshal.ReadInt16(p, 18) : f.Caixa; return f; }
+  public static Formato EmUso(string id) { if (id == null) return null; IPolitica p = null; try { p = (IPolitica)new Politica(); IntPtr f; if (p.GetFormato(id, 0, out f) != 0 || f == IntPtr.Zero) return null; var r = Ler(f); Marshal.FreeCoTaskMem(f); return r; } catch (COMException) { return null; } finally { if (p != null) Marshal.ReleaseComObject(p); } }
+  public static List<Formato> Aceitos() {
+    var l = new List<Formato>(); IEnumerador e = null; IAparelho a = null; object o = null;
+    try { e = (IEnumerador)new Enumerador(); if (e.GetDefaultAudioEndpoint(0, 1, out a) != 0) return l; var g = typeof(ICliente).GUID; IntPtr p; if (a.Activate(ref g, 23, IntPtr.Zero, out p) != 0) return l; o = Marshal.GetObjectForIUnknown(p); Marshal.Release(p); var c = (ICliente)o;
+      foreach (var n in new[] { 2, 6, 8 }) foreach (var hz in new[] { 44100, 48000, 96000, 192000 }) foreach (var b in new[] { new[] { 16, 16 }, new[] { 24, 24 }, new[] { 24, 32 } }) { var f = new Formato { Canais = n, Hz = hz, Bits = b[0], Caixa = b[1] }; if (l.Any(x => x.Igual(f))) continue; var q = Escrever(f); try { if (c.Aceita(1, q, IntPtr.Zero) == 0) l.Add(f); } finally { Marshal.FreeCoTaskMem(q); } } }
+    catch (COMException) { } finally { foreach (var x in new[] { o, a, e }) if (x != null) Marshal.ReleaseComObject(x); } return l;
+  }
+  // Troca e confere; se o Windows nao aceitou, volta para o que era.
+  public static bool Usar(string id, Formato f) { var antes = EmUso(id); if (antes == null) return false; Por(id, f); if (f.Igual(EmUso(id))) return true; Por(id, antes); return false; }
+  static void Por(string id, Formato f) { IPolitica p = null; var a = Escrever(f); var b = Escrever(f); try { p = (IPolitica)new Politica(); p.SetFormato(id, a, b); } catch (COMException) { } finally { Marshal.FreeCoTaskMem(a); Marshal.FreeCoTaskMem(b); if (p != null) Marshal.ReleaseComObject(p); } }
   // Jogos, videos e musica. Chamadas de voz (Discord) usam outra escolha do Windows e ficam como estao.
   public static bool Usar(string id) {
     var p = (IPolitica)new Politica(); try { return p.SetDefaultEndpoint(id, 0) == 0 & p.SetDefaultEndpoint(id, 1) == 0; } finally { Marshal.ReleaseComObject(p); }

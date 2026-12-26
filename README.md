@@ -35,6 +35,11 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Turbo.** Background programs step aside while you play and come back afterwards.
 - **PC check.** Finds what costs FPS, fixes it with one click, and can undo it.
 - **Your libraries.** Finds games from Steam, Epic, GOG and Xbox, plus the ones you add. It reads lists already on your PC, with no password.
+- **Settings inside the console.** Sound (volume, output, stereo or surround, quality, console sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
+- **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
+- **Music on the home screen.** Shows what is playing in Spotify or the browser, with pause, next and previous.
+- **Your shortcuts and your buttons.** Put programs and sites on the home screen and choose what each controller button does. The arrows jump from button to button in programs that allow it.
+- **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
 
 The app doesn't read or change game memory. In Overwatch, League of Legends, Deadlock and Helldivers 2, turbo doesn't touch the game process. The app doesn't search for games or recommend download sites; you are responsible for where your files come from.

@@ -1,0 +1,111 @@
+// Configuracoes dentro do modo console: assuntos a esquerda, escolhas a direita. Tudo pelo controle, e tudo vale na hora.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using IOPath = System.IO.Path;
+
+partial class Inicio {
+  // Uma linha: chave liga/desliga, valor que se troca para os lados, ou algo que abre.
+  class Ajuste { public string Nome; public Func<string> Sub, Valor; public Func<bool> Ligado; public Action<int> Muda; public Action Abre; public Func<double> Barra; public Border B, Trilho, Bola; public TextBlock T, N, V; public Rectangle Cheio; public SolidColorBrush Chapa, Tinta; public TranslateTransform X; }
+  static readonly string[] ASSUNTOS = { "Som", "Desempenho", "Jogos e telas", "Controle", "Sistema" }, ASDES = { "Som", "Medidor", "Tela", "Controle", "Ajustes" };
+  readonly List<Ajuste> ajustes = new List<Ajuste>(); readonly List<Border> assuntos = new List<Border>(); readonly List<SolidColorBrush[]> assuntoCor = new List<SolidColorBrush[]>(); int cfgQual, cfgLinha = -1; bool daConfig; Canvas cfgLado; TextBlock cfgAviso; readonly Dictionary<string, bool> escolhi = new Dictionary<string, bool>();
+  const double CX = X0 + 420, CL = 1920 - 2 * X0 - 420;
+
+  // As escolhas do app moram na janela; aqui so se le o arquivo e se pede a troca.
+  bool Opc(string id) { bool b; if (escolhi.TryGetValue(id, out b)) return b; try { var a = IOPath.Combine(dir, id + ".txt"); return !File.Exists(a) || File.ReadAllText(a).Trim() != "nao"; } catch (IOException) { return true; } }
+  void PorOpc(string id, bool v) { if (Mapa.Teste == null && !Pedido.Mandar(dir, "opcao", id, v ? "sim" : "nao")) { cfgAviso.Text = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; return; } escolhi[id] = v; }
+  Ajuste Chave(string nome, string sub, Func<bool> l, Action<bool> m) { return new Ajuste { Nome = nome, Sub = () => sub, Ligado = l, Muda = d => m(!l()) }; }
+  Ajuste ChaveApp(string id, string nome, string sub) { return Chave(nome, sub, () => Opc(id), v => PorOpc(id, v)); }
+  static int Roda(int i, int d, int n) { return n == 0 ? 0 : ((i + d) % n + n) % n; }
+
+  void VerConfig(int qual = 0, int linha = -1) {
+    bool nova = modo != "config"; daConfig = false; if (nova) { Toque.Tocar("abrir"); escolhi.Clear(); LerSaidas(); } cfgQual = qual; cfgLinha = linha; modo = "config"; opcoes.Clear(); telaApps.RenderTransform = Transform.Identity; MontarConfig(); Sumir(veu, 260); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220); Anima(marca, OpacityProperty, 1, 260);
+  }
+  void MontarConfig() {
+    telaApps.Children.Clear(); assuntos.Clear(); assuntoCor.Clear(); telaApps.Children.Add(FundoLargo()); var arte = fichas.Count > 0 ? Cinza(fichas[sel].Fundo) : null; if (arte != null) { var im = Arte(); im.Source = arte; im.Opacity = 0.2; Encaixar(im); telaApps.Children.Add(im); } telaApps.Children.Add(Sombra(new Point(0, 0), new Point(0, 1), new[] { 0, 0.55, 1 }, new byte[] { 150, 210, 250 }));
+    var t = Texto("Configurações", 30, FontWeights.SemiBold, Colors.White); Por(t, X0 + 62, 62); telaApps.Children.Add(t); double y = 178;
+    for (int i = 0; i < ASSUNTOS.Length; i++) { int k = i; var g = Lado(); g.Margin = new Thickness(22, 0, 22, 2); g.VerticalAlignment = VerticalAlignment.Center; var ic = Desenho(ASDES[i], 28); ic.Margin = new Thickness(0, 1, 18, 0); g.Children.Add(ic); var x = Texto(ASSUNTOS[i], 24, FontWeights.SemiBold, Colors.White); g.Children.Add(x); var c = new[] { new SolidColorBrush(Colors.Transparent), new SolidColorBrush(Colors.White) }; x.Foreground = c[1]; Pintar(ic, c[1]); var b = new Border { Width = 360, Height = 68, CornerRadius = new CornerRadius(12), Background = c[0], Child = g }; Por(b, X0, y); telaApps.Children.Add(b); assuntos.Add(b); assuntoCor.Add(c); b.MouseLeftButtonUp += (s, e) => { e.Handled = true; cfgQual = k; cfgLinha = -1; EncherConfig(); }; y += 76; }
+    cfgAviso = Texto("", 19, FontWeights.Normal, CLARO); cfgAviso.Width = CL; Por(cfgAviso, CX, 940); telaApps.Children.Add(cfgAviso); cfgLado = null; EncherConfig(); var pe = new Grid { Width = 1920 - 2 * X0 }; cfgPe = Lado(); cfgPe.HorizontalAlignment = HorizontalAlignment.Right; pe.Children.Add(cfgPe); Por(pe, X0, 996); telaApps.Children.Add(pe); MarcarConfig(true);
+  }
+  StackPanel cfgPe;
+  void EncherConfig() {
+    if (cfgLado != null) { var velho = cfgLado; Sumir(velho, 160); } cfgLado = new Canvas { Width = CL, Height = 740 }; Por(cfgLado, CX, 178); telaApps.Children.Add(cfgLado); ajustes.Clear(); ajustes.AddRange(DoAssunto(cfgQual)); cfgLinha = Math.Min(cfgLinha, ajustes.Count - 1); double y = 0;
+    for (int i = 0; i < ajustes.Count; i++) { int k = i; var a = ajustes[i]; a.Chapa = new SolidColorBrush(Color.FromArgb(15, 255, 255, 255)); a.Tinta = new SolidColorBrush(Colors.White); var g = new DockPanel { Margin = new Thickness(28, 0, 28, 2) };
+      if (a.Ligado != null) { a.X = new TranslateTransform(); a.Bola = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(3, 0, 0, 0), RenderTransform = a.X }; a.Trilho = new Border { Width = 58, Height = 30, CornerRadius = new CornerRadius(15), VerticalAlignment = VerticalAlignment.Center, Child = a.Bola }; DockPanel.SetDock(a.Trilho, Dock.Right); g.Children.Add(a.Trilho); }
+      else { var v = Lado(); v.VerticalAlignment = VerticalAlignment.Center; if (a.Barra != null) { var tr = new Grid { Width = 260, Height = 8, Margin = new Thickness(0, 3, 22, 0) }; tr.Children.Add(new Rectangle { RadiusX = 4, RadiusY = 4, Fill = a.Tinta, Opacity = 0.2 }); a.Cheio = new Rectangle { RadiusX = 4, RadiusY = 4, Fill = a.Tinta, HorizontalAlignment = HorizontalAlignment.Left, Width = 0 }; tr.Children.Add(a.Cheio); v.Children.Add(tr); } a.V = Texto("", 22, FontWeights.SemiBold, Colors.White); a.V.Foreground = a.Tinta; a.V.MaxWidth = 560; a.V.TextTrimming = TextTrimming.CharacterEllipsis; v.Children.Add(a.V); DockPanel.SetDock(v, Dock.Right); g.Children.Add(v); }
+      var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 30, 0) }; a.T = Texto(a.Nome, 24, FontWeights.SemiBold, Colors.White); a.T.Foreground = a.Tinta; a.T.TextTrimming = TextTrimming.CharacterEllipsis; p.Children.Add(a.T); a.N = Texto("", 18, FontWeights.Normal, Colors.White); a.N.Foreground = a.Tinta; a.N.Opacity = 0.62; a.N.TextTrimming = TextTrimming.CharacterEllipsis; p.Children.Add(a.N); g.Children.Add(p);
+      a.B = new Border { Width = CL, Height = 80, CornerRadius = new CornerRadius(12), Background = a.Chapa, Child = g }; Por(a.B, 0, y); cfgLado.Children.Add(a.B); a.B.MouseLeftButtonUp += (s, e) => { e.Handled = true; cfgLinha = k; MarcarConfig(false); UsarAjuste(1); }; y += 90; EscreverAjuste(a, true); }
+    cfgAviso.Text = ""; cfgLado.Opacity = 0; Surgir(cfgLado, 260); if (cfgPe != null) MarcarConfig(false);
+  }
+  void EscreverAjuste(Ajuste a, bool ja) {
+    a.N.Text = a.Sub == null ? "" : a.Sub() ?? ""; a.N.Visibility = a.N.Text == "" ? Visibility.Collapsed : Visibility.Visible; if (a.V != null) a.V.Text = a.Valor == null ? "\u203A" : a.Muda != null && a.Barra == null ? "\u2039  " + a.Valor() + "  \u203A" : a.Valor(); if (a.Cheio != null) Anima(a.Cheio, FrameworkElement.WidthProperty, 260 * a.Barra(), ja ? 0 : 200);
+    if (a.Ligado != null) { bool l = a.Ligado(); a.Trilho.Background = a.Tinta.Clone(); int k = ajustes.IndexOf(a); bool s = k == cfgLinha; var c = s ? CHAO : Colors.White; a.Trilho.Background = new SolidColorBrush(Color.FromArgb((byte)(l ? 255 : 60), c.R, c.G, c.B)); a.Bola.Background = l ? s ? Brushes.White : new SolidColorBrush(CHAO) : new SolidColorBrush(c); if (ja) { a.X.BeginAnimation(TranslateTransform.XProperty, null); a.X.X = l ? 28 : 0; } else Anima(a.X, TranslateTransform.XProperty, l ? 28 : 0, 200); }
+  }
+  void MarcarConfig(bool ja) {
+    for (int i = 0; i < assuntos.Count; i++) { bool s = i == cfgQual, foco = s && cfgLinha < 0; Cobrir(assuntoCor[i][0], foco ? Colors.White : s ? Color.FromArgb(34, 255, 255, 255) : Color.FromArgb(0, 255, 255, 255)); Cobrir(assuntoCor[i][1], foco ? CHAO : Colors.White); Anima(assuntos[i], OpacityProperty, s ? 1 : 0.62, 170); }
+    for (int i = 0; i < ajustes.Count; i++) { bool s = i == cfgLinha; Cobrir(ajustes[i].Chapa, s ? Colors.White : Color.FromArgb(15, 255, 255, 255)); Cobrir(ajustes[i].Tinta, s ? CHAO : Colors.White); EscreverAjuste(ajustes[i], ja); }
+    if (cfgPe == null) return; cfgPe.Children.Clear(); if (cfgLinha >= 0) { var a = ajustes[cfgLinha]; if (a.Muda != null && a.Ligado == null) { var x = Texto("\u2190  \u2192   Mudar", 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); x.VerticalAlignment = VerticalAlignment.Center; x.Margin = new Thickness(0, 0, 30, 0); cfgPe.Children.Add(x); } else Dica(cfgPe, Tecla.Ok, a.Ligado != null ? a.Ligado() ? "Desligar" : "Ligar" : "Abrir"); } else Dica(cfgPe, Tecla.Ok, "Entrar"); Dica(cfgPe, Tecla.Voltar, "Voltar", true);
+  }
+  void UsarAjuste(int d) { var a = ajustes[cfgLinha]; cfgAviso.Text = ""; if (a.Muda != null) { Toque.Tocar("trocar"); a.Muda(d); MarcarConfig(false); } else if (a.Abre != null) { Toque.Tocar("escolher"); daConfig = true; a.Abre(); } }
+  void NaConfig(Tecla t) {
+    if (t == Tecla.Voltar) { Toque.Tocar("voltar"); if (cfgLinha >= 0) { cfgLinha = -1; MarcarConfig(false); } else SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { cfgQual = Roda(cfgQual, t == Tecla.R1 ? 1 : -1, ASSUNTOS.Length); cfgLinha = -1; Toque.Tocar("aba"); EncherConfig(); return; }
+    if (cfgLinha < 0) { if (t == Tecla.Ok || t == Tecla.Dir) { cfgLinha = 0; Toque.Tocar("mover"); MarcarConfig(false); return; } int n = cfgQual + (t == Tecla.Baixo ? 1 : t == Tecla.Cima ? -1 : 0); if (n == cfgQual || n < 0 || n >= ASSUNTOS.Length) return; cfgQual = n; Toque.Tocar("mover"); EncherConfig(); return; }
+    if (t == Tecla.Cima || t == Tecla.Baixo) { int n = Math.Max(0, Math.Min(ajustes.Count - 1, cfgLinha + (t == Tecla.Baixo ? 1 : -1))); if (n != cfgLinha) { cfgLinha = n; Toque.Tocar("mover"); MarcarConfig(false); } return; } var a = ajustes[cfgLinha];
+    if (t == Tecla.Ok) UsarAjuste(1); else if ((t == Tecla.Esq || t == Tecla.Dir) && a.Muda != null && a.Ligado == null) UsarAjuste(t == Tecla.Dir ? 1 : -1); else if (t == Tecla.Esq) { cfgLinha = -1; Toque.Tocar("mover"); MarcarConfig(false); }
+  }
+
+  // ---- Som: as saidasSom ligadas e o que a escolhida aceita, lidos fora da linha da tela
+  List<KeyValuePair<string, string>> saidasSom = new List<KeyValuePair<string, string>>(); string saida; List<Audio.Formato> aceitos = new List<Audio.Formato>(); Audio.Formato emUso; int leuSom;
+  void LerSaidas() {
+    int vez = ++leuSom; ThreadPool.QueueUserWorkItem(_ => { try { var l = Audio.Ativas().OrderBy(x => x.Value).ToList(); var p = Audio.Padrao(); var f = Audio.EmUso(p); var ac = Audio.Aceitos(); Dispatcher.BeginInvoke((Action)(() => { if (vez != leuSom) return; saidasSom = l; saida = p; emUso = f; aceitos = ac; if (modo == "config" && cfgQual == 0) { if (ajustes.Count != DoAssunto(0).Count()) EncherConfig(); else MarcarConfig(false); } })); } catch (Exception) { } });
+  }
+  static string NomeSaida(KeyValuePair<string, string> x, List<KeyValuePair<string, string>> todas) { if (todas.Count(y => y.Value == x.Value) < 2) return x.Value; var a = Audio.Aparelho(x.Key); return a == "" ? x.Value : x.Value + " (" + a + ")"; }
+  void PorFormato(Audio.Formato f) { if (f == null || f.Igual(emUso)) return; if (Audio.Usar(saida, f)) emUso = f; else cfgAviso.Text = "Esta saída não aceitou a troca. Ficou como estava."; }
+  // Mudou as caixas: fica a qualidade mais parecida que a saida aceita.
+  static Audio.Formato Perto(IEnumerable<Audio.Formato> l, Audio.Formato f) { return l.OrderBy(x => Math.Abs(x.Hz - f.Hz)).ThenBy(x => Math.Abs(x.Bits - f.Bits)).FirstOrDefault(); }
+
+  IEnumerable<Ajuste> DoAssunto(int q) {
+    if (q == 0) {
+      yield return new Ajuste { Nome = "Volume", Valor = () => Audio.Mudo() ? "Mudo" : Math.Max(0, volume) + "%", Barra = () => Audio.Mudo() ? 0 : Math.Max(0, volume) / 100.0, Muda = d => { volume = Math.Max(0, Math.Min(100, volume + 5 * d)); Audio.Volume(volume); if (d > 0 && Audio.Mudo()) Audio.Mudo(false); } };
+      yield return Chave("Silenciar", "Tira o som do PC inteiro", () => Audio.Mudo(), v => Audio.Mudo(v));
+      yield return new Ajuste { Nome = "Onde o som sai", Sub = () => "TV, monitor, caixa ou fone", Valor = () => saidasSom.Any(x => x.Key == saida) ? NomeSaida(saidasSom.First(x => x.Key == saida), saidasSom) : "Lendo", Muda = d => { if (saidasSom.Count < 2) return; var n = saidasSom[Roda(saidasSom.FindIndex(x => x.Key == saida), d, saidasSom.Count)]; if (Audio.Usar(n.Key)) { saida = n.Key; volume = Audio.Volume(); LerSaidas(); } } };
+      var tipos = aceitos.Select(x => x.Canais).Distinct().ToList(); if (emUso != null && tipos.Count > 0) yield return new Ajuste { Nome = "Tipo de som", Sub = () => tipos.Count > 1 ? "Quantas caixas o jogo usa" : "Esta saída só tem um tipo", Valor = () => emUso.Som, Muda = d => { if (tipos.Count < 2) return; int c = tipos[Roda(tipos.IndexOf(emUso.Canais), d, tipos.Count)]; PorFormato(Perto(aceitos.Where(x => x.Canais == c), emUso)); } };
+      var quais = emUso == null ? new List<Audio.Formato>() : aceitos.Where(x => x.Canais == emUso.Canais).OrderBy(x => x.Hz).ThenBy(x => x.Bits).ToList(); if (quais.Count > 0) yield return new Ajuste { Nome = "Qualidade", Sub = () => "Para jogos, 48 kHz é o natural", Valor = () => emUso.Nivel, Muda = d => { var l = aceitos.Where(x => x.Canais == emUso.Canais).OrderBy(x => x.Hz).ThenBy(x => x.Bits).ToList(); if (l.Count > 1) PorFormato(l[Roda(l.FindIndex(x => x.Igual(emUso)), d, l.Count)]); } };
+      yield return new Ajuste { Nome = "Som espacial e efeitos", Sub = () => "Na tela do Windows, com o controle", Abre = () => { daCasa = true; AbrirPrograma("Som", "ms-settings:sound-defaultoutputproperties", null); } };
+      yield return new Ajuste { Nome = "Sons do console", Sub = () => "O modo noturno deixa tudo bem baixinho", Valor = () => !Toque.Ligado ? "Desligados" : Toque.Modo == "sim" ? "Noturno" : Toque.Modo == "nao" ? "Ligados" : "Noturno das 22h às 7h", Muda = d => { int i = Roda(!Toque.Ligado ? 3 : Array.IndexOf(new[] { "nao", "auto", "sim" }, Toque.Modo), d, 4); Toque.Escolher(i < 3, i < 3 ? new[] { "nao", "auto", "sim" }[i] : Toque.Modo); } };
+      yield return ChaveApp("som", "Som acompanha a tela", "Jogo na TV, som na TV");
+    } else if (q == 1) {
+      yield return new Ajuste { Nome = "Modo", Sub = () => { var m = ModoAgora(); return m == "silencioso" ? "Menos calor e barulho. O FPS pode cair" : m == "equilibrado" ? "Força quando precisa, descanso quando dá" : m == "maximo" ? "Tudo para o jogo. A ventoinha pode subir" : "Você misturou os ajustes"; }, Valor = () => Modos.Nome(ModoAgora()), Muda = d => { int i = Array.IndexOf(Modos.TODOS, ModoAgora()); PorModo(Modos.TODOS[i < 0 ? 2 : Roda(i, d, 3)]); } };
+      yield return ChaveApp("turbo", "Turbo", "Programas de fundo cedem a vez durante o jogo"); yield return ChaveApp("graficos", "Melhores gráficos sozinho", "Ajusta cada jogo pelo FPS e pela folga da placa");
+      yield return new Ajuste { Nome = "Ver o PC agora", Sub = () => "Temperatura, uso e memória", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerSaude(); } };
+    } else if (q == 2) {
+      yield return Chave("Abrir direto, sem launcher", "Pula a janela do launcher nos jogos que deixam", () => Direto.Todos(dir), v => { Direto.Escolher(dir, "*", v); MontarAcoes(); });
+      if (!Tela.Uma) { yield return ChaveApp("auto", "Ir para a tela do jogo", "Cada jogo abre na tela que você escolheu para ele"); yield return new Ajuste { Nome = "Passar a imagem para a outra tela", Sub = () => "Só agora, sem mudar os jogos", Abre = () => { daConfig = false; Pedido.Mandar(dir, "alternar"); } }; }
+      yield return ChaveApp("menu", "Menu por cima do jogo", "Segure Create + Options, ou View + Menu no Xbox");
+    } else if (q == 3) {
+      bots = Botoes.Ler(dir); yield return new Ajuste { Nome = "Botões nos aplicativos", Sub = () => "Navegador, Discord, Spotify e os seus programas", Abre = () => VerBotoesApp(0) }; yield return new Ajuste { Nome = "Botões nos jogos sem controle", Sub = () => "Cada botão vira uma tecla, jogo por jogo", Abre = VerJogosControle };
+      yield return new Ajuste { Nome = "Velocidade do ponteiro", Valor = () => char.ToUpper(VEL[bots.Vel - 1][0]) + VEL[bots.Vel - 1].Substring(1), Muda = d => { bots.Vel = Math.Max(1, Math.Min(5, bots.Vel + d)); bots.Guardar(dir); } }; yield return Chave("Setas pulam de botão em botão", "Desligado, valem como as setas do teclado", () => bots.Pula, v => { bots.Pula = v; bots.Guardar(dir); });
+    } else {
+      yield return Chave("Iniciar com o Windows", "O PC já liga nesta tela", () => Junto.Ligado(dir), v => { if (Mapa.Teste != null || Pedido.Mandar(dir, "direto", v ? "sim" : "nao")) Junto.Marca = v; else cfgAviso.Text = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; });
+      yield return ChaveApp("completo", "Modo console completo", "Esconde a área de trabalho enquanto o console está aberto"); yield return new Ajuste { Nome = "Seus atalhos", Sub = () => "Programas e sites na tela inicial", Abre = () => VerAtalhos() }; yield return new Ajuste { Nome = "Energia", Sub = () => "Suspender, timer, desligar", Abre = Energia };
+    }
+  }
+  string ModoAgora() { var e = Verifica.Energia(); bool t = Opc("turbo"), g = Opc("graficos"); return e == "silencioso" && t ? e : e == "equilibrado" && t ? e : e == "maximo" && t && g ? e : ""; }
+  void PorModo(string m) {
+    if (!Verifica.PorEnergia(m)) { cfgAviso.Text = "O Windows deste PC não tem o plano " + Modos.Nome(m) + ". Ficou como estava."; return; } if (Mapa.Teste == null) try { File.WriteAllText(Modos.Arq(dir), m); } catch (IOException) { }
+    var falta = new List<string>(); if (!Opc("turbo")) falta.Add("turbo"); if (m == "maximo" && !Opc("graficos")) falta.Add("graficos"); foreach (var x in falta) { PorOpc(x, true); if (falta.Count > 1 && Mapa.Teste == null) Thread.Sleep(120); } // um pedido por vez
+  }
+  // Voltar de um painel aberto pelas configuracoes cai nelas de novo.
+  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+
+  // ---- Launcher de cada jogo
+  void VerLauncher(Ficha f) {
+    Toque.Tocar("abrir"); bool l = Direto.Ligado(dir, f.G); Painel("launcher", "Abrir direto", Direto.Sabe(f.G) ? "Este jogo sabe pular a janela do launcher. Você cai direto nele." : "O app abre o programa do jogo, sem o launcher. Se a loja dele exigir, o launcher aparece mesmo assim."); Por(l ? "Pular o launcher: ligado" : "Pular o launcher: desligado", () => { Direto.Escolher(dir, f.G.Nome, !l); MontarAcoes(); VerLauncher(f); }, "Jogar", "Aperte para trocar"); PeDoPainel(); Marcar();
+  }
+}

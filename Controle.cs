@@ -29,8 +29,16 @@ class Controle {
     int v = ((bot & 2) != 0 ? 1 : 0) - ((bot & 1) != 0 ? 1 : 0), h = ((bot & 8) != 0 ? 1 : 0) - ((bot & 4) != 0 ? 1 : 0); int pov = v == 0 && h == 0 ? 65535 : v < 0 ? (h < 0 ? 31500 : h * 4500) : v > 0 ? 18000 - h * 4500 : h > 0 ? 9000 : 27000;
     return new INFO { botoes = b, pov = pov, x = lx + 32768, y = 32767 - ly, z = 32768 + (lt - rt) * 128, u = rx + 32768, r = 32767 - ry };
   }
+  // Esta parte do Windows nao aguenta duas perguntas ao mesmo tempo: corrompe a memoria e derruba o app. Entao e uma por vez, no app todo.
+  // Quem le os botoes nao fica esperando: se a procura esta no meio de uma pergunta, vale a ultima leitura.
+  static readonly object vez = new object();
+  static bool Reler(Fonte f) { if (f.X) return Pegar(true, f.Id, out f.I); if (!System.Threading.Monitor.TryEnter(vez)) return true; try { return Pegar(false, f.Id, out f.I); } finally { System.Threading.Monitor.Exit(vez); } }
+  // Varias linhas perguntando sem parar, como no pior caso de verdade. Se a memoria corromper, o processo cai e a prova nao termina.
+  public static int Martelar(int seg) {
+    var fim = DateTime.Now.AddSeconds(seg); int n = 0; var ts = new List<System.Threading.Thread>(); for (int q = 0; q < 4; q++) { int qual = q; var t = new System.Threading.Thread(() => { var fs = new List<Fonte>(); while (DateTime.Now < fim) { if (qual < 2) fs = Achar(fs); else { INFO i; for (int k = 0; k < 16; k++) Pegar(false, k, out i); } System.Threading.Interlocked.Increment(ref n); } }); t.Start(); ts.Add(t); } foreach (var t in ts) t.Join(); return n;
+  }
   static bool Pegar(bool xbox, int k, out INFO i) {
-    if (!xbox) { i = new INFO { tam = 52, flags = 255 }; return joyGetPosEx(k, ref i) == 0; }
+    if (!xbox) { i = new INFO { tam = 52, flags = 255 }; lock (vez) return joyGetPosEx(k, ref i) == 0; }
     XBOX s; i = new INFO(); try { if (XInputGetState(k, out s) != 0) return false; } catch (DllNotFoundException) { return false; } i = DoXbox(s.b, s.lt, s.rt, s.lx, s.ly, s.rx, s.ry); return true;
   }
   // Perguntar por controle que nao existe demora uns 90 ms no Windows. So a primeira vez espera; as outras rodam por fora, para a tela nunca engasgar.
@@ -45,9 +53,9 @@ class Controle {
     var antigas = new List<Fonte>(fontes); System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { System.Threading.Interlocked.Exchange(ref achadas, Achar(antigas)); } finally { System.Threading.Interlocked.Exchange(ref procurando, 0); } });
   }
   static List<Fonte> Achar(List<Fonte> fontes) {
-    var n = new List<Fonte>(); INFO i; Action<bool, int, bool> por = (x, k, sony) => { var f = fontes.Find(q => q.X == x && q.Id == k && q.Sony == sony) ?? new Fonte { X = x, Id = k, Sony = sony, Usando = true }; n.Add(f); };
+    var n = new List<Fonte>(); INFO i = new INFO(); Action<bool, int, bool> por = (x, k, sony) => { var f = fontes.Find(q => q.X == x && q.Id == k && q.Sony == sony) ?? new Fonte { X = x, Id = k, Sony = sony, Usando = true, I = i }; n.Add(f); };
     for (int k = 0; k < 4; k++) if (Pegar(true, k, out i)) por(true, k, false); bool tem = n.Count > 0;
-    for (int k = 0; k < 16; k++) { if (!Pegar(false, k, out i)) continue; var c = new CAPS(); if (joyGetDevCapsW(new IntPtr(k), ref c, Marshal.SizeOf(typeof(CAPS))) != 0) continue; if (c.mid == 0x054C) por(false, k, true); else if (!tem) por(false, k, false); } // o do Xbox aparece nos dois caminhos: conta uma vez so
+    for (int k = 0; k < 16; k++) { if (!Pegar(false, k, out i)) continue; var c = new CAPS(); int cr; lock (vez) cr = joyGetDevCapsW(new IntPtr(k), ref c, Marshal.SizeOf(typeof(CAPS))); if (cr != 0) continue; if (c.mid == 0x054C) por(false, k, true); else if (!tem) por(false, k, false); } // o do Xbox aparece nos dois caminhos: conta uma vez so
     return n;
   }
   // Troca de dono so quando alguem comeca a mexer no outro. A Steam copia o PlayStation como um Xbox de mentira; por isso o Xbox nao entra enquanto o PlayStation esta na mao.
@@ -58,7 +66,7 @@ class Controle {
     return novo != null && (novo.Sony || !ps) ? novo : a;
   }
   bool Ler(out INFO i) {
-    var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); TalvezProcurar(t); } var ac = System.Threading.Interlocked.Exchange(ref achadas, null); if (ac != null) fontes = ac; fontes.RemoveAll(f => !Pegar(f.X, f.Id, out f.I)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
+    var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); TalvezProcurar(t); } var ac = System.Threading.Interlocked.Exchange(ref achadas, null); if (ac != null) fontes = ac; fontes.RemoveAll(f => !Reler(f)); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
   }
   void Assumir(Fonte d) { if (d == atual) return; bool troca = atual != null && d != null && fontes.Contains(atual); atual = d; if (d == null) return; Sony = d.Sony; primeira = !troca; if (troca) { antes = 0; presa = Tecla.Nada; } } // na troca, o botao que chamou ja vale
 

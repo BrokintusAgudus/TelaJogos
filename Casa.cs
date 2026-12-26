@@ -35,7 +35,7 @@ class Foto {
 }
 
 partial class Inicio {
-  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public FrameworkElement Fala; public bool Forte; }
+  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public FrameworkElement Fala; public bool Forte; public ImageSource Figura; }
   readonly Canvas telaAcoes = new Canvas(), telaAtalhos = new Canvas(); readonly List<Alvo> acoes = new List<Alvo>(), atalhos = new List<Alvo>(); int andar = 1, iAcao, iAtalho; bool daCasa; List<Foto> fotos = new List<Foto>(); int volume = -1;
   const double YACOES = 520, YATALHOS = 948, BOLA = 60;
 
@@ -57,7 +57,7 @@ partial class Inicio {
   void Clicar(Alvo a, List<Alvo> l) { int k = l.Count; l.Add(a); a.B.MouseLeftButtonUp += (s, e) => { if (modo != "") return; e.Handled = true; andar = l == acoes ? 0 : 2; if (l == acoes) iAcao = k; else iAtalho = k; Andares(); a.F(); }; }
   // Atalho: um circulo com o desenho. O escolhido abre e mostra o nome.
   void Bola(Panel onde, Alvo a) {
-    a.I = Desenho(a.Des, 26); a.I.Margin = new Thickness(16, 0, 0, 0); a.I.VerticalAlignment = VerticalAlignment.Center; a.T = Texto(a.Nome, 20, FontWeights.SemiBold, Colors.White); a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); var d = new StackPanel { Margin = new Thickness(14, 0, 28, 2), VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; d.Children.Add(a.T); d.Children.Add(a.N); a.Fala = d;
+    a.I = a.Figura != null ? (FrameworkElement)new Image { Source = a.Figura, Width = 30, Height = 30 } : Desenho(a.Des, 26); a.I.Margin = new Thickness(a.Figura != null ? 14 : 16, 0, 0, 0); a.I.VerticalAlignment = VerticalAlignment.Center; a.T = Texto(a.Nome, 20, FontWeights.SemiBold, Colors.White); a.N = Texto(a.Nota, 16, FontWeights.Normal, Colors.White); var d = new StackPanel { Margin = new Thickness(14, 0, 28, 2), VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; d.Children.Add(a.T); d.Children.Add(a.N); a.Fala = d;
     var g = Lado(); g.Children.Add(a.I); g.Children.Add(d); a.B = new Border { Width = BOLA, Height = BOLA, CornerRadius = new CornerRadius(BOLA / 2), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 12, 0), ClipToBounds = true, Child = g }; onde.Children.Add(a.B); Clicar(a, atalhos);
   }
   static double Aberta(Alvo a) { a.Fala.Measure(new Size(double.PositiveInfinity, BOLA)); return Math.Ceiling(44 + a.Fala.DesiredSize.Width); }
@@ -66,13 +66,14 @@ partial class Inicio {
     telaAcoes.Children.Clear(); acoes.Clear(); if (fichas.Count == 0) return; var f = fichas[sel]; double x = 0; Action<string, string, Action> por = (n, d, a) => { var b = Botao(telaAcoes, new Alvo { Nome = n, Des = d, F = a, Forte = d == "Jogar" }, x, 56); x += b.B.Width + 12; };
     por("Jogar", "Jogar", () => Jogar(f)); if (!Tela.Uma) por(Tela.NomeDe(f.G.Casa), "Tela", TrocarTela); var id = Ficha.Numero(f.G);
     if (Regex.IsMatch(id ?? "", @"^\d+$") && Web.Navegador() != null) { por("Guias", "Guias", () => { daCasa = true; AbrirSite("https://steamcommunity.com/app/" + id + "/guides/"); }); por("Loja", "Loja", () => { daCasa = true; AbrirSite("https://store.steampowered.com/app/" + id + "/"); }); }
-    if (PedeControle(f)) por("Controle", "Controle", () => VerControle(f)); if (f.Total > 0) por("Conquistas", "Trofeu", () => VerConquistas(f)); int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) por(q == 1 ? "1 captura" : q + " capturas", "Captura", () => VerFotos(f)); iAcao = Math.Min(iAcao, acoes.Count - 1); Andares();
+    if (PedeControle(f)) por("Controle", "Controle", () => VerControle(f)); if (Direto.Tem(f.G)) por(Direto.Ligado(dir, f.G) ? "Sem launcher" : "Launcher", "Janela", () => VerLauncher(f)); if (f.Total > 0) por("Conquistas", "Trofeu", () => VerConquistas(f)); int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) por(q == 1 ? "1 captura" : q + " capturas", "Captura", () => VerFotos(f)); PorMusica(x); iAcao = Math.Min(iAcao, acoes.Count - 1); Andares();
   }
   static bool DoJogo(Foto z, Ficha f) { return z.Id != "" ? z.Id == f.Id : z.Jogo == Regex.Replace(f.G.Titulo, "[" + Regex.Escape(new string(IOPath.GetInvalidFileNameChars())) + "]", "").Trim(); }
   void MontarAtalhos() {
     telaAtalhos.Children.Clear(); atalhos.Clear(); var l = new List<Alvo>(); Action<string, string, string, Action> por = (n, no, d, a) => l.Add(new Alvo { Nome = n, Nota = no, Des = d, F = a });
     if (Web.Discord() != null) por("Discord", Janelas.De("Discord").Count > 0 ? "Aberto" : "Conversas", "Discord", () => { daCasa = true; AbrirDiscord(); }); if (Web.Navegador() != null) por("Navegador", "Internet", "Navegador", () => { daCasa = true; AbrirNavegador(); });
-    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Downloads", NotaBaixa(), "Baixar", VerStandby); por("Abertos", NotaAbertos(), "Janela", () => VerAbertos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Energia", "Suspender, sair", "Sair", Energia);
+    if (Musica.Spotify() != null) por("Spotify", "Música", "Spotify", AbrirSpotify); foreach (var s in Atalho.Ler(dir)) { var y = s; l.Add(new Alvo { Nome = y.Nome, Nota = y.Site ? "Site" : "Programa", Des = y.Site ? "Link" : "Janela", F = () => AbrirAtalho(y), Figura = y.Site ? null : Atalho.Figura(y.Alvo) }); }
+    por("Compartilhar", "Mostrar a tela", "Compartilhar", () => { daCasa = true; Partilhar(); }); por("Downloads", NotaBaixa(), "Baixar", VerStandby); por("Abertos", NotaAbertos(), "Janela", () => VerAbertos()); por("Desempenho", NotaPlaca(), "Medidor", VerSaude); if (volume >= 0) por("Som", NotaSom(), "Som", VerVolume); por("Adicionar", "Programa ou site", "Mais", () => VerAtalhos()); por("Configurações", "Som, desempenho, controle", "Ajustes", () => VerConfig()); por("Energia", "Suspender, sair", "Sair", Energia);
     var fila = Lado(); telaAtalhos.Children.Add(fila); foreach (var a in l) Bola(fila, a); iAtalho = Math.Min(iAtalho, atalhos.Count - 1); Andares();
   }
   static string NotaAbertos() { int n = ProgramaAberto.Todos().Count; return n == 0 ? "Nenhum programa" : n == 1 ? "1 programa" : n + " programas"; }
@@ -83,7 +84,7 @@ partial class Inicio {
     foreach (var a in abertos) { var x = a; var ic = Icone(new Ficha { Icone = x.Exe }); Por(x.Nome, () => IrPara(x), ic == null ? "Janela" : null, x.Titulo == x.Nome ? null : x.Titulo, ic); }
     var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (abertos.Count > 0) { Dica(p, Tecla.Ok, "Ir para"); Dica(p, Tecla.Quadrado, "Fechar programa"); } Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p);
   }
-  void IrPara(ProgramaAberto a) { if (!Janelas.IsWindow(a.H)) { VerAbertos(); return; } daCasa = true; exeApp = Janelas.Dono(a.H); noDiscord = exeApp == "Discord"; outro = !noDiscord && !string.Equals(exeApp, IOPath.GetFileNameWithoutExtension(Web.Navegador() ?? "?"), StringComparison.OrdinalIgnoreCase); antesApp = new HashSet<IntPtr> { a.H }; Fechar(); Entrar(a.H); }
+  void IrPara(ProgramaAberto a) { if (!Janelas.IsWindow(a.H)) { VerAbertos(); return; } daCasa = true; exeApp = Janelas.Dono(a.H); if (Intocavel(a.H)) { Fechar(); Topmost = false; Focar(a.H); Esperar(() => Janelas.Aparece(a.H) && !Janelas.IsIconic(a.H), false); return; } noDiscord = exeApp == "Discord"; outro = !noDiscord && !string.Equals(exeApp, IOPath.GetFileNameWithoutExtension(Web.Navegador() ?? "?"), StringComparison.OrdinalIgnoreCase); antesApp = new HashSet<IntPtr> { a.H }; Fechar(); Entrar(a.H); }
   // Pede para fechar, como no X. Se o programa perguntar algo, ele continua na lista.
   void FecharAberto() { if (opcao >= abertos.Count) return; Toque.Tocar("voltar"); Janelas.Fechar(abertos[opcao].H); int q = opcao; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); if (modo != "abertos") return; VerAbertos(); opcao = Math.Max(0, Math.Min(q, opcoes.Count - 1)); Marcar(); }; t.Start(); }
   static string NotaPlaca() { return Placa.Leitura > 0 && Placa.Temp > 0 ? "Placa a " + Placa.Temp + " °C" : "Uso do PC"; }
@@ -104,7 +105,7 @@ partial class Inicio {
   void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Toque.Tocar("abrir"); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
   void LerFotos() { var nomes = fichas.Where(x => x.Id != "").GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First().G.Titulo); ThreadPool.QueueUserWorkItem(_ => { var l = Foto.Todas(Foto.Pasta(), Programa.PastaSteam(), nomes); Dispatcher.BeginInvoke((Action)(() => { fotos = l; MontarAcoes(); Notas(); })); }); }
   // Fechou o que foi aberto pela tela inicial: volta para ela, e nao para a lista de aplicativos.
-  void VoltarDosApps() { if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
+  void VoltarDosApps() { if (daConfig && sobre == null) { daCasa = false; VerConfig(cfgQual, cfgLinha); return; } if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
 
   // ---- Volume
   Rectangle nivel; TextBlock nivelTexto; double nivelAntes;

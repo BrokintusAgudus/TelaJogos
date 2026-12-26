@@ -32,6 +32,8 @@ static class Verifica {
   static MODO Agora(string d) { var m = new MODO(); m.tam = (ushort)Marshal.SizeOf(typeof(MODO)); EnumDisplaySettingsW(d, -1, ref m); return m; }
   static bool PorHz(string d, uint hz) { var m = Agora(d); if (m.w == 0) return false; m.hz = hz; m.campos = 0x400000; return ChangeDisplaySettingsExW(d, ref m, IntPtr.Zero, 2, IntPtr.Zero) == 0 && ChangeDisplaySettingsExW(d, ref m, IntPtr.Zero, 1, IntPtr.Zero) == 0; } // primeiro so pergunta se da
   static Guid Plano() { IntPtr p; if (PowerGetActiveScheme(IntPtr.Zero, out p) != 0) return Guid.Empty; var g = (Guid)Marshal.PtrToStructure(p, typeof(Guid)); LocalFree(p); return g; }
+  public static string Energia() { var g = Plano(); return g == ECONOMIA ? "silencioso" : g == EQUILIBRADO ? "equilibrado" : g == Guid.Empty ? "" : "maximo"; }
+  public static bool PorEnergia(string m) { return PorPlano(m == "silencioso" ? ECONOMIA : m == "equilibrado" ? EQUILIBRADO : ALTO); }
   static bool PorPlano(Guid g) { return PowerSetActiveScheme(IntPtr.Zero, ref g) == 0 && Plano() == g; }
 
   // Ajuste do Windows guardado como numero. ruim = valor que atrapalha; bom = valor que fica.
@@ -60,7 +62,7 @@ static class Verifica {
     var l = new List<Ponto>(); Action<string, Action> parte = (nome, f) => { try { f(); } catch (Exception) { l.Add(new Ponto { Id = "?", Nome = nome, Texto = "não consegui ler" }); } };
     parte("Telas", () => { foreach (var s in Screen.AllScreens) { var d = s.DeviceName; var m = Agora(d); uint max = m.hz; var x = new MODO(); x.tam = m.tam; for (int i = 0; EnumDisplaySettingsW(d, i, ref x); i++) if (x.w == m.w && x.h == m.h && x.bits == m.bits && x.hz > max) max = x.hz;
       bool mal = max >= m.hz + 5; uint antes = m.hz; var p = new Ponto { Id = "hz:" + d, Nome = Screen.AllScreens.Length > 1 ? "Tela " + d.Substring(d.Length - 1) : "Tela", Nivel = mal ? 1 : 0, Texto = m.w + " x " + m.h + " a " + m.hz + " Hz" + (mal ? ": ela aguenta " + max + " Hz" : ", o máximo dela") }; if (mal) p.Corrigir = () => PorHz(d, max) ? antes.ToString() : null; l.Add(p); } });
-    parte("Energia", () => { var g = Plano(); bool bateria = SystemInformation.PowerStatus.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery; bool mal = g == ECONOMIA || g == EQUILIBRADO && !bateria;
+    parte("Energia", () => { var g = Plano(); bool bateria = SystemInformation.PowerStatus.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery; bool mal = Modos.Escolhido(dir) != "" && Modos.Escolhido(dir) == Energia() ? false : g == ECONOMIA || g == EQUILIBRADO && !bateria;
       var p = new Ponto { Id = "energia", Nome = "Plano de energia", Nivel = mal ? 1 : 0, Texto = g == ALTO ? "Alto desempenho" : g == ECONOMIA ? "Economia: segura o processador" : g == EQUILIBRADO ? bateria ? "Equilibrado, bom para notebook" : "Equilibrado: demora a acelerar" : "Plano próprio deste PC" };
       if (mal) p.Corrigir = () => PorPlano(bateria ? EQUILIBRADO : ALTO) ? g.ToString() : null; if (bateria && SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Offline) { p.Texto += ". Ligue na tomada para jogar"; p.Nivel = 1; } l.Add(p); });
     parte("Modo de Jogo", () => l.Add(Registro("modojogo", "Modo de Jogo", GB, "AutoGameModeEnabled", 0, 1, "Ligado", "Desligado: o Windows não dá prioridade ao jogo")));

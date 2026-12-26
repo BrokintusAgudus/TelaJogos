@@ -49,6 +49,11 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Bateria do controle.** Aparece no alto do modo console quando o controle informa a carga.
 - **Resolução da tela pelo jogo.** Se o jogo não roda na resolução da TV, a TV muda para a do jogo, para o menu abrir por cima sem minimizar nada. Depois tudo volta.
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
+- **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
+- **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
+- **Música na tela inicial.** Mostra o que está tocando no Spotify ou no navegador, com pausar, próxima e anterior.
+- **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
+- **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
 
