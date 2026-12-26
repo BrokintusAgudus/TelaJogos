@@ -218,7 +218,7 @@ class Janela : Form {
     var mt = new ToolStripMenuItem("Timer para desligar"); foreach (var m0 in Cronometro.Tempos) { var m = m0; mt.DropDownItems.Add("Em " + Cronometro.Tempo(m), null, (s, e) => PorTimer("desligar", m)); } mt.DropDownItems.Add(new ToolStripSeparator()); var mq = new ToolStripMenuItem("", null, (s, e) => PorTimer("", 0)); mt.DropDownItems.Add(mq); menu.Opening += (s, e) => { mq.Enabled = timer.Ligada; mq.Text = timer.Ligada ? "Cancelar o timer" : "Nenhum timer ligado"; }; menu.Items.Add(mt); menu.Items.Add("Abrir Game Bar", null, (s, e) => GameBar()); menu.Items.Add(new ToolStripSeparator()); menu.Items.Add(pausa);
     foreach (var o in opcoes) { var x = o; var mi = new ToolStripMenuItem(x.Texto); mi.Click += (s, e) => { x.Muda(); Mostra(); }; menu.Opening += (s, e) => mi.Checked = x.Valor(); menu.Items.Add(mi); }
     Espera0(); var entrou = Entrada.Hora(); bool chegou = comWindows && Entrada.Agora(entrou, DateTime.Now) && Arranque.Primeira(dir, entrou); if (chegou && Arranque.Ligado(dir)) { esperando = Arranque.Comandos(dir); esperaDesde = DateTime.Now; }
-    if (direto && chegou) { var td = new System.Windows.Forms.Timer { Interval = 2500 }; td.Tick += (s, e) => { td.Dispose(); AbrirConsole(); }; td.Start(); } // so quando o PC acabou de ligar
+    if (direto && chegou) { var td = new System.Windows.Forms.Timer { Interval = 300 }; td.Tick += (s, e) => { td.Dispose(); AbrirConsole(); subindo = false; }; td.Start(); subindo = true; motor.Log("PC ligou: abrindo o modo console"); cortina.Passo(completo); } // so quando o PC acabou de ligar
     menu.Items.Add("Ver registro", null, (s, e) => Process.Start("notepad.exe", "\"" + Path.Combine(dir, "registro.txt") + "\""));
     menu.Items.Add("Sair", null, (s, e) => { sair = true; icone.Visible = false; Application.Exit(); });
     icone.Icon = new Icon(Icon, SystemInformation.SmallIconSize); icone.Text = "TelaJogos"; icone.ContextMenuStrip = menu; icone.Visible = true;
@@ -226,7 +226,7 @@ class Janela : Form {
     pausa.CheckedChanged += (s, e) => Mostra();
     ThreadPool.RegisterWaitForSingleObject(mostrar, (o, t) => { try { BeginInvoke((Action)Mostrar); } catch (InvalidOperationException) { } }, null, -1, false);
     tm.Tick += (s, e) => { try { Passo(); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } };
-    tm.Start(); motor.Log("App iniciado (versao 41)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
+    tm.Start(); motor.Log("App iniciado (versao 42)"); try { RegisterApplicationRestart("--minimizado", 4 | 8); } catch (EntryPointNotFoundException) { } turbo.Retomar(); folga.Retomar(Caixa.Boot(), DateTime.Now);
     var q = caixa.Conferir(Caixa.Boot());
     if (q != null) Avisar("O PC desligou sem encerrar", q, ToolTipIcon.Warning);
     Anotar(); VerDiscos(true);
@@ -420,10 +420,10 @@ class Janela : Form {
 
   // Modo console: a tela de inicio e outro programa; aqui chegam os pedidos dela.
   // A sessao de console: area de trabalho escondida e programas do inicio esperando.
-  Mapeador mapeador; Cortina cortina; bool completo = true, abriuConsole; List<string> esperando; DateTime esperaDesde;
-  void Espera0() { try { if (direto && completo && ComWindows()) { int n = Arranque.Aplicar(dir); motor.Log("Inicio do Windows: " + n + " programas esperam o modo console"); } else if (Arranque.Ligado(dir)) { Arranque.Desfazer(dir); motor.Log("Inicio do Windows: programas de volta ao normal"); } } catch (Exception x) { motor.Log("AVISO: inicio do Windows: " + x.Message); } }
+  Mapeador mapeador; Cortina cortina; bool completo = true, abriuConsole; List<string> esperando; DateTime esperaDesde; bool subindo;
+  void Espera0() { try { bool ja = direto && ComWindows(); if (ja || Arranque.ComPressa(dir)) Arranque.Apressar(dir, ja); if (direto && completo && ComWindows()) { int n = Arranque.Aplicar(dir); motor.Log("Inicio do Windows: " + n + " programas esperam o modo console"); } else if (Arranque.Ligado(dir)) { Arranque.Desfazer(dir); motor.Log("Inicio do Windows: programas de volta ao normal"); } } catch (Exception x) { motor.Log("AVISO: inicio do Windows: " + x.Message); } }
   void Sessao() {
-    bool la = NoConsole(); cortina.Passo(completo && !pausa.Checked && Cortina.Quer(la, doConsole != null, consoleViu, jogando, (DateTime.Now - consolePediu).TotalSeconds));
+    bool la = NoConsole(); cortina.Passo(completo && !pausa.Checked && (subindo || Cortina.Quer(la, doConsole != null, consoleViu, jogando, (DateTime.Now - consolePediu).TotalSeconds)));
     if (la) abriuConsole = true; if (esperando == null || la || doConsole != null || jogando || !abriuConsole && (DateTime.Now - esperaDesde).TotalSeconds < 60) return;
     var l = esperando; esperando = null; if (l.Count > 0) motor.Log("Area de trabalho: abrindo " + Arranque.Abrir(l, motor.Log) + " programas que esperavam");
   }

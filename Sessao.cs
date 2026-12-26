@@ -16,6 +16,7 @@ using Microsoft.Win32;
 static class Entrada {
   // Hora em que a pessoa entrou no Windows. A hora em que o PC ligou nao serve: ela pode demorar para digitar o PIN.
   public static DateTime Hora() {
+    var fz = Environment.GetEnvironmentVariable("TELAJOGOS_ENTROU"); if (fz != null) return DateTime.ParseExact(fz, "yyyy-MM-dd HH:mm:ss", null); // so para ensaiar a ligada do PC
     int s; using (var eu = Process.GetCurrentProcess()) s = eu.SessionId; DateTime? h = null;
     foreach (var n in new[] { "sihost", "explorer" }) { foreach (var p in Process.GetProcessesByName(n)) using (p) try { if (p.SessionId == s && (h == null || p.StartTime < h)) h = p.StartTime; } catch (Exception) { } if (h != null) return h.Value; } return Caixa.Boot();
   }
@@ -55,6 +56,14 @@ static class Arranque {
   public static int Abrir(List<string> l, Action<string> log) {
     int n = 0; foreach (var c in l) { var p = Partir(c); if (p == null) { log("AVISO: nao entendi como abrir um programa do inicio"); continue; } try { using (Process.Start(new ProcessStartInfo(p[0], p[1]) { UseShellExecute = true, WorkingDirectory = File.Exists(p[0]) ? Path.GetDirectoryName(p[0]) : "" })) n++; } catch (Exception x) { log("AVISO: " + Path.GetFileName(p[0]) + " nao abriu: " + x.Message); } } return n;
   }
+  // O Windows espera quase meio minuto parado antes de abrir os programas do inicio. Com o modo console logo ao ligar, essa espera sai. Guarda como estava.
+  const string FILA = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize"; static readonly string[] PRESSA = { "StartupDelayInMSec", "WaitForIdleState" };
+  static string ArqP(string dir) { return Path.Combine(dir, "arranque_espera.txt"); }
+  public static bool ComPressa(string dir) { return File.Exists(ArqP(dir)); }
+  public static void Apressar(string dir, bool sim, string raiz = "") {
+    if (sim) { using (var k = Registry.CurrentUser.CreateSubKey(raiz + FILA)) { if (!ComPressa(dir)) File.WriteAllLines(ArqP(dir), PRESSA.Select(n => { var v = k.GetValue(n); return n + "\t" + (v is int ? v.ToString() : "-"); }).ToArray()); foreach (var n in PRESSA) k.SetValue(n, 0, RegistryValueKind.DWord); } return; }
+    if (!ComPressa(dir)) return; using (var k = Registry.CurrentUser.CreateSubKey(raiz + FILA)) foreach (var x in File.ReadAllLines(ArqP(dir)).Select(x => x.Split('\t')).Where(x => x.Length == 2 && PRESSA.Contains(x[0]))) { int v; if (int.TryParse(x[1], out v)) k.SetValue(x[0], v, RegistryValueKind.DWord); else k.DeleteValue(x[0], false); } File.Delete(ArqP(dir));
+  }
   // Uma vez por entrada no Windows, mesmo que o app reinicie.
   public static bool Primeira(string dir, DateTime entrou) { var a = Path.Combine(dir, "arranque_vez.txt"); var s = entrou.ToString("yyyy-MM-dd HH:mm:ss"); try { if (File.Exists(a) && File.ReadAllText(a) == s) return false; File.WriteAllText(a, s); return true; } catch (IOException) { return false; } }
 
@@ -68,6 +77,7 @@ static class Arranque {
       q = Aplicar(d, raiz); o.Add(r("inicio: repetir nao perde como estava antes", q == 2 && Lidos(d).First(x => x[0] == "Nuvem")[1] == Texto(dois)));
       using (var k = Registry.CurrentUser.CreateSubKey(raiz + OK)) k.SetValue("Conversa", dois); q = Aplicar(d, raiz); o.Add(r("inicio: religou no Windows, o app respeita", q == 1 && Aberto(le("Conversa")) && Comandos(d, raiz).Count == 1));
       Desfazer(d, raiz); o.Add(r("inicio: desligar devolve tudo", !Ligado(d) && le("Nuvem").SequenceEqual(dois) && le("Conversa").SequenceEqual(dois) && le("Parado").SequenceEqual(tres)));
+      using (var k = Registry.CurrentUser.CreateSubKey(raiz + FILA)) { k.SetValue("StartupDelayInMSec", 5000); Apressar(d, true, raiz); Apressar(d, true, raiz); bool z = (int)k.GetValue("StartupDelayInMSec") == 0 && (int)k.GetValue("WaitForIdleState") == 0; Apressar(d, false, raiz); o.Add(r("inicio: tira a espera do Windows e devolve igual", z && (int)k.GetValue("StartupDelayInMSec") == 5000 && k.GetValue("WaitForIdleState") == null && !ComPressa(d))); }
     } finally { Registry.CurrentUser.DeleteSubKeyTree(@"Software\TelaJogosTeste", false); }
     var a = Partir("\"C:\\a b\\c.exe\" --x 1"); var b2 = Partir(@"C:\n v\n.exe /bg"); var c2 = Partir(@"C:\p.exe"); o.Add(r("inicio: separa programa e opcoes", a[0] == @"C:\a b\c.exe" && a[1] == "--x 1" && b2[0] == @"C:\n v\n.exe" && b2[1] == "/bg" && c2[1] == "" && Partir("nada") == null));
     var e = new DateTime(2026, 12, 25, 8, 39, 10); o.Add(r("inicio: conta de quando a pessoa entrou", Entrada.Agora(e, e.AddMinutes(1)) && !Entrada.Agora(e, e.AddMinutes(6)) && Entrada.Hora() <= DateTime.Now && Primeira(d, e) && !Primeira(d, e) && Primeira(d, e.AddDays(1)))); return o;
@@ -109,7 +119,7 @@ class ProgramaAberto {
       if (Conta(true, GetWindow(h, 4) != IntPtr.Zero, Janelas.GetWindowLong(h, -20), o, c.ToString(), t, exe)) { uint p; Janelas.GetWindowThreadProcessId(h, out p); var cam = Vigia.Caminho(p); l.Add(new ProgramaAberto { H = h, Titulo = t, Exe = cam, Nome = Chamar(cam, exe, c.ToString(), t) }); } return true;
     }, IntPtr.Zero); return l;
   }
-  static string Chamar(string cam, string exe, string classe, string titulo) { if (classe == "ApplicationFrameWindow") return titulo; try { if (cam != null && File.Exists(cam)) { var d = FileVersionInfo.GetVersionInfo(cam).FileDescription; if (!string.IsNullOrWhiteSpace(d)) return d.Trim(); } } catch (Exception) { } return exe == "" ? titulo : exe; }
+  static string Chamar(string cam, string exe, string classe, string titulo) { if (classe == "ApplicationFrameWindow") return titulo; if (string.Equals(exe, "steamwebhelper", StringComparison.OrdinalIgnoreCase)) return "Steam"; try { if (cam != null && File.Exists(cam)) { var d = FileVersionInfo.GetVersionInfo(cam).FileDescription; if (!string.IsNullOrWhiteSpace(d)) return d.Trim(); } } catch (Exception) { } return exe == "" ? titulo : exe; }
   public static IEnumerable<string> Testar() {
     bool ok = Conta(true, false, 0, 0, "Chrome_WidgetWin_1", "Pagina", "chrome") && !Conta(true, false, 0, 0, "Progman", "Program Manager", "explorer") && Conta(true, false, 0, 0, "CabinetWClass", "Downloads", "explorer") && !Conta(true, false, 0x80, 0, "X", "Dica", "a") && !Conta(true, false, 0, 2, "ApplicationFrameWindow", "Loja", "ApplicationFrameHost") && !Conta(true, true, 0, 0, "#32770", "Salvar", "a") && !Conta(true, false, 0, 0, "HwndWrapper", "Modo console", "TelaJogos_v33") && !Conta(true, false, 0, 0, "X", "", "a");
     yield return (ok ? "PASSOU  " : "FALHOU  ") + "abertos: so programas de verdade, com janela"; yield return "abertos agora: " + Todos().Count;

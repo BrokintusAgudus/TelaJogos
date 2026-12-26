@@ -94,7 +94,8 @@ static class Janelas {
   public static bool Aparece(IntPtr h) { return IsWindow(h) && IsWindowVisible(h); }
   // Janelas da Steam, inclusive as pequenas de confirmar.
   public static List<IntPtr> DaSteam() { var l = new List<IntPtr>(); EnumWindows((h, x) => { RET r; if (IsWindowVisible(h) && Classe(h) == "SDL_app" && GetWindowRect(h, out r) && r.r - r.l >= 300 && r.b - r.t >= 120 && Dono(h) == "steamwebhelper") l.Add(h); return true; }, IntPtr.Zero); return l; }
-  public static void Centrar(IntPtr h, int w, int a) { Lembrar(h, true); RET r; GetWindowRect(h, out r); SetWindowPos(h, new IntPtr(-1), (w - r.r + r.l) / 2, (a - r.b + r.t) / 2, 0, 0, 0x1 | 0x10 | 0x40); }
+  public static IntPtr Tampado, Acima = new IntPtr(-1); // onde entra o programa: por cima de tudo, ou logo abaixo da tela de carregamento. Zero = ainda coberto
+  public static void Centrar(IntPtr h, int w, int a) { Lembrar(h, true); RET r; GetWindowRect(h, out r); SetWindowPos(h, Acima, (w - r.r + r.l) / 2, (a - r.b + r.t) / 2, 0, 0, 0x1 | 0x10 | 0x40); }
   public static LUGAR Guardar(IntPtr h) { var l = new LUGAR { tam = Marshal.SizeOf(typeof(LUGAR)) }; GetWindowPlacement(h, ref l); return l; }
   // Quem esta preso por cima fica anotado: se este programa cair, o TelaJogos solta a janela.
   static readonly HashSet<long> presos = new HashSet<long>(); static string ArqPresos { get { return IOPath.Combine(AppDomain.CurrentDomain.BaseDirectory, "por_cima.txt"); } }
@@ -104,6 +105,7 @@ static class Janelas {
       foreach (var x in l.Skip(1)) if (long.TryParse(x, out v) && IsWindow(new IntPtr(v)) && (GetWindowLong(new IntPtr(v), -20) & 8) != 0) { SetWindowPos(new IntPtr(v), new IntPtr(-2), 0, 0, 0, 0, 0x13); n++; } File.Delete(ArqPresos); return n; } catch (IOException) { return 0; } catch (UnauthorizedAccessException) { return 0; }
   }
   public static void Devolver(IntPtr h, LUGAR l) { Lembrar(h, false); if (!IsWindow(h)) return; SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x13); if (l.mostra == 2) l.mostra = 7; else if (l.mostra == 1) l.mostra = 4; SetWindowPlacement(h, ref l); }
+  public static void Esconder(IntPtr h) { ShowWindow(h, 7); }
   public static void Fechar(IntPtr h) { if (IsWindow(h)) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }
   // Filme em tela cheia: o programa tira a propria moldura e ocupa a tela toda.
   public static bool Cheia(IntPtr h, int w, int a) { RET r; GetWindowRect(h, out r); return (GetWindowLong(h, -16) & 0xC00000) == 0 && r.l == 0 && r.t == 0 && r.r == w && r.b == a; }
@@ -113,7 +115,7 @@ static class Janelas {
   public static void Encaixar(IntPtr h, int w, int a, int barra, int sobe = 0) {
     if (IsIconic(h) || IsZoomed(h)) ShowWindow(h, 9); RET f, c; GetWindowRect(h, out f); c = f; int maior = 0; EnumChildWindows(h, (x, l) => { if (Classe(x) == "Chrome_RenderWidgetHostHWND" && IsWindowVisible(x)) { RET q; GetWindowRect(x, out q); int t = (q.r - q.l) * (q.b - q.t); if (t > maior) { maior = t; c = q; } } return true; }, IntPtr.Zero);
     RET v; if (Classe(h) != "Chrome_WidgetWin_1" && DwmGetWindowAttribute(h, 9, out v, 16) == 0) { c.l = v.l; c.r = v.r; c.b = v.b; if (maior == 0) c.t = v.t; } // a borda que nao se ve deixava uma fresta do lado
-    int e = Folga(c.l - f.l), t0 = Folga(c.t - f.t, 160), d = Folga(f.r - c.r), b = Folga(f.b - c.b); int X = -e, Y = barra - t0 - sobe, L = w + e + d, A = a - barra + t0 + b; Lembrar(h, true); if (f.l != X || f.t != Y || f.r - f.l != L || f.b - f.t != A) SetWindowPos(h, new IntPtr(-1), X, Y, L, A, 0x10 | 0x40 | 0x400); else if ((GetWindowLong(h, -20) & 8) == 0) SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x13); else return; // ja esta por cima: mexer de novo esconderia o contorno
+    int e = Folga(c.l - f.l), t0 = Folga(c.t - f.t, 160), d = Folga(f.r - c.r), b = Folga(f.b - c.b); int X = -e, Y = barra - t0 - sobe, L = w + e + d, A = a - barra + t0 + b; Lembrar(h, true); if (f.l != X || f.t != Y || f.r - f.l != L || f.b - f.t != A) SetWindowPos(h, Acima, X, Y, L, A, 0x10 | 0x40 | 0x400); else if (Acima != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0) SetWindowPos(h, Acima, 0, 0, 0, 0, 0x13); else return; // ja esta por cima: mexer de novo esconderia o contorno
   }
   public static bool Grande(IntPtr h) { RET r; return GetWindowRect(h, out r) && (IsIconic(h) || r.r - r.l >= 360 && r.b - r.t >= 260); }
   static int Folga(int v, int max = 24) { return v < 0 || v > max ? 0 : v; }
@@ -123,7 +125,7 @@ static class Janelas {
 class Faixa : Window {
   public Faixa(UIElement dentro, bool vidro = false) { WindowStyle = WindowStyle.None; AllowsTransparency = vidro; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true; Focusable = false; Background = vidro ? Brushes.Transparent : Brushes.Black; WindowStartupLocation = WindowStartupLocation.Manual; Left = Top = -4000; Width = Height = 10; Content = new Viewbox { Stretch = Stretch.Fill, Child = dentro }; SourceInitialized += (s, e) => { var h = Alca; Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x08000000 | 0x80); }; }
   public IntPtr Alca { get { return new WindowInteropHelper(this).Handle; } }
-  public void Em(int x, int y, int l, int a) { if (!IsVisible) Show(); Janelas.SetWindowPos(Alca, new IntPtr(-1), x, y, l, a, 0x10 | 0x40); }
+  public void Em(int x, int y, int l, int a) { bool t = this is Tampa; if (!t && Janelas.Acima == IntPtr.Zero) return; if (!IsVisible) Show(); Janelas.SetWindowPos(Alca, t || Janelas.Tampado == IntPtr.Zero ? new IntPtr(-1) : Janelas.Tampado, x, y, l, a, 0x10 | 0x40); }
 }
 
 // Teclado na tela. Com Campo, escreve em uma linha dele (endereco); sem Campo, digita direto no programa.
@@ -272,32 +274,39 @@ partial class Inicio {
   }
   void AbrirSite(string u) {
     var exe = Web.Navegador(); if (exe == null || u == null) return; nomeApp = sites.Where(s => u.StartsWith(s[1])).Select(s => s[0]).FirstOrDefault() ?? "Navegador"; exeApp = IOPath.GetFileNameWithoutExtension(exe); var ja = new HashSet<IntPtr>(Janelas.De(exeApp)); antesApp = ja; noDiscord = outro = false;
-    Abrindo("Abrindo o navegador", exe, "--app=\"" + u.Replace("\"", "%22") + "\"", () => Janelas.De(exeApp).FirstOrDefault(h => !ja.Contains(h)), 30);
+    Abrindo(nomeApp == "Navegador" ? "Abrindo o navegador" : "Abrindo " + nomeApp, exe, "--app=\"" + u.Replace("\"", "%22") + "\"", () => Janelas.De(exeApp).FirstOrDefault(h => !ja.Contains(h)), 30);
   }
   void AbrirDiscord() {
     exeApp = "Discord"; noDiscord = true; outro = false; Func<IntPtr> f = () => Janelas.De("Discord").FirstOrDefault(h => !Janelas.Titulo(h).Contains("Updater")); var h0 = f(); antesApp = new HashSet<IntPtr>(Janelas.De("Discord")); if (h0 != IntPtr.Zero) { Entrar(h0); return; }
     Abrindo("Abrindo o Discord", Web.Discord(), "--processStart Discord.exe", f, 60);
   }
   void Abrindo(string s, string exe, string args, Func<IntPtr> f, int seg, bool concha = false) {
+    if (!dentro && Mapa.Teste == null && !Coberto) { // primeiro a tela de carregamento cobre tudo, depois o programa abre
+      Pedido.Mandar(dir, "app", "1"); Painel("abrindoapp", s, null); PeDoPainel(); AbrirCortina(s, exe); var minha = tampa; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(360) }; t.Tick += (o, e) => { t.Stop(); if (tampa == minha && modo == "abrindoapp") Abrindo(s, exe, args, f, seg, concha); }; t.Start(); return;
+    }
     Pedido.Mandar(dir, "app", "1"); try { if (concha) Topmost = false; quieto = false; Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = concha }); } catch (Exception x) { Falhou(x.Message); return; }
-    achar = f; limite = DateTime.Now.AddSeconds(seg); if (!dentro) { Painel("abrindoapp", s, null); PeDoPainel(); AbrirCortina(s, exe); }
+    achar = f; limite = DateTime.Now.AddSeconds(seg); if (!dentro && !Coberto) { Painel("abrindoapp", s, null); PeDoPainel(); AbrirCortina(s, exe); }
   }
   bool quieto; DateTime entrou; // quieto: a janela trocou de lugar sozinha; se nao voltar, so sai do programa
   void Falhou(string s) { Toque.Tocar("erro"); achar = null; solta = daBib = false; TirarCortina(300); Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Painel("aviso", "Não consegui abrir", s); PeDoPainel(); }
-  void Procurar() { var h = achar(); if (h != IntPtr.Zero) { achar = null; if (outro && Intocavel(h)) { Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Topmost = false; Focar(h); Esperar(() => Janelas.Aparece(h) && !Janelas.IsIconic(h), false); return; } var velha = web; if (outro) exeApp = Janelas.Dono(h); Entrar(h); if (!noDiscord && !outro && velha != IntPtr.Zero && velha != h) { var pv = presas.FirstOrDefault(x => x.H == velha); presas.RemoveAll(x => x.H == velha); if (pv != null) { if (pv.Nossa) Janelas.Fechar(velha); else Janelas.Devolver(velha, pv.Antes); } } } else if (DateTime.Now > limite && quieto) { quieto = false; achar = null; SairDoApp(); } else if (DateTime.Now > limite) Falhou("O programa demorou demais para abrir. Tente de novo."); }
+  void Procurar() { var h = achar(); if (h != IntPtr.Zero) { achar = null; if (outro && Intocavel(h)) { Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Topmost = false; Focar(h); if (Coberto) { fora = h; Carregar(h, antesApp != null && antesApp.Contains(h)); } Esperar(() => Janelas.Aparece(h) && !Janelas.IsIconic(h), false); return; } var velha = web; if (outro) exeApp = Janelas.Dono(h); Entrar(h); if (!noDiscord && !outro && velha != IntPtr.Zero && velha != h) { var pv = presas.FirstOrDefault(x => x.H == velha); presas.RemoveAll(x => x.H == velha); if (pv != null) { if (pv.Nossa) Janelas.Fechar(velha); else Janelas.Devolver(velha, pv.Antes); } } } else if (DateTime.Now > limite && quieto) { quieto = false; achar = null; SairDoApp(); } else if (DateTime.Now > limite) Falhou("O programa demorou demais para abrir. Tente de novo."); }
 
   void Entrar(IntPtr h) {
-    Pedido.Mandar(dir, "app", "1"); Sumir(veu, 260); Sumir(telaApps, 260); TirarCortina(520); modo = "app"; W0 = GetSystemMetrics(0); H0 = GetSystemMetrics(1); FecharTeclado(); if (noDiscord) discord = h; else if (!solta && !outro) web = h; bots = Botoes.Ler(dir); botAntes = 0xFFFF; entrou = DateTime.Now; pula = false;
+    Pedido.Mandar(dir, "app", "1"); Sumir(veu, 260); if (!Coberto) TirarCortina(520); /* a tela de aplicativos fica pronta por baixo: na volta ela ja esta la */ modo = "app"; W0 = GetSystemMetrics(0); H0 = GetSystemMetrics(1); FecharTeclado(); if (noDiscord) discord = h; else if (!solta && !outro) web = h; bots = Botoes.Ler(dir); botAntes = 0xFFFF; entrou = DateTime.Now; pula = false;
     if (!dentro) { dentro = true; soltar = true; clicando = direito = voltando = false; ctl.SoSetas = true; Topmost = solta; Rato.EmUso = ctl.EmUso; Rato.Filtro(true); Cursor = System.Windows.Input.Cursors.Arrow; fx = W0 / 2; fy = H0 / 2; Rato.SetCursorPos((int)fx, (int)fy); passoR = TimeSpan.Zero; vx = vy = vr = 0; CompositionTarget.Rendering += Andar; }
-    if (barra == null) { MontarBarra(); barra = new Faixa(barraTela); } Prender(h); DicasDaBarra(); barra.Em(0, 0, W0, AltBarra); Focar(h);
+    if (barra == null) { MontarBarra(); barra = new Faixa(barraTela); } Prender(h); DicasDaBarra(); barra.Em(0, 0, W0, AltBarra); Focar(h); barra.Em(0, 0, W0, AltBarra); if (Coberto) Carregar(h, antesApp.Contains(h));
   }
   // Aberto pelo menu do jogo, o Windows as vezes recusa a troca de janela; a tecla vazia libera.
   void Focar(IntPtr h) { if (Janelas.SetForegroundWindow(h) && Janelas.GetForegroundWindow() == h) return; keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); Janelas.SetForegroundWindow(h); }
-  void Prender(IntPtr h) { if (presas.All(x => x.H != h)) presas.Add(new Presa { Nome = NomeEmUso, H = h, Antes = Janelas.Guardar(h), Nossa = !antesApp.Contains(h) || nossos.Contains(h), Programa = outro || noDiscord }); daFrente = h; cheia = false; if (solta) Janelas.Centrar(h, W0, H0); else Janelas.Encaixar(h, W0, H0, AltBarra); }
-  // Volta para a tela de aplicativos. O programa continua aberto atras, com o som tocando.
+  // O programa entra logo abaixo da barra, nunca por cima dela.
+  void Lugar() { if (!Coberto) Janelas.Acima = barra != null && barra.IsVisible && !solta ? barra.Alca : new IntPtr(-1); }
+  void Prender(IntPtr h) { Lugar(); if (presas.All(x => x.H != h)) presas.Add(new Presa { Nome = NomeEmUso, H = h, Antes = Janelas.Guardar(h), Nossa = !antesApp.Contains(h) || nossos.Contains(h), Programa = outro || noDiscord }); daFrente = h; cheia = false; if (solta) Janelas.Centrar(h, W0, H0); else Janelas.Encaixar(h, W0, H0, AltBarra); }
+  // Voltou para o console: os programas ficam recolhidos, sem aparecer atras. Um instante depois, para a tela do console ja estar cobrindo.
+  void Recolher() { var l = presas.Select(x => x.H).ToList(); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) }; t.Tick += (s, e) => { t.Stop(); if (dentro || Coberto) return; foreach (var h in l) if (Janelas.IsWindow(h) && !Janelas.IsIconic(h)) Janelas.Esconder(h); if (!IsActive && modo != "fora") Frente(); }; t.Start(); }
+  // Volta para a tela de aplicativos. O programa continua aberto, recolhido, com o som tocando.
   void SairDoApp() {
-    if (!dentro) return; Fotografar(); dentro = aquiDeNovo = false; if (solta) { solta = false; presas.RemoveAll(x => x.H == daFrente); Janelas.Fechar(daFrente); } CompositionTarget.Rendering -= Andar; if (contorno != null) contorno.Apagar(); Rato.Filtro(false); if (clicando) Rato.Botao(false); if (direito) Rato.Botao(false, true); clicando = direito = false; ctl.SoSetas = false; FecharTeclado(); if (barra != null) barra.Hide(); foreach (var p in presas) { Janelas.Lembrar(p.H, false); if (Janelas.IsWindow(p.H)) Janelas.SetWindowPos(p.H, new IntPtr(-2), 0, 0, 0, 0, 0x13); }
-    Pedido.Mandar(dir, "app", "0"); Cursor = System.Windows.Input.Cursors.None; mouseVisto = false; if (sobre == "discord" || sobre == "remoto" || sobre == "spotify") { Close(); return; } Topmost = true; Frente(); mexeu = DateTime.Now; VoltarDosApps();
+    if (!dentro) return; if (Coberto) TirarCortina(300); else Fotografar(); dentro = aquiDeNovo = false; if (solta) { solta = false; presas.RemoveAll(x => x.H == daFrente); Janelas.Fechar(daFrente); } CompositionTarget.Rendering -= Andar; if (contorno != null) contorno.Apagar(); Rato.Filtro(false); if (clicando) Rato.Botao(false); if (direito) Rato.Botao(false, true); clicando = direito = false; ctl.SoSetas = false; FecharTeclado(); foreach (var p in presas) { Janelas.Lembrar(p.H, false); if (Janelas.IsWindow(p.H)) Janelas.SetWindowPos(p.H, new IntPtr(-2), 0, 0, 0, 0, 0x13); }
+    Pedido.Mandar(dir, "app", "0"); Cursor = System.Windows.Input.Cursors.None; mouseVisto = false; if (sobre == "discord" || sobre == "remoto" || sobre == "spotify") { Close(); return; } Topmost = true; Frente(); mexeu = DateTime.Now; VoltarDosApps(); if (modo == "apps") { telaApps.BeginAnimation(OpacityProperty, null); telaApps.Opacity = 1; } /* sem isto a arte do jogo aparecia por tras no caminho */ Recolher(); if (barra != null) { var ba = barra; Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, (Action)(() => { if (!dentro) ba.Hide(); })); }
   }
   // Fechou o console: fecha junto tudo que ele abriu, e o que ja era da pessoa volta para onde estava. Com um jogo abrindo, so a pagina fecha; a musica e a conversa seguem, e ficam anotadas para fechar depois.
   readonly HashSet<IntPtr> nossos = new HashSet<IntPtr>(); string ArqNossos { get { return IOPath.Combine(dir, "nossos.txt"); } }
@@ -339,7 +348,7 @@ partial class Inicio {
   void Andar(object s, EventArgs e) {
     var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == passoR) return; double dt = passoR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.05, (rt - passoR).TotalSeconds); passoR = rt; var agora = DateTime.Now;
     if (agora >= olhar) { olhar = agora.AddMilliseconds(250); if (!Vigiar()) return; }
-    var x = ctl.Olhar(); var novas = ctl.Novas(); if (sonyAntes != ctl.Sony) TrocouControle(); if (!x.Tem) return; if (x.Mexeu) { mexeu = agora; SetThreadExecutionState(1 | 2); } var fr = Janelas.GetForegroundWindow();
+    var x = ctl.Olhar(); var novas = ctl.Novas(); if (sonyAntes != ctl.Sony) TrocouControle(); if (!x.Tem) return; if (x.Mexeu) { mexeu = agora; SetThreadExecutionState(1 | 2); } if (Coberto) { if (novas.Contains(Tecla.Voltar) || novas.Contains(Tecla.Criar)) SairDoApp(); botAntes = x.Bot; soltar = true; return; } var fr = Janelas.GetForegroundWindow();
     if (fr != daFrente && fr != Alca0 && !string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase)) { if (novas.Contains(Tecla.PS)) Apertar(Tecla.PS); else if (novas.Contains(Tecla.Criar)) SairDoApp(); return; } // outro programa na frente, como a sobreposicao da Steam: o controle e dele
     int novo = x.Bot & ~botAntes; botAntes = x.Bot; bool clique = solta ? x.Ok : bots.Ap(x.Bot, "Clicar"), outroClique = bots.Ap(x.Bot, "Clique direito"), volta = solta ? x.Voltar : bots.Ap(x.Bot, "Voltar"); double rx = x.Rx, ry = x.Ry; if (ry != 0) Largou(); vr = Embalo(vr, ry * Math.Abs(ry) * 2600, dt, ry == 0 ? 7 : 14); roda -= vr * dt; if (Math.Abs(roda) >= 8) { int r = (int)roda; roda -= r; Rato.Roda(r); }
     if (tecAberto) { foreach (var t in novas) { NoTeclado(t); if (!dentro) return; } soltar = true; return; }
@@ -384,7 +393,7 @@ partial class Inicio {
     int w = GetSystemMetrics(0), a = GetSystemMetrics(1); if (w != W0 || a != H0) { W0 = w; H0 = a; if (tecAberto) faixaTec.Em(0, H0 - AltTec, W0, AltTec); }
     if (solta) { if (!Janelas.Aparece(daFrente)) { var nv = Janelas.DaSteam().FirstOrDefault(h => !antesApp.Contains(h) && h != daFrente); if (nv != IntPtr.Zero) { presas.RemoveAll(x => x.H == daFrente); Prender(nv); } else { SairDoApp(); return false; } } if (Janelas.GetForegroundWindow() == Alca0) Focar(daFrente); barra.Em(0, 0, W0, AltBarra); barraNome.Text = Janelas.Titulo(daFrente); barraSub.Text = ""; barraHora.Text = DateTime.Now.ToString("HH:mm"); return true; }
     var fr = Janelas.GetForegroundWindow(); if (fr == Alca0 && !tecAberto && !Janelas.IsIconic(daFrente)) Focar(daFrente); else if (fr != daFrente && Janelas.Boa(fr) && string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase)) { Prender(fr); if (!noDiscord && !outro) web = fr; } // link que abriu em outra janela
-    cheia = Janelas.Cheia(daFrente, W0, H0); if (cheia) barra.Hide(); else { Janelas.Encaixar(daFrente, W0, Chao, AltBarra, puxa); barra.Em(0, 0, W0, AltBarra); if (tecAberto) faixaTec.Em(0, H0 - AltTec, W0, AltTec); if (contorno != null) contorno.Subir(); }
+    cheia = Janelas.Cheia(daFrente, W0, H0); if (cheia) barra.Hide(); else { Lugar(); Janelas.Encaixar(daFrente, W0, Chao, AltBarra, puxa); barra.Em(0, 0, W0, AltBarra); if (tecAberto) faixaTec.Em(0, H0 - AltTec, W0, AltTec); if (contorno != null) contorno.Subir(); }
     var n = Janelas.Titulo(daFrente); barraNome.Text = noDiscord ? "Discord" : n; barraSub.Text = noDiscord ? Regex.Replace(n, @"\s*-?\s*Discord$", "") : ""; barraHora.Text = DateTime.Now.ToString("HH:mm"); return true;
   }
   public static string[] TestarApps() {

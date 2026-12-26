@@ -21,7 +21,8 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
-- **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings or in the console's Power menu.
+- **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings or in the console's Power menu. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
+- **Loading screen.** When you open an app, a screen covers everything until its content is ready. Back in console mode, the app is tucked away and never shows behind.
 - **Full console mode.** While console mode is on screen, the desktop and taskbar are hidden, and they come back when you leave, even if the app stops working. With "Start console mode with Windows" on, other startup programs wait until you go to the desktop. Audio, controller, graphics and security programs still start right away.
 - **Switch apps with the controller.** The PS or Xbox button lists open programs. Go to one, with the controller as a mouse, or close it.
 - **Two displays on at once.** If you use both at the same time, the app only changes which one is the main display.

@@ -35,7 +35,8 @@ App para Windows que deixa o PC com jeito de console. Ele verifica a máquina, m
 - **Downloads no próprio app.** Mostra o jogo, a porcentagem, a velocidade e o tempo que falta, sem abrir a Steam. Ao terminar, o PC pode ficar ligado, suspender ou desligar, com 60 segundos para cancelar.
 - **Standby que baixa.** A tela apaga, os downloads continuam e o PC dorme quando eles acabam.
 - **Timer para desligar.** Suspende ou desliga depois de 30 minutos a 3 horas, com aviso de 60 segundos para cancelar.
-- **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e em Energia, no modo console.
+- **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e em Energia, no modo console. Com isso ligado, o app também tira a espera que o Windows faz antes de abrir os programas do início e cobre a tela assim que começa. Desligou, tudo volta como estava.
+- **Tela de carregamento.** Ao abrir um aplicativo, uma tela cobre tudo até o conteúdo dele estar pronto. Ao voltar para o console, o aplicativo fica recolhido, sem aparecer atrás.
 - **Modo console completo.** Com o modo console na tela, a área de trabalho e a barra somem, e voltam quando você sai, mesmo se o app parar. Com "Iniciar o modo console com o Windows" ligado, os outros programas do início esperam você ir para a área de trabalho. Som, controle, vídeo e proteção abrem na hora.
 - **Trocar de programa pelo controle.** O botão PS ou Xbox mostra os programas abertos. Dá para ir a um deles, com o controle virando mouse, ou fechar.
 - **Uma tela por vez ou as duas juntas.** O app pergunta na primeira vez e cumpre: apaga a que não está em uso, ou deixa as duas e só muda qual é a principal. Dá para mudar em Ajustes.
