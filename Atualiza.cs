@@ -13,11 +13,11 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 61;
+  public const int VERSAO = 62;
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Personalize a tela inicial e veja cada mudança na hora: estilo, capas, fundo e moldura", "Escolha o que aparece na tela e a ordem dos botões de baixo", "Música de abertura: a original, uma calma, uma música sua ou nenhuma", "Botão Atualizar no alto da tela", "As novidades aparecem sempre que o app é atualizado" };
+  public static readonly string[] DESTA = { "Coleções: separe os jogos em grupos com o nome que você quiser", "As coleções viram filtros na Biblioteca, até para jogos que você ainda não baixou", "A tela inicial pode mostrar todos os jogos, só os favoritos ou uma coleção", "Tela de descanso: escolha a arte dos jogos, só escurecer ou nunca, e depois de quanto tempo" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO.ToString()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.

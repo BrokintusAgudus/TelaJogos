@@ -119,6 +119,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Make the home screen yours.** Change the page style, cover size, background and frame and watch it happen live. Choose what is shown, and reorder or hide the bottom buttons.
 - **Your opening music.** Keep the original, pick a calm one, use a song from your PC or none. Your song can keep playing softly on the home screen, and it stops when a game opens.
 - **Favorites and hidden games.** Pin the games you play most to the start of the home screen and hide the ones you don't want to see. Hidden games stay in the Library.
+- **Collections.** Sort games into groups with any name you like, even ones you have not downloaded yet. They become filters in the Library, and the home screen can show just one of them.
+- **Screen saver.** After a few minutes idle, the TV shows your games' art and the time. Or have it just dim, or never start.
 - **Break reminder.** If you want, a short note shows over the game every 1, 2 or 3 hours. Off by default.
 - **Your week.** See how much you played on each of the last 7 days and which games took your time. It stays on your PC.
 - **Updates inside the app.** Press Check for updates in Settings. The app downloads the new version from this page, checks that the file is the original and restarts. If the new one doesn't open, the old one comes back. It looks for a new version once a day and never installs by itself. You can turn that off.

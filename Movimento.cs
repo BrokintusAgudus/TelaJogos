@@ -77,11 +77,11 @@ partial class Inicio {
   static System.Windows.Shapes.Rectangle FundoLargo() { var r = new System.Windows.Shapes.Rectangle { Width = 2160, Height = 1320, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }; Canvas.SetLeft(r, -120); Canvas.SetTop(r, -120); return r; }
   readonly TranslateTransform vem = new TranslateTransform(); void Chegar(int aba, int antes) { Deslizar(aba >= antes ? 60 : -60, 0, 460); }
 
-  // ---- Vitrine: parado 5 minutos, passa devagar pela arte dos jogos. A logo muda de lugar e tudo fica escuro, para nao marcar a TV.
+  // ---- Vitrine: parado alguns minutos, passa devagar pela arte dos jogos. A logo muda de lugar e tudo fica escuro, para nao marcar a TV.
   Canvas vitrine; Image vitA, vitB; StackPanel vitTexto; Image vitLogo; TextBlock vitHora; bool vitUsaA; int vitVez, vitJogo; DateTime vitTroca, vitDesde; const int TROCA = 14;
   static readonly double[][] cantos = { new[] { 110.0, 610 }, new[] { 1240.0, 600 }, new[] { 130.0, 130 }, new[] { 1220.0, 120 } };
   void Dormir() {
-    if (saindo != null) { raiz.Children.Remove(saindo); saindo = null; } dormindo = true; vitDesde = DateTime.Now; var com = fichas.Where(x => x.Fundo != null).ToList(); if (com.Count == 0 || Calmo) { Anima(descanso, OpacityProperty, 0.88, 1500); return; }
+    if (saindo != null) { raiz.Children.Remove(saindo); saindo = null; } dormindo = true; vitDesde = DateTime.Now; var com = fichas.Where(x => x.Fundo != null).ToList(); if (com.Count == 0 || Calmo || pg.Descanso == 1) { Anima(descanso, OpacityProperty, 0.88, 1500); return; }
     vitrine = new Canvas { Width = 1920, Height = 1080, Background = Brushes.Black, ClipToBounds = true, Opacity = 0, IsHitTestVisible = false }; vitA = Arte(); vitB = Arte(); vitrine.Children.Add(vitA); vitrine.Children.Add(vitB); vitrine.Children.Add(Sombra(new Point(0, 0), new Point(0, 1), new[] { 0, 0.45, 1 }, new byte[] { 70, 30, 170 })); Panel.SetZIndex(vitrine.Children[2], 2); MontarHoras(); foreach (var lado in new[] { vitEsq = Sombra(new Point(0, 0), new Point(1, 0), new[] { 0, 0.3, 0.55 }, new byte[] { 225, 150, 0 }), vitDir = Sombra(new Point(1, 0), new Point(0, 0), new[] { 0, 0.32, 0.58 }, new byte[] { 225, 160, 0 }) }) { lado.Opacity = 0; Panel.SetZIndex(lado, 2); vitrine.Children.Add(lado); } vitrine.Children.Add(vitTexto);
     raiz.Children.Insert(raiz.Children.IndexOf(descanso), vitrine); vitJogo = com.IndexOf(fichas[sel]); vitTroca = DateTime.MinValue; Anima(vitrine, OpacityProperty, 1, 1800); Vitrine();
   }

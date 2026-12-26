@@ -12,17 +12,17 @@ using IOPath = System.IO.Path;
 
 class Pagina {
   public static readonly string[] MUSICAS = { "original", "calma", "minha", "nenhuma" }; static readonly string[] SONS = { ".mp3", ".m4a", ".wav", ".wma", ".flac", ".aac" };
-  public int Capas = 1, Fundo, Moldura; public bool Numeros = true, Musica = true, Dicas = true, Data, Segue; public string Abertura = "original", Arquivo = ""; public List<KeyValuePair<string, bool>> Barra = new List<KeyValuePair<string, bool>>(); // nome do botao, aparece
+  public int Capas = 1, Fundo, Moldura; public bool Numeros = true, Musica = true, Dicas = true, Data, Segue; public string Abertura = "original", Arquivo = "", Grupo = ""; public int Descanso, Espera = 5; public static readonly int[] ESPERAS = { 2, 5, 10, 20 }; public List<KeyValuePair<string, bool>> Barra = new List<KeyValuePair<string, bool>>(); // nome do botao, aparece
   static string Arq(string dir) { return IOPath.Combine(Mapa.Teste ?? dir, "pagina.txt"); }
   public static Pagina Ler(string dir) {
     var p = new Pagina(); try { if (File.Exists(Arq(dir))) foreach (var c in File.ReadAllLines(Arq(dir), Encoding.UTF8).Select(x => x.Split('\t'))) {
       if (c.Length < 2) continue; int n; bool num = int.TryParse(c[1], out n) && n >= 0 && n < 3, sim = c[1] == "sim";
       switch (c[0]) { case "capas": if (num) p.Capas = n; break; case "fundo": if (num) p.Fundo = n; break; case "moldura": if (num && n < 2) p.Moldura = n; break; case "numeros": p.Numeros = sim; break; case "musica": p.Musica = sim; break; case "dicas": p.Dicas = sim; break; case "data": p.Data = sim; break; case "segue": p.Segue = sim; break;
-        case "abertura": if (MUSICAS.Contains(c[1])) p.Abertura = c[1]; break; case "arquivo": p.Arquivo = c[1]; break; case "botao": if (c.Length > 2 && c[1] != "" && p.Barra.All(x => x.Key != c[1])) p.Barra.Add(new KeyValuePair<string, bool>(c[1], c[2] != "nao")); break; }
+        case "abertura": if (MUSICAS.Contains(c[1])) p.Abertura = c[1]; break; case "arquivo": p.Arquivo = c[1]; break; case "grupo": p.Grupo = c[1]; break; case "descanso": if (num) p.Descanso = n; break; case "espera": if (int.TryParse(c[1], out n) && ESPERAS.Contains(n)) p.Espera = n; break; case "botao": if (c.Length > 2 && c[1] != "" && p.Barra.All(x => x.Key != c[1])) p.Barra.Add(new KeyValuePair<string, bool>(c[1], c[2] != "nao")); break; }
     } } catch (IOException) { } catch (UnauthorizedAccessException) { } return p;
   }
   public bool Guardar(string dir) {
-    Func<bool, string> s = v => v ? "sim" : "nao"; var l = new List<string> { "capas\t" + Capas, "fundo\t" + Fundo, "moldura\t" + Moldura, "numeros\t" + s(Numeros), "musica\t" + s(Musica), "dicas\t" + s(Dicas), "data\t" + s(Data), "segue\t" + s(Segue), "abertura\t" + Abertura, "arquivo\t" + Arquivo }; l.AddRange(Barra.Select(x => "botao\t" + x.Key + "\t" + s(x.Value)));
+    Func<bool, string> s = v => v ? "sim" : "nao"; var l = new List<string> { "capas\t" + Capas, "fundo\t" + Fundo, "moldura\t" + Moldura, "numeros\t" + s(Numeros), "musica\t" + s(Musica), "dicas\t" + s(Dicas), "data\t" + s(Data), "segue\t" + s(Segue), "abertura\t" + Abertura, "arquivo\t" + Arquivo, "grupo\t" + Grupo, "descanso\t" + Descanso, "espera\t" + Espera }; l.AddRange(Barra.Select(x => "botao\t" + x.Key + "\t" + s(x.Value)));
     try { File.WriteAllLines(Arq(dir), l.ToArray(), Encoding.UTF8); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
   }
   // Junta a escolha guardada com os botoes que existem agora. Botao novo entra depois do vizinho dele.
@@ -70,7 +70,7 @@ partial class Inicio {
   // ---- O painel. A tela inicial fica acesa ao lado, para a pessoa ver cada mudanca.
   void Aovivo() { veu.Background = new LinearGradientBrush(Color.FromArgb(0, 4, 4, 6), Color.FromArgb(110, 4, 4, 6), 0); Anima(frente, OpacityProperty, 1, 200); }
   void Mudou(Action muda, Action ver) { muda(); if (!pg.Guardar(dir)) { Falhou("Não consegui guardar a escolha."); return; } ver(); }
-  static readonly string[] NCAPAS = { "Pequenas", "Normais", "Grandes" }, NFUNDO = { "Arte do jogo", "Arte suave", "Escuro" }, NMOLDURA = { "Branca", "Cor do jogo" };
+  static readonly string[] NDESCANSO = { "Arte dos jogos", "Só escurecer", "Nunca" }; static readonly string[] NCAPAS = { "Pequenas", "Normais", "Grandes" }, NFUNDO = { "Arte do jogo", "Arte suave", "Escuro" }, NMOLDURA = { "Branca", "Cor do jogo" };
   List<Action<int>> gira = new List<Action<int>>(); // o que esquerda e direita fazem em cada linha
   void Troca0(string nome, string valor, string des, Action<int> f) { while (gira.Count < opcoes.Count) gira.Add(null); gira.Add(f); Por(nome, () => f(1), des, "\u2039  " + Idioma.T(valor) + "  \u203A"); }
   void VerPersonalizar(int qual = 0) {
@@ -79,12 +79,14 @@ partial class Inicio {
     Troca0("Tamanho das capas", NCAPAS[pg.Capas], "Lupa", d => Mudou(() => { pg.Capas = Roda(pg.Capas, d, 3); RefazerCapas(); }, eu(1)));
     Troca0("Fundo", NFUNDO[pg.Fundo], "Captura", d => Mudou(() => { pg.Fundo = Roda(pg.Fundo, d, 3); if (fichas.Count > 0) Assentar(fichas[sel], 0, true); }, eu(2)));
     Troca0("Moldura do jogo", NMOLDURA[pg.Moldura], "Janela", d => Mudou(() => { pg.Moldura = Roda(pg.Moldura, d, 2); if (fichas.Count > 0) CorDaMoldura(fichas[sel]); }, eu(3)));
-    Por("O que aparece", () => VerAparece(), "Escondido", "Números, música, data e dicas"); Por("Música de abertura", () => VerAbertura(), "Som", NomeAbertura()); Por("Botões de baixo", () => { iBarra = 0; VerBarra(); }, "Ajustes", "Escolher e pôr em ordem"); Por("Programas e sites", () => VerAtalhos(), "Link", "Adicione os seus aos botões de baixo");
+    Por("O que aparece", () => VerAparece(), "Escondido", "Jogos, números, data e descanso"); Por("Música de abertura", () => VerAbertura(), "Som", NomeAbertura()); Por("Botões de baixo", () => { iBarra = 0; VerBarra(); }, "Ajustes", "Escolher e pôr em ordem"); Por("Programas e sites", () => VerAtalhos(), "Link", "Adicione os seus aos botões de baixo");
     Por("Voltar ao original", () => Mudou(() => { pg = new Pagina(); PorEstilo("fileira"); andar = 2; Mostrados(); PararMinha(); RefazerCapas(); MontarAtalhos(); Relogio(); }, () => VerPersonalizar(8)), "Desfazer"); opcao = Math.Min(qual, opcoes.Count - 1); PeDoPainel(); Marcar();
   }
   void VerAparece(int qual = 0) {
-    Painel("aparece", "O que aparece", null); Aovivo(); Action<int, string, string, bool, Action> l = (k, n, des, v, f) => Por(n, () => Mudou(() => { f(); Mostrados(); Relogio(); MontarAcoes(); }, () => VerAparece(k)), des, v ? "Aparece" : "Escondido");
-    l(0, "Horas, última vez e conquistas", "Trofeu", pg.Numeros, () => pg.Numeros = !pg.Numeros); l(1, "Música que está tocando", "Som", pg.Musica, () => pg.Musica = !pg.Musica); l(2, "Data ao lado da hora", "Relogio", pg.Data, () => pg.Data = !pg.Data); l(3, "Dicas dos botões", "Controle", pg.Dicas, () => pg.Dicas = !pg.Dicas); opcao = qual; PeDoPainel(); Marcar();
+    Painel("aparece", "O que aparece", null); Aovivo(); gira.Clear(); Action<int, string, string, bool, Action> l = (k, n, des, v, f) => Por(n, () => Mudou(() => { f(); Mostrados(); Relogio(); MontarAcoes(); }, () => VerAparece(k)), des, v ? "Aparece" : "Escondido");
+    Troca0("Jogos na tela inicial", NomeGrupo(), "Console", d => { var g = Grupos(); int k = g.FindIndex(x => string.Equals(x, pg.Grupo, StringComparison.CurrentCultureIgnoreCase)); PorGrupo(g[Roda(Math.Max(0, k), d, g.Count)]); VerAparece(0); if (GrupoVazio()) { var a = Texto("Nenhum jogo deste PC está neste grupo. Por enquanto, aparecem todos.", 19, FontWeights.Normal, CLARO); a.TextWrapping = TextWrapping.Wrap; a.Margin = new Thickness(0, 18, 0, 0); painel.Children.Add(a); } });
+    l(1, "Horas, última vez e conquistas", "Trofeu", pg.Numeros, () => pg.Numeros = !pg.Numeros); l(2, "Música que está tocando", "Som", pg.Musica, () => pg.Musica = !pg.Musica); l(3, "Data ao lado da hora", "Relogio", pg.Data, () => pg.Data = !pg.Data); l(4, "Dicas dos botões", "Controle", pg.Dicas, () => pg.Dicas = !pg.Dicas);
+    Troca0("Tela de descanso", NDESCANSO[pg.Descanso], "Lua", d => Mudou(() => pg.Descanso = Roda(pg.Descanso, d, 3), () => VerAparece(5))); if (pg.Descanso != 2) Troca0("Descansar depois de", pg.Espera + " minutos", "Relogio", d => Mudou(() => pg.Espera = Pagina.ESPERAS[Roda(Array.IndexOf(Pagina.ESPERAS, pg.Espera), d, 4)], () => VerAparece(6))); opcao = qual; PeDoPainel(); Marcar();
   }
 
   // ---- Botoes de baixo: aparecer, esconder e mudar de lugar.
@@ -99,7 +101,7 @@ partial class Inicio {
     var p = Lado(); p.Margin = new Thickness(0, 18, 0, 0); Dica(p, Tecla.Ok, "Trocar"); Dica(p, Tecla.L1, "Antes"); Dica(p, Tecla.R1, "Depois"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p); opcao = iBarra % PBARRA; Marcar(); int k = atalhos.FindIndex(a => a.Nome == o[iBarra]); if (k >= 0) { andar = 2; iAtalho = k; Andares(); }
   }
   bool NaPagina(Tecla t) {
-    if (modo == "personalizar" && (t == Tecla.Esq || t == Tecla.Dir)) { var f = opcao < gira.Count ? gira[opcao] : null; if (f != null) { Toque.Tocar("trocar"); f(t == Tecla.Dir ? 1 : -1); } return true; }
+    if (NasColecoes(t)) return true; if ((modo == "personalizar" || modo == "aparece") && (t == Tecla.Esq || t == Tecla.Dir)) { var f = opcao < gira.Count ? gira[opcao] : null; if (f != null) { Toque.Tocar("trocar"); f(t == Tecla.Dir ? 1 : -1); } return true; }
     if (t == Tecla.Voltar && (modo == "aparece" || modo == "abertura" || modo == "barra")) { Toque.Tocar("voltar"); PararPrevia(); VerPersonalizar(modo == "aparece" ? 4 : modo == "abertura" ? 5 : 6); return true; }
     if (modo == "minhas") { if (t == Tecla.Voltar) { Toque.Tocar("voltar"); PararPrevia(); VerAbertura(2); return true; } if (t == Tecla.Esq || t == Tecla.Dir) { int a = pagMinhas; EscolherMusica(pagMinhas + (t == Tecla.Dir ? 1 : -1)); if (a != pagMinhas) Toque.Tocar("mover"); return true; } return false; }
     if (modo != "barra") return false; var o = Ordem(); if (o.Count == 0) return false;

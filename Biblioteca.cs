@@ -21,7 +21,7 @@ class Livro {
   public static List<Livro> Juntar(IEnumerable<Ficha> pc, IEnumerable<Titulo> conta) {
     var fora = conta.ToList(); var ids = new HashSet<string>(fora.Select(x => x.Id)); return pc.Where(f => f.App == null && (f.Id == "" || !ids.Contains(f.Id))).Select(f => new Livro { Nome = f.G.Titulo, Id = f.Id, Min = f.Min, F = f, Capa = f.Capa, Olhou = true }).Concat(fora.Select(t => new Livro { Nome = t.Nome, Id = t.Id, Loja = t.Loja, Instalar = t.Instalar, Min = t.Min })).ToList();
   }
-  public static List<Livro> Ver(List<Livro> l, int filtro, string busca) { var q = Simples(busca); return l.Where(x => (filtro == 0 || filtro == 1 && x.F != null || filtro == 2 && x.F == null || filtro == 3 && x.Min == 0 && (x.F == null || x.F.Jogado == 0) || filtro == 4 && x.F != null && x.F.Fav || filtro == 5 && x.F != null && x.F.Fora) && (q == "" || Simples(x.Nome).Contains(q))).ToList(); }
+  public static List<Livro> Ver(List<Livro> l, int filtro, string busca, List<Colecao> cs = null) { var q = Simples(busca); return l.Where(x => (filtro == 0 || filtro == 1 && x.F != null || filtro == 2 && x.F == null || filtro == 3 && x.Min == 0 && (x.F == null || x.F.Jogado == 0) || filtro == 4 && x.F != null && x.F.Fav || filtro == 5 && x.F != null && x.F.Fora || filtro >= FILTROS.Length && cs != null && filtro - FILTROS.Length < cs.Count && cs[filtro - FILTROS.Length].Jogos.Contains(x.Nome)) && (q == "" || Simples(x.Nome).Contains(q))).ToList(); }
   public static IEnumerable<string> Testar() {
     Func<string, bool, string> ok = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var pc = new[] { new Ficha { G = new Jogo("a", "") { Titulo = "Pokémon Um" }, Id = "1", Min = 5 }, new Ficha { G = new Jogo("b", "") { Titulo = "Baixando" }, Id = "2" }, new Ficha { G = new Jogo("app:x", "") { Titulo = "App" }, Id = "", App = "x" } };
     var l = Juntar(pc, new[] { new Titulo { Nome = "Baixando", Id = "2", Loja = "Steam", Instalar = "steam://install/2" }, new Titulo { Nome = "The Três", Id = "3", Loja = "Steam", Min = 9 } });
@@ -42,13 +42,13 @@ partial class Inicio {
     if (lendoLivros || livros != null && (DateTime.Now - leuLivros).TotalSeconds < 30) return; lendoLivros = true;
     ThreadPool.QueueUserWorkItem(_ => { List<Titulo> t; try { t = Contas.ParaBaixar(); } catch (Exception) { t = new List<Titulo>(); } Dispatcher.BeginInvoke((Action)(() => { lendoLivros = false; leuLivros = DateTime.Now; var era = livro < estante.Count ? estante[livro].Nome : null; bool igual = livros != null && livros.Count(x => x.F == null) == t.Count; if (igual) return; livros = Livro.Juntar(todas.Concat(programasTV), t); if (modo == "biblioteca") { Arrumar(); if (era != null) { int k = estante.FindIndex(x => x.Nome == era); if (k > 0) { livro = k; MontarLivros(); } } } })); });
   }
-  void Arrumar() { estante = livros == null ? new List<Livro>() : Livro.Ver(livros, filtro, procura); livro = Math.Max(0, Math.Min(livro, estante.Count - 1)); MontarLivros(); }
+  void Arrumar() { estante = livros == null ? new List<Livro>() : Livro.Ver(livros, filtro, procura, colecoes); livro = Math.Max(0, Math.Min(livro, estante.Count - 1)); MontarLivros(); }
 
   void MontarLivros() {
     int vez = ++montagem; telaApps.Children.Clear(); blocos.Clear(); quadros.Clear(); cantosL.Clear(); lombadas.Clear(); livroNome = livroInfo = null; telaApps.Children.Add(FundoLargo()); PorClima(); Abas(telaApps, 1); var hr = Texto(27, FontWeights.SemiBold); hr.Text = DateTime.Now.ToString("HH:mm"); hr.Width = 200; hr.TextAlignment = TextAlignment.Right; Por(hr, 1920 - X0 - 200, 68); telaApps.Children.Add(hr); horaApps = hr;
-    var fi = Lado(); for (int i = 0; i < Livro.FILTROS.Length; i++) { int k = i; bool s = i == filtro; var t = Texto(Livro.FILTROS[i], 19, FontWeights.SemiBold, s ? CHAO : Colors.White); t.VerticalAlignment = VerticalAlignment.Center; var b = new Border { Height = 42, CornerRadius = new CornerRadius(21), Padding = new Thickness(20, 0, 20, 2), Margin = new Thickness(0, 0, 10, 0), Background = s ? Brushes.White : Branco(0.08), Child = t }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; Filtrar(k); }; fi.Children.Add(b); }
+    var fi = Lado(); fi.ClipToBounds = false; for (int i = 0; i < Filtros; i++) { int k = i; bool s = i == filtro; var t = Texto(19, FontWeights.SemiBold); t.Text = NomeFiltro(i); t.Foreground = new SolidColorBrush(s ? CHAO : Colors.White); t.VerticalAlignment = VerticalAlignment.Center; var b = new Border { Height = 42, CornerRadius = new CornerRadius(21), Padding = new Thickness(20, 0, 20, 2), Margin = new Thickness(0, 0, 10, 0), Background = s ? Brushes.White : Branco(0.08), Child = t }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; Filtrar(k); }; fi.Children.Add(b); }
     if (procura != "") { var c = Lado(); var ic = Desenho("Lupa", 20); ic.Margin = new Thickness(0, 2, 10, 0); c.Children.Add(ic); var t = Texto(20, FontWeights.SemiBold); t.Text = procura; t.MaxWidth = 420; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; c.Children.Add(t); fi.Children.Add(new Border { Height = 42, CornerRadius = new CornerRadius(21), BorderThickness = new Thickness(1), BorderBrush = Branco(0.35), Padding = new Thickness(18, 0, 20, 2), Margin = new Thickness(12, 0, 0, 0), Child = c }); }
-    Por(fi, X0, 138); telaApps.Children.Add(fi); int pag = livro / BPAG, pags = Math.Max(1, (estante.Count + BPAG - 1) / BPAG);
+    CaberFiltros(fi, procura != "" ? 1 : 0); Por(fi, X0, 138); telaApps.Children.Add(fi); int pag = livro / BPAG, pags = Math.Max(1, (estante.Count + BPAG - 1) / BPAG);
     if (estante.Count > 0) { var n = Texto(estante.Count == 1 ? "1 jogo" : estante.Count + " jogos", 20, FontWeights.Normal, CLARO); n.Width = 400; n.TextAlignment = TextAlignment.Right; Por(n, 1920 - X0 - 400, 146); telaApps.Children.Add(n); }
     else { var v = Texto(livros == null ? "Lendo os jogos da sua conta" : "Nenhum jogo aqui", 34, FontWeights.SemiBold, Colors.White); v.Width = 1920; v.TextAlignment = TextAlignment.Center; v.Opacity = 0.7; Por(v, 0, 380); telaApps.Children.Add(v); }
     double vao = 20, w = (1920 - 2 * X0 - vao * (BCOL - 1)) / BCOL, h = Math.Round(w * 1.5); for (int i = pag * BPAG; i < Math.Min(estante.Count, pag * BPAG + BPAG); i++) {
@@ -81,7 +81,12 @@ partial class Inicio {
     var l = new List<string>(); int a = z.F != null || z.Loja != "Steam" ? -1 : baixando != null && baixando.Id == z.Id ? Math.Max(0, baixando.Feito) : Contas.Andamento(z.Id); l.Add(z.F != null ? "Instalado" : a >= 0 && a < 100 ? "Baixando: " + a + "%" : "Fora do PC"); if (z.Loja != "Steam") l.Add(z.Loja); l.Add(z.Min > 0 ? Ficha.Tempo(z.Min) + " jogados" : z.F != null && z.F.Jogado > 0 ? "Já jogado" : "Nunca jogado");
     var s = z.Id != "" && z.Loja == "Steam" ? Contas.Suporte(z.Id) : null; if (s != null) l.Add(s == "full" ? "Feito para controle" : s == "partial" ? "Aceita controle em parte" : "Controle não indicado"); return l;
   }
-  void Filtrar(int k) { filtro = (k + Livro.FILTROS.Length) % Livro.FILTROS.Length; livro = 0; Toque.Tocar("trocar"); Largar(0, 0); Arrumar(); }
+  // Muitas colecoes: some o que esta longe do filtro escolhido, para nao passar por cima da contagem.
+  void CaberFiltros(StackPanel fi, int busca) {
+    Func<UIElement, double> larg = e => { e.Measure(new Size(double.PositiveInfinity, 60)); return e.DesiredSize.Width; }; int n = fi.Children.Count - busca; double soma = 0; for (int i = 0; i < fi.Children.Count; i++) soma += larg(fi.Children[i]); int de = 0, ate = n - 1; const double MAXF = 1330;
+    while (soma > MAXF && (de < filtro || ate > filtro)) { int k = ate - filtro >= filtro - de ? ate-- : de++; soma -= larg(fi.Children[k]); } for (int i = 0; i < n; i++) if (i < de || i > ate) fi.Children[i].Visibility = Visibility.Collapsed;
+  }
+  void Filtrar(int k) { filtro = (k + Filtros) % Filtros; livro = 0; Toque.Tocar("trocar"); Largar(0, 0); Arrumar(); }
   // Virou a pagina: a nova vem de baixo ou de cima.
   void Virar(int lado) { Deslizar(0, lado > 0 ? 70 : -70, 420); }
 
@@ -95,11 +100,11 @@ partial class Inicio {
   // Para os lados anda na fila; para baixo da ultima linha, vira a pagina na mesma coluna.
   static int Passo(int i, Tecla t, int total) { int n = i + (t == Tecla.Esq ? -1 : t == Tecla.Dir ? 1 : t == Tecla.Cima ? -BCOL : t == Tecla.Baixo ? BCOL : 0); if (t == Tecla.Baixo && n >= total && i / BCOL < (total - 1) / BCOL) n = total - 1; return n < 0 || n >= total ? i : n; }
   void AbrirLivro() {
-    var z = estante[livro]; if (z.F != null) { int k = fichas.IndexOf(z.F); if (k < 0) { VerEscondido(z.F); return; } andar = 1; SairApps(); Ir(k); return; }
+    var z = estante[livro]; if (z.F != null) { int k = fichas.IndexOf(z.F); if (k < 0) { if (z.F.Fora) VerEscondido(z.F); else VerForaDoGrupo(z.F); return; } andar = 1; SairApps(); Ir(k); return; }
     montagem++; Largar(0, 0); telaApps.Children.Clear(); telaApps.Children.Add(FundoLargo()); // atras do painel, a arte do jogo escolhido
     var arte = z.Loja == "Steam" ? Img(Ficha.FundoDe(z.Id), 1920) : null; if (arte != null) { var im = Arte(); im.Source = arte; im.Opacity = 1; Encaixar(im); telaApps.Children.Add(im); } telaApps.Children.Add(Sombra(new Point(0, 0), new Point(0, 1), new[] { 0, 1.0 }, new byte[] { 40, 200 })); Painel("livro", z.Nome, string.Join("  ·  ", Sobre(z)));
     if (baixando != null && baixando.Id == z.Id) Por("Ver o download", () => { SairApps(); VerStandby(); }, "Baixar", baixando.Porcento); else Por("Baixar", () => Instalar(z), "Baixar", z.Loja == "Steam" ? "Confirme na janela da Steam, com o controle" : "Continua na janela da " + z.Loja);
-    if (z.Loja == "Steam" && Web.Navegador() != null) Por("Ver na loja", () => { daBib = true; AbrirSite("https://store.steampowered.com/app/" + z.Id + "/"); }, "Loja", "Vídeos, nota e tamanho do jogo"); PeDoPainel();
+    if (z.Loja == "Steam" && Web.Navegador() != null) Por("Ver na loja", () => { daBib = true; AbrirSite("https://store.steampowered.com/app/" + z.Id + "/"); }, "Loja", "Vídeos, nota e tamanho do jogo"); Por("Coleções", () => VerColecoes(z.Nome, () => { Largar(0, 0); Fechar(); modo = "biblioteca"; VerBiblioteca(); }), "Estrela"); PeDoPainel();
   }
   void Instalar(Livro z) {
     if (z.Loja != "Steam") { try { Process.Start(z.Instalar); } catch (Exception x) { Falhou(x.Message); return; } Close(); return; }

@@ -136,6 +136,8 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Tela inicial do seu jeito.** Mude o estilo, o tamanho das capas, o fundo e a moldura vendo tudo na hora. Escolha o que aparece e mude a ordem dos botões de baixo, ou esconda os que não usa.
 - **Sua música de abertura.** Fique com a original, escolha uma calma, use uma música do seu PC ou nenhuma. A sua pode continuar baixinho na tela inicial e para quando um jogo abre.
 - **Favoritos e escondidos.** Ponha os jogos que você mais joga no começo da tela inicial e esconda os que não quer ver. Os escondidos continuam na Biblioteca.
+- **Coleções.** Separe os jogos em grupos com o nome que quiser, até os que você ainda não baixou. Elas viram filtros na Biblioteca, e a tela inicial pode mostrar só uma delas.
+- **Tela de descanso.** Depois de alguns minutos parado, a TV mostra a arte dos seus jogos e a hora. Se preferir, ela só escurece ou não faz nada.
 - **Aviso de pausa.** Se você quiser, um lembrete curto aparece por cima do jogo a cada 1, 2 ou 3 horas. Vem desligado.
 - **Sua semana.** Veja quanto você jogou em cada um dos últimos 7 dias e em quais jogos. Fica só no seu PC.
 - **Atualiza por dentro.** Aperte Procurar atualização em Ajustes. O app baixa a versão nova desta página, confere se o arquivo é o original e reabre. Se a nova não abrir, a de antes volta. Ele procura uma vez por dia e nunca instala sozinho. Dá para desligar.

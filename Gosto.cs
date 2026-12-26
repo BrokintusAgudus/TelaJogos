@@ -50,13 +50,13 @@ partial class Inicio {
   static Border Selo(string des, double t) { var e = Desenho(des, t * 0.58); e.HorizontalAlignment = HorizontalAlignment.Center; e.VerticalAlignment = VerticalAlignment.Center; return new Border { Width = t, Height = t, CornerRadius = new CornerRadius(t / 2), Background = new SolidColorBrush(Color.FromArgb(200, 14, 14, 18)), Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Child = e }; }
   // Refaz a fileira na ordem nova, com o jogo escolhido ainda na mao.
   void Rearrumar(Ficha f) {
-    int era = sel; var l = Gosto.Ordenar(todas); fichas.Clear(); fichas.AddRange(l); livros = null; leuLivros = DateTime.MinValue; fila.Children.Clear(); capas.Clear(); MontarCapas(); fila.Children.Add(moldura); int k = fichas.IndexOf(f); Ir(k >= 0 ? k : Math.Min(era, fichas.Count - 1), true); MontarAcoes();
+    int era = sel; var l = Gosto.Ordenar(Colecao.Do(todas, pg.Grupo, colecoes)); fichas.Clear(); fichas.AddRange(l); livros = null; leuLivros = DateTime.MinValue; fila.Children.Clear(); capas.Clear(); MontarCapas(); fila.Children.Add(moldura); int k = fichas.IndexOf(f); Ir(k >= 0 ? k : Math.Min(era, fichas.Count - 1), true); MontarAcoes();
   }
   void Gostar(Ficha f, string que) { if (!Gosto.Guardar(dir, f.G.Nome, que)) { Falhou("Não consegui guardar a escolha."); return; } f.Fav = que == "fav"; f.Fora = que == "fora"; Toque.Tocar("pronto"); Rearrumar(f); }
   void VerGosto(Ficha f) {
     Toque.Tocar("abrir"); Painel("gosto", f.G.Titulo, "Só muda o que aparece aqui. O jogo continua instalado.");
     Por(f.Fav ? "Tirar dos favoritos" : "Pôr nos favoritos", () => { Gostar(f, f.Fav ? null : "fav"); Fechar(); }, "Estrela", f.Fav ? "Volta para a ordem dos jogados há pouco" : "Fica no começo da tela inicial");
-    if (todas.Count(x => !x.Fora) > 1) Por("Esconder da tela inicial", () => { Gostar(f, "fora"); Fechar(); }, "Escondido", "Continua na Biblioteca, em Escondidos"); PeDoPainel(); Marcar();
+    if (todas.Count(x => !x.Fora) > 1) Por("Esconder da tela inicial", () => { Gostar(f, "fora"); Fechar(); }, "Escondido", "Continua na Biblioteca, em Escondidos"); Por("Coleções", () => VerColecoes(f.G.Titulo, () => VerGosto(f)), "Mais", "Separe os jogos em grupos seus"); PeDoPainel(); Marcar();
   }
   // Escondido, aberto pela Biblioteca: jogar ou mostrar de novo.
   void VerEscondido(Ficha f) { Painel("livro", f.G.Titulo, "Escondido da tela inicial"); Por("Mostrar na tela inicial", () => { Gostar(f, null); andar = 1; SairApps(); }, "Escondido"); Por("Jogar", () => { SairApps(); Jogar(f); }, "Jogar"); PeDoPainel(); Marcar(); }
