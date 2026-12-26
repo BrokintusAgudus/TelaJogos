@@ -77,6 +77,7 @@ partial class Inicio {
   readonly Canvas telaToca = new Canvas(); string tocaTipo; double tocaY; Alvo tocaAlvo; Image tocaCapa; Border tocaMoldura; FrameworkElement tocaMarca; StackPanel tocaPula; Grid tocaTrilho; ScaleTransform tocaBarra; int tocaVez = -1; bool tocaTem; const double LTOCA = 420, ATOCA = 100;
   // O quadro da musica, no canto direito, na altura dos botoes do jogo: capa colada na borda e o fundo na cor dela.
   void PorMusica(double fimX) {
+    if (!pg.Musica) { telaToca.Children.Clear(); tocaAlvo = null; tocaTipo = null; tocaVez = Tocador.Vez; tocaTem = Tocador.Agora != null; return; }
     // O quadro fica parado ao trocar de jogo: so e refeito quando muda o que toca.
     var m = Tocador.Agora; var sp = Musica.Spotify(); var tipo = m == null && sp == null ? null : m == null || m.App == "Spotify" ? "Spotify" : "Som"; double cx = 1920 - 2 * X0 - LTOCA, cy = fimX > cx - 20 ? 56 - ATOCA - 76 : 56 - ATOCA;
     if (tipo != null && tocaAlvo != null && tocaTipo == tipo && tocaTem == (m != null)) { acoes.Add(tocaAlvo); if (tocaVez != Tocador.Vez) { tocaVez = Tocador.Vez; EscreverMusica(); } if (cy != tocaY) { tocaY = cy; tocaAlvo.B.BeginAnimation(Canvas.TopProperty, new System.Windows.Media.Animation.DoubleAnimation(cy, TimeSpan.FromMilliseconds(Calmo ? 1 : 420)) { EasingFunction = new System.Windows.Media.Animation.SineEase() }); } return; }

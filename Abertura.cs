@@ -103,6 +103,8 @@ class Onda {
     var v = new float[(int)(seg * HZ)]; foreach (var n in notas) { int a = (int)(n[1] * HZ), q = Math.Min(v.Length - a, (int)(n[3] * HZ)); double w = 2 * Math.PI * n[0] / HZ; for (int i = 0; i < q; i++) { double t = (double)i / HZ, e = Math.Min(1, t / n[2]) * Math.Pow(1 - (double)i / (n[3] * HZ), 1.8); v[a + i] += (float)(n[4] * e * (Math.Sin(w * i) + 0.32 * Math.Sin(2 * w * i + 0.4) + 0.1 * Math.Sin(3.003 * w * i))); } } return v;
   }
   public static float[] Fundo(double[] sinos) { var tom = new[] { 220.0, 261.63, 293.66, 329.63, 392, 440, 493.88, 523.25, 587.33, 659.25 }; return Somar(11, new[] { 73.42, 110.0, 164.81, 174.61, 73.9 }.Select((f, i) => new[] { f, 0, 1.8, 10.9, i == 0 ? 0.13 : 0.055 }).Concat(sinos.Select((s, i) => new[] { tom[i % 10], s + 0.1, 0.02, 1.1, 0.055 }))); }
+  // A outra abertura: so um tapete de notas que sobe devagar, sem sinos.
+  public static float[] Calma() { return Somar(11, new[] { 65.41, 98.0, 130.81, 164.81, 196.0, 246.94, 293.66 }.Select((f, i) => new[] { f, i * 0.7, 2.6, 10.9 - i * 0.7, i == 0 ? 0.12 : 0.05 })); }
   public static float[] Acorde() { return Somar(3.2, new[] { 146.83, 220, 293.66, 369.99, 440 }.Select((f, i) => new[] { f, i * 0.03, 0.05, 3.0, 0.075 })); }
   public void Tocar(float[] v, float ganho = 1) {
     Parar(); var f = new FMT { tipo = 1, canais = 1, hz = HZ, bps = HZ * 2, bloco = 2, bits = 16 }; if (waveOutOpen(out h, -1, ref f, IntPtr.Zero, IntPtr.Zero, 0) != 0) { h = IntPtr.Zero; return; } // sem saida de som: segue mudo

@@ -13,9 +13,19 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 60;
+  public const int VERSAO = 61;
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
+  // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
+  public static readonly string[] DESTA = { "Personalize a tela inicial e veja cada mudança na hora: estilo, capas, fundo e moldura", "Escolha o que aparece na tela e a ordem dos botões de baixo", "Música de abertura: a original, uma calma, uma música sua ou nenhuma", "Botão Atualizar no alto da tela", "As novidades aparecem sempre que o app é atualizado" };
+  static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
+  public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO.ToString()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+  // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.
+  public static bool TemNovidade(string dir) {
+    try { int v; if (File.Exists(Visto(dir))) return int.TryParse(File.ReadAllText(Visto(dir)).Trim(), out v) && v < VERSAO; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+    if (File.Exists(Path.Combine(Mapa.Teste ?? dir, "verificado.txt"))) return true; Viu(dir); return false;
+  }
+  public static bool Voltando(string dir) { return File.Exists(Path.Combine(dir, ANTIGO)) && TemNovidade(dir); }
   public class Nova { public int Versao; public string Link, Soma; public long Tam; public string[] Notas = new string[0]; }
   // "" = ainda nao olhou; olhando, igual, nova, baixando, pronta, trocando, erro
   public static volatile string Fase = ""; public static volatile string Erro; public static volatile int Pct; public static volatile Nova Achada;
@@ -76,6 +86,7 @@ static class Atualiza {
   public static bool Avisa(string dir) { return Lido(dir)[0] != "nao"; } public static void PorAvisa(string dir, bool v) { var p = Lido(dir); p[0] = v ? "sim" : "nao"; Por(dir, p); }
   public static bool Hora(string dir, DateTime agora) { var p = Lido(dir); return p[0] != "nao" && p[1] != agora.ToString("yyyy-MM-dd"); }
   public static void Olhou(string dir, DateTime agora) { var p = Lido(dir); p[1] = agora.ToString("yyyy-MM-dd"); Por(dir, p); }
+  public static bool Sabida(string dir) { int v; var p = Lido(dir); return p[0] != "nao" && int.TryParse(p[2], out v) && v > VERSAO; }
   public static bool PrimeiraVez(string dir, int versao) { var p = Lido(dir); if (p[2] == versao.ToString()) return false; p[2] = versao.ToString(); Por(dir, p); return true; }
 
   public static string Frase() {
@@ -93,12 +104,25 @@ static class Atualiza {
   }
 }
 
+// As novidades de uma versao: antes de atualizar (com a pergunta) e na primeira vez que a nova abre.
+class JanelaNovas : Form {
+  public JanelaNovas(int versao, string[] notas, bool pergunta) {
+    Text = "TelaJogos"; BackColor = Janela.Fundo; ForeColor = System.Drawing.Color.White; Font = new System.Drawing.Font("Segoe UI", 10.5f); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; int y = 66;
+    Controls.Add(new Label { Text = string.Format(Idioma.T("Novidades da versão {0}"), versao), Bounds = new System.Drawing.Rectangle(20, 18, 440, 36), Font = new System.Drawing.Font("Segoe UI Semibold", 15) });
+    foreach (var n in notas.Take(10)) { var t = "\u2022  " + Idioma.T(n); int h = TextRenderer.MeasureText(t, Font, new System.Drawing.Size(415, 0), TextFormatFlags.WordBreak).Height + 4; Controls.Add(new Label { Text = t, Bounds = new System.Drawing.Rectangle(21, y, 440, h), ForeColor = System.Drawing.Color.FromArgb(214, 214, 218), UseMnemonic = false }); y += h + 7; }
+    y += 10; var ok = Janela.Botao(pergunta ? "Atualizar agora" : "Continuar", new System.Drawing.Rectangle(20, y, 215, 40), Janela.Acento); ok.DialogResult = DialogResult.OK; Controls.Add(ok); AcceptButton = CancelButton = ok; if (pergunta) { var no = Janela.Botao("Agora não", new System.Drawing.Rectangle(245, y, 215, 40), Janela.Cinza); no.DialogResult = DialogResult.Cancel; Controls.Add(no); CancelButton = no; } ClientSize = new System.Drawing.Size(480, y + 60);
+  }
+  protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); }
+}
+
 partial class Janela {
+  void MostrarNovas() { if (!Atualiza.TemNovidade(dir)) return; Atualiza.Viu(dir); using (var q = new JanelaNovas(Atualiza.VERSAO, Atualiza.DESTA, false)) q.ShowDialog(this); }
   // ---- Botao em Ajustes e no icone ao lado do relogio
   Button bNova;
-  void MostraNova() { if (bNova == null) return; bNova.Text = Atualiza.Frase(); bNova.Enabled = !Atualiza.Ocupada; }
+  Button bAlto; void MostraNova() { if (bAlto != null) { bool tem = Atualiza.Fase == "nova" || Atualiza.Fase == "pronta"; bAlto.BackColor = tem ? Acento : Lateral; bAlto.Enabled = !Atualiza.Ocupada; } if (bNova == null) return; bNova.Text = Atualiza.Frase(); bNova.Enabled = !Atualiza.Ocupada; }
   void NaJanela(Action f) { try { BeginInvoke(f); } catch (InvalidOperationException) { } }
   void Atualizar() {
+    if (Atualiza.Fase == "nova") { using (var q = new JanelaNovas(Atualiza.Achada.Versao, Atualiza.Achada.Notas, true)) if (q.ShowDialog(this) != DialogResult.OK) return; }
     if (Atualiza.Fase == "nova") Atualiza.Baixar(dir, () => NaJanela(MostraNova), () => NaJanela(() => { MostraNova(); if (Atualiza.Fase == "pronta") Instalar(false); })); else if (Atualiza.Fase == "pronta") Instalar(false); else Atualiza.Olhar(() => NaJanela(MostraNova)); MostraNova();
   }
   // Com jogo aberto, espera: a troca fecha o app.
@@ -119,9 +143,7 @@ partial class Janela {
 partial class Inicio {
   // ---- Configuracoes > Sistema
   Ajuste DaNova() {
-    Ajuste a = null; Action v = () => Dispatcher.BeginInvoke((Action)(() => { if (ajustes.Contains(a)) { EscreverAjuste(a, false); var n = Atualiza.Achada; cfgAviso.Text = Atualiza.Fase == "erro" ? Atualiza.Erro : Atualiza.Fase == "nova" && n.Notas.Length > 0 ? string.Join("  ·  ", n.Notas.Take(2).ToArray()) : ""; } }));
-    a = new Ajuste { Nome = "Atualizar o app", Sub = () => Atualiza.Fase == "" || Atualiza.Fase == "erro" ? string.Format(Idioma.T("Versão {0}. Aperte para procurar uma nova"), Atualiza.VERSAO) : Atualiza.Frase(), Abre = () => {
-      if (Mapa.Teste != null) return; if (Atualiza.Fase == "nova") Atualiza.Baixar(dir, v, () => { v(); if (Atualiza.Fase == "pronta") Mandar(v); }); else if (Atualiza.Fase == "pronta") Mandar(v); else Atualiza.Olhar(v); v(); } }; return a;
+    Ajuste a; a = new Ajuste { Nome = "Atualizar o app", Sub = () => Atualiza.Fase == "" || Atualiza.Fase == "erro" ? string.Format(Idioma.T("Versão {0}. Aperte para procurar uma nova"), Atualiza.VERSAO) : Atualiza.Frase(), Abre = () => { SairApps(); VerNova(); } }; return a;
   }
   void Mandar(Action v) { Atualiza.Fase = "trocando"; if (!Pedido.Mandar(dir, "atualizar")) { Atualiza.Fase = "erro"; Atualiza.Erro = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; } v(); }
 }

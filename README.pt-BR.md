@@ -128,15 +128,18 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
 - **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa e tempo. Durante o jogo, um widget no canto troca de música, pausa, embaralha e repete sem sair da partida, e abre o Spotify escondido se ele estiver fechado.
-- **Três estilos de página inicial.** Fileira, Gaveta (a arte ocupa a tela e os jogos sobem com o direcional) ou Biblioteca. Em Configurações, Jogos e telas.
+- **Três estilos de página inicial.** Fileira, Gaveta (a arte ocupa a tela e os jogos sobem com o direcional) ou Biblioteca. No botão Personalizar.
 - **Amigos separados por aplicativo.** Uma aba geral e uma para cada app do PC, com L1 e R1. A lista da Steam aparece aqui; Discord, Xbox e os outros abrem na tela deles, porque não deixam ler a lista de fora.
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
 - **Mouse, se quiser.** No modo console, mexa no mouse e ele aparece. A roda passa os jogos e as listas, e o botão direito volta. Nos aplicativos, aperte L3 para o controle virar mouse. Dá para desligar o mouse em Configurações.
 - **Você escolhe as telas.** Uma por vez ou as duas juntas, e em qual delas o modo console abre. Veja um vídeo na TV enquanto joga no monitor: o vídeo mantém o som e a velocidade. Em Configurações, Sistema, ou no ícone ao lado do relógio.
+- **Tela inicial do seu jeito.** Mude o estilo, o tamanho das capas, o fundo e a moldura vendo tudo na hora. Escolha o que aparece e mude a ordem dos botões de baixo, ou esconda os que não usa.
+- **Sua música de abertura.** Fique com a original, escolha uma calma, use uma música do seu PC ou nenhuma. A sua pode continuar baixinho na tela inicial e para quando um jogo abre.
 - **Favoritos e escondidos.** Ponha os jogos que você mais joga no começo da tela inicial e esconda os que não quer ver. Os escondidos continuam na Biblioteca.
 - **Aviso de pausa.** Se você quiser, um lembrete curto aparece por cima do jogo a cada 1, 2 ou 3 horas. Vem desligado.
 - **Sua semana.** Veja quanto você jogou em cada um dos últimos 7 dias e em quais jogos. Fica só no seu PC.
 - **Atualiza por dentro.** Aperte Procurar atualização em Ajustes. O app baixa a versão nova desta página, confere se o arquivo é o original e reabre. Se a nova não abrir, a de antes volta. Ele procura uma vez por dia e nunca instala sozinho. Dá para desligar.
+- **Novidades sempre à vista.** O botão Atualizar fica no alto da tela. As novidades aparecem antes de atualizar e mais uma vez quando a versão nova abre.
 - **Leve no PC.** As animações param quando ninguém está vendo, e o app devolve memória enquanto você joga.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.

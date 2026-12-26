@@ -95,7 +95,7 @@ partial class Inicio {
       yield return ChaveApp("turbo", "Turbo", "Programas de fundo cedem a vez durante o jogo"); yield return ChaveApp("graficos", "Melhores gráficos sozinho", "Ajusta cada jogo pelo FPS e pela folga da placa");
       yield return new Ajuste { Nome = "Ver o PC agora", Sub = () => "Temperatura, uso e memória", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerSaude(); } };
     } else if (q == 2) {
-      yield return new Ajuste { Nome = "Página inicial", Sub = () => NotaEstilo(estilo), Valor = () => NomeEstilo(estilo), Muda = d => PorEstilo(ESTILOS[Roda(Array.IndexOf(ESTILOS, estilo), d, 3)]) };
+      yield return new Ajuste { Nome = "Personalizar a tela inicial", Sub = () => "Estilo, capas, fundo, botões e música de abertura", Abre = () => { daConfig = false; SairApps(); VerPersonalizar(); } };
       yield return Chave("Abrir direto, sem launcher", "Pula a janela do launcher nos jogos que deixam", () => Direto.Todos(dir), v => { Direto.Escolher(dir, "*", v); MontarAcoes(); });
       yield return Chave("Copiar os jogos salvos", "Guarda uma cópia do seu progresso depois de cada partida", () => Saves.Ligado(dir), v => Saves.PorLigado(dir, v));
       if (!Tela.Uma) { yield return Chave("Só uma tela ligada por vez", "Desligado, as duas ficam ligadas lado a lado", () => Quantas.Ler(dir) == "uma", v => { if (!MandarTelas(v ? "uma" : "duas")) cfgAviso.Text = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; }); yield return ChaveApp("auto", "Ir para a tela do jogo", "Cada jogo abre na tela que você escolheu para ele"); yield return new Ajuste { Nome = "Passar a imagem para a outra tela", Sub = () => "Só agora, sem mudar os jogos", Abre = () => { daConfig = false; Pedido.Mandar(dir, "alternar"); } }; }
@@ -117,7 +117,7 @@ partial class Inicio {
     var falta = new List<string>(); if (!Opc("turbo")) falta.Add("turbo"); if (m == "maximo" && !Opc("graficos")) falta.Add("graficos"); foreach (var x in falta) { PorOpc(x, true); if (falta.Count > 1 && Mapa.Teste == null) Thread.Sleep(120); } // um pedido por vez
   }
   // Voltar de um painel aberto pelas configuracoes cai nelas de novo.
-  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
 
   // ---- Launcher de cada jogo
   void VerLauncher(Ficha f) {

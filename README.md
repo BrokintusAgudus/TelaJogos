@@ -116,10 +116,13 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. R3 or Settings brings the pointer back.
 - **Mouse, if you want it.** In console mode, move the mouse and it appears. The wheel moves through games and lists, and right-click goes back. In apps, press L3 to turn the controller into a mouse. You can turn mouse use off in Settings.
 - **You choose the screens.** One screen at a time or both together, and which one console mode opens on. Watch a video on the TV while you play on the monitor: the video keeps its sound and speed. In Settings, System, or in the icon next to the clock.
+- **Make the home screen yours.** Change the page style, cover size, background and frame and watch it happen live. Choose what is shown, and reorder or hide the bottom buttons.
+- **Your opening music.** Keep the original, pick a calm one, use a song from your PC or none. Your song can keep playing softly on the home screen, and it stops when a game opens.
 - **Favorites and hidden games.** Pin the games you play most to the start of the home screen and hide the ones you don't want to see. Hidden games stay in the Library.
 - **Break reminder.** If you want, a short note shows over the game every 1, 2 or 3 hours. Off by default.
 - **Your week.** See how much you played on each of the last 7 days and which games took your time. It stays on your PC.
 - **Updates inside the app.** Press Check for updates in Settings. The app downloads the new version from this page, checks that the file is the original and restarts. If the new one doesn't open, the old one comes back. It looks for a new version once a day and never installs by itself. You can turn that off.
+- **Always see what's new.** An Update button sits at the top of the screen. The news shows before you update and once more when the new version opens.
 - **Light on your PC.** Animations stop when nobody sees them, and the app gives memory back while you play.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.

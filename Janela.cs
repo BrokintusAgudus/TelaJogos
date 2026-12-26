@@ -84,7 +84,7 @@ partial class Janela : Form {
     ClientSize = new Size(LARGURA, ALTURA); var dica = new ToolTip(); var peq = new Font("Segoe UI", 9); var titulo = new Font("Segoe UI Semibold", 18);
     // menu lateral
     var lado = new Panel { Bounds = new Rectangle(0, 0, FAIXA, ALTURA), BackColor = Lateral }; Controls.Add(lado); lado.Controls.Add(new Panel { Bounds = new Rectangle(FAIXA - 1, 0, 1, ALTURA), BackColor = Fio });
-    lado.Controls.Add(new Marca { Bounds = new Rectangle(28, 25, 22, 22) }); lado.Controls.Add(Forma.Texto("TelaJogos", new Rectangle(57, 22, 160, 28), new Font("Segoe UI Semibold", 13), Color.White));
+    lado.Controls.Add(new Marca { Bounds = new Rectangle(28, 25, 22, 22) }); lado.Controls.Add(Forma.Texto("TelaJogos", new Rectangle(57, 22, 92, 28), new Font("Segoe UI Semibold", 13), Color.White)); bAlto = Botao(Idioma.Qual == "de" ? "Update" : Idioma.Qual == "fr" ? "MÀJ" : "Atualizar", new Rectangle(152, 23, 72, 27), Lateral); bAlto.Font = peq; bAlto.Click += (s, e) => { Pagina(3); if (!Atualiza.Ocupada) Atualizar(); }; lado.Controls.Add(bAlto); dica.SetToolTip(bAlto, "Procurar atualização");
     navs = new[] { new Nav("jogos", "Jogos"), new Nav("pc", "Meu PC"), new Nav("baixar", "Baixar"), new Nav("ajustes", "Ajustes") }; for (int i = 0; i < 4; i++) { int q = i; navs[i].Location = new Point(16, 78 + i * 46); navs[i].Click += (s, e) => Pagina(q); lado.Controls.Add(navs[i]); }
     aviso = Forma.Texto("Tela em uso", new Rectangle(17, 580, 200, 20), peq, Claro); aviso.Visible = !Tela.Uma; lado.Controls.Add(aviso);
     lado.Controls.Add(Seletor(new Rectangle(16, 604, 204, 38), Linha, out bLG, out bTV)); foreach (var b in new[] { bLG, bTV }) { b.Icone = null; dica.SetToolTip(b, "Usar esta tela agora"); } bLG.Click += (s, e) => Trocar(Tela.LG); bTV.Click += (s, e) => Trocar(Tela.TV);
@@ -254,8 +254,8 @@ partial class Janela : Form {
   void Guardar(string arq, bool sim) { try { File.WriteAllText(arq, sim ? "sim" : "nao"); } catch (Exception x) { motor.Log("ERRO: " + x.Message); } }
   public void Mostrar() {
     if (lista0 != string.Join("|", Programa.Instalados().Select(x => x.Nome).ToArray())) Jogos();
-    if (!convidou && !File.Exists(Path.Combine(dir, "verificado.txt"))) { convidou = true; bool sim; using (var b = new BoasVindas()) sim = b.ShowDialog() == DialogResult.OK; Aparecer(); if (sim) Pagina(1); Perguntar(); return; } // antes de tudo, conhecer o PC
-    if (conta != null) LerConta(true); Aparecer(); if (!convidou) { convidou = true; Perguntar(); }
+    if (!convidou && !File.Exists(Path.Combine(dir, "verificado.txt"))) { convidou = true; Atualiza.Viu(dir); bool sim; using (var b = new BoasVindas()) sim = b.ShowDialog() == DialogResult.OK; Aparecer(); if (sim) Pagina(1); Perguntar(); return; } // antes de tudo, conhecer o PC
+    if (conta != null) LerConta(true); Aparecer(); if (!convidou) { convidou = true; Perguntar(); } MostrarNovas();
   }
   void Aparecer() { Show(); WindowState = FormWindowState.Normal; Caber(); Activate(); Placa.Atualizar(); Mostra(); }
   void Avisar(string t, string x, ToolTipIcon i) { icone.ShowBalloonTip(5000, Idioma.T(t), Idioma.T(x), i); }
