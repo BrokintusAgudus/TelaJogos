@@ -91,6 +91,19 @@ static class Unreal {
     foreach (var r in ordem.Concat(new[] { "Texture" }).Select(Rx).Concat(new[] { fps })) { var m = r.Match(o); if (m.Success) t = Por(t, r, m.Groups[1].Value); }
     Motor.Gravar(j.Arquivo, E.GetBytes(t)); File.Delete(c); new Busca(dir).Esquecer("unreal-" + nome); new Provas(dir).Tirar("unreal-" + nome); return true;
   }
+  // Otimizar pelo botao: graficos ate o teto, limite de FPS, sincronia desligada e a resolucao. Parte sempre do que a pessoa tinha.
+  static string CopiaOtimo(string dir, string nome) { return Path.Combine(dir, "originais", "otimo-" + nome + ".ini"); }
+  static readonly string[] chavesRes = { "ResolutionSizeX", "ResolutionSizeY", "LastUserConfirmedResolutionSizeX", "LastUserConfirmedResolutionSizeY" };
+  static Regex Rc(string k) { return new Regex("^" + k + @"=([^\r\n]*)", RegexOptions.Multiline); }
+  public static bool Otimizar(string dir, JogoUnreal j, int teto, int textura, int f, int w, int h) {
+    VoltarOtimo(dir, j); var b = File.ReadAllBytes(j.Arquivo); var t0 = E.GetString(b); var t = Por(Ajustado(t0, teto, textura, f), fps, f + ".000000"); t = Por(t, Rc("bUseVSync"), "False"); for (int i = 0; i < 4; i++) t = Por(t, Rc(chavesRes[i]), (i % 2 == 0 ? w : h).ToString());
+    var c = CopiaOtimo(dir, j.Nome); Directory.CreateDirectory(Path.GetDirectoryName(c)); File.WriteAllBytes(c, b); new Busca(dir).Esquecer("unreal-" + j.Nome); if (t == t0) return false; Motor.Gravar(j.Arquivo, E.GetBytes(t)); return true;
+  }
+  public static bool VoltarOtimo(string dir, JogoUnreal j) {
+    var c = CopiaOtimo(dir, j.Nome); if (!File.Exists(c)) return false; var o = E.GetString(File.ReadAllBytes(c)); var t = E.GetString(File.ReadAllBytes(j.Arquivo));
+    foreach (var r in ordem.Concat(new[] { "Texture" }).Select(Rx).Concat(new[] { fps, Rc("bUseVSync") }).Concat(chavesRes.Select(Rc))) { var m = r.Match(o); if (m.Success) t = Por(t, r, m.Groups[1].Value); }
+    Motor.Gravar(j.Arquivo, E.GetBytes(t)); File.Delete(c); new Provas(dir).Tirar("unreal-" + j.Nome); return true;
+  }
   public static string[] Testar(string pasta) {
     var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n); var antes = Pasta; Pasta = Path.Combine(pasta, "local");
     try {
@@ -98,6 +111,7 @@ static class Unreal {
       const string ini = "[ScalabilityGroups]\r\nsg.ResolutionQuality=100\r\nsg.ViewDistanceQuality=3\r\nsg.ShadowQuality=3\r\nsg.GlobalIlluminationQuality=3\r\nsg.TextureQuality=3\r\nsg.EffectsQuality=1\r\n\r\n[/Script/Engine.GameUserSettings]\r\nbUseVSync=False\r\nResolutionSizeX=3840\r\nFrameRateLimit=0.000000\r\n"; File.WriteAllText(a, ini);
       Directory.CreateDirectory(Path.Combine(Pasta, @"FortniteGame\Saved\Config\WindowsClient")); File.WriteAllText(Path.Combine(Pasta, @"FortniteGame\Saved\Config\WindowsClient\GameUserSettings.ini"), ini);
       var l = Listar(); ok("unreal: acha o jogo e pula o online", l.Count == 1 && l[0].Nome == "JogoU"); ok("unreal: percebe o jogo aberto", Aberto(new[] { "explorer", "JogoU-Win64-Shipping" }) != null && Aberto(new[] { "Outro-Win64-Shipping" }) == null);
+      { bool mudou = Otimizar(pasta, l[0], 1, 2, 100, 2560, 1440); var to = File.ReadAllText(a); ok("unreal: botao Otimizar grava e volta igual", mudou && to.Contains("ShadowQuality=1") && to.Contains("FrameRateLimit=100.000000") && to.Contains("SizeX=2560") && VoltarOtimo(pasta, l[0]) && File.ReadAllText(a) == ini); }
       ok("unreal: sem limite de FPS nao baixa sozinho", Aliviar(pasta, l[0]) == null);
       ok("unreal: ajusta para o PC", Pesado(l[0], 2, 2, 60) && Ajustar(pasta, l[0], 2, 2, 60) && !Pesado(l[0], 2, 2, 60)); var t = File.ReadAllText(a); ok("unreal: baixa o alto e nao sobe o baixo", t.Contains("ShadowQuality=2") && t.Contains("TextureQuality=2") && t.Contains("EffectsQuality=1") && t.Contains("FrameRateLimit=60.000000") && t.Contains("ResolutionQuality=100") && t.Contains("SizeX=3840"));
       ok("unreal: placa no limite baixa um por vez", Aliviar(pasta, l[0]) == "sombras" && File.ReadAllText(a).Contains("ShadowQuality=1") && File.ReadAllText(a).Contains("GlobalIlluminationQuality=2"));

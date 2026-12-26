@@ -13,7 +13,8 @@ class Turbo {
   [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
   // So programas conhecidos que costumam pesar. Fora daqui de proposito: conversa por voz (Discord), som (JBL) e gravacao.
   static readonly HashSet<string> fundo = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "msedge", "chrome", "firefox", "opera", "brave", "EpicGamesLauncher", "EpicWebHelper",
-    "Battle.net", "RiotClientUx", "RiotClientUxRender", "OneDrive", "Teams", "ms-teams", "Spotify", "claude", "node", "python", "SearchIndexer", "XboxPcApp", "stremio", "stremio-shell-ng", "qbittorrent", "WhatsApp", "Code" };
+    "Battle.net", "RiotClientUx", "RiotClientUxRender", "OneDrive", "Teams", "ms-teams", "Spotify", "claude", "node", "python", "SearchIndexer", "XboxPcApp", "stremio", "stremio-shell-ng", "qbittorrent", "WhatsApp", "Code",
+    "SearchHost", "StartMenuExperienceHost", "WidgetBoard", "WidgetService", "Widgets", "PhoneExperienceHost", "CrossDeviceResume" };
   // Jogos com anti-trapaca forte: o processo deles nunca e tocado.
   static readonly HashSet<string> intocaveis = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Overwatch", "LeagueOfLegends", "Deadlock", "Helldivers2" };
   // Voz, som, gravacao e transmissao: nunca ficam presos num canto do processador.

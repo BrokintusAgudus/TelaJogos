@@ -82,6 +82,8 @@ class Controle {
   // Create + Options juntos (View + Menu no Xbox).
   public bool Combo() { INFO i; Ler(out i); foreach (var f in fontes) { int m = f.Sony ? 0x300 : 0xC0; if ((f.I.botoes & m) == m) return true; } return false; }
 
+  // Botao PS ou Xbox apertado agora, em qualquer controle ligado.
+  public bool BotaoCasa() { INFO i; bool leu = Ler(out i); if (finge != null) return leu && (i.botoes & 0x1000) != 0; foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) return true; return false; }
   // Controle como mouse: alavancas de -1 a 1, com folga no meio, e botoes segurados.
   public struct Agora { public bool Tem, Mexeu, Ok, Voltar, L2, R2; public int Bot; public double Lx, Ly, Rx, Ry; }
   public bool SoSetas; // a alavanca esquerda move o ponteiro, entao so as setas contam como direcao

@@ -26,7 +26,8 @@ static class Entrada {
 // Programas que abrem com o Windows esperam ate a pessoa sair do modo console. Usa a mesma chave do Gerenciador de Tarefas, e guarda como estava.
 static class Arranque {
   const string RUN = @"Software\Microsoft\Windows\CurrentVersion\Run", OK = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-  static readonly Regex fica = new Regex(@"telajogos|realtek|nahimic|dolby|jbl|quantum|logi|razer|corsair|steelseries|hyperx|dualsense|dsx|ds4windows|nvidia|amd|radeon|intel|security|defender|avast|avg|kaspersky|bitdefender|norton|mcafee|eset|malware|audio|driver|touchpad|synaptics|tailscale|vpn", RegexOptions.IgnoreCase); // som, controle, video e protecao abrem na hora
+  static readonly Regex fica = new Regex(@"telajogos|realtek|dolby|dualsense|dsx|ds4windows|nvidia|amd|radeon|intel|security|defender|avast|avg|kaspersky|bitdefender|norton|mcafee|eset|malware|audio|driver|touchpad|synaptics|tailscale|vpn", RegexOptions.IgnoreCase); // som, controle, video e protecao abrem na hora
+  static readonly Regex depois = new Regex(@"jbl|quantum|logi|razer|corsair|steelseries|hyperx|nahimic", RegexOptions.IgnoreCase); // paineis de fone, mouse e teclado: abrem com o console ja pronto
   static string Arq(string dir) { return Path.Combine(dir, "arranque.txt"); }
   static string Texto(byte[] b) { return b == null ? "-" : Convert.ToBase64String(b); }
   static List<string[]> Lidos(string dir) { try { return File.Exists(Arq(dir)) ? File.ReadAllLines(Arq(dir)).Select(x => x.Split('\t')).Where(x => x.Length == 3).ToList() : new List<string[]>(); } catch (IOException) { return new List<string[]>(); } }
@@ -37,17 +38,17 @@ static class Arranque {
     var l = Lidos(dir); using (var run = Registry.CurrentUser.OpenSubKey(raiz + RUN)) using (var ok = Registry.CurrentUser.CreateSubKey(raiz + OK)) {
       if (run != null) foreach (var n in run.GetValueNames()) {
         var cmd = run.GetValue(n) as string; if (n == "" || n.Contains("\t") || cmd == null || fica.IsMatch(n + " " + cmd)) continue; var b = ok.GetValue(n) as byte[]; var eu = l.FirstOrDefault(x => x[0] == n);
-        if (!Aberto(b)) continue; if (eu != null) { eu[2] = "livre"; continue; } l.Add(new[] { n, Texto(b), "espera" });
+        if (!Aberto(b)) continue; if (eu != null) { eu[2] = "livre"; continue; } l.Add(new[] { n, Texto(b), depois.IsMatch(n + " " + cmd) ? "depois" : "espera" });
       }
       File.WriteAllLines(Arq(dir), l.Select(x => string.Join("\t", x)).ToArray()); // primeiro anota como estava, depois muda
-      foreach (var x in l.Where(x => x[2] == "espera")) if (run != null && run.GetValue(x[0]) != null && Aberto(ok.GetValue(x[0]) as byte[])) ok.SetValue(x[0], new byte[] { 3, 0, 0, 0 }.Concat(BitConverter.GetBytes(DateTime.Now.ToFileTime())).ToArray(), RegistryValueKind.Binary);
+      foreach (var x in l.Where(x => x[2] != "livre")) if (run != null && run.GetValue(x[0]) != null && Aberto(ok.GetValue(x[0]) as byte[])) ok.SetValue(x[0], new byte[] { 3, 0, 0, 0 }.Concat(BitConverter.GetBytes(DateTime.Now.ToFileTime())).ToArray(), RegistryValueKind.Binary);
     }
-    return l.Count(x => x[2] == "espera");
+    return l.Count(x => x[2] != "livre");
   }
   public static void Desfazer(string dir, string raiz = "") {
-    if (!Ligado(dir)) return; using (var ok = Registry.CurrentUser.CreateSubKey(raiz + OK)) foreach (var x in Lidos(dir)) if (x[2] == "espera" && !Aberto(ok.GetValue(x[0]) as byte[])) { if (x[1] == "-") ok.DeleteValue(x[0], false); else ok.SetValue(x[0], Convert.FromBase64String(x[1]), RegistryValueKind.Binary); } File.Delete(Arq(dir));
+    if (!Ligado(dir)) return; using (var ok = Registry.CurrentUser.CreateSubKey(raiz + OK)) foreach (var x in Lidos(dir)) if (x[2] != "livre" && !Aberto(ok.GetValue(x[0]) as byte[])) { if (x[1] == "-") ok.DeleteValue(x[0], false); else ok.SetValue(x[0], Convert.FromBase64String(x[1]), RegistryValueKind.Binary); } File.Delete(Arq(dir));
   }
-  public static List<string> Comandos(string dir, string raiz = "") { using (var run = Registry.CurrentUser.OpenSubKey(raiz + RUN)) return run == null ? new List<string>() : Lidos(dir).Where(x => x[2] == "espera").Select(x => run.GetValue(x[0]) as string).Where(x => x != null).ToList(); }
+  public static List<string> Comandos(string dir, string raiz = "", string fila = "espera") { using (var run = Registry.CurrentUser.OpenSubKey(raiz + RUN)) return run == null ? new List<string>() : Lidos(dir).Where(x => x[2] == fila).Select(x => run.GetValue(x[0]) as string).Where(x => x != null).ToList(); }
   // "C:\a b\c.exe" -x  ou  C:\a b\c.exe -x
   public static string[] Partir(string s) {
     s = Environment.ExpandEnvironmentVariables(s.Trim()); if (s.StartsWith("\"")) { int f = s.IndexOf('"', 1); return f < 0 ? null : new[] { s.Substring(1, f - 1), s.Substring(f + 1).Trim() }; }
@@ -71,12 +72,12 @@ static class Arranque {
     Func<string, bool, string> r = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; const string raiz = @"Software\TelaJogosTeste\"; var d = Path.Combine(pasta, "arranque"); Directory.CreateDirectory(d); var o = new List<string>();
     try {
       byte[] dois = { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, tres = { 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0 }; Func<string, byte[]> le = n => { using (var k = Registry.CurrentUser.OpenSubKey(raiz + OK)) return k.GetValue(n) as byte[]; };
-      using (var k = Registry.CurrentUser.CreateSubKey(raiz + RUN)) { k.SetValue("Conversa", "\"C:\\a b\\c.exe\" --x"); k.SetValue("Nuvem", @"C:\n v\n.exe /bg"); k.SetValue("Parado", @"C:\p.exe"); k.SetValue("JBL Som", @"C:\j.exe"); k.SetValue("TelaJogos", @"C:\t.exe"); }
+      using (var k = Registry.CurrentUser.CreateSubKey(raiz + RUN)) { k.SetValue("Conversa", "\"C:\\a b\\c.exe\" --x"); k.SetValue("Nuvem", @"C:\n v\n.exe /bg"); k.SetValue("Parado", @"C:\p.exe"); k.SetValue("JBL Som", @"C:\j.exe"); k.SetValue("Realtek", @"C:\r.exe"); k.SetValue("TelaJogos", @"C:\t.exe"); }
       using (var k = Registry.CurrentUser.CreateSubKey(raiz + OK)) { k.SetValue("Nuvem", dois); k.SetValue("Parado", tres); }
-      int q = Aplicar(d, raiz); o.Add(r("inicio: os programas esperam, menos som, controle e o que ja estava desligado", q == 2 && !Aberto(le("Conversa")) && !Aberto(le("Nuvem")) && le("JBL Som") == null && le("TelaJogos") == null && le("Parado").SequenceEqual(tres) && Comandos(d, raiz).Count == 2));
-      q = Aplicar(d, raiz); o.Add(r("inicio: repetir nao perde como estava antes", q == 2 && Lidos(d).First(x => x[0] == "Nuvem")[1] == Texto(dois)));
-      using (var k = Registry.CurrentUser.CreateSubKey(raiz + OK)) k.SetValue("Conversa", dois); q = Aplicar(d, raiz); o.Add(r("inicio: religou no Windows, o app respeita", q == 1 && Aberto(le("Conversa")) && Comandos(d, raiz).Count == 1));
-      Desfazer(d, raiz); o.Add(r("inicio: desligar devolve tudo", !Ligado(d) && le("Nuvem").SequenceEqual(dois) && le("Conversa").SequenceEqual(dois) && le("Parado").SequenceEqual(tres)));
+      int q = Aplicar(d, raiz); o.Add(r("inicio: os programas esperam, o painel do fone vem depois, menos som, controle e o que ja estava desligado", q == 3 && !Aberto(le("Conversa")) && !Aberto(le("Nuvem")) && !Aberto(le("JBL Som")) && Comandos(d, raiz, "depois").Count == 1 && le("Realtek") == null && le("TelaJogos") == null && le("Parado").SequenceEqual(tres) && Comandos(d, raiz).Count == 2));
+      q = Aplicar(d, raiz); o.Add(r("inicio: repetir nao perde como estava antes", q == 3 && Lidos(d).First(x => x[0] == "Nuvem")[1] == Texto(dois)));
+      using (var k = Registry.CurrentUser.CreateSubKey(raiz + OK)) k.SetValue("Conversa", dois); q = Aplicar(d, raiz); o.Add(r("inicio: religou no Windows, o app respeita", q == 2 && Aberto(le("Conversa")) && Comandos(d, raiz).Count == 1));
+      Desfazer(d, raiz); o.Add(r("inicio: desligar devolve tudo", !Ligado(d) && le("JBL Som") == null && le("Nuvem").SequenceEqual(dois) && le("Conversa").SequenceEqual(dois) && le("Parado").SequenceEqual(tres)));
       using (var k = Registry.CurrentUser.CreateSubKey(raiz + FILA)) { k.SetValue("StartupDelayInMSec", 5000); Apressar(d, true, raiz); Apressar(d, true, raiz); bool z = (int)k.GetValue("StartupDelayInMSec") == 0 && (int)k.GetValue("WaitForIdleState") == 0; Apressar(d, false, raiz); o.Add(r("inicio: tira a espera do Windows e devolve igual", z && (int)k.GetValue("StartupDelayInMSec") == 5000 && k.GetValue("WaitForIdleState") == null && !ComPressa(d))); }
     } finally { Registry.CurrentUser.DeleteSubKeyTree(@"Software\TelaJogosTeste", false); }
     var a = Partir("\"C:\\a b\\c.exe\" --x 1"); var b2 = Partir(@"C:\n v\n.exe /bg"); var c2 = Partir(@"C:\p.exe"); o.Add(r("inicio: separa programa e opcoes", a[0] == @"C:\a b\c.exe" && a[1] == "--x 1" && b2[0] == @"C:\n v\n.exe" && b2[1] == "/bg" && c2[1] == "" && Partir("nada") == null));

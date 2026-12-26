@@ -1,0 +1,110 @@
+// "Otimizar para o meu PC": le as pecas e a tela, escolhe a meta e deixa o jogo pronto para ela.
+// Resposta rapida: 100 quadros por segundo ou mais (10 ms por quadro). Imagem bonita: o que a tela mostra, com a melhor qualidade.
+// Depois disso o app mede as partidas e sobe ou baixa um ajuste por vez ate chegar na meta. Tudo pode voltar como era.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+partial class Motor {
+  public Dictionary<string, string> Valores(Jogo g) { return Ler(g, E.GetString(File.ReadAllBytes(g.Arquivo))); }
+  // So troca o que o arquivo do jogo ja tem. Guarda antes uma copia inteira.
+  public int PorValores(Jogo g, Dictionary<string, string> novo) {
+    var b = File.ReadAllBytes(g.Arquivo); var t = Trocar(g, E.GetString(b), novo); if (t.Value == 0) return 0; File.WriteAllBytes(P("originais\\" + g.Nome + "-ultimo.bak"), b); Gravar(g.Arquivo, E.GetBytes(t.Key)); return t.Value;
+  }
+  string AntesOtimo(Jogo g, string tela) { return P("perfis\\" + g.Nome + "." + tela + ".antes"); }
+  public bool TemAntes(Jogo g, string tela) { return File.Exists(AntesOtimo(g, tela)); }
+  public void GuardarAntes(Jogo g, string tela) { if (!TemAntes(g, tela)) Salvar(AntesOtimo(g, tela), Valores(g)); }
+  public void VoltarAntes(Jogo g, string tela, bool apagar) { var f = AntesOtimo(g, tela); if (!File.Exists(f)) return; PorValores(g, Abrir(f)); if (apagar) File.Delete(f); }
+  public string TelaAplicada(Jogo g) { try { return File.Exists(Estado(g)) ? File.ReadAllText(Estado(g)) : ""; } catch (IOException) { return ""; } }
+}
+
+class Plano {
+  public string Modo, Resolucao, Resumo, Aviso; public int Fps, Hz, Medido, Passos; public bool Mexe; public double Ms { get { return 1000.0 / Fps; } }
+}
+
+static class Otimo {
+  static readonly CultureInfo I = CultureInfo.InvariantCulture; static readonly CultureInfo B = new CultureInfo("pt-BR");
+  static string Arq(string dir) { return Path.Combine(dir, "otimo.txt"); }
+  static List<string[]> Linhas(string dir) { try { return File.Exists(Arq(dir)) ? File.ReadAllLines(Arq(dir), Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 4).ToList() : new List<string[]>(); } catch (IOException) { return new List<string[]>(); } }
+  public static string Escolhido(string dir, string jogo, string tela) { var l = Linhas(dir).LastOrDefault(x => x[0] == jogo && x[1] == tela); return l == null ? "" : l[2]; }
+  static void Anotar(string dir, string jogo, string tela, string modo, int fps) { var l = Linhas(dir).Where(x => !(x[0] == jogo && x[1] == tela)).ToList(); if (modo != "") l.Add(new[] { jogo, tela, modo, fps.ToString(I) }); Motor.Gravar(Arq(dir), Encoding.UTF8.GetBytes(string.Concat(l.Select(x => string.Join("\t", x) + "\r\n").ToArray()))); }
+  // A meta que as partidas usam para subir ou baixar os graficos. Sem escolha, vale o que a tela mostra.
+  public static int Meta(string dir, string jogo, string tela, int hz) { int f; var l = Linhas(dir).LastOrDefault(x => x[0] == jogo && x[1] == tela); return l != null && int.TryParse(l[3], out f) && f >= 30 && f <= 480 ? f : hz; }
+  public static string Milis(double ms) { return ms.ToString("0.0", B) + " ms"; }
+
+  public static int FpsDo(string modo, int hz) { return modo == "rapido" ? Math.Max(100, Math.Min(240, hz)) : hz; }
+  // Resolucao para a meta: 4K a 100 quadros so com placa topo de linha.
+  public static int[] Res(string modo, int forca, int w, int h) {
+    if (modo == "rapido") { if (h > 1440 && forca < 5) return forca >= 3 ? Proporcao(w, h, 1440) : Proporcao(w, h, 1080); if (h > 1080 && h <= 1440 && forca < 3) return Proporcao(w, h, 1080); return new[] { w, h }; }
+    return h > 1440 && forca < 3 ? Proporcao(w, h, 1080) : new[] { w, h };
+  }
+  static int[] Proporcao(int w, int h, int alvo) { return w * 9 == h * 16 ? new[] { alvo * 16 / 9, alvo } : new[] { w, h }; }
+  // Quantos ajustes baixar ja de saida. Medido, faz a conta; sem medida, so baixa quando a meta passa muito do que a tela pede.
+  public static int Quantos(string modo, int fps, int medido, int hz) { if (medido > 0) return medido >= fps * 0.97 ? 0 : Math.Min(6, (int)Math.Ceiling(((double)fps / medido - 1) / 0.08)); return modo == "rapido" && hz < 90 ? 3 : 0; }
+
+  // O que cada jogo aceita por fora. So entram valores que o proprio jogo grava.
+  static Dictionary<string, string> Valores(Jogo g, Dictionary<string, string> v, string modo, int fps, int[] res) {
+    var n = new Dictionary<string, string>(); bool rap = modo == "rapido"; var f = fps.ToString(I);
+    switch (g.Nome) {
+      case "NoMansSky": n["MaxframeRate"] = f; n["VsyncEx"] = "Off"; if (rap) n["DLSSFrameGeneration"] = "Off"; break;
+      case "Helldivers2": n["framerate_limit_enabled"] = "true"; n["framerate_limit"] = f; n["vsync"] = "false"; break;
+      case "ACBlackFlag": n["framerate_limiter"] = "1"; n["framerate_target"] = f + ".00000"; n["VSyncMode"] = "0"; if (rap) n["frame_generation_interpolation_count"] = "0"; break;
+      case "LeagueOfLegends": n["WaitForVerticalSync"] = "0"; break;
+      case "Overwatch": n["VerticalSyncEnabled"] = "0"; break;
+      case "Deadlock": n["mat_vsync"] = "0"; break;
+      case "ResidentEvilRequiem": n["VSync"] = "False"; break;
+      case "Cyberpunk2077": bool cria = v.ContainsKey("DLSSFrameGen") && v["DLSSFrameGen"].Trim() == "true"; if (rap) { n["DLSSFrameGen"] = "false"; n["FrameGeneration"] = "Off"; n["FrameGeneration.idx"] = "0"; cria = false; } // quadro criado deixa bonito, mas atrasa o controle
+        if (!cria) { n["MaximumFPS_OnOff"] = "true"; n["MaximumFPS_Value"] = f; } break;
+    }
+    foreach (var c in g.Chaves) if (c.LG == "W") n[c.Id] = res[0].ToString(I); else if (c.LG == "H") n[c.Id] = res[1].ToString(I);
+    if (g.Nome == "ResidentEvilRequiem") n["Resolution"] = res[0] + "x" + res[1];
+    return n.Where(x => v.ContainsKey(x.Key)).ToDictionary(x => x.Key, x => x.Value);
+  }
+  static bool TemRes(Jogo g) { return g.Chaves.Any(c => c.LG == "W") || g.Nome == "ResidentEvilRequiem"; }
+  // Jogo feito na Unreal que nao esta na lista: descobre pela pasta dele.
+  public static JogoUnreal DaUnreal(string pasta) {
+    try { if (pasta == null || !Directory.Exists(pasta)) return null; foreach (var d in new[] { pasta }.Concat(Directory.GetDirectories(pasta))) { var bin = Path.Combine(d, @"Binaries\Win64"); if (!Directory.Exists(bin)) continue; foreach (var e in Directory.GetFiles(bin, "*-Win64-Shipping.exe")) { var u = Unreal.De(Regex.Replace(Path.GetFileName(e), "-Win64-Shipping.exe$", "", RegexOptions.IgnoreCase)); if (u != null) return u; } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return null;
+  }
+
+  public static Plano Planejar(string dir, Jogo g, JogoUnreal u, string tela, string modo) { return Planejar(dir, g, u, tela, modo, Maquina.Atual); }
+  static Plano Planejar(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina m) {
+    var d = Tela.De(tela) ?? Tela.Grande; var p = new Plano { Modo = modo, Hz = d.Hz, Fps = FpsDo(modo, d.Hz), Mexe = !string.IsNullOrEmpty(g.Arquivo) && File.Exists(g.Arquivo) || u != null };
+    var r = Res(modo, m.Forca, d.W, d.H); p.Resolucao = r[0] + "x" + r[1]; var h = Historico.Ler(dir).LastOrDefault(x => x.Nome == g.Nome && x.Tela == tela); p.Medido = h == null ? 0 : h.Fps; p.Passos = Quantos(modo, p.Fps, p.Medido, d.Hz);
+    p.Resumo = (u != null || TemRes(g) ? Nome(r) + "  ·  " : "") + "meta de " + p.Fps + " FPS  ·  " + Milis(p.Ms) + " por quadro"; return p;
+  }
+  static string Nome(int[] r) { return r[1] == 2160 ? "4K" : r[1] == 1440 ? "Quad HD" : r[1] == 1080 ? "Full HD" : r[0] + "x" + r[1]; }
+
+  // Devolve o que mudou, em palavras, ou lanca o erro. So com o jogo fechado.
+  public static string Aplicar(string dir, Jogo g, JogoUnreal u, string tela, string modo) { return Aplicar(dir, g, u, tela, modo, Maquina.Atual); }
+  static string Aplicar(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina maq) {
+    var p = Planejar(dir, g, u, tela, modo, maq); var d = Tela.De(tela) ?? Tela.Grande; var res = Res(modo, maq.Forca, d.W, d.H); var fez = new List<string>(); int baixou = 0;
+    if (u != null) { int teto = maq.TetoUnreal(res[1]); if (modo == "rapido" && maq.Forca < 5) teto = Math.Max(0, teto - 1); if (Unreal.Otimizar(dir, u, teto, Math.Min(3, maq.Forca), p.Fps, res[0], res[1])) fez.Add("gráficos"); }
+    else if (p.Mexe) {
+      var m = new Motor(dir, new List<Jogo> { g }); m.Passo(g, tela, false); if (m.TelaAplicada(g) != tela + "|0") m.Passo(g, tela, false);
+      if (m.TemAntes(g, tela)) m.VoltarAntes(g, tela, false); else m.GuardarAntes(g, tela); new Busca(dir).Esquecer(g.Nome + "|" + tela); new Provas(dir).Tirar(g.Nome + "|" + tela);
+      var v = m.Valores(g); m.PorValores(g, Valores(g, v, modo, p.Fps, res)); for (int i = 0; i < p.Passos; i++) { var x = m.Mexer(g, tela, false, true); if (x == null) break; baixou++; }
+      m.Log(g.Nome + ": otimizado, " + modo + ", " + p.Fps + " FPS, " + baixou + " ajustes baixados");
+    }
+    Anotar(dir, g.Nome, tela, modo, p.Fps); return p.Resumo;
+  }
+  public static void Voltar(string dir, Jogo g, JogoUnreal u, string tela) {
+    if (u != null) Unreal.VoltarOtimo(dir, u); else if (!string.IsNullOrEmpty(g.Arquivo) && File.Exists(g.Arquivo)) { var m = new Motor(dir, new List<Jogo> { g }); m.Passo(g, tela, false); m.VoltarAntes(g, tela, true); new Busca(dir).Esquecer(g.Nome + "|" + tela); new Provas(dir).Tirar(g.Nome + "|" + tela); m.Log(g.Nome + ": otimizacao desfeita"); }
+    Anotar(dir, g.Nome, tela, "", 0);
+  }
+
+  public static string[] Testar(string pasta) {
+    var o = new List<string>(); Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n); var d = Path.Combine(pasta, "otimo"); Directory.CreateDirectory(d); var t = Tela.TV; var tl = Tela.De(t);
+    ok("otimizar: resposta rapida pede no maximo 10 ms", FpsDo("rapido", 60) == 100 && FpsDo("rapido", 100) == 100 && FpsDo("rapido", 144) == 144 && FpsDo("imagem", 60) == 60);
+    Func<string, int, int, int, string> r = (mo, f, w, h) => string.Join("x", Res(mo, f, w, h).Select(x => x + "").ToArray()); ok("otimizar: resolucao conforme a placa e a tela", r("rapido", 3, 3840, 2160) == "2560x1440" && r("rapido", 5, 3840, 2160) == "3840x2160" && r("rapido", 1, 3840, 2160) == "1920x1080" && r("imagem", 3, 3840, 2160) == "3840x2160" && r("rapido", 3, 1920, 1080) == "1920x1080" && r("rapido", 2, 3440, 1440) == "3440x1440");
+    ok("otimizar: baixa conforme o FPS medido", Quantos("rapido", 100, 100, 60) == 0 && Quantos("rapido", 100, 80, 60) == 4 && Quantos("rapido", 100, 30, 60) == 6 && Quantos("rapido", 100, 0, 60) == 3 && Quantos("imagem", 60, 0, 60) == 0);
+    var a = Path.Combine(d, "nms.txt"); const string ini = "<Property name=\"ResolutionWidth\" value=\"3840\" />\r\nMax=60\r\nVs=On\r\nSombra=High\r\nresto=7\r\n"; File.WriteAllText(a, ini);
+    var g = new Jogo("NoMansSky", a, "nms_falso").K("ResolutionWidth", "ResolutionWidth\" value=\"([^\"]*)\"", "W").K("MaxframeRate", "^Max=([^\r\n]*)").K("VsyncEx", "^Vs=([^\r\n]*)").K("Sombra", "^Sombra=([^\r\n]*)").Degrau("Sombra", "High", "Medium", "sombras").Degrau("Sombra", "Medium", "Low", "sombras").Info("Falso", "ResolutionWidth"); var pc = new Maquina { Placa = "GeForce RTX 4060", VideoGB = 8 };
+    int lw = Res("rapido", 3, tl.W, tl.H)[0], f0 = FpsDo("rapido", tl.Hz); Aplicar(d, g, null, t, "rapido", pc); var x1 = File.ReadAllText(a); ok("otimizar: grava limite, resolucao e graficos", x1.Contains("Max=" + f0) && x1.Contains("Vs=Off") && x1.Contains("value=\"" + lw + "\"") && x1.Contains("resto=7") && (tl.Hz >= 90 || x1.Contains("Sombra=Low")) && Meta(d, "NoMansSky", t, tl.Hz) == f0 && Escolhido(d, "NoMansSky", t) == "rapido");
+    Aplicar(d, g, null, t, "imagem", pc); var x2 = File.ReadAllText(a); ok("otimizar: trocar de modo parte do original", x2.Contains("Max=" + tl.Hz) && x2.Contains("Sombra=High") && x2.Contains("value=\"" + tl.W + "\"")); Voltar(d, g, null, t); ok("otimizar: volta exatamente como era", File.ReadAllText(a) == ini && Escolhido(d, "NoMansSky", t) == "" && Meta(d, "NoMansSky", t, 77) == 77);
+    File.WriteAllText(Arq(d), "lixo\r\nNoMansSky\t" + t + "\trapido\txx\r\n"); ok("otimizar: anotacao estragada nao quebra", Meta(d, "NoMansSky", t, 60) == 60 && !Planejar(d, new Jogo("X", ""), null, t, "rapido", pc).Mexe); return o.ToArray();
+  }
+}

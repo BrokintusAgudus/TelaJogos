@@ -60,7 +60,7 @@ static class Telas {
   }
 }
 
-class JogoLoja { public string Nome, Titulo, Pasta, Abrir, Loja; }
+class JogoLoja { public string Nome, Titulo, Pasta, Abrir, Loja, Args; }
 
 static class Lojas {
   public static readonly HashSet<string> Conhecidos = new HashSet<string>(); // jogos que o app ja tem na lista propria
@@ -72,7 +72,7 @@ static class Lojas {
   public static List<JogoLoja> Listar() {
     lock (trava) {
       if ((DateTime.Now - quando).TotalMinutes < 5) return lista; quando = DateTime.Now; var r = new List<JogoLoja>();
-      Epic(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"), r); Gog(r); Xbox(r); Manuais(r);
+      Epic(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"), r); Gog(r); Xbox(r); Ubisoft(r); Ea(r); Rockstar(r); Blizzard(r); RiotGames(r); Manuais(r);
       return lista = r.Where(x => !string.IsNullOrEmpty(x.Nome) && !string.IsNullOrEmpty(x.Pasta) && !EhConhecido(x.Nome)).GroupBy(x => x.Nome).Select(x => x.First()).ToList();
     }
   }
@@ -88,6 +88,29 @@ static class Lojas {
   }
   static void Xbox(List<JogoLoja> r) {
     foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)) try { var p = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(p)) foreach (var j in Directory.GetDirectories(p)) { var exe = Path.Combine(j, @"Content\gamelaunchhelper.exe"); if (File.Exists(exe)) r.Add(new JogoLoja { Nome = Limpo(Path.GetFileName(j)), Pasta = j, Abrir = exe, Loja = "Xbox" }); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+  }
+  // Cada loja anota no Windows, ou numa pasta comum, onde o jogo esta. Nada de senha nem de conta.
+  static void Cada(string chave, Action<string, RegistryKey> f) { foreach (var raiz in new[] { @"SOFTWARE\WOW6432Node\", @"SOFTWARE\" }) try { using (var k = Registry.LocalMachine.OpenSubKey(raiz + chave)) if (k != null) foreach (var s in k.GetSubKeyNames()) using (var g = k.OpenSubKey(s)) if (g != null) f(s, g); } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+  static void Somar(List<JogoLoja> r, JogoLoja j) { if (r.All(x => !Igual(x.Nome, j.Nome))) r.Add(j); }
+  static void Ubisoft(List<JogoLoja> r) { Cada(@"Ubisoft\Launcher\Installs", (s, g) => { var p = (g.GetValue("InstallDir") as string ?? "").Replace('/', '\\').TrimEnd('\\'); if (p != "" && Directory.Exists(p)) Somar(r, new JogoLoja { Nome = Limpo(Path.GetFileName(p)), Pasta = p, Abrir = "uplay://launch/" + s + "/0", Loja = "Ubisoft" }); }); }
+  static void Ea(List<JogoLoja> r) {
+    foreach (var c in new[] { "EA Games", "Origin Games" }) Cada(c, (s, g) => { var p = (g.GetValue("Install Dir") as string ?? "").TrimEnd('\\'); var exe = p == "" ? null : ExeDaEa(p); if (exe != null) Somar(r, new JogoLoja { Nome = Limpo(g.GetValue("DisplayName") as string ?? s), Pasta = p, Abrir = exe, Loja = "EA" }); });
+  }
+  public static string ExeDaEa(string pasta) { try { var f = Path.Combine(pasta, @"__Installer\installerdata.xml"); if (!File.Exists(f)) return null; foreach (Match m in Regex.Matches(File.ReadAllText(f), @"<filePath>\[[^\]]*\]([^<]+\.exe)</filePath>", RegexOptions.IgnoreCase)) { var e = Path.Combine(pasta, m.Groups[1].Value.TrimStart('\\', '/')); if (File.Exists(e)) return e; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } return null; }
+  static void Rockstar(List<JogoLoja> r) {
+    Cada("Rockstar Games", (s, g) => { if (Regex.IsMatch(s, "launcher|social", RegexOptions.IgnoreCase)) return; var p = (g.GetValue("InstallFolder") as string ?? "").TrimEnd('\\'); if (p == "" || !Directory.Exists(p)) return; var exe = Directory.GetFiles(p, "Play*.exe").Concat(Directory.GetFiles(p, "*.exe").Where(x => !Regex.IsMatch(Path.GetFileName(x), "unins|redist|setup|crash", RegexOptions.IgnoreCase)).OrderByDescending(x => new FileInfo(x).Length)).FirstOrDefault(); if (exe != null) Somar(r, new JogoLoja { Nome = Limpo(s), Pasta = p, Abrir = exe, Loja = "Rockstar" }); });
+  }
+  // Battle.net: o programa da loja abre pelo codigo do jogo.
+  static readonly Dictionary<string, string> codigos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "Diablo IV", "Fen" }, { "Diablo III", "D3" }, { "Diablo II Resurrected", "OSI" }, { "World of Warcraft", "WoW" }, { "Hearthstone", "WTCG" }, { "StarCraft II", "S2" }, { "StarCraft", "S1" }, { "Heroes of the Storm", "Hero" }, { "Call of Duty", "AUKS" }, { "Warcraft III Reforged", "W3" } };
+  static void Blizzard(List<JogoLoja> r) {
+    string loja = null; var l = new List<JogoLoja>(); Cada(@"Microsoft\Windows\CurrentVersion\Uninstall", (s, g) => { var u = g.GetValue("UninstallString") as string ?? ""; if (u.IndexOf("Blizzard Uninstaller", StringComparison.OrdinalIgnoreCase) < 0) return; var p = (g.GetValue("InstallLocation") as string ?? "").TrimEnd('\\'); var n = Limpo(g.GetValue("DisplayName") as string); if (p == "" || !Directory.Exists(p)) return; if (n == "Battle.net") { loja = Path.Combine(p, "Battle.net.exe"); return; } var c = codigos.FirstOrDefault(x => Igual(x.Key, n)).Value; if (c != null) l.Add(new JogoLoja { Nome = n, Pasta = p, Args = "--exec=\"launch " + c + "\"", Loja = "Battle.net" }); });
+    if (loja != null && File.Exists(loja)) foreach (var j in l) { j.Abrir = loja; Somar(r, j); }
+  }
+  // Riot: um arquivo por jogo diz a pasta; o programa da Riot abre pelo nome dele.
+  static void RiotGames(List<JogoLoja> r) {
+    var c = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData); try { var ins = Path.Combine(c, @"Riot Games\RiotClientInstalls.json"); if (!File.Exists(ins)) return; var m = Regex.Match(File.ReadAllText(ins), "\"rc_(?:default|live)\"\\s*:\\s*\"([^\"]+)\""); var exe = m.Groups[1].Value.Replace(@"\\", @"\").Replace('/', '\\'); if (!File.Exists(exe)) return;
+      foreach (var j in new[] { new[] { "valorant", "VALORANT" }, new[] { "bacon", "Legends of Runeterra" }, new[] { "lion", "2XKO" } }) { var y = Path.Combine(c, @"Riot Games\Metadata\" + j[0] + @".live\" + j[0] + ".live.product_settings.yaml"); if (!File.Exists(y)) continue; var p = Regex.Match(File.ReadAllText(y), "product_install_full_path:\\s*\"([^\"]+)\"").Groups[1].Value.Replace('/', '\\'); if (p != "" && Directory.Exists(p)) Somar(r, new JogoLoja { Nome = j[1], Pasta = p, Abrir = exe, Args = "--launch-product=" + j[0] + " --launch-patchline=live", Loja = "Riot" }); }
+    } catch (IOException) { } catch (UnauthorizedAccessException) { }
   }
   static void Manuais(List<JogoLoja> r) {
     try { if (Manual != null && File.Exists(Manual)) foreach (var p in File.ReadAllLines(Manual, Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 2 && File.Exists(x[1]))) r.Add(new JogoLoja { Nome = p[0], Pasta = Path.GetDirectoryName(p[1]), Abrir = p[1], Loja = "Adicionado" }); } catch (IOException) { }
@@ -112,6 +135,7 @@ static class Lojas {
     var tv = new Edid { Id = "SAM1234", Marca = "Samsung", LargCm = 121, AltCm = 68, W = 3840, H = 2160, Hz = 60 }; var velho = new Edid { Id = "DEL1", LargCm = 60, AltCm = 34, W = 1920, H = 1080, Hz = 60 }; Edid g, r;
     Telas.Escolher(new List<Edid> { m, tv, velho }, out g, out r); ok("telas: TV e monitor rapido", g == tv && r == m && Telas.Nome(g) == "TV Samsung" && Telas.Nome(r) == "Monitor LG"); Telas.Escolher(new List<Edid> { m }, out g, out r); ok("telas: PC com uma tela so", g == m && r == m);
     var pe = Path.Combine(pasta, "epic"); Directory.CreateDirectory(pe); File.WriteAllText(Path.Combine(pe, "a.item"), "{\"DisplayName\": \"Jogo\\u2122 X\", \"InstallLocation\": \"C:\\\\Jogos\\\\JogoX\", \"AppName\": \"abc\", \"LaunchExecutable\": \"x.exe\", \"bIsIncompleteInstall\": false}"); File.WriteAllText(Path.Combine(pe, "b.item"), "{\"DisplayName\": \"Unreal\", \"InstallLocation\": \"C:\\\\UE\", \"AppName\": \"UE_5\", \"LaunchExecutable\": \"u.exe\"}");
+    { var ea = Path.Combine(pasta, "ea"); Directory.CreateDirectory(Path.Combine(ea, "__Installer")); File.WriteAllText(Path.Combine(ea, "jogo.exe"), ""); File.WriteAllText(Path.Combine(ea, @"__Installer\installerdata.xml"), "<filePath>[HKEY_LOCAL_MACHINE\\X\\Install Dir]falta.exe</filePath><filePath>[HKEY_LOCAL_MACHINE\\X\\Install Dir]jogo.exe</filePath>"); ok("jogo da EA: acha o programa certo", ExeDaEa(ea) == Path.Combine(ea, "jogo.exe") && ExeDaEa(pasta) == null); }
     var l = new List<JogoLoja>(); Epic(pe, l); ok("jogo da Epic e lido", l.Count == 1 && l[0].Nome == "Jogo X" && l[0].Pasta == @"C:\Jogos\JogoX" && l[0].Abrir.Contains("apps/abc?"));
     ok("jogo de outra loja e percebido aberto", De(@"c:\jogos\JogoX\bin\x.exe", l) == "Jogo X" && De(@"C:\Jogos\JogoX2\x.exe", l) == null && De(@"C:\Jogos\JogoX\CrashReport.exe", l) == null && De(null, l) == null);
     ok("telas: sem marca conhecida, usa o nome que a tela informa", Telas.Nome(new Edid { Modelo = "TVPHILCOROKU", LargCm = 110, AltCm = 62 }) == "TV PHILCOROKU" && Telas.Nome(new Edid { Modelo = "X27", LargCm = 60, AltCm = 34 }) == "Monitor X27" && Telas.Nome(new Edid { LargCm = 60, AltCm = 34 }) == "Monitor");

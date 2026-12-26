@@ -5,7 +5,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-static class Audio {
+static partial class Audio {
   [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerador { }
   [ComImport, Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")] class Politica { }
   [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IEnumerador {
@@ -39,8 +39,8 @@ static class Audio {
   // Volume do Windows na saida em uso.
   [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IVolume {
     void a(); void b(); void c(); void d(); [PreserveSig] int SetNivel(float v, ref Guid g); void e(); [PreserveSig] int GetNivel(out float v); void f(); void g(); void h(); void i(); [PreserveSig] int SetMudo([MarshalAs(UnmanagedType.Bool)] bool m, ref Guid g); [PreserveSig] int GetMudo([MarshalAs(UnmanagedType.Bool)] out bool m); }
-  static T NoVolume<T>(T sem, Func<IVolume, T> f) {
-    IEnumerador e = null; IAparelho a = null; object o = null; try { e = (IEnumerador)new Enumerador(); if (e.GetDefaultAudioEndpoint(0, 1, out a) != 0) return sem; var g = typeof(IVolume).GUID; IntPtr p; if (a.Activate(ref g, 23, IntPtr.Zero, out p) != 0) return sem; o = Marshal.GetObjectForIUnknown(p); Marshal.Release(p); return f((IVolume)o); }
+  static T NoVolume<T>(T sem, Func<IVolume, T> f, int fluxo = 0) {
+    IEnumerador e = null; IAparelho a = null; object o = null; try { e = (IEnumerador)new Enumerador(); if (e.GetDefaultAudioEndpoint(fluxo, 1, out a) != 0) return sem; var g = typeof(IVolume).GUID; IntPtr p; if (a.Activate(ref g, 23, IntPtr.Zero, out p) != 0) return sem; o = Marshal.GetObjectForIUnknown(p); Marshal.Release(p); return f((IVolume)o); }
     catch (COMException) { return sem; } finally { foreach (var x in new[] { o, a, e }) if (x != null) Marshal.ReleaseComObject(x); }
   }
   public static int Volume() { return NoVolume(-1, v => { float n; return v.GetNivel(out n) == 0 ? (int)Math.Round(n * 100) : -1; }); } // -1 = sem saida de som

@@ -891,3 +891,57 @@ Só uma tela ligada por vez	Only one screen on at a time	Solo una pantalla encen
 A outra apaga sozinha. Desligado, as duas ficam ligadas lado a lado.	The other turns off by itself. When off, both stay on side by side.	La otra se apaga sola. Si lo desactivas, las dos quedan encendidas lado a lado.	L'autre s'éteint tout seul. Désactivé, les deux restent allumés côte à côte.	Der andere geht von selbst aus. Ausgeschaltet bleiben beide nebeneinander an.
 Desligado, as duas ficam ligadas lado a lado	When off, both stay on side by side	Si lo desactivas, las dos quedan encendidas lado a lado	Désactivé, les deux restent allumés côte à côte	Ausgeschaltet bleiben beide nebeneinander an
 Continue na janela do launcher	Continue in the launcher window	Sigue en la ventana del lanzador	Continuez dans la fenêtre du lanceur	Weiter im Launcher-Fenster
+Voltar para o Windows	Back to Windows	Volver a Windows	Retour à Windows	Zurück zu Windows
+Suspender, desligar	Sleep, shut down	Suspender, apagar	Veille, arrêter	Energie sparen, ausschalten
+Área de trabalho e barra de tarefas	Desktop and taskbar	Escritorio y barra de tareas	Bureau et barre des tâches	Desktop und Taskleiste
+Volume de cada programa	Volume of each program	Volumen de cada programa	Volume de chaque programme	Lautstärke je Programm
+Jogo, Discord, música e navegador	Game, Discord, music and browser	Juego, Discord, música y navegador	Jeu, Discord, musique et navigateur	Spiel, Discord, Musik und Browser
+Saída de som	Sound output	Salida de sonido	Sortie audio	Tonausgabe
+Volume do microfone	Microphone volume	Volumen del micrófono	Volume du micro	Mikrofonlautstärke
+Confirmar silencia	Confirm to mute	Confirmar silencia	Valider coupe le son	Bestätigen schaltet stumm
+Nenhum programa fazendo som agora.	No program is making sound right now.	Ningún programa emite sonido ahora.	Aucun programme n’émet de son.	Gerade gibt kein Programm Ton aus.
+Nenhum aparelho ligado.	No device connected.	Ningún dispositivo conectado.	Aucun appareil connecté.	Kein Gerät angeschlossen.
+Nenhum ligado	None connected	Ninguno conectado	Aucun connecté	Keins angeschlossen
+Sons do Windows	Windows sounds	Sonidos de Windows	Sons de Windows	Windows-Sounds
+O Windows não deixou trocar	Windows did not allow the change	Windows no permitió el cambio	Windows a refusé le changement	Windows hat den Wechsel nicht zugelassen
+Otimizar	Optimize	Optimizar	Optimiser	Optimieren
+Mais	More	Más	Plus	Mehr
+Personalizar	Customize	Personalizar	Personnaliser	Anpassen
+Escolher e ordenar botões	Choose and order buttons	Elegir y ordenar botones	Choisir et ordonner les boutons	Tasten wählen und ordnen
+Qualquer um instalado neste PC	Any program on this PC	Cualquiera instalado en este PC	Tout programme de ce PC	Jedes Programm auf diesem PC
+Abre por cima do jogo	Opens over the game	Se abre sobre el juego	S’ouvre par-dessus le jeu	Öffnet sich über dem Spiel
+FPS na tela	FPS on screen	FPS en pantalla	FPS à l’écran	FPS auf dem Bildschirm
+Um número pequeno no canto	A small number in the corner	Un número pequeño en la esquina	Un petit nombre dans le coin	Eine kleine Zahl in der Ecke
+Canto do FPS	FPS corner	Esquina de los FPS	Coin des FPS	FPS-Ecke
+Alto, à esquerda	Top left	Arriba a la izquierda	En haut à gauche	Oben links
+Alto, à direita	Top right	Arriba a la derecha	En haut à droite	Oben rechts
+Embaixo, à esquerda	Bottom left	Abajo a la izquierda	En bas à gauche	Unten links
+Embaixo, à direita	Bottom right	Abajo a la derecha	En bas à droite	Unten rechts
+Voltar ao original	Restore defaults	Restaurar original	Rétablir l’original	Standard wiederherstellen
+Os botões de fábrica	The original buttons	Los botones originales	Les boutons d’origine	Die ursprünglichen Tasten
+Botões da barra	Bar buttons	Botones de la barra	Boutons de la barre	Tasten der Leiste
+Fora da barra	Not on the bar	Fuera de la barra	Hors de la barre	Nicht in der Leiste
+A barra já está cheia. Tire um botão antes.	The bar is full. Remove a button first.	La barra está llena. Quita un botón antes.	La barre est pleine. Retirez d’abord un bouton.	Die Leiste ist voll. Entferne zuerst eine Taste.
+Lendo os programas deste PC…	Reading the programs on this PC…	Leyendo los programas de este PC…	Lecture des programmes de ce PC…	Programme auf diesem PC werden gelesen…
+Antes	Earlier	Antes	Avant	Davor
+Depois	Later	Después	Après	Danach
+Nada para mostrar aqui.	Nothing to show here.	Nada que mostrar aquí.	Rien à afficher ici.	Hier gibt es nichts.
+FPS na tela ligado	FPS on screen is on	FPS en pantalla activado	FPS à l’écran activé	FPS-Anzeige an
+FPS na tela desligado	FPS on screen is off	FPS en pantalla desactivado	FPS à l’écran désactivé	FPS-Anzeige aus
+Mostrando a placa. Para o FPS, ligue a medição no TelaJogos, em Meu PC	Showing the graphics card. For FPS, turn on measuring in TelaJogos, under My PC	Mostrando la gráfica. Para ver FPS, activa la medición en TelaJogos, en Mi PC	Carte graphique affichée. Pour les FPS, activez la mesure dans TelaJogos, Mon PC	Zeigt die Grafikkarte. Für FPS die Messung in TelaJogos unter Mein PC einschalten
+Resposta rápida	Fast response	Respuesta rápida	Réponse rapide	Schnelle Reaktion
+Resposta rápida: em uso	Fast response: in use	Respuesta rápida: en uso	Réponse rapide : active	Schnelle Reaktion: aktiv
+Imagem bonita	Best picture	Mejor imagen	Belle image	Schönes Bild
+Imagem bonita: em uso	Best picture: in use	Mejor imagen: en uso	Belle image : active	Schönes Bild: aktiv
+Jogar agora	Play now	Jugar ahora	Jouer maintenant	Jetzt spielen
+Voltar como estava	Put it back as it was	Dejar como estaba	Remettre comme avant	Zurück wie vorher
+Os seus ajustes voltaram.	Your settings are back.	Tus ajustes han vuelto.	Vos réglages sont revenus.	Deine Einstellungen sind zurück.
+Última partida	Last session	Última partida	Dernière partie	Letzte Runde
+Este jogo não deixa mudar os gráficos por fora. Dentro dele, use:	This game does not allow changing graphics from outside. Inside it, use:	Este juego no permite cambiar los gráficos desde fuera. Dentro de él, usa:	Ce jeu ne permet pas de changer les graphismes de l’extérieur. Dans le jeu, utilisez :	Dieses Spiel lässt die Grafik nicht von außen ändern. Nutze im Spiel:
+Entendi	Got it	Entendido	Compris	Verstanden
+O app já libera memória, processador e placa ao abrir o jogo	The app already frees memory, processor and graphics card when the game opens	La app ya libera memoria, procesador y gráfica al abrir el juego	L’app libère déjà mémoire, processeur et carte au lancement du jeu	Die App gibt beim Spielstart bereits Speicher, Prozessor und Grafikkarte frei
+Feche o jogo primeiro. Ele grava os ajustes ao sair.	Close the game first. It saves its settings on exit.	Cierra el juego primero. Guarda los ajustes al salir.	Fermez d’abord le jeu. Il enregistre ses réglages en quittant.	Schließe zuerst das Spiel. Es speichert beim Beenden.
+Esta tela mostra {0} imagens por segundo. Na resposta rápida o jogo calcula mais do que ela mostra, e o controle responde antes.	This screen shows {0} images per second. With fast response the game computes more than it shows, so the controller reacts sooner.	Esta pantalla muestra {0} imágenes por segundo. En respuesta rápida el juego calcula más de las que muestra y el mando responde antes.	Cet écran affiche {0} images par seconde. En réponse rapide, le jeu en calcule davantage et la manette réagit plus tôt.	Dieser Bildschirm zeigt {0} Bilder pro Sekunde. Bei schneller Reaktion berechnet das Spiel mehr, und der Controller reagiert früher.
+O que cada botão faz	What each button does	Qué hace cada botón	Ce que fait chaque bouton	Was jede Taste macht
+Dicas de outros jogadores	Tips from other players	Consejos de otros jugadores	Conseils d’autres joueurs	Tipps von anderen Spielern
+Página na loja	Store page	Página en la tienda	Page de la boutique	Shop-Seite

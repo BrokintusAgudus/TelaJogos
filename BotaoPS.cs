@@ -24,7 +24,27 @@ class FiltroPS {
   }
 }
 
+// No modo console a tecla Windows chama o console, como num videogame: nada do menu Iniciar. Windows+L continua bloqueando o PC.
+class FiltroConsole {
+  bool win, outra, ctrl, shift; uint visto; readonly System.Collections.Generic.HashSet<int> presas = new System.Collections.Generic.HashSet<int>();
+  public bool Chamou, Trancar;
+  public bool Tecla(int vk, bool desce, uint t) {
+    if (vk == 0x11 || vk == 0xA2 || vk == 0xA3) ctrl = desce; if (vk == 0x10 || vk == 0xA0 || vk == 0xA1) shift = desce;
+    if (vk == FiltroPS.WIN || vk == FiltroPS.WIN2) { if (desce) { if (!win) { win = true; outra = false; } visto = t; } else if (win) { win = false; if (!outra) Chamou = true; } return true; }
+    if (!desce) return presas.Remove(vk);
+    if (win && t - visto > 3000) win = false; // o Windows engoliu a soltura (tela de seguranca): nao deixa o teclado preso
+    if (win) { outra = true; if (vk == 0x4C && !presas.Contains(vk)) Trancar = true; presas.Add(vk); return true; }
+    if (vk == 0x1B && ctrl && !shift) { if (presas.Add(vk)) Chamou = true; return true; } // Ctrl+Esc tambem abre o menu Iniciar; Ctrl+Shift+Esc continua
+    return false;
+  }
+}
+
 static class BotaoPS {
+  public static volatile bool Console; public static Action Chamar; static volatile bool barraWin; static readonly FiltroConsole tudo = new FiltroConsole(); [DllImport("user32.dll")] static extern bool LockWorkStation();
+  static readonly bool ensaio = Environment.GetEnvironmentVariable("TELAJOGOS_CONTROLE_TESTE") != null; // so nos ensaios vale tecla simulada
+  static uint pidProt; static bool prot;
+  // Jogo com anti-trapaca na frente: nenhuma escuta nova do teclado.
+  static bool ProtegidoNaFrente() { uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); if (p != pidProt) { pidProt = p; var c = p == 0 ? null : Vigia.Caminho(p); prot = c == null || Mapa.Protegido(Path.GetFileNameWithoutExtension(c), null) || Mapa.Protegido(Vigia.PastaDe(c) ?? "", null); } return prot; }
   delegate IntPtr Gancho(int c, IntPtr w, IntPtr l);
   [StructLayout(LayoutKind.Sequential)] struct TECLA { public uint vk, scan, flags, time; public IntPtr extra; }
   [DllImport("user32.dll", SetLastError = true)] static extern IntPtr SetWindowsHookEx(int id, Gancho f, IntPtr m, uint t);
@@ -50,7 +70,10 @@ static class BotaoPS {
   static IntPtr Chegou(int c, IntPtr w, IntPtr l) {
     if (c == 0) {
       var k = (TECLA)Marshal.PtrToStructure(l, typeof(TECLA));
-      if ((k.flags & 0x10) == 0 && filtro.Tecla((int)k.vk, (k.flags & 0x80) == 0, k.time)) { // 0x10 = tecla simulada por programa
+      if (barraWin && ((k.flags & 0x10) == 0 || ensaio)) {
+        bool b = tudo.Tecla((int)k.vk, (k.flags & 0x80) == 0, k.time); if (tudo.Chamou) { tudo.Chamou = false; var f = Chamar; if (f != null) ThreadPool.QueueUserWorkItem(_ => f()); } if (tudo.Trancar) { tudo.Trancar = false; ThreadPool.QueueUserWorkItem(_ => LockWorkStation()); } if (b) return new IntPtr(1);
+      }
+      else if ((k.flags & 0x10) == 0 && filtro.Tecla((int)k.vk, (k.flags & 0x80) == 0, k.time)) { // 0x10 = tecla simulada por programa
         if ((k.flags & 0x80) == 0) { barrados++; keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); } // tecla vazia: sem ela o Windows abriria o menu Iniciar
         return new IntPtr(1);
       }
@@ -65,10 +88,10 @@ static class BotaoPS {
   // Linha propria: se o resto do app demorar, o teclado nao sente.
   public static void Iniciar(string dir, Func<bool> soSteam) {
     var th = new Thread(() => {
-      int anotados = 0; var t = new System.Windows.Forms.Timer { Interval = 500 };
+      int anotados = 0; var t = new System.Windows.Forms.Timer { Interval = 250 };
       t.Tick += delegate {
         try {
-          Ligar(JogoNaFrente() && soSteam());
+          bool w = Console && !ProtegidoNaFrente(); barraWin = w; Ligar(w || JogoNaFrente() && soSteam());
           if (barrados != anotados) { anotados = barrados; File.WriteAllText(Path.Combine(dir, "botaops.txt"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " barrados nesta sessao: " + anotados); }
         } catch (Exception) { Ligar(false); }
       };
@@ -87,6 +110,12 @@ static class BotaoPS {
     ok("Windows preso e G depois passa", !f.Tecla(W, true, 5000) && !f.Tecla(W, true, 5500) && !f.Tecla(G, true, 5501) && !f.Tecla(G, false, 5520) && !f.Tecla(W, false, 5530));
     ok("jogos da Steam contam", JogoDaSteam(@"F:\SteamLibrary\steamapps\common\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe") && JogoDaSteam(@"F:\SteamLibrary\steamapps\common\Deadlock\game\bin\win64\deadlock.exe"));
     ok("Overwatch, LoL e Windows nao contam", !JogoDaSteam(@"E:\WINDOWS\Overwatch\_retail_\Overwatch.exe") && !JogoDaSteam(@"E:\Riot Games\League of Legends\Game\League of Legends.exe") && !JogoDaSteam(@"C:\Windows\explorer.exe") && !JogoDaSteam(null));
+    var c = new FiltroConsole(); ok("Windows no console: chama o console e o Iniciar nao abre", c.Tecla(W, true, 100) && !c.Chamou && c.Tecla(W, false, 180) && c.Chamou); c.Chamou = false;
+    ok("Windows com outra tecla no console: nada acontece", c.Tecla(W, true, 1000) && c.Tecla(0x44, true, 1100) && c.Tecla(0x44, false, 1150) && c.Tecla(W, false, 1200) && !c.Chamou && !c.Trancar);
+    ok("Windows + L no console: bloqueia o PC", c.Tecla(W, true, 2000) && c.Tecla(0x4C, true, 2100) && c.Trancar && c.Tecla(0x4C, false, 2150) && c.Tecla(W, false, 2200) && !c.Chamou);
+    ok("no console o resto do teclado passa", !c.Tecla(0x41, true, 3000) && !c.Tecla(0x41, false, 3050) && !c.Tecla(0x1B, true, 3100) && !c.Tecla(0x1B, false, 3150));
+    ok("Ctrl+Esc nao abre o Iniciar; Ctrl+Shift+Esc passa", !c.Tecla(0xA2, true, 4000) && c.Tecla(0x1B, true, 4050) && c.Chamou && c.Tecla(0x1B, false, 4080) && !c.Tecla(0xA0, true, 4100) && !c.Tecla(0x1B, true, 4150) && !c.Tecla(0x1B, false, 4160) && !c.Tecla(0xA0, false, 4170) && !c.Tecla(0xA2, false, 4180));
+    ok("soltura perdida nao prende o teclado", c.Tecla(W, true, 5000) && !c.Tecla(0x41, true, 9000));
     var w = System.Diagnostics.Stopwatch.StartNew(); for (uint i = 0; i < 100000; i++) f.Tecla(0x41, i % 2 == 0, i); o.Add("custo por tecla: " + (w.Elapsed.TotalMilliseconds / 100000).ToString("0.00000") + " ms");
     return o.ToArray();
   }

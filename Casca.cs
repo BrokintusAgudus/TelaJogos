@@ -13,6 +13,9 @@ static class Casca {
   static string Pasta { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "TelaJogos"); } }
   static string Copia { get { return Path.Combine(Pasta, "Partida.exe"); } }
   public static string Comando(string copia, string app) { return "\"" + copia + "\" --partida \"" + app + "\""; }
+  [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr h, uint m, IntPtr w, IntPtr l);
+  // O mesmo pedido que abre o menu Iniciar tambem fecha. Vai so para a barra do Windows; nenhuma tecla e simulada.
+  public static void FecharIniciar() { var b = FindWindowW("Shell_TrayWnd", null); if (b != IntPtr.Zero) PostMessageW(b, 0x112, new IntPtr(0xF130), IntPtr.Zero); }
   public static bool Barra() { return FindWindowW("Shell_TrayWnd", null) != IntPtr.Zero; }
   public static bool Armada(string raiz = "") { using (var k = Registry.CurrentUser.OpenSubKey(raiz + CHAVE)) return k != null && ((k.GetValue("Shell") as string) ?? "").Contains("--partida"); }
   public static void Armar(string app, string raiz = "") {
@@ -20,11 +23,12 @@ static class Casca {
     using (var k = Registry.CurrentUser.CreateSubKey(raiz + CHAVE)) { var s = k.GetValue("Shell") as string; if (s != null && !s.Contains("--partida")) throw new InvalidOperationException("outro programa ja cuida da area de trabalho"); k.SetValue("Shell", Comando(Copia, app)); }
   }
   public static void Desarmar(string raiz = "") { if (!Armada(raiz)) return; using (var k = Registry.CurrentUser.CreateSubKey(raiz + CHAVE)) k.DeleteValue("Shell", false); }
-  // Roda no lugar do Explorer, por um instante.
+  // Roda no lugar do Explorer, por um instante. O Explorer, a busca e os widgets so sobem depois da abertura do console, para nao disputar o PC com ela.
+  const string PRONTO = "TelaJogosConsolePronto"; public static void Pronto() { System.Threading.EventWaitHandle e; try { if (System.Threading.EventWaitHandle.TryOpenExisting(PRONTO, out e)) using (e) e.Set(); } catch (Exception) { } }
   public static int Partida(string app) {
     try { Desarmar(); } catch (Exception) { }
-    try { if (File.Exists(app)) using (Process.Start(new ProcessStartInfo(app, "--minimizado --primeiro") { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(app) })) { } } catch (Exception) { }
-    System.Threading.Thread.Sleep(250); for (int i = 0; i < 3 && !Barra(); i++) { try { using (Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { UseShellExecute = false })) { } } catch (Exception) { } for (int j = 0; j < 80 && !Barra(); j++) System.Threading.Thread.Sleep(250); }
+    var ev = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, PRONTO); bool foi = false; try { if (File.Exists(app)) using (Process.Start(new ProcessStartInfo(app, "--minimizado --primeiro") { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(app) })) foi = true; } catch (Exception) { }
+    if (foi && !Barra() && ev.WaitOne(25000)) System.Threading.Thread.Sleep(1500); for (int i = 0; i < 3 && !Barra(); i++) { try { using (Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe")) { UseShellExecute = false })) { } } catch (Exception) { } for (int j = 0; j < 80 && !Barra(); j++) System.Threading.Thread.Sleep(250); }
     return 0;
   }
   public static IEnumerable<string> Testar() {
