@@ -84,6 +84,25 @@ static class Arranque {
   }
 }
 
+// O PC acabou de ligar direto no modo console: tela preta ja no primeiro instante, antes de carregar o resto do app. Sai quando a janela do console aparece, ou em 15 s.
+class Primeiro : Form {
+  static volatile bool fim; static volatile int console; Primeiro() { FormBorderStyle = FormBorderStyle.None; BackColor = Color.Black; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = Screen.PrimaryScreen.Bounds; TopMost = true; }
+  protected override bool ShowWithoutActivation { get { return true; } }
+  protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80; return p; } }
+  static bool Diz(string dir, string a, string v) { var f = Path.Combine(dir, a); return File.Exists(f) && File.ReadAllText(f).Trim() == v; }
+  public static bool Deve(string dir, DateTime entrou, DateTime agora) { try { return Diz(dir, "direto.txt", "sim") && !Diz(dir, "completo.txt", "nao") && Entrada.Agora(entrou, agora) && !Diz(dir, "arranque_vez.txt", entrou.ToString("yyyy-MM-dd HH:mm:ss")); } catch (IOException) { return false; } }
+  public static void Cobrir(string dir) {
+    if (!Deve(dir, Entrada.Hora(), DateTime.Now)) return; var t = new System.Threading.Thread(() => { try { using (var f = new Primeiro()) { var de = DateTime.Now; var r = new System.Windows.Forms.Timer { Interval = 60 }; int vista = 0; r.Tick += (s, e) => { if (NaTela() && ++vista > 4) fim = true; if (fim || (DateTime.Now - de).TotalSeconds > 15) { r.Stop(); f.Close(); } }; r.Start(); Application.Run(f); } } catch (Exception) { } }); t.IsBackground = true; t.SetApartmentState(System.Threading.ApartmentState.STA); t.Start();
+  }
+  public static void Sair() { fim = true; }
+  public static void Ate(int pid) { console = pid; } // sai quando a janela do console ja estiver na tela
+  static bool NaTela() { if (console == 0) return false; try { using (var p = Process.GetProcessById(console)) return p.MainWindowHandle != IntPtr.Zero; } catch (ArgumentException) { fim = true; return false; } catch (InvalidOperationException) { fim = true; return false; } }
+  public static IEnumerable<string> Testar(string pasta) {
+    var d = Path.Combine(pasta, "primeiro"); Directory.CreateDirectory(d); var e = new DateTime(2026, 12, 25, 8, 0, 0); var g = e.AddSeconds(8); bool a = Deve(d, e, g); File.WriteAllText(Path.Combine(d, "direto.txt"), "sim"); bool b = Deve(d, e, g), tarde = Deve(d, e, e.AddMinutes(9)); Arranque.Primeira(d, e); bool c = Deve(d, e, g); Directory.Delete(d, true);
+    yield return (!a && b && !tarde && !c ? "PASSOU  " : "FALHOU  ") + "inicio: cobre a tela so quando o PC acabou de ligar, uma vez";
+  }
+}
+
 // Fundo preto no lugar da area de trabalho, sem barra de tarefas. Fica atras de tudo, entao avisos e jogos aparecem normalmente.
 class Cortina : Form {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowW(string c, string t);
