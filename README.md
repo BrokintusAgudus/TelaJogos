@@ -16,6 +16,9 @@ A Windows app that makes a gaming PC feel like a console. It checks the machine,
 - **One screen at a time, or both.** The app asks once and sticks to it. Change it anytime in Settings.
 - **The right display for each game.** Desk monitor or TV, picked per game. Sound follows the picture. Games with a launcher switch at the launcher.
 - **Graphics per display.** Keeps one graphics profile per display and applies it while the game is closed. Supported: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch, Resident Evil Requiem, and many Unreal games. Other games still get the right display, turbo and a session summary.
+- **Optimize for your PC.** A button next to Play reads your graphics card, processor and display and offers two targets: Fast response (100 FPS or more, up to 10 ms per frame) or Best picture. One press puts everything back.
+- **Make the in-game menu yours.** Pick and order its buttons, add programs and websites, show FPS in a corner, and set volume per program, sound output and microphone.
+- **Many stores.** Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot.
 - **Every change is tested.** With FPS measurement on, the next session judges each change. If it didn't help, the app undoes it.
 - **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows; nothing is injected into the game.
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.

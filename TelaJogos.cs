@@ -387,6 +387,7 @@ static class Programa {
       for (string r; o.Count < 40 && (r = a[0] == "--subir" ? mo.Subir(j, a[2]) : mo.Aliviar(j, a[2])) != null;) o.Add(r); File.WriteAllLines(a[4], o.ToArray()); return 0;
     }
     // --caixa <pasta> <inicio do Windows>: confere se a ultima sessao acabou mal
+    if (a.Length == 3 && a[0] == "--otimo") { var lo = Lista(); foreach (var g in lo) if (!string.IsNullOrEmpty(g.Arquivo)) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo)); File.WriteAllLines(a[2], Otimo.Provar(a[1], lo)); return 0; } // otimiza copias dos arquivos de verdade
     if (a.Length == 3 && a[0] == "--caixa") {
       File.WriteAllText(Path.Combine(a[1], "caixa.txt"), new Caixa(a[1], x => { }).Conferir(DateTime.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture)) ?? "nada"); return 0;
     }
