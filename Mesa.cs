@@ -15,7 +15,7 @@ static partial class Audio {
   [ComImport, Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IUm { [PreserveSig] int Por(float v, ref Guid g); [PreserveSig] int Ver(out float v); [PreserveSig] int PorMudo([MarshalAs(UnmanagedType.Bool)] bool m, ref Guid g); [PreserveSig] int VerMudo([MarshalAs(UnmanagedType.Bool)] out bool m); }
 
   // Um programa que faz som. Alguns abrem varias saidas ao mesmo tempo: todas andam juntas.
-  public class Canal { public string Exe, Nome; public uint Pid; public int Volume; public bool Mudo, Toca; }
+  public class Canal { public string Exe, Nome; public uint Pid; public int Volume; public bool Mudo, Toca, Jogo; }
   static void Sessoes(Action<uint, bool, int, IUm> f) {
     IEnumerador e = null; IAparelho a = null; object o = null; ILista l = null;
     try {
@@ -28,6 +28,15 @@ static partial class Audio {
   public static List<Canal> Canais() {
     var r = new List<Canal>(); Sessoes((pid, win, est, v) => { var x = ExeDe(pid, win); if (x == null) return; float n; bool m; v.Ver(out n); v.VerMudo(out m); var c = r.FirstOrDefault(y => string.Equals(y.Exe, x, StringComparison.OrdinalIgnoreCase)); if (c == null) r.Add(c = new Canal { Exe = x, Pid = pid, Nome = Bonito(pid, x), Volume = (int)Math.Round(n * 100), Mudo = m }); c.Toca |= est == 1; }); return r;
   }
+  // Na ordem em que a pessoa procura: o jogo, quem esta tocando agora, e por ultimo os avisos do Windows.
+  public static List<Canal> Mesa(string titulo = null, Func<string, bool> doJogo = null) {
+    var l = Canais().Where(c => !c.Exe.StartsWith("TelaJogos", StringComparison.OrdinalIgnoreCase)).ToList(); foreach (var c in l) if (doJogo != null && doJogo(c.Exe)) { c.Nome = titulo; c.Jogo = true; }
+    return l.OrderByDescending(c => c.Jogo).ThenBy(c => c.Exe == "*").ThenByDescending(c => c.Toca).ThenBy(c => c.Nome, StringComparer.CurrentCultureIgnoreCase).ToList();
+  }
+  // O icone do proprio programa.
+  public static System.Windows.Media.Imaging.BitmapSource Figura(Canal c) { if (c.Exe == "*") return null; try { var p = Vigia.Caminho(c.Pid); return p == null ? null : Atalho.Figura(p); } catch (Exception) { return null; } }
+  public static void Por(Canal c, int v) { c.Volume = Math.Max(0, Math.Min(100, v)); if (c.Volume > 0) c.Mudo = false; Canal1(c.Exe, c.Volume, c.Mudo); }
+  public static void Calar(Canal c) { c.Mudo = !c.Mudo; Canal1(c.Exe, c.Volume, c.Mudo); }
   public static void Canal1(string exe, int vol, bool mudo) { Sessoes((pid, win, est, v) => { if (!string.Equals(ExeDe(pid, win), exe, StringComparison.OrdinalIgnoreCase)) return; var g = Guid.Empty; v.Por(Math.Max(0, Math.Min(100, vol)) / 100f, ref g); v.PorMudo(mudo, ref g); }); }
 
   // ---- Saidas (0) e microfones (1)

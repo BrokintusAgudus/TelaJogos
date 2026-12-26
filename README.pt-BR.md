@@ -59,7 +59,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **O fundo acompanha o jogo.** Na Biblioteca e nas Capturas, a tela pega as cores da capa ou da foto escolhida. As capturas abrem em galeria: a foto grande, o jogo e a data ao lado, as outras numa fita.
 - **Sons com modo noturno.** Sons curtos e suaves em cada ação. Das 22h às 7h eles ficam bem baixinhos sozinhos; dá para deixar o noturno sempre ligado ou desligar os sons. O volume do jogo nunca muda.
 - **Controle em jogos que não aceitam controle.** Cada botão vira uma tecla, uma alavanca anda e a outra mira, ou a alavanca move o ponteiro. Dá para mudar todos os botões. Nunca funciona em jogo com anti-trapaça. No League of Legends, o app só completa os botões de controle na configuração do próprio jogo (modo WASD), com cópia e desfazer.
-- **Amigos.** Os seus amigos da Steam com foto e jogo, na tela inicial e por cima do jogo: entrar, chamar, mandar mensagem pronta ou conversar. Sem senha, lido da Steam já aberta no PC. Discord e outras lojas abrem na tela delas.
+- **Amigos.** Os seus amigos da Steam com foto e jogo, na tela inicial e por cima do jogo: entrar, chamar, mandar mensagem pronta ou escrever uma com o controle, sem abrir a Steam. Sem senha, lido da Steam já aberta no PC. Discord e outras lojas abrem na tela delas.
 - **Aviso de conquista.** Animado e com som, no alto e no centro, quando você ganha uma em um jogo da Steam, sem cobrir o aviso dela.
 - **Conquistas.** A tela inicial mostra quantas você tem em cada jogo da Steam, as últimas e as mais fáceis que faltam. Só lê o que a Steam já guardou no PC.
 - **Vitrine dos jogos.** Parado 5 minutos, o modo console passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
@@ -70,7 +70,10 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
 - **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
-- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa, tempo, volume, pausar, próxima e anterior. O Spotify também abre por cima do jogo.
+- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa e tempo. Durante o jogo, um widget no canto troca de música, pausa, embaralha e repete sem sair da partida, e abre o Spotify escondido se ele estiver fechado.
+- **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
+- **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
+- **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.
 - **Pausa a música ao abrir um jogo.** Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
 - **Cada aplicativo com o fundo dele.** O nome, o estado e a cor do programa escolhido tomam a tela. O programa que você já usou mostra a última imagem dele, desfocada e guardada só na memória.
 - **Teclado que acompanha o campo.** O console puxa o programa para cima, mostra o que você digita acima das teclas e o Pesquisar acha a busca do programa sozinho.

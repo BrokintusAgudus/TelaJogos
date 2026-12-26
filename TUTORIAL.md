@@ -87,9 +87,17 @@ Under **Customize** you choose the buttons, add programs and websites, and turn 
 
 The game must run in **borderless window**. In exclusive fullscreen, Windows doesn't let another window show on top.
 
+### Music
+
+The widget in the top right corner shows the song that is playing. **Square** pauses, **L1 and R1** change the song. Press **up** to move into the widget and use the other buttons: shuffle, repeat and open Spotify. If Spotify is closed, **Square** opens it hidden and starts playing. On an Xbox controller, Square is X and L1/R1 are LB/RB.
+
+### Turn off the controller
+
+Hold **PS** or the **Xbox button** for 3 seconds, on any screen. With a DualSense on a USB dongle or cable, keep holding for about 10 seconds: only the controller itself can turn off in that case. You can disable this in Settings, Controller.
+
 ### Friends
 
-In the game menu or on the console home screen, open **Friends**. With Steam open and signed in, you see your friends with their picture and current game. Pick someone to join their game (when the lobby is open), invite them to play, send a ready-made message or chat.
+In the game menu or on the console home screen, open **Friends**. With Steam open and signed in, you see your friends with their picture and current game. Pick someone to join their game (when the lobby is open), invite them to play, send a ready-made message or write your own with the on-screen keyboard. Steam stays in the background.
 
 The app never asks for a password and keeps nothing outside your PC. Discord, Xbox, Battle.net and other stores don't let outside apps read the list: they appear under **Other apps** and open on their own screen.
 

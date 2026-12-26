@@ -39,14 +39,16 @@ static class Trofeus {
 
   // Olha o total 4 vezes por segundo. So a data do arquivo e lida, ate ela mudar.
   public class Olheiro {
-    readonly string steam, pasta, id, jogo; readonly Func<int, List<Feito>> qual; int tinha = -2; DateTime data; readonly HashSet<string> ditas = new HashSet<string>(); // qual: pergunta a Steam; null nos jogos com protecao, em que nem isso e feito
+    readonly string steam, pasta, id, jogo; readonly Func<int, List<Feito>> qual; int tinha = -2; public DateTime Viu; Dictionary<string, Feito> nomes; DateTime data; readonly HashSet<string> ditas = new HashSet<string>(); // qual: pergunta a Steam; null nos jogos com protecao, em que nem isso e feito
+    public string Pasta { get { return pasta; } }
     public Olheiro(string s, string p, string i, string j, Func<int, List<Feito>> q) { steam = s; pasta = p; id = i; jogo = j; qual = q; }
     public List<Feito> Passo() {
       var r = new List<Feito>(); if (id == "" || pasta == null) return r; var a = IOPath.Combine(pasta, "achievement_progress.json"); var d = File.GetLastWriteTimeUtc(a); if (tinha != -2 && d == data) return r;
-      var c = Conta(pasta, id); if (c == null) return r; data = d; int antes = tinha; if (c[0] < 0) { if (tinha == -2) tinha = -1; return r; } tinha = c[0]; if (antes == -2 || c[0] <= antes) return r;
+      if (nomes == null) { var sq = IOPath.Combine(steam, @"appcache\stats\UserGameStatsSchema_" + id + ".bin"); try { if (File.Exists(sq)) nomes = Todas(Contas.Bytes(sq)); } catch (IOException) { } } // lido uma vez, com o jogo abrindo
+      Viu = DateTime.Now; var c = Conta(pasta, id); if (c == null) return r; data = d; int antes = tinha; if (c[0] < 0) { if (tinha == -2) tinha = -1; return r; } tinha = c[0]; if (antes == -2 || c[0] <= antes) return r;
       int novas = antes < 0 ? 1 : c[0] - antes; var l = qual == null ? null : qual(c[0]); bool sabe = l != null && l.Count >= c[0]; if (l != null) r = l.Where(x => (DateTime.Now - x.Quando).TotalMinutes < 15 && !ditas.Contains(x.Chave)).OrderByDescending(x => x.Quando).Take(Math.Min(novas, 6)).OrderBy(x => x.Quando).ToList();
       if (r.Count == 0) { if (antes < 0 || sabe) return r; r.Add(new Feito { Chave = "?", Nome = novas == 1 ? "Nova conquista" : novas + " novas conquistas" }); } // chegou de outro PC: nada. Sem saber qual: avisa assim mesmo
-      var s = IOPath.Combine(steam, @"appcache\stats\UserGameStatsSchema_" + id + ".bin"); Dictionary<string, Feito> t; try { t = File.Exists(s) ? Todas(Contas.Bytes(s)) : new Dictionary<string, Feito>(); } catch (IOException) { t = new Dictionary<string, Feito>(); } var ls = Conquista.Lista(pasta, id); int n = c[0] - r.Count;
+      var t = nomes ?? new Dictionary<string, Feito>(); var ls = Conquista.Lista(pasta, id); int n = c[0] - r.Count;
       foreach (var f in r) { if (f.Chave != "?") ditas.Add(f.Chave); Feito e; if (t.TryGetValue(f.Chave, out e)) { f.Icone = e.Icone; if (e.Nome != "") f.Nome = e.Nome; if (e.Des != "") f.Des = e.Des; } f.Id = id; f.Jogo = jogo; f.Tem = Math.Max(1, ++n); f.Total = c[1]; var q = ls.FirstOrDefault(z => z.Nome == f.Nome); if (q != null && q.Quantos > 0) f.Quantos = q.Quantos; } return r;
     }
   }
@@ -59,6 +61,10 @@ static class Trofeus {
   public static Feito Ultima(string steam) {
     var p = Conquista.Pasta(steam); if (p == null) return null; Conquista m = null; string id = ""; try { foreach (var a in Directory.GetFiles(p, "*.json")) { var i = IOPath.GetFileNameWithoutExtension(a); if (!Regex.IsMatch(i, @"^\d+$")) continue; var c = Conquista.Lista(p, i).Where(x => x.Feita).OrderByDescending(x => x.Quando).FirstOrDefault(); if (c != null && (m == null || c.Quando > m.Quando)) { m = c; id = i; } } } catch (IOException) { } if (m == null) return null;
     var n = Conta(p, id) ?? new[] { 0, 0 }; return new Feito { Chave = "ultima", Id = id, Nome = m.Nome, Des = m.Des, Icone = m.Icone, Quantos = m.Quantos, Jogo = Contas.NomeDe(uint.Parse(id)), Tem = Math.Max(0, n[0]), Total = n[1], Quando = m.Quando };
+  }
+  // Com o jogo recem aberto, as imagens das conquistas que faltam ja ficam no PC: na hora do aviso, nada para baixar.
+  public static void Adiantar(string dir, string steam, string id) {
+    try { var s = IOPath.Combine(steam, @"appcache\stats\UserGameStatsSchema_" + id + ".bin"); if (!File.Exists(s)) return; var falta = Todas(Contas.Bytes(s)).Values.Select(x => x.Icone).Where(x => !string.IsNullOrEmpty(x) && !File.Exists(IOPath.Combine(IOPath.Combine(dir, "conquistas"), x))).Distinct().Take(300).ToList(); int erros = 0; foreach (var i in falta) { if (Imagem(dir, id, i) == null && ++erros > 4) return; Thread.Sleep(120); } } catch (Exception) { }
   }
   // Imagem da conquista, no endereco publico da Steam. So vao o numero do jogo e o da imagem.
   public static BitmapSource Imagem(string dir, string id, string icone) {
@@ -144,8 +150,8 @@ partial class Inicio {
     // Fora da linha da tela: ler o arquivo e buscar a imagem nunca segura o jogo.
     void PassoTrofeu() {
       if (id == "" || olhando) return; olhando = true; ThreadPool.QueueUserWorkItem(_ => { try {
-        if (olheiro == null) { var st = SteamPasta(); bool prot = Mapa.Protegido(nome, null) || procs.Any(x => Mapa.Protegido(x, null)); olheiro = new Trofeus.Olheiro(st, Conquista.Pasta(st), id, titulo, prot ? (Func<int, List<Feito>>)null : n => Trofeus.Perguntar(dir, id, n)); }
-        foreach (var f0 in olheiro.Passo()) { var f = f0; if (!Trofeus.Ligado(dir)) continue; var im = Trofeus.Imagem(dir, id, f.Icone); rel.Dispatcher.BeginInvoke((Action)(() => PorTrofeu(f, im))); }
+        if (olheiro == null) { var st = SteamPasta(); bool prot = Mapa.Protegido(nome, null) || procs.Any(x => Mapa.Protegido(x, null)); olheiro = new Trofeus.Olheiro(st, Conquista.Pasta(st), id, titulo, prot ? (Func<int, List<Feito>>)null : n => Trofeus.Perguntar(dir, id, n)); var fi = new Thread(() => Trofeus.Adiantar(dir, st, id)) { IsBackground = true, Priority = ThreadPriority.Lowest }; fi.Start(); }
+        foreach (var f0 in olheiro.Passo()) { var f = f0; if (!Trofeus.Ligado(dir)) continue; var t1 = DateTime.Now; var im = Trofeus.Imagem(dir, id, f.Icone); try { File.AppendAllText(IOPath.Combine(IOPath.Combine(dir, "conquistas"), "tempos.txt"), string.Format("{0:dd/MM HH:mm:ss} jogo {1}: arquivo da Steam {2:HH:mm:ss.fff}, percebi em {3:0} ms, nome em {4:0} ms, imagem em {5:0} ms\r\n", DateTime.Now, id, File.GetLastWriteTime(IOPath.Combine(olheiro.Pasta, "achievement_progress.json")), (olheiro.Viu - File.GetLastWriteTime(IOPath.Combine(olheiro.Pasta, "achievement_progress.json"))).TotalMilliseconds, (t1 - olheiro.Viu).TotalMilliseconds, (DateTime.Now - t1).TotalMilliseconds)); } catch (Exception) { } rel.Dispatcher.BeginInvoke((Action)(() => PorTrofeu(f, im))); }
       } catch (Exception) { } finally { olhando = false; } });
     }
     void PorTrofeu(Feito f, BitmapSource im) { if (!aberto && TelaExclusiva()) { Toque.Tocar(f.Rara || f.Tudo ? "conquistarara" : "conquista"); return; } new AvisoConquista(f, im, aberto ? 150 : fRecado != null ? 122 : 26, true).Mostrar(); } // tela cheia exclusiva: so o som, para nao minimizar o jogo

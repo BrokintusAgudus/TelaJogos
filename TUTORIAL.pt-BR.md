@@ -87,9 +87,17 @@ Em **Personalizar** você escolhe os botões, põe programas e sites e liga o FP
 
 O jogo precisa estar em **janela sem borda**. Em tela cheia exclusiva, o Windows não deixa outra janela aparecer por cima.
 
+### Música
+
+O widget no canto direito, no alto, mostra o que está tocando. **Quadrado** pausa, **L1 e R1** trocam de música. Aperte **para cima** para entrar no widget e usar os outros botões: aleatório, repetir e abrir o Spotify. Com o Spotify fechado, o **Quadrado** abre ele escondido e já começa a tocar. No controle de Xbox, o Quadrado é o X e L1/R1 são LB/RB.
+
+### Desligar o controle
+
+Segure **PS** ou o **botão Xbox** por 3 segundos, em qualquer tela. Com o DualSense num adaptador USB ou no cabo, continue segurando por uns 10 segundos: nesse caso só o próprio controle consegue se desligar. Dá para tirar essa função em Configurações, Controle.
+
 ### Amigos
 
-No menu do jogo ou na tela inicial do console, abra **Amigos**. Com a Steam aberta e na sua conta, aparecem os seus amigos, com foto e o jogo de cada um. Escolha uma pessoa para entrar no jogo dela (quando a sala está aberta), chamar para jogar, mandar uma mensagem pronta ou conversar.
+No menu do jogo ou na tela inicial do console, abra **Amigos**. Com a Steam aberta e na sua conta, aparecem os seus amigos, com foto e o jogo de cada um. Escolha uma pessoa para entrar no jogo dela (quando a sala está aberta), chamar para jogar, mandar uma mensagem pronta ou escrever a sua no teclado da tela. A Steam fica quieta no fundo.
 
 O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.net e outras lojas não deixam ler a lista de fora: elas aparecem em **Outros aplicativos** e abrem na tela delas.
 

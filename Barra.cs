@@ -15,13 +15,13 @@ using System.Windows.Media;
 using System.Windows.Threading;
 
 class BotoesMenu {
-  public const int MAX = 9; public static readonly string[] FIXOS = { "Compartilhar", "Amigos", "Navegador", "Captura", "Som", "Música", "FPS", "Voltar para o Windows" };
+  public const int MAX = 9; public static readonly string[] FIXOS = { "Compartilhar", "Amigos", "Navegador", "Captura", "Som", "Música", "FPS", "Desligar controle", "Voltar para o Windows" };
   public static readonly Atalho[] SITES = { S("YouTube", "https://www.youtube.com/"), S("Twitch", "https://www.twitch.tv/"), S("WhatsApp", "https://web.whatsapp.com/"), S("Netflix", "https://www.netflix.com/"), S("Prime Video", "https://www.primevideo.com/"), S("Instagram", "https://www.instagram.com/"), S("X", "https://x.com/"), S("Reddit", "https://www.reddit.com/"), S("Gmail", "https://mail.google.com/"), S("Google", "https://www.google.com/") };
   static Atalho S(string n, string a) { return new Atalho { Nome = n, Alvo = a }; }
   public class Botao { public string Nome, Alvo = ""; public bool Fixo { get { return Alvo == ""; } } }
   public List<Botao> Lista = new List<Botao>(); public bool Fps; public int Canto = 1; // cantos: 0 alto esquerdo, 1 alto direito, 2 baixo esquerdo, 3 baixo direito
   static string Arq(string dir) { return Path.Combine(dir, "menu_botoes.txt"); }
-  public static BotoesMenu Padrao() { return new BotoesMenu { Lista = FIXOS.Where(x => x != "FPS").Select(x => new Botao { Nome = x }).ToList() }; }
+  public static BotoesMenu Padrao() { return new BotoesMenu { Lista = FIXOS.Where(x => x != "FPS" && x != "Música" && x != "Desligar controle").Select(x => new Botao { Nome = x }).ToList() }; }
   public static BotoesMenu Ler(string dir) {
     var b = new BotoesMenu(); try { if (!File.Exists(Arq(dir))) return Padrao(); foreach (var p in File.ReadAllLines(Arq(dir), Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 3)) { int c; if (p[0] == "fps") { b.Fps = p[1] == "sim"; if (int.TryParse(p[2], out c) && c >= 0 && c < 4) b.Canto = c; } else if (p[0] == "botao" && p[1] != "" && (p[2] != "" || FIXOS.Contains(p[1])) && b.Lista.Count < MAX && !b.Tem(p[1], p[2])) b.Lista.Add(new Botao { Nome = p[1], Alvo = p[2] }); } } catch (IOException) { return Padrao(); } catch (UnauthorizedAccessException) { return Padrao(); } return b;
   }
@@ -31,8 +31,8 @@ class BotoesMenu {
   public bool Trocar(string nome, string alvo) { if (Tem(nome, alvo)) { Lista.RemoveAll(x => alvo == "" ? x.Fixo && x.Nome == nome : x.Alvo == alvo); return true; } if (Lista.Count >= MAX) return false; Lista.Add(new Botao { Nome = nome, Alvo = alvo }); return true; }
   public int Mover(int k, int p) { int n = k + p; if (k < 0 || k >= Lista.Count || n < 0 || n >= Lista.Count) return k; var x = Lista[k]; Lista.RemoveAt(k); Lista.Insert(n, x); return n; }
   public static string[] Testar(string pasta) {
-    var o = new List<string>(); Action<string, bool> ok = (n, v) => o.Add((v ? "PASSOU  " : "FALHOU  ") + n); var d = Path.Combine(pasta, "menubotoes"); Directory.CreateDirectory(d); File.Delete(Arq(d)); var b = Ler(d); ok("personalizar: comeca com os botoes de sempre", b.Lista.Count == 7 && !b.Fps);
-    b.Trocar("Amigos", ""); b.Trocar("YouTube", "https://www.youtube.com/"); b.Fps = true; b.Canto = 3; int k = b.Mover(b.Lista.Count - 1, -1); b.Guardar(d); var c = Ler(d); ok("personalizar: guarda botoes, ordem e FPS", c.Lista.Count == 7 && !c.Tem("Amigos", "") && c.Lista[k].Nome == "YouTube" && c.Fps && c.Canto == 3);
+    var o = new List<string>(); Action<string, bool> ok = (n, v) => o.Add((v ? "PASSOU  " : "FALHOU  ") + n); var d = Path.Combine(pasta, "menubotoes"); Directory.CreateDirectory(d); File.Delete(Arq(d)); var b = Ler(d); ok("personalizar: comeca com os botoes de sempre", b.Lista.Count == 6 && !b.Fps);
+    b.Trocar("Amigos", ""); b.Trocar("YouTube", "https://www.youtube.com/"); b.Fps = true; b.Canto = 3; int k = b.Mover(b.Lista.Count - 1, -1); b.Guardar(d); var c = Ler(d); ok("personalizar: guarda botoes, ordem e FPS", c.Lista.Count == 6 && !c.Tem("Amigos", "") && c.Lista[k].Nome == "YouTube" && c.Fps && c.Canto == 3);
     for (int i = 0; i < 9; i++) c.Trocar("p" + i, "x" + i); ok("personalizar: tem limite", c.Lista.Count == MAX && !c.Trocar("z", "z") && c.Mover(0, -1) == 0); File.WriteAllText(Arq(d), "lixo\r\nbotao\tInventado\t\r\nbotao\tSom\t\r\nbotao\tSom\t\r\nfps\tsim\t99\r\n"); var e = Ler(d); ok("personalizar: arquivo estragado nao quebra", e.Lista.Count == 1 && e.Canto == 1 && e.Fps);
     ok("fps na tela: conta quadros por segundo", FpsAgora.Conta(1000, 1100, 1.0) == 100 && FpsAgora.Conta(1100, 1000, 1.0) == -1 && FpsAgora.Conta(0, 60, 0) == -1); FpsAgora.Dizer(98.4); double f = FpsAgora.Ouvir(); FpsAgora.Dizer(-1); ok("fps na tela: passa de um programa para o outro", Math.Abs(f - 98.4) < 0.01 && FpsAgora.Ouvir() < 0); return o.ToArray();
   }
@@ -54,15 +54,16 @@ partial class Inicio {
     static bool TelaExclusiva() { int e; return SHQueryUserNotificationState(out e) == 0 && e == 3; } // o jogo e dono da tela: qualquer janela por cima o minimiza
     static readonly string[] cantos = { "Alto, à esquerda", "Alto, à direita", "Embaixo, à esquerda", "Embaixo, à direita" };
 
+    void DesligarCtl() { if (teste) return; bool l = ctl.Ligado, so = ctl.Sony; int n = ctl.Numero; ThreadPool.QueueUserWorkItem(_ => { var f = DesligaControle.Agora(l, so, n); rel.Dispatcher.BeginInvoke((Action)(() => { bool foi = f == DesligaControle.Fim.Foi; Toque.Tocar(foi ? "pronto" : "erro"); if (foi) Fechar(null); Avisar(DesligaControle.Frase(f, false), foi); })); }); }
     Action AcaoDe(BotoesMenu.Botao b) {
       switch (b.Alvo == "" ? b.Nome : "") {
-        case "Compartilhar": return Compartilhar; case "Amigos": return Amigos0; case "Navegador": return () => Programa("apps"); case "Captura": return Captura; case "Som": return VerSom; case "Música": return () => VerToca(0); case "FPS": return TrocarFps;
+        case "Compartilhar": return Compartilhar; case "Amigos": return Amigos0; case "Navegador": return () => Programa("apps"); case "Captura": return Captura; case "Som": return VerSom; case "Música": return () => VerToca(0); case "FPS": return TrocarFps; case "Desligar controle": return DesligarCtl;
         case "Voltar para o Windows": return () => Fechar(() => Pedido.Mandar(dir, "windows"));
       } var alvo = b; return () => AbrirDoMenu(alvo);
     }
     // Site e programa abrem encaixados por cima do jogo, com o controle; o Sair volta para ele.
     void AbrirDoMenu(BotoesMenu.Botao b) { try { File.WriteAllText(System.IO.Path.Combine(dir, "menu_abrir.txt"), b.Nome + "\t" + b.Alvo, Encoding.UTF8); } catch (IOException) { Avisar("Não consegui abrir", false); return; } Programa("escolhido"); }
-    static string IconeDe(string n) { return n == "Compartilhar" ? "Enviar" : n == "Música" ? (Musica.Spotify() != null ? "Spotify" : "Tocar") : n == "FPS" ? "Medidor" : n == "Voltar para o Windows" ? "Janela" : n; }
+    static string IconeDe(string n) { return n == "Compartilhar" ? "Enviar" : n == "Música" ? (Musica.Spotify() != null ? "Spotify" : "Tocar") : n == "FPS" ? "Medidor" : n == "Desligar controle" ? "Controle" : n == "Voltar para o Windows" ? "Janela" : n; }
 
     void Personalizar(int qual = 0) {
       Abrir("personalizar", "Personalizar", null, L("Ajustes", "Escolher e ordenar botões", bm.Lista.Count + " de " + BotoesMenu.MAX + " na barra", () => VerBotoes(0)), L("Mais", "Adicionar um programa", "Qualquer um instalado neste PC", () => VerProgramasDoPC(0)), L("Navegador", "Adicionar um site", "Abre por cima do jogo", () => VerSites(0)),

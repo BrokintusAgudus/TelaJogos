@@ -53,15 +53,15 @@ class Atalho {
 
 // O que cada botao faz dentro do navegador, do Discord, do Spotify e dos outros programas.
 class Botoes {
-  public static readonly string[] ACOES = { "Nada", "Clicar", "Clique direito", "Voltar", "Teclado", "Pesquisar", "Tocar ou pausar", "Anterior", "Próximo", "Ponteiro lento", "Tela cheia", "Atualizar", "Baixar o volume", "Aumentar o volume" };
-  static readonly string[] padrao = { "Clicar", "Voltar", "Teclado", "Pesquisar", "Anterior", "Próximo", "Ponteiro lento", "Clique direito", "Nada", "Nada", "Nada", "Tocar ou pausar" };
-  public const int N = 12, SAIR = 10; public string[] Faz = (string[])padrao.Clone(); public int Vel = 3; public bool Pula = true;
+  public static readonly string[] ACOES = { "Nada", "Clicar", "Clique direito", "Voltar", "Teclado", "Pesquisar", "Tocar ou pausar", "Anterior", "Próximo", "Ponteiro lento", "Tela cheia", "Atualizar", "Baixar o volume", "Aumentar o volume", "Moldura ou ponteiro" };
+  static readonly string[] padrao = { "Clicar", "Voltar", "Teclado", "Pesquisar", "Anterior", "Próximo", "Ponteiro lento", "Clique direito", "Moldura ou ponteiro", "Nada", "Nada", "Tocar ou pausar" };
+  public const int N = 12, SAIR = 10; public string[] Faz = (string[])padrao.Clone(); public int Vel = 3; public bool Pula = true, Moldura = true;
   static string Arq(string dir) { return IOPath.Combine(Mapa.Teste ?? dir, "botoes.txt"); }
   public static Botoes Ler(string dir) {
-    var b = new Botoes(); try { if (File.Exists(Arq(dir))) foreach (var p in File.ReadAllLines(Arq(dir)).Select(x => x.Split('=')).Where(x => x.Length == 2)) { int v, k = Array.IndexOf(Mapa.BOT, p[0]); if (k >= 0 && k < N && k != SAIR && ACOES.Contains(p[1])) b.Faz[k] = p[1]; else if (p[0] == "velocidade" && int.TryParse(p[1], out v)) b.Vel = Math.Max(1, Math.Min(5, v)); else if (p[0] == "setas") b.Pula = p[1] != "teclas"; } } catch (IOException) { }
+    var b = new Botoes(); try { if (File.Exists(Arq(dir))) foreach (var p in File.ReadAllLines(Arq(dir)).Select(x => x.Split('=')).Where(x => x.Length == 2)) { int v, k = Array.IndexOf(Mapa.BOT, p[0]); if (k >= 0 && k < N && k != SAIR && ACOES.Contains(p[1])) b.Faz[k] = p[1]; else if (p[0] == "velocidade" && int.TryParse(p[1], out v)) b.Vel = Math.Max(1, Math.Min(5, v)); else if (p[0] == "setas") b.Pula = p[1] != "teclas"; else if (p[0] == "andar") b.Moldura = p[1] != "ponteiro"; } } catch (IOException) { }
     if (!b.Faz.Contains("Clicar")) b.Faz[0] = "Clicar"; return b; // sem clicar, ninguem sai do lugar
   }
-  public void Guardar(string dir) { File.WriteAllLines(Arq(dir), Enumerable.Range(0, N).Where(k => k != SAIR).Select(k => Mapa.BOT[k] + "=" + Faz[k]).Concat(new[] { "velocidade=" + Vel, "setas=" + (Pula ? "pulam" : "teclas") }).ToArray()); }
+  public void Guardar(string dir) { File.WriteAllLines(Arq(dir), Enumerable.Range(0, N).Where(k => k != SAIR).Select(k => Mapa.BOT[k] + "=" + Faz[k]).Concat(new[] { "velocidade=" + Vel, "setas=" + (Pula ? "pulam" : "teclas"), "andar=" + (Moldura ? "moldura" : "ponteiro") }).ToArray()); }
   public void Mudar(int k, int p) { if (k == SAIR) return; int n = ACOES.Length; Faz[k] = ACOES[(Array.IndexOf(ACOES, Faz[k]) + p + n) % n]; }
   public void Zerar() { Faz = (string[])padrao.Clone(); }
   public bool Ap(int bot, string a) { for (int k = 0; k < N; k++) if ((bot & 1 << k) != 0 && Faz[k] == a) return true; return false; }
@@ -71,7 +71,7 @@ class Botoes {
   public string De(Tecla t) { int k = Array.IndexOf(new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1 }, t); return k >= 0 ? Faz[k] : t == Tecla.Opcoes ? Faz[11] : "Nada"; }
   public static IEnumerable<string> Testar(string pasta) {
     Func<string, bool, string> r = (n, x) => (x ? "PASSOU  " : "FALHOU  ") + n; var d = IOPath.Combine(pasta, "botoes_teste"); Directory.CreateDirectory(d); File.Delete(IOPath.Combine(d, "botoes.txt")); var antes = Mapa.Teste; Mapa.Teste = null; var b = Ler(d); bool igual = b.Ap(1, "Clicar") && b.Ap(128, "Clique direito") && b.Onde("Teclado") == Tecla.Quadrado && b.Onde("Clique direito") == Tecla.Nada && !b.Ap(1 << 10, "Tocar ou pausar");
-    b.Mudar(2, 1); b.Mudar(SAIR, 1); b.Vel = 5; b.Pula = false; b.Guardar(d); var c = Ler(d); yield return r("botoes: comeca igual, guarda a troca e o de sair nao muda", igual && c.Faz[2] == "Pesquisar" && c.Faz[SAIR] == "Nada" && c.Vel == 5 && !c.Pula); c.Faz[0] = "Nada"; c.Guardar(d); yield return r("botoes: sempre sobra um para clicar", Ler(d).Faz[0] == "Clicar"); Mapa.Teste = antes;
+    b.Mudar(2, 1); b.Mudar(SAIR, 1); b.Vel = 5; b.Pula = b.Moldura = false; b.Guardar(d); var c = Ler(d); yield return r("botoes: comeca igual, guarda a troca e o de sair nao muda", igual && c.Faz[2] == "Pesquisar" && c.Faz[SAIR] == "Nada" && c.Vel == 5 && !c.Pula && !c.Moldura); c.Faz[0] = "Nada"; c.Guardar(d); yield return r("botoes: sempre sobra um para clicar", Ler(d).Faz[0] == "Clicar"); Mapa.Teste = antes;
   }
 }
 
@@ -105,7 +105,13 @@ class Contorno : Window {
   public Contorno() { WindowStyle = WindowStyle.None; AllowsTransparency = true; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true; Focusable = false; Background = Brushes.Transparent; IsHitTestVisible = false; Left = Top = -4000; Width = Height = 10; Content = new Border { BorderBrush = Brushes.White, BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(10) }; SourceInitialized += (s, e) => { var h = new WindowInteropHelper(this).Handle; Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x08000000 | 0x80 | 0x20); }; some.Tick += (s, e) => Apagar(); }
   public void Em(Rect r) { if (!IsVisible) Show(); Janelas.SetWindowPos(new WindowInteropHelper(this).Handle, new IntPtr(-1), (int)r.X - 6, (int)r.Y - 6, (int)r.Width + 12, (int)r.Height + 12, 0x10 | 0x40); BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(Aceso ? 0.5 : 0, 1, TimeSpan.FromMilliseconds(160))); Aceso = true; some.Stop(); some.Start(); }
   public void Subir() { if (Aceso) Janelas.SetWindowPos(new WindowInteropHelper(this).Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); }
-  public void Apagar() { if (!Aceso) return; Aceso = false; some.Stop(); BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(140))); }
+  // Modo moldura: fica acesa e desliza de um item para o outro.
+  Rect vai, esta; double aperto;
+  public void Guiar(Rect r) { r.Inflate(6, 6); some.Stop(); vai = r; if (!IsVisible) Show(); if (!Aceso) { esta = r; Aceso = true; Lugar(); BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))); } }
+  public void Apertar() { aperto = 1; }
+  public void Passo(double dt) { if (!Aceso || vai.IsEmpty) return; double k = 1 - Math.Exp(-20 * dt); aperto *= Math.Exp(-12 * dt); if (aperto < 0.02) aperto = 0; var a = new Rect(esta.X + (vai.X - esta.X) * k, esta.Y + (vai.Y - esta.Y) * k, Math.Max(1, esta.Width + (vai.Width - esta.Width) * k), Math.Max(1, esta.Height + (vai.Height - esta.Height) * k)); if (Math.Abs(a.X - vai.X) + Math.Abs(a.Y - vai.Y) + Math.Abs(a.Width - vai.Width) + Math.Abs(a.Height - vai.Height) < 1) a = vai; esta = a; Lugar(); }
+  int lx, ly, ll, la; void Lugar() { double e = -5 * aperto; int x = (int)Math.Round(esta.X - e), y = (int)Math.Round(esta.Y - e), l = (int)Math.Round(esta.Width + 2 * e), a = (int)Math.Round(esta.Height + 2 * e); if (x == lx && y == ly && l == ll && a == la) return; lx = x; ly = y; ll = l; la = a; Janelas.SetWindowPos(new WindowInteropHelper(this).Handle, new IntPtr(-1), x, y, Math.Max(8, l), Math.Max(8, a), 0x10 | 0x40); }
+  public void Apagar() { if (!Aceso) return; Aceso = false; lx = -9999; some.Stop(); BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(140))); }
 }
 
 partial class Inicio {
@@ -147,10 +153,10 @@ partial class Inicio {
   }
 
   // ---- Qualquer programa dentro do console
-  void AbrirPrograma(string nome, string alvo, string exe) {
+  void AbrirPrograma(string nome, string alvo, string exe, string args = "") {
     if (alvo == null) return; nomeApp = nome; if (Mapa.Protegido(nome, null)) { AbrirFora(nome, alvo); return; } noDiscord = false; outro = true; var ja = new HashSet<IntPtr>(ProgramaAberto.Todos().Select(x => x.H)); antesApp = ja; exeApp = exe ?? "";
     if (exe != null) { var h0 = Janelas.De(exe).FirstOrDefault(); if (h0 != IntPtr.Zero) { Entrar(h0); return; } } var aberta = ProgramaAberto.Todos().FirstOrDefault(x => MesmoNome(nome, x.Exe, x.Nome) && Janelas.Grande(x.H)); if (aberta != null) { exeApp = Janelas.Dono(aberta.H); Entrar(aberta.H); return; } // ja estava aberto: entra direto
-    Abrindo("Abrindo " + nome, alvo, "", () => NovaJanela(ja, exe), 45, true);
+    Abrindo("Abrindo " + nome, alvo, args, () => NovaJanela(ja, exe), 45, true);
   }
   public static bool MesmoNome(string nome, string exe, string programa) { Func<string, string> so = s => System.Text.RegularExpressions.Regex.Replace((s ?? "").ToLowerInvariant(), "[^a-z0-9]", ""); var n = so(nome); if (n.Length < 4) return false; var e = so(IOPath.GetFileNameWithoutExtension(exe ?? "")); return e.StartsWith(n) || so(programa) == n; }
   // A janela que apareceu depois do pedido; ou, se o programa ja estava aberto, a que ele trouxe para a frente.

@@ -43,7 +43,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Library.** Every game you own on Steam and Epic, installed or not, with covers, filters, search as you type and a random pick. Start a download without leaving console mode: the Steam window opens on top and the controller moves the pointer.
 - **Sounds with a night mode.** Short, soft sounds for every action. From 10 PM to 7 AM they get very quiet on their own; you can also keep night mode always on, or turn the sounds off. Game volume is never touched.
 - **Controller in games without controller support.** Each button becomes a key, one stick moves and the other aims, or the stick moves the pointer. You can change every button. It never runs in games with anti-cheat. For League of Legends, the app only fills in the controller buttons in the game's own settings (WASD mode), with a backup and undo.
-- **Friends.** Your Steam friends with picture and current game, on the home screen and over the game: join, invite, send a quick message or chat. No password, read from the Steam already open on the PC. Discord and other stores open on their own screen.
+- **Friends.** Your Steam friends with picture and current game, on the home screen and over the game: join, invite, send a ready-made message or write one with the controller, without opening Steam. No password, read from the Steam already open on the PC. Discord and other stores open on their own screen.
 - **Achievement notice.** An animated notice with sound at the top center when you unlock one in a Steam game, without covering Steam's own.
 - **Achievements.** The home screen shows how many you have in each Steam game, your latest ones and the easiest ones left. It only reads what Steam already saved on the PC.
 - **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
@@ -55,7 +55,10 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Your libraries.** Finds games from Steam, Epic, GOG and Xbox, plus the ones you add. It reads lists already on your PC, with no password.
 - **Settings inside the console.** Sound (volume, output, stereo or surround, quality, console sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
 - **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
-- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art, time, volume, pause, next and previous. Spotify also opens on top of the game.
+- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art and time. During a game, a widget in the corner changes the song, pauses, shuffles and repeats without leaving the match, and starts Spotify hidden if it is closed.
+- **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. R3 or Settings brings the pointer back.
+- **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
+- **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.
 - **Pauses music when a game opens.** Works for games started from the console or outside it. Turn it off in Settings, Sound.
 - **Each app with its own backdrop.** The name, status and color of the selected program fill the screen. A program you already used shows its last picture, blurred and kept only in memory.
 - **Keyboard that follows the field.** The console pulls the program up, shows what you type above the keys, and Search finds the program's own search box.

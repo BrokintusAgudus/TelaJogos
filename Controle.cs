@@ -84,6 +84,8 @@ class Controle {
 
   // Botao PS ou Xbox apertado agora, em qualquer controle ligado.
   public bool BotaoCasa() { INFO i; bool leu = Ler(out i); if (finge != null) return leu && (i.botoes & 0x1000) != 0; foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) return true; return false; }
+  // De quem e o botao do meio apertado agora: PlayStation ou nao, e o numero no Windows.
+  public bool QuemCasa(out bool sony, out int id) { sony = Sony; id = Numero; foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) { sony = f.Sony; id = f.Id; return true; } return false; }
   // Controle como mouse: alavancas de -1 a 1, com folga no meio, e botoes segurados.
   public struct Agora { public bool Tem, Mexeu, Ok, Voltar, L2, R2; public int Bot; public double Lx, Ly, Rx, Ry; }
   public bool SoSetas; // a alavanca esquerda move o ponteiro, entao so as setas contam como direcao

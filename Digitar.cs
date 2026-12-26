@@ -63,8 +63,8 @@ partial class Inicio {
     PararLeitor(); if (!tecAberto || !dentro || tec.Campo != null) return; Leitor meu = null; meu = new Leitor(daFrente, (int)fx, (int)fy, acharBusca, n => Dispatcher.BeginInvoke((Action)(() => { if (meu == null || leitor != meu || !tecAberto || !dentro) return; Campo(n); }))); leitor = meu; acharBusca = false;
   }
   void Campo(Leitor.Lido n) {
-    tec.Ver(n.Tem, n.Senha, n.Nome, n.Senha ? "" : Leitor.Linha(n.Antes, n.Depois), n.Antes == "" && n.Depois == ""); if (!n.Tem || n.Onde.IsEmpty) return; int s = cheia ? 0 : Math.Min(Leitor.Subir(n.Onde, puxa, AltBarra, Chao), Math.Max(0, Janelas.Fundo(daFrente) + puxa - Chao)); int mudou = s - puxa; if (mudou != 0) { puxa = s; Janelas.Encaixar(daFrente, W0, Chao, AltBarra, puxa); }
-    var r = n.Onde; r.Offset(0, -mudou); r.Intersect(new Rect(0, AltBarra, W0, Math.Max(1, Chao - AltBarra))); if (r.IsEmpty || r.Width < 8 || r.Height < 8 || !marcado.IsEmpty && Math.Abs(r.X - marcado.X) + Math.Abs(r.Y - marcado.Y) + Math.Abs(r.Width - marcado.Width) < 6) return; marcado = r; if (contorno == null) contorno = new Contorno(); contorno.Em(r);
+    tec.Ver(n.Tem, n.Senha, n.Nome, n.Senha ? "" : Leitor.Linha(n.Antes, n.Depois), n.Antes == "" && n.Depois == ""); if (!n.Tem || n.Onde.IsEmpty) return; int s = cheia ? 0 : Math.Min(Leitor.Subir(n.Onde, puxa, AltBarra, Chao), Math.Max(0, Janelas.Fundo(daFrente) + puxa - Chao)); int mudou = s - puxa; if (mudou != 0) { puxa = s; Janelas.Encaixar(daFrente, LA, Chao, AltBarra, puxa, XA); }
+    var r = n.Onde; r.Offset(0, -mudou); r.Intersect(new Rect(XA, AltBarra, LA, Math.Max(1, Chao - AltBarra))); if (r.IsEmpty || r.Width < 8 || r.Height < 8 || !marcado.IsEmpty && Math.Abs(r.X - marcado.X) + Math.Abs(r.Y - marcado.Y) + Math.Abs(r.Width - marcado.Width) < 6) return; marcado = r; if (contorno == null) contorno = new Contorno(); contorno.Em(r);
   }
   void PararLeitor() { if (leitor != null) { leitor.Parar(); leitor = null; } puxa = 0; marcado = Rect.Empty; }
 

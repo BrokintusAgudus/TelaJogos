@@ -29,7 +29,7 @@ partial class Inicio {
   readonly Dictionary<string, BitmapSource> fotosApp = new Dictionary<string, BitmapSource>(); string nomeApp = "";
   string NomeEmUso { get { return noDiscord ? "Discord" : nomeApp; } }
   void Fotografar() {
-    var k = NomeEmUso; if (k == "" || solta || tecAberto || !Janelas.IsWindow(daFrente) || Janelas.GetForegroundWindow() != daFrente) return; int topo = cheia ? 0 : AltBarra, w = W0, h = H0 - topo; System.Drawing.Bitmap b = null;
+    var k = NomeEmUso; if (k == "" || solta || tecAberto || !Janelas.IsWindow(daFrente) || Janelas.GetForegroundWindow() != daFrente) return; if (DeLado) return; int topo = cheia ? 0 : AltBarra, w = W0, h = H0 - topo; System.Drawing.Bitmap b = null;
     try { b = new System.Drawing.Bitmap(960, 960 * h / w); using (var cheio = FotoDaTela.Tirar(0, topo, w, h)) { using (var g = System.Drawing.Graphics.FromImage(b)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.Bilinear; g.DrawImage(cheio, 0, 0, b.Width, b.Height); } }
       var d = b.LockBits(new System.Drawing.Rectangle(0, 0, b.Width, b.Height), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppRgb); BitmapSource s; try { s = BitmapSource.Create(b.Width, b.Height, 96, 96, PixelFormats.Bgr32, null, d.Scan0, d.Stride * b.Height, d.Stride); } finally { b.UnlockBits(d); } s.Freeze(); if (Claridade(s) > 6) fotosApp[k] = s; } // video protegido sai preto: nao serve
     catch (Exception) { } finally { if (b != null) b.Dispose(); }

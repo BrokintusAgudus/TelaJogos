@@ -491,9 +491,11 @@ static class Programa {
     }
     // --console: tela de inicio para a TV. --console-teste <pasta> <pasta do app>: desenha as telas em arquivos
     if (a.Length == 2 && a[0] == "--guarda") { int pg; if (int.TryParse(a[1], out pg)) Cortina.Vigiar(dir, pg); return 0; } // devolve a barra de tarefas se o app parar
+    // --console-tempo <arquivo>: monta o modo console sem mostrar e anota quanto demorou
+    if (a.Length == 2 && a[0] == "--console-tempo") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); File.WriteAllText(a[1], Inicio.Tempos(dir, () => new Motor(dir, Lista()))); return 0; }
     if (a.Length >= 1 && a.Length <= 2 && a[0] == "--console") {
       Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
-      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null); return 0;
+      Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, () => new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null, a.Length == 2 && a[1] == "adianta"); return 0;
     }
     if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--conquistas") return Trofeus.Guardar(dir, a[1], a[2]); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo

@@ -49,7 +49,7 @@ class Pronta {
 
 partial class Inicio {
   Tampa tampa; Pronta pronta; DispatcherTimer olheiro; IntPtr olhada, fora; int olhando; DateTime tampaEm; bool Coberto { get { return tampa != null; } }
-  void AbrirTampa(UIElement c) { if (tampa == null) tampaEm = DateTime.Now; var t = new Tampa(c); tampa = t; Janelas.Acima = IntPtr.Zero; t.Em(0, 0, GetSystemMetrics(0), GetSystemMetrics(1)); t.Ir(1, Calmo ? 1 : 340, null); }
+  void AbrirTampa(UIElement c) { if (tampa == null) tampaEm = DateTime.Now; var t = new Tampa(c); tampa = t; Janelas.Acima = IntPtr.Zero; if (DeLado) ((System.Windows.Controls.Viewbox)t.Content).Stretch = System.Windows.Media.Stretch.UniformToFill; int tw = GetSystemMetrics(0), tl = DeLado ? Lateral(tw) : tw; t.Em(tw - tl, 0, tl, GetSystemMetrics(1)); t.Ir(1, Calmo ? 1 : 340, null); }
   void TirarTampa(int ms) { var t = tampa; if (t == null) return; tampa = null; pronta = null; fora = IntPtr.Zero; if (olheiro != null) olheiro.Stop(); Janelas.Tampado = IntPtr.Zero; Lugar(); t.Ir(0, Calmo ? 1 : ms, () => t.Close()); }
   // A janela do programa apareceu, ainda atras da tampa. Comeca a olhar.
   void Carregar(IntPtr h, bool ja) {
@@ -63,7 +63,7 @@ partial class Inicio {
   static readonly bool Teste0 = Environment.GetEnvironmentVariable("TELAJOGOS_CONTROLE_TESTE") != null;
   // Pronto: o programa e a barra sobem para logo abaixo da tampa, e ela some devagar.
   void Revelar() {
-    if (tampa == null) return; bool aqui = dentro && fora == IntPtr.Zero; Janelas.Acima = Janelas.Tampado = tampa.Alca; if (aqui) { if (solta) Janelas.Centrar(daFrente, W0, H0); else { Janelas.Encaixar(daFrente, W0, H0, AltBarra); if (barra != null) barra.Em(0, 0, W0, AltBarra); } }
+    if (tampa == null) return; bool aqui = dentro && fora == IntPtr.Zero; Janelas.Acima = Janelas.Tampado = tampa.Alca; if (aqui) { if (solta) Janelas.Centrar(daFrente, W0, H0); else { Janelas.Encaixar(daFrente, LA, H0, AltBarra, 0, XA); if (barra != null) barra.Em(XA, 0, LA, AltBarra); } }
     TirarTampa(460);
   }
 }

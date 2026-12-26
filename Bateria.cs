@@ -25,7 +25,7 @@ static class Bateria {
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateFileW(string n, uint a, int s, IntPtr p, int c, uint f, IntPtr t);
   [DllImport("xinput1_4.dll")] static extern int XInputGetBatteryInformation(int i, byte tipo, out XBAT b);
 
-  static IEnumerable<string> Caminhos() {
+  public static IEnumerable<string> Caminhos() {
     Guid g; HidD_GetHidGuid(out g); var s = SetupDiGetClassDevsW(ref g, IntPtr.Zero, IntPtr.Zero, 0x12); if (s == new IntPtr(-1)) yield break;
     try { var f = new IFACE { tam = Marshal.SizeOf(typeof(IFACE)) }; for (int i = 0; SetupDiEnumDeviceInterfaces(s, IntPtr.Zero, ref g, i, ref f); i++) { int n; SetupDiGetDeviceInterfaceDetailW(s, ref f, IntPtr.Zero, 0, out n, IntPtr.Zero); if (n <= 0) continue; var b = Marshal.AllocHGlobal(n); string c = null; try { Marshal.WriteInt32(b, IntPtr.Size == 8 ? 8 : 6); if (SetupDiGetDeviceInterfaceDetailW(s, ref f, b, n, out n, IntPtr.Zero)) c = Marshal.PtrToStringUni(b + 4); } finally { Marshal.FreeHGlobal(b); } if (c != null) yield return c; } } finally { SetupDiDestroyDeviceInfoList(s); }
   }
