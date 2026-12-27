@@ -279,7 +279,7 @@ O `testar.ps1` confere tudo usando cópias dos arquivos dos jogos, e precisa que
 
 ## Quer melhorar?
 
-O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, faça um fork, edite, rode o `compilar.ps1` e abra um pull request. As traduções ficam em [idiomas.tsv](idiomas.tsv), uma linha por texto.
+O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, leia o [guia curto](CONTRIBUTING.md). As traduções ficam em [idiomas.tsv](idiomas.tsv), uma linha por texto.
 
 Nomes, logos e artes dos jogos são dos seus donos. O TelaJogos não tem ligação com Sony, Microsoft, Valve ou qualquer editora de jogos.
 
