@@ -18,7 +18,7 @@ class Turbo {
   // Jogos com anti-trapaca forte: o processo deles nunca e tocado.
   static readonly HashSet<string> intocaveis = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Overwatch", "LeagueOfLegends", "Deadlock", "Helldivers2" };
   // Voz, som, gravacao e transmissao: nunca ficam presos num canto do processador.
-  static readonly HashSet<string> livres = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Discord", "DiscordCanary", "ts3client_win64", "TeamSpeak", "Mumble", "obs32", "Streamlabs OBS", "Medal", "Spotify", "sunshine", "parsecd", "Voicemod", "Lossless Scaling", "RTSS", "MSIAfterburner" };
+  static readonly HashSet<string> livres = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Discord", "DiscordCanary", "ts3client_win64", "TeamSpeak", "Mumble", "obs32", "Streamlabs OBS", "Medal", "Spotify", "sunshine", "parsecd", "Voicemod", "LosslessScaling", "RTSS", "MSIAfterburner" };
   class Mexido { public string Nome; public DateTime Ini; public bool Prio; public long Afin; } // Afin = nucleos de antes; 0 = nao mexeu
   readonly Dictionary<int, Mexido> mexidos = new Dictionary<int, Mexido>(); readonly Action<string> log; readonly string arq; bool ativo; int passo; DateTime ligou;
   Dictionary<int, KeyValuePair<string, double>> antes; long quando; bool acesa; volatile bool medindo; volatile List<KeyValuePair<int, int>> pesados; readonly HashSet<string> contados = new HashSet<string>(); public int Limite = 10; // % do processador inteiro

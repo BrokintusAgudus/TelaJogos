@@ -44,6 +44,14 @@ class Atalho {
     try { var g = new Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"); IFigura f; SHCreateItemFromParsingName(alvo, IntPtr.Zero, ref g, out f); if (f.GetImage(new TAM { l = 96, a = 96 }, 4, out h) == 0 && h != IntPtr.Zero) { b = Imaging.CreateBitmapSourceFromHBitmap(h, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()); b.Freeze(); } } catch (Exception) { b = null; } finally { if (h != IntPtr.Zero) DeleteObject(h); }
     lock (figuras) figuras[alvo] = b; return b;
   }
+  // O Windows leva ate meio segundo para entregar um icone. Quem busca e outra linha: a tela mostra o lugar vazio e o icone entra quando chega.
+  public static readonly BitmapSource Vazia = FazVazia(); static BitmapSource FazVazia() { var b = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4); b.Freeze(); return b; }
+  static readonly List<KeyValuePair<bool, Action>> fila = new List<KeyValuePair<bool, Action>>(); static Thread busca;
+  public static BitmapSource Ja(string alvo) { BitmapSource b; lock (figuras) return figuras.TryGetValue(alvo, out b) ? b : Vazia; } // null = este programa nao tem icone
+  public static void Depois(string alvo, Dispatcher d, Action<BitmapSource> f, bool pagina = false) {
+    lock (fila) { fila.Add(new KeyValuePair<bool, Action>(pagina, () => { var b = Figura(alvo); d.BeginInvoke((Action)(() => f(b)), DispatcherPriority.Background); })); if (busca != null) return; busca = new Thread(() => { while (true) { Action a; lock (fila) { if (fila.Count == 0) { busca = null; return; } a = fila[0].Value; fila.RemoveAt(0); } a(); } }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }; busca.SetApartmentState(ApartmentState.STA); busca.Start(); }
+  }
+  public static void Largar() { lock (fila) fila.RemoveAll(x => x.Key); } // trocou de pagina: os icones da outra nao importam mais
   public static IEnumerable<string> Testar(string pasta) {
     Func<string, bool, string> r = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var d = IOPath.Combine(pasta, "atalhos_teste"); Directory.CreateDirectory(d); File.Delete(IOPath.Combine(d, "atalhos.txt")); var antes = Mapa.Teste; Mapa.Teste = null;
     bool um = Por(d, "Loja\t X", "https://a.com/"), dois = Por(d, "Outro", "https://a.com/"); for (int i = 0; i < 9; i++) Por(d, "p" + i, "x" + i); var l = Ler(d); Tirar(d, "x0"); yield return r("atalhos: guarda, nao repete, tem limite e tira", um && !dois && l.Count == MAX && l[0].Nome == "Loja X" && Ler(d).Count == MAX - 1 && l[0].Site && !l[1].Site); Mapa.Teste = antes;
@@ -117,17 +125,34 @@ class Contorno : Window {
 partial class Inicio {
   // ---- Atalhos da pessoa
   void AbrirAtalho(Atalho a) { daCasa = true; if (a.Site) { AbrirSite(a.Alvo); return; } var j = fichas.FirstOrDefault(f => string.Equals(f.G.Titulo, a.Nome, StringComparison.OrdinalIgnoreCase)); if (j != null) { Jogar(j); return; } AbrirPrograma(a.Nome, a.Alvo, null); }
+  bool atApps; // a lista foi aberta pela pagina Aplicativos: e para la que ela volta
+  void SairAtalhos() { Fechar(); if (daConfig) { VerConfig(cfgQual, cfgLinha); return; } if (atApps) { atApps = false; VerApps(); } }
+  // Depois de adicionar, a pessoa volta para onde estava, com o atalho novo escolhido e pronto para abrir.
+  void Adicionou(string alvo) {
+    buscaPC = ""; bool nosApps = atApps, naConfig = daConfig; MontarAtalhos(); SairAtalhos(); if (naConfig) return; var a = Atalho.Ler(dir).FirstOrDefault(x => x.Alvo == alvo); if (a == null) return;
+    if (nosApps) { for (int i = 0; i < blocos.Count; i++) { int k = blocos[i].FindIndex(x => x.Nome == a.Nome); if (k >= 0) { bl = i; bc = k; MarcarApps(0); break; } } return; }
+    int q = atalhos.FindIndex(x => x.Nome == a.Nome); if (q >= 0) { andar = 2; iAtalho = q; Andares(); }
+  }
+  // Tocar num atalho da lista mostra o que da para fazer. Tirar e sempre uma escolha, nunca o primeiro toque.
+  void VerAtalho(Atalho a, int de) { Toque.Tocar("abrir"); Painel("atalho", a.Nome, null); deAtalho = de; Por("Abrir", () => { Fechar(); if (atApps) { atApps = false; VerApps(); } AbrirAtalho(a); }, a.Site ? "Link" : "Janela"); Por("Tirar dos atalhos", () => { Atalho.Tirar(dir, a.Alvo); MontarAtalhos(); VerAtalhos(Math.Max(0, de - 1)); }, "Desfazer", "O programa continua no PC"); PeDoPainel(); Marcar(); }
+  int deAtalho;
+  // Uma linha com o icone de um programa. O icone entra quando ficar pronto.
+  void PorPrograma(string nome, string alvo, Action f, string nota, Action refaz) {
+    var fg = Atalho.Ja(alvo); Por(nome, f, fg == null ? "Janela" : null, nota, fg); if (fg != Atalho.Vazia) return; var im = figuraPor; var m = modo; if (Mapa.Teste != null) { im.Source = Atalho.Figura(alvo); return; }
+    Atalho.Depois(alvo, Dispatcher, b => { if (b == null) { if (modo == m && im.IsVisible) refaz(); return; } im.Opacity = 0; im.Source = b; Anima(im, OpacityProperty, 1, 200); }, true);
+  }
+  void LerDoPC() { if (doPC != null || lendoPC) return; lendoPC = true; var f = new Thread(() => { List<Atalho> l; try { l = Atalho.DoPC(); } catch (Exception) { l = new List<Atalho>(); } Dispatcher.BeginInvoke((Action)(() => { doPC = l; lendoPC = false; if (modo == "programas") EscolherPrograma(0); })); }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }; f.SetApartmentState(ApartmentState.STA); f.Start(); }
   void VerAtalhos(int qual = 0) {
-    Toque.Tocar("abrir"); var l = Atalho.Ler(dir); bool cheio = l.Count >= Atalho.MAX; Painel("atalhos", "Seus atalhos", cheio ? "Cabem 5 atalhos. Tire um para pôr outro." : "Eles ficam na tela inicial, ao lado dos botões de baixo.");
-    if (!cheio) { Por("Adicionar um programa", () => EscolherPrograma(0), "Mais", "Da lista do menu Iniciar"); if (Web.Navegador() != null) Por("Adicionar um site", NovoSite, "Link", "Digite o endereço"); } foreach (var a in l) { var x = a; Por(x.Nome, () => { Atalho.Tirar(dir, x.Alvo); MontarAtalhos(); VerAtalhos(opcao); }, x.Site ? "Link" : Atalho.Figura(x.Alvo) == null ? "Janela" : null, "Aperte para tirar", x.Site ? null : Atalho.Figura(x.Alvo)); } PeDoPainel(); opcao = Math.Max(0, Math.Min(qual, opcoes.Count - 1)); Marcar();
+    Toque.Tocar("abrir"); LerDoPC(); var l = Atalho.Ler(dir); bool cheio = l.Count >= Atalho.MAX; Painel("atalhos", "Seus atalhos", cheio ? "Cabem 5 atalhos. Tire um para pôr outro." : "Eles ficam na tela inicial, ao lado dos botões de baixo.");
+    if (!cheio) { Por("Adicionar um programa", () => EscolherPrograma(0), "Mais", "Da lista do menu Iniciar"); if (Web.Navegador() != null) Por("Adicionar um site", NovoSite, "Link", "Digite o endereço"); } foreach (var a in l) { var x = a; int k = opcoes.Count; if (x.Site) Por(x.Nome, () => VerAtalho(x, k), "Link", "Abrir ou tirar"); else PorPrograma(x.Nome, x.Alvo, () => VerAtalho(x, k), "Abrir ou tirar", () => VerAtalhos(opcao)); } PeDoPainel(); opcao = Math.Max(0, Math.Min(qual, opcoes.Count - 1)); Marcar();
   }
   Action<string> aoEntrar;
-  void NovoSite() { AbrirTeclado("", s => { }); aoEntrar = u => { var h = new Uri(u).Host; if (h.StartsWith("www.")) h = h.Substring(4); Atalho.Por(dir, h, u); MontarAtalhos(); VerAtalhos(); }; }
+  void NovoSite() { AbrirTeclado("", s => { }); aoEntrar = u => { var h = new Uri(u).Host; if (h.StartsWith("www.")) h = h.Substring(4); Atalho.Por(dir, h, u); Adicionou(u); }; }
   List<Atalho> doPC; bool lendoPC; string buscaPC = ""; int pagPC; const int PPC = 7;
   void EscolherPrograma(int pag, int qual = 0) {
-    pagPC = pag; if (doPC == null) { Painel("programas", "Escolha o programa", "Lendo os programas do PC."); PeDoPainel(); if (lendoPC) return; lendoPC = true; var f = new Thread(() => { List<Atalho> l; try { l = Atalho.DoPC(); } catch (Exception) { l = new List<Atalho>(); } Dispatcher.BeginInvoke((Action)(() => { doPC = l; lendoPC = false; if (modo == "programas") EscolherPrograma(0); })); }) { IsBackground = true }; f.SetApartmentState(ApartmentState.STA); f.Start(); return; }
+    pagPC = pag; if (doPC == null) { Painel("programas", "Escolha o programa", "Lendo os programas do PC."); PeDoPainel(); LerDoPC(); return; } Atalho.Largar();
     var v = doPC.Where(x => x.Nome.IndexOf(buscaPC, StringComparison.CurrentCultureIgnoreCase) >= 0).ToList(); int pags = Math.Max(1, (v.Count + PPC - 1) / PPC); pagPC = Math.Max(0, Math.Min(pag, pags - 1)); Painel("programas", "Escolha o programa", v.Count == 0 ? "Nenhum programa com esse nome." : null);
-    foreach (var a in v.Skip(pagPC * PPC).Take(PPC)) { var x = a; var fg = Atalho.Figura(x.Alvo); Por(x.Nome, () => { Atalho.Por(dir, x.Nome, x.Alvo); buscaPC = ""; MontarAtalhos(); VerAtalhos(); }, fg == null ? "Janela" : null, null, fg); }
+    foreach (var a in v.Skip(pagPC * PPC).Take(PPC)) { var x = a; PorPrograma(x.Nome, x.Alvo, () => { Atalho.Por(dir, x.Nome, x.Alvo); Adicionou(x.Alvo); }, null, () => EscolherPrograma(pagPC, opcao)); }
     var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (pags > 1) { var n = Texto("\u2190  \u2192   " + (pagPC + 1) + " / " + pags, 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); n.VerticalAlignment = VerticalAlignment.Center; n.Margin = new Thickness(0, 0, 30, 0); p.Children.Add(n); } if (opcoes.Count > 0) Dica(p, Tecla.Ok, "Adicionar"); Dica(p, Tecla.Triangulo, "Pesquisar"); Dica(p, Tecla.Voltar, "Voltar", true); AoPe(p); opcao = Math.Max(0, Math.Min(qual, opcoes.Count - 1)); Marcar();
   }
 
@@ -148,6 +173,7 @@ partial class Inicio {
   bool NosAtalhos(Tecla t) {
     if (VoltarParaConfig(t)) return true;
     if (modo == "botoesapp") { if (t == Tecla.Esq || t == Tecla.Dir) { MudarBotaoApp(t == Tecla.Dir ? 1 : -1); return true; } if (t == Tecla.Quadrado) { bots.Zerar(); bots.Guardar(dir); VerBotoesApp(opcao); return true; } return false; }
+    if (t == Tecla.Voltar && modo == "atalho") { Toque.Tocar("voltar"); VerAtalhos(deAtalho); return true; } if (t == Tecla.Voltar && modo == "atalhos" && atApps) { Toque.Tocar("voltar"); SairAtalhos(); return true; }
     if (modo == "fora") { if (t == Tecla.Voltar) VoltarDeFora(); return true; } if (modo != "programas") return false;
     if (t == Tecla.Voltar) { Toque.Tocar("voltar"); if (buscaPC != "") { buscaPC = ""; EscolherPrograma(0); } else VerAtalhos(); return true; } if (t == Tecla.Esq || t == Tecla.Dir) { int antes = pagPC; EscolherPrograma(pagPC + (t == Tecla.Dir ? 1 : -1), opcao); if (antes != pagPC) Toque.Tocar("mover"); return true; } if (t == Tecla.Triangulo && doPC != null) { AbrirTeclado(buscaPC, s => { buscaPC = s; EscolherPrograma(0); }); return true; } return false;
   }

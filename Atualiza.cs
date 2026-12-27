@@ -13,12 +13,12 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 65; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
+  public const int VERSAO = 66; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
   public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64); }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Botão Cancelar na abertura: clicou sem querer, o app volta e fecha o jogo que ia abrir", "A tela de abertura mostra quanto tempo cada jogo costuma levar neste PC", "Com dois jogos abertos, o menu passa a valer para o último que você abriu", "Se outra janela passar na frente do jogo enquanto ele abre, o jogo volta para a frente", "Música do Spotify tocando em outro aparelho não pausa mais quando um jogo abre" };
+  public static readonly string[] DESTA = { "O app não fecha mais sozinho quando um controle liga ou desliga", "O Cancelar vale só para aquele clique: abrir o jogo de novo logo depois funciona", "Adicionar atalhos não trava mais a tela", "Tocar num atalho que já está na lista pergunta antes de tirar" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO.ToString()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.
