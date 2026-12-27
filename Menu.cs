@@ -51,7 +51,7 @@ partial class Inicio {
     // Os botoes que a pessoa escolheu, na ordem dela. Se passar da largura, todos encolhem juntos.
     void MontarBarra() {
       itens.Clear(); Baixo.Children.Clear(); Novo("Voltar ao jogo", "Jogar", () => Fechar(null), true); Novo("TelaJogos", "Console", IrAoApp, true); foreach (var b in bm.Lista) if (b.Nome != "Navegador" || !b.Fixo || Web.Navegador() != null) Novo(b.Nome, b.Fixo ? IconeDe(b.Nome) : b.Alvo.StartsWith("http") ? (b.Nome == "YouTube" || b.Nome == "Twitch" ? b.Nome : "Navegador") : "Janela", AcaoDe(b), false, b.Fixo || b.Alvo.StartsWith("http") ? null : Atalho.Figura(b.Alvo)); if (NivelConsole.Ligado(dir, nome)) Novo("Quadros", "Turbo", () => VerQuadros(-1)); Novo("Personalizar", "Ajustes", () => Personalizar()); Novo("Fechar jogo", "Sair", Encerrar, true);
-      const double V = 8; int fim = itens.Count - 1, linhasB = (fim - 1) / 2; double y = YB, meio = (LC - 2 * MB - V) / 2, h = Math.Min(60, Math.Floor((YTOCA - 16 - YB - 74 - 60 - 60 - 2 * V - 28) / linhasB) - V);
+      const double V = 8; int fim = itens.Count - 1, linhasB = (fim - 1) / 2; double y = YB, meio = (LC - 2 * MB - V) / 2, h = Math.Min(70, Math.Floor((YTOCA - 16 - YB - 74 - 60 - 60 - 2 * V - 28) / linhasB) - V);
       for (int k = 0; k <= fim; k++) {
         var z = itens[k]; if (z.Largo) { if (k == fim) y += 14; z.X = MB; z.Y = y; z.W = LC - 2 * MB; z.H = k == 0 ? 74 : 60; y += z.H + V; if (k == 1) y += 14; continue; }
         bool par = (k - 2) % 2 == 1, sozinho = !par && k == fim - 1; z.X = par ? MB + meio + V : MB; z.Y = y; z.W = sozinho ? LC - 2 * MB : meio; z.H = h; if (par || sozinho) y += h + V;
