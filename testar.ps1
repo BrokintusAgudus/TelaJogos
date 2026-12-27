@@ -3,6 +3,8 @@ param([string]$Saida='TelaJogos_novo.exe',[string]$Parte='tudo',[switch]$SemComp
 $ErrorActionPreference='Stop'; $env:TELAJOGOS_IDIOMA='pt'
 $app=$PSScriptRoot; $exe="$app\$Saida"
 if(-not $SemCompilar){ & "$app\compilar.ps1" -Saida $Saida }
+# as pastas de teste com mais de 3 horas saem: cada uma ocupa uns 50 MB
+Get-ChildItem -LiteralPath $env:TEMP -Directory -Filter 'telajogos_*' | Where-Object { $_.Name -match '^telajogos_\d+$' -and $_.LastWriteTime -lt (Get-Date).AddHours(-3) } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 $t=Join-Path $env:TEMP "telajogos_$(Get-Random)"; $j="$t\jogos"; New-Item -ItemType Directory $j | Out-Null
 # o proprio app diz onde esta a configuracao de cada jogo
 Start-Process $exe -ArgumentList '--diagnostico',"$t\onde.txt" -Wait

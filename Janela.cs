@@ -127,6 +127,9 @@ partial class Janela : Form {
   void Reconhecer() { Telas.Esquecer(dir); Telas.Reconhecer(dir, motor.Log); MessageBox.Show(this, "Tela grande: " + Tela.Grande.Nome + "\nTela rápida: " + Tela.Rapida.Nome + "\n\nVou fechar e abrir o app para usar.", "TelaJogos"); Reabrir(); }
   void Reabrir() { sair = true; icone.Visible = false; Process.Start("cmd.exe", "/c timeout /t 2 /nobreak >nul & start \"\" \"" + Application.ExecutablePath + "\""); Application.Exit(); }
   void TrocarIdioma(string[] x) { if (x[0] == Idioma.Qual || MessageBox.Show(this, "Trocar de idioma para " + x[1] + "?\n\nVou fechar e abrir o app.", "TelaJogos", MessageBoxButtons.OKCancel) != DialogResult.OK) return; Idioma.Escolher(x[0]); motor.Log("Idioma: " + x[1]); Reabrir(); }
+  void ChegouCapa(string t) {
+    foreach (var g in cartoes.Keys.Where(x => x.Titulo == t).ToList()) { var g0 = g; var v = cartoes[g]; if (v.IsDisposed) continue; var p = new CartaoJogo(g) { Location = v.Location }; p.Escolheu += () => Escolher(g0); p.Abriu += () => { Escolher(g0); if (g0.Abrir != null) Jogar(g0); }; cartoes[g] = p; grade.Controls.Add(p); grade.Controls.Remove(v); v.Dispose(); if (escolhido == g) Escolher(g); }
+  }
   // As capas, das jogadas ha pouco para as antigas. Clicar escolhe, dois cliques abrem.
   void Jogos() {
     bool meus = aba == 0; grade.SuspendLayout(); grade.AutoScrollPosition = Point.Empty; foreach (Control c in grade.Controls.Cast<Control>().ToArray()) c.Dispose(); grade.Controls.Clear(); cartoes.Clear(); baixando.Clear(); var ins = Programa.Instalados(); lista0 = string.Join("|", ins.Select(x => x.Nome).ToArray()); var busca = procurar.Text.Trim(); Func<string, bool> bate = t => busca == "" || System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(t, busca, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
@@ -135,6 +138,7 @@ partial class Janela : Form {
     var ordem = new List<string>(); try { fichas.Clear(); foreach (var f in Ficha.Todas(motor, dir).Where(x => x.App == null)) { fichas[f.G.Nome] = f; if (f.Jogado > 0) ordem.Add(f.G.Nome); } var gosto = Gosto.Ler(dir); ordem.InsertRange(0, gosto.Where(x => x.Value == "fav").Select(x => x.Key).OrderBy(x => { int k = ordem.IndexOf(x); return k < 0 ? 9999 : k; }).ToList()); } catch (Exception x) { motor.Log("AVISO: sem dados das partidas: " + x.Message); }
     var todos = motor.Jogos.Where(x => File.Exists(x.Arquivo)).Concat(ins.Select(x => Outro(x.Nome))).OrderBy(x => { int k = ordem.IndexOf(x.Nome); return k < 0 ? 9999 : k; }).ToList(); int i = 0;
     foreach (var x in todos.Where(x => bate(x.Titulo))) { var g = x; var p = new CartaoJogo(g) { Location = Lugar(i++) }; p.Escolheu += () => Escolher(g); p.Abriu += () => { Escolher(g); if (g.Abrir != null) Jogar(g); }; cartoes[g] = p; grade.Controls.Add(p); }
+    Artista.Faltando(dir, todos.Where(x => Ficha.CapaDe(x) == null).Select(x => x.Titulo), t => NaJanela(() => ChegouCapa(t)));
     if (i == 0) Aviso(busca != "" ? "Nenhum jogo com esse nome." : "Nenhum jogo encontrado. Baixe um em Para baixar ou adicione o seu na página Baixar.");
     grade.ResumeLayout(); if (todos.Count == 0) { escolhido = null; palco.Vazio(); Topo(false); return; } Escolher(escolhido != null && todos.Contains(escolhido) ? escolhido : todos[0]);
   }

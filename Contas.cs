@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
-class Titulo { public string Nome, Id, Loja, Instalar; public int Min; }
+class Titulo { public string Nome, Id, Loja, Instalar, Capa, Fundo; /* enderecos das artes, quando a loja guarda no PC */ public int Min; }
 
 static class Contas {
   // --- formato binario da Steam ---
@@ -76,9 +76,13 @@ static class Contas {
       if (!File.Exists(arq)) return r; var js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }; var l = js.DeserializeObject(Encoding.UTF8.GetString(Convert.FromBase64String(Encoding.ASCII.GetString(Bytes(arq)).Trim()))) as object[]; if (l == null) return r;
       foreach (var d in l.OfType<Dictionary<string, object>>()) { object n, c, rel, dono; if (!d.TryGetValue("title", out n) || !d.TryGetValue("categories", out c) || !d.TryGetValue("releaseInfo", out rel) || d.TryGetValue("mainGameItem", out dono) && dono is Dictionary<string, object> && ((Dictionary<string, object>)dono).Count > 0) continue;
         var cats = ((c as object[]) ?? new object[0]).OfType<Dictionary<string, object>>().Select(x => x.ContainsKey("path") ? x["path"] as string : null).ToList(); if (!cats.Contains("games") || cats.Contains("addons")) continue;
-        var app = ((rel as object[]) ?? new object[0]).OfType<Dictionary<string, object>>().Select(x => x.ContainsKey("appId") ? x["appId"] as string : null).FirstOrDefault(x => x != null && Regex.IsMatch(x, @"^[\w.-]+$")); if (app != null) r.Add(new Titulo { Nome = n as string ?? app, Id = app, Loja = "Epic", Instalar = "com.epicgames.launcher://apps/" + app + "?action=install" }); }
+        var app = ((rel as object[]) ?? new object[0]).OfType<Dictionary<string, object>>().Select(x => x.ContainsKey("appId") ? x["appId"] as string : null).FirstOrDefault(x => x != null && Regex.IsMatch(x, @"^[\w.-]+$")); if (app != null) r.Add(new Titulo { Nome = n as string ?? app, Id = app, Loja = "Epic", Instalar = "com.epicgames.launcher://apps/" + app + "?action=install", Capa = Imagem(d, "DieselGameBoxTall"), Fundo = Imagem(d, "DieselGameBox") }); }
     } catch (FormatException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } return r;
   }
+  static string Imagem(Dictionary<string, object> d, string tipo) {
+    object l; if (!d.TryGetValue("keyImages", out l) || !(l is object[])) return null; foreach (var i in ((object[])l).OfType<Dictionary<string, object>>()) { object t, u; if (i.TryGetValue("type", out t) && t as string == tipo && i.TryGetValue("url", out u)) return u as string; } return null;
+  }
+  public static string ArqEpic() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Catalog\catcache.bin"); }
   // Tudo que da para baixar agora, do mais jogado para o menos.
   public static List<Titulo> ParaBaixar() {
     var tem = new HashSet<string>(); foreach (var ap in Programa.Bibliotecas()) try { foreach (var f in Directory.GetFiles(ap, "appmanifest_*.acf")) { var id = Regex.Match(f, @"_(\d+)\.acf").Groups[1].Value; if (Andamento(id) >= 100) tem.Add(id); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -102,8 +106,8 @@ static class Contas {
     Func<uint, uint, uint, byte[]> pac = (id, a, st) => j(new[] { u(id), new byte[32], new byte[] { 0 }, z(id.ToString()), new byte[] { 2 }, z("status"), u(st), new byte[] { 0 }, z("appids"), new byte[] { 2 }, z("0"), u(a), fim, fim, fim }); var lic = Licencas(j(new[] { u(0x06565528), u(1), pac(5, 10, 0), pac(6, 99, 2), u(0xffffffff) })); ok("contas: so licenca ativa conta", lic.Count == 1 && lic.Contains(10));
     r.Clear(); Nomes(new byte[80], r); Nomes(j(new[] { u(0x0756442A), new byte[90] }), r); ok("contas: arquivo estragado nao derruba", r.Count == 0);
     ok("contas: andamento", Porcento("\"StateFlags\" \"1026\" \"BytesToDownload\" \"200\" \"BytesDownloaded\" \"84\"") == 42 && Porcento("\"StateFlags\" \"4\"") == 100 && Porcento("\"StateFlags\" \"1026\"") == 0);
-    var f = Path.Combine(pasta, "catcache.bin"); File.WriteAllText(f, Convert.ToBase64String(Encoding.UTF8.GetBytes("[{\"title\":\"Jogo Epic\",\"categories\":[{\"path\":\"games\"}],\"releaseInfo\":[{\"appId\":\"Abc\"}]},{\"title\":\"DLC\",\"mainGameItem\":{\"id\":\"x\"},\"categories\":[{\"path\":\"addons\"}],\"releaseInfo\":[{\"appId\":\"D\"}]}]")));
-    var e = Epic(f); File.WriteAllText(f, "lixo!"); ok("contas: lista da Epic", e.Count == 1 && e[0].Nome == "Jogo Epic" && e[0].Instalar.Contains("/Abc?") && Epic(f).Count == 0);
+    var f = Path.Combine(pasta, "catcache.bin"); File.WriteAllText(f, Convert.ToBase64String(Encoding.UTF8.GetBytes("[{\"title\":\"Jogo Epic\",\"keyImages\":[{\"type\":\"Thumbnail\",\"url\":\"https://cdn1.epicgames.com/t.jpg\"},{\"type\":\"DieselGameBoxTall\",\"url\":\"https://cdn1.epicgames.com/alta.jpg\"}],\"categories\":[{\"path\":\"games\"}],\"releaseInfo\":[{\"appId\":\"Abc\"}]},{\"title\":\"DLC\",\"mainGameItem\":{\"id\":\"x\"},\"categories\":[{\"path\":\"addons\"}],\"releaseInfo\":[{\"appId\":\"D\"}]}]")));
+    var e = Epic(f); File.WriteAllText(f, "lixo!"); ok("contas: lista da Epic", e.Count == 1 && e[0].Nome == "Jogo Epic" && e[0].Instalar.Contains("/Abc?") && e[0].Capa == "https://cdn1.epicgames.com/alta.jpg" && e[0].Fundo == null && Epic(f).Count == 0);
     var w = System.Diagnostics.Stopwatch.StartNew(); var l = ParaBaixar(); ok("contas: jogo que ja esta no PC por outra loja nao aparece", !File.Exists(Programa.Overwatch()) || !l.Any(x => Lojas.Igual(x.Nome, "Overwatch"))); o.Add("para baixar neste PC: " + l.Count + " em " + w.ElapsedMilliseconds + " ms"); return o.ToArray();
   }
 }
