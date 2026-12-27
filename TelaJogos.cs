@@ -533,7 +533,7 @@ static class Programa {
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo
     if ((a.Length == 3 || a.Length == 4) && a[0] == "--console-teste") {
       int pt = a.Length == 4 ? int.Parse(a[3]) : 0;
-      var o = new List<string>(); try { if (pt != 2) { o.AddRange(Controle.Testar()); AvisoControle.Fotos(a[2]); o.AddRange(Turbo.Testar()); } o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1], pt)); } catch (Exception e) { o.Add("FALHOU  " + e); }
+      var o = new List<string>(); try { if (pt != 2) { o.AddRange(Controle.Testar()); AvisoControle.Fotos(a[1]); o.AddRange(Turbo.Testar()); } o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1], pt)); } catch (Exception e) { o.Add("FALHOU  " + e); }
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 1 && a[0] == "--peso") { Turbo.Peso(); return 0; } // programa pesado de mentira

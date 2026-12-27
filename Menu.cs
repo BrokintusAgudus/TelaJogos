@@ -63,7 +63,7 @@ partial class Inicio {
     }
     // Fundo das caixas: cafe com um fio de luz em cima, sem contorno.
     static Brush Chapa() { var g = new LinearGradientBrush(Color.FromArgb(246, 46, 32, 26), Color.FromArgb(248, 27, 18, 16), 78); g.Freeze(); return g; }
-    static readonly Brush ACESO = Aceso(), BRASA = new SolidColorBrush(Color.FromRgb(246, 178, 156)); static Brush Aceso() { var g = new LinearGradientBrush(Color.FromRgb(255, 236, 208), Color.FromRgb(255, 201, 138), 20); g.Freeze(); return g; }
+    static readonly Brush ACESO = Calor.Aceso, BRASA = new SolidColorBrush(Color.FromRgb(246, 178, 156));
     // O vizinho mais perto naquela direcao. No fim da coluna, da a volta.
     int Vizinho(Tecla t) {
       var a = itens[sel]; double ax = a.X + a.W / 2, ay = a.Y + a.H / 2, melhor = 1e9; int r = -1; for (int k = 0; k < itens.Count; k++) { var b = itens[k]; if (k == sel) continue; double dx = b.X + b.W / 2 - ax, dy = b.Y + b.H / 2 - ay; bool lado = t == Tecla.Esq || t == Tecla.Dir, vale = lado ? Math.Abs(dy) < 20 && (t == Tecla.Dir ? dx > 1 : dx < -1) : t == Tecla.Baixo ? dy > 1 : dy < -1; if (!vale) continue; double d = lado ? Math.Abs(dx) : Math.Abs(dy) * 10 + Math.Abs(dx - (coluna - ax)); if (d < melhor) { melhor = d; r = k; } }

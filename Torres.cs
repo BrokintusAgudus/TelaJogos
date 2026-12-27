@@ -114,7 +114,7 @@ partial class Inicio {
   const double CHAO_Y = 846, FRENTE = 92, ONDE = 880; class Predio { public Caminho C; public Edificio E; public Grid G; public TranslateTransform T = new TranslateTransform(); public ScaleTransform S = new ScaleTransform(1, 1); } readonly List<Predio> cidade = new List<Predio>(); StackPanel placaCidade; Canvas rua;
   static double AltoDe(int total) { return 250 + 350 * Math.Pow(Math.Min(total, 140) / 140.0, 0.6); }
   static Rectangle Penumbra(double x) {
-    var nevoa = new RadialGradientBrush { Center = new Point(x, 0.56), GradientOrigin = new Point(x, 0.56), RadiusX = 0.62, RadiusY = 0.72 }; nevoa.GradientStops.Add(new GradientStop(Color.FromArgb(178, 22, 22, 28), 0)); nevoa.GradientStops.Add(new GradientStop(Color.FromArgb(214, 12, 12, 16), 0.5)); nevoa.GradientStops.Add(new GradientStop(Color.FromArgb(240, 5, 5, 7), 1)); nevoa.Freeze(); var ne = new Rectangle { Width = 2160, Height = 1320, Fill = nevoa, IsHitTestVisible = false }; Por(ne, -120, -120); return ne;
+    var nevoa = new RadialGradientBrush { Center = new Point(x, 0.56), GradientOrigin = new Point(x, 0.56), RadiusX = 0.62, RadiusY = 0.72 }; nevoa.GradientStops.Add(new GradientStop(Color.FromArgb(150, 40, 27, 22), 0)); nevoa.GradientStops.Add(new GradientStop(Color.FromArgb(205, 24, 15, 13), 0.5)); nevoa.GradientStops.Add(new GradientStop(Color.FromArgb(238, 14, 9, 8), 1)); nevoa.Freeze(); var ne = new Rectangle { Width = 2160, Height = 1320, Fill = nevoa, IsHitTestVisible = false }; Por(ne, -120, -120); return ne;
   }
   void MontarCidade() {
     cidade.Clear(); int vez = montagem; rua = new Canvas { Width = 1920, Height = 1080 }; telaApps.Children.Insert(Math.Min(2, telaApps.Children.Count), rua); // atras das abas e dos filtros

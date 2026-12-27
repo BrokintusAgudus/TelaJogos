@@ -1150,7 +1150,7 @@ Arte do jogo	Game art	Arte del juego	Image du jeu	Spielbild
 Arte suave	Soft art	Arte suave	Image douce	Dezentes Bild
 Escuro	Dark	Oscuro	Sombre	Dunkel
 Moldura do jogo	Game frame	Marco del juego	Cadre du jeu	Spielrahmen
-Branca	White	Blanco	Blanc	Weiß
+Dourada	Golden	Dorado	Doré	Golden
 Cor do jogo	Game color	Color del juego	Couleur du jeu	Spielfarbe
 O que aparece	What is shown	Qué se muestra	Ce qui s'affiche	Was angezeigt wird
 Números, música, data e dicas	Numbers, music, date and hints	Números, música, fecha y ayudas	Chiffres, musique, date et aides	Zahlen, Musik, Datum und Hinweise
@@ -1508,3 +1508,13 @@ A passagem do carregamento para o jogo ficou suave	The change from loading to th
 Volte para ele, salve e feche antes de abrir outro jogo.	Go back to it, save and close it before opening another game.	Vuelve a él, guarda y ciérralo antes de abrir otro juego.	Revenez-y, sauvegardez et fermez-le avant d'ouvrir un autre jeu.	Geh zurück, speichere und schließe es, bevor du ein anderes Spiel öffnest.
 Ficar aqui	Stay here	Quedarse aquí	Rester ici	Hier bleiben
 Não achei a janela do jogo	I couldn't find the game window	No encontré la ventana del juego	Fenêtre du jeu introuvable	Spielfenster nicht gefunden
+Visual novo, mais aconchegante: tons de café, creme e luz âmbar no app inteiro	New, cozier look: coffee and cream tones with amber light across the whole app	Nuevo aspecto, más acogedor: tonos café, crema y luz ámbar en toda la app	Nouveau look plus chaleureux : tons café, crème et lumière ambrée dans toute l'app	Neuer, gemütlicherer Look: Kaffee- und Cremetöne mit Bernsteinlicht in der ganzen App
+Menu do jogo refeito: botões à esquerda, listas ao lado e música no canto	Game menu redone: buttons on the left, lists beside them and music in the corner	Menú del juego rehecho: botones a la izquierda, listas al lado y música en la esquina	Menu du jeu refait : boutons à gauche, listes à côté et musique dans le coin	Spielmenü neu gemacht: Tasten links, Listen daneben und Musik in der Ecke
+Aviso com som e ícone quando um controle conecta, desconecta ou fica com pouca bateria	Alert with sound and icon when a controller connects, disconnects or runs low on battery	Aviso con sonido e icono cuando un mando se conecta, se desconecta o tiene poca batería	Alerte avec son et icône quand une manette se connecte, se déconnecte ou manque de batterie	Hinweis mit Ton und Symbol, wenn ein Controller verbunden, getrennt oder fast leer ist
+O jogo só aparece quando já ocupa a tela, e dá para entrar no app sem fechar o jogo	The game only shows once it fills the screen, and you can enter the app without closing the game	El juego solo aparece cuando ya ocupa la pantalla, y puedes entrar en la app sin cerrarlo	Le jeu n'apparaît qu'une fois en plein écran, et vous pouvez ouvrir l'app sans le fermer	Das Spiel erscheint erst im Vollbild, und du kannst die App öffnen, ohne es zu schließen
+Controle conectado	Controller connected	Mando conectado	Manette connectée	Controller verbunden
+Controle desconectado	Controller disconnected	Mando desconectado	Manette déconnectée	Controller getrennt
+Bateria do controle fraca	Controller battery low	Batería del mando baja	Batterie de la manette faible	Controller-Akku schwach
+Aviso de controle conectado	Controller connected alert	Aviso de mando conectado	Alerte de manette connectée	Hinweis bei Controller-Verbindung
+No canto, com som, em qualquer tela	In the corner, with sound, on any screen	En la esquina, con sonido, en cualquier pantalla	Dans le coin, avec son, sur tous les écrans	In der Ecke, mit Ton, auf jedem Bildschirm
+No canto da tela, com som, em qualquer lugar.	In the corner of the screen, with sound, anywhere.	En la esquina de la pantalla, con sonido, en cualquier lugar.	Dans le coin de l'écran, avec son, partout.	In der Bildschirmecke, mit Ton, überall.

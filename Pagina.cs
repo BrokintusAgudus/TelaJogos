@@ -66,14 +66,14 @@ partial class Inicio {
   void Mostrados() { placar.Visibility = pg.Numeros ? Visibility.Visible : Visibility.Collapsed; dicas.Visibility = pg.Dicas ? Visibility.Visible : Visibility.Collapsed; }
   static string HoraDe(DateTime t, bool data) { if (!data) return t.ToString("HH:mm"); var c = new System.Globalization.CultureInfo(Idioma.Qual == "pt" ? "pt-BR" : Idioma.Qual); return t.ToString("ddd", c).TrimEnd('.') + " " + t.ToString("d MMM", c).TrimEnd('.') + "   " + t.ToString("HH:mm"); }
   void CorDaMoldura(Ficha f) {
-    var c = Calor.CREME; if (pg.Moldura == 1) { var t = TomDe(f); double m = Math.Max(1.0, Math.Max((double)t.R, Math.Max((double)t.G, (double)t.B))); Func<byte, byte> l = x => (byte)(255 * (0.25 + 0.75 * x / m)); c = Color.FromRgb(l(t.R), l(t.G), l(t.B)); } moldura.BorderBrush = new SolidColorBrush(c);
+    var c = Calor.FOCO; if (pg.Moldura == 1) { var t = TomDe(f); double m = Math.Max(1.0, Math.Max((double)t.R, Math.Max((double)t.G, (double)t.B))); Func<byte, byte> l = x => (byte)(255 * (0.25 + 0.75 * x / m)); c = Color.FromRgb(l(t.R), l(t.G), l(t.B)); } moldura.BorderBrush = new SolidColorBrush(c);
   }
   void RefazerCapas() { Medir(); if (fichas.Count == 0) return; fila.Children.Clear(); capas.Clear(); MontarCapas(); fila.Children.Add(moldura); Ir(sel, true); }
 
   // ---- O painel. A tela inicial fica acesa ao lado, para a pessoa ver cada mudanca.
   void Aovivo() { veu.Background = new LinearGradientBrush(Color.FromArgb(0, 15, 8, 7), Color.FromArgb(110, 15, 8, 7), 0); Anima(frente, OpacityProperty, 1, 200); }
   void Mudou(Action muda, Action ver) { muda(); if (!pg.Guardar(dir)) { Falhou("Não consegui guardar a escolha."); return; } ver(); }
-  static readonly string[] NDESCANSO = { "Arte dos jogos", "Só escurecer", "Nunca" }; static readonly string[] NCAPAS = { "Pequenas", "Normais", "Grandes" }, NFUNDO = { "Arte do jogo", "Arte suave", "Escuro" }, NMOLDURA = { "Branca", "Cor do jogo" };
+  static readonly string[] NDESCANSO = { "Arte dos jogos", "Só escurecer", "Nunca" }; static readonly string[] NCAPAS = { "Pequenas", "Normais", "Grandes" }, NFUNDO = { "Arte do jogo", "Arte suave", "Escuro" }, NMOLDURA = { "Dourada", "Cor do jogo" };
   List<Action<int>> gira = new List<Action<int>>(); // o que esquerda e direita fazem em cada linha
   void Troca0(string nome, string valor, string des, Action<int> f) { while (gira.Count < opcoes.Count) gira.Add(null); gira.Add(f); Por(nome, () => f(1), des, null, null, "\u2039  " + Idioma.T(valor) + "  \u203A"); }
   void VerPersonalizar(int qual = 0) {

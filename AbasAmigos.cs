@@ -27,7 +27,7 @@ partial class Inicio {
     for (int k = 0; k < l.Count; k++) {
       int i = k; bool s = k == qual; var x = l[k]; var g = Lado(); g.HorizontalAlignment = HorizontalAlignment.Center; g.VerticalAlignment = VerticalAlignment.Center; FrameworkElement d; if (x.Figura != null) d = new Image { Source = x.Figura, Width = alt * 0.5, Height = alt * 0.5 }; else { d = Desenho(x.Desenho, alt * 0.5); Pintar(d, s ? new SolidColorBrush(CHAO) : Calor.Creme); } d.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(d);
       if (s) { var t = Texto(x.Nome, alt * 0.4, FontWeights.SemiBold, CHAO); t.Margin = new Thickness(alt * 0.2, 0, 0, alt * 0.05); t.VerticalAlignment = VerticalAlignment.Center; t.MaxWidth = alt * 3.2; t.TextTrimming = TextTrimming.CharacterEllipsis; g.Children.Add(t); }
-      var b = new Border { Height = alt, MinWidth = alt, Padding = new Thickness(s ? alt * 0.34 : 0, 0, s ? alt * 0.38 : 0, 0), CornerRadius = new CornerRadius(alt / 2), Background = s ? Calor.Creme : Branco(0.09), Margin = new Thickness(0, 0, alt * 0.16, 0), Child = g }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; if (ir != null) ir(i); }; p.Children.Add(b);
+      var b = new Border { Height = alt, MinWidth = alt, Padding = new Thickness(s ? alt * 0.34 : 0, 0, s ? alt * 0.38 : 0, 0), CornerRadius = new CornerRadius(alt / 2), Background = s ? Calor.Aceso : Branco(0.09), Margin = new Thickness(0, 0, alt * 0.16, 0), Child = g }; b.MouseLeftButtonUp += (o, e) => { e.Handled = true; if (ir != null) ir(i); }; p.Children.Add(b);
     }
     tecla(sony ? "R1" : "RB", new Thickness(alt * 0.08, 0, 0, 0)); return p;
   }

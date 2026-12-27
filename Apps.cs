@@ -165,7 +165,7 @@ class Teclado {
   public bool Previa; bool pTem, pSenha, pVazio; string pNome = "", pTexto = ""; TextBlock pLado;
   public void Ver(bool tem, bool senha, string nome, string texto, bool vazio) { pTem = tem; pSenha = senha; pNome = nome ?? ""; pTexto = texto; pVazio = vazio; Escrita(); }
   void Escrita() { if (!Previa || campo == null || Campo != null) return; bool apagado = !pTem || pSenha || pVazio; campo.Text = !pTem ? "Escolha onde escrever" : pSenha ? "O que você digita aqui fica escondido" : pVazio ? pNome == "" ? "|" : pNome : pTexto; campo.FontWeight = apagado ? FontWeights.Normal : FontWeights.SemiBold; campo.Foreground = Claro(apagado ? 0.5 : 1); pLado.Text = !pTem ? "" : pSenha ? "Senha" : pVazio || pNome.Length > 34 ? "" : pNome; }
-  static Brush Claro(double a) { return new SolidColorBrush(Color.FromArgb((byte)(a * 255), 255, 255, 255)); }
+  static Brush Claro(double a) { return new SolidColorBrush(Color.FromArgb((byte)(a * 255), 255, 243, 226)); }
   void Montar() {
     Tela.Children.Clear(); linhas.Clear(); double y = 26; campo = null; Tela.Children.Add(new Rectangle { Width = 1920, Height = 1, Fill = Claro(0.18) });
     if (Campo != null || Previa) {
@@ -181,7 +181,7 @@ class Teclado {
   }
   void Fileira(List<Tecl> li, ref double y) { double um = (GRANDE - V * (li.Count - 1)) / li.Sum(k => k.Peso), x = M; foreach (var k in li) { k.B.Width = um * k.Peso; k.Meio = x + k.B.Width / 2; Canvas.SetLeft(k.B, x); Canvas.SetTop(k.B, y); Tela.Children.Add(k.B); x += k.B.Width + V; } linhas.Add(li); y += TEC + V; }
   void Mostrar() {
-    for (int i = 0; i < linhas.Count; i++) for (int k = 0; k < linhas[i].Count; k++) { bool s = i == l && k == c; var t = linhas[i][k]; t.B.Background = s ? Calor.Creme : Claro(t.Tipo == 2 ? 0.16 : t.Tipo == 1 ? 0.03 : 0.05); t.B.BorderBrush = s ? Calor.Creme : Claro(0.09); t.T.Foreground = s ? Brushes.Black : Claro(t.Tipo == 2 ? 1 : t.Tipo == 1 ? 0.65 : 0.85); }
+    for (int i = 0; i < linhas.Count; i++) for (int k = 0; k < linhas[i].Count; k++) { bool s = i == l && k == c; var t = linhas[i][k]; t.B.Background = s ? Calor.Aceso : Claro(t.Tipo == 2 ? 0.16 : t.Tipo == 1 ? 0.03 : 0.05); t.B.BorderBrush = s ? Calor.Aceso : Claro(0.09); t.T.Foreground = s ? Brushes.Black : Claro(t.Tipo == 2 ? 1 : t.Tipo == 1 ? 0.65 : 0.85); }
     if (Campo == null) Escrita(); else if (campo != null) { bool v = Campo == ""; campo.Text = v ? Fala != null ? Fala[1] : Busca ? "Digite o nome do jogo" : "Pesquise ou digite um endereço" : Campo + "|"; campo.FontWeight = v ? FontWeights.Normal : FontWeights.SemiBold; campo.Foreground = Claro(v ? 0.45 : 1); }
   }
   public void Escrever(string s) { if (Campo != null) Campo += s; else Digita(s); if (maius) { maius = false; Montar(); } else Mostrar(); Avisar(); }

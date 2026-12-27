@@ -36,7 +36,7 @@ partial class Inicio {
     opcao = 1; Marcar(); AndarMusica(); Anima(player, OpacityProperty, 1, 420);
   }
   void Redonda(Border b, double x, double y, Action f) {
-    b.BorderThickness = new Thickness(1); Por(b, x, y); teclas.Add(b); Opcoes(player, b, f, s => { b.Background = s ? Calor.Creme : B(30, 255); b.BorderBrush = s ? Calor.Creme : B(36, 255); var cor = s ? new SolidColorBrush(CHAO) : Calor.Creme; var g = b.Child as StackPanel; if (g == null) Pintar((FrameworkElement)b.Child, cor); else { Pintar((FrameworkElement)g.Children[0], cor); ((TextBlock)g.Children[1]).Foreground = cor; } Focar(b, s); });
+    b.BorderThickness = new Thickness(1); Por(b, x, y); teclas.Add(b); Opcoes(player, b, f, s => { b.Background = s ? Calor.Aceso : B(30, 255); b.BorderBrush = s ? Calor.Aceso : B(36, 255); var cor = s ? new SolidColorBrush(CHAO) : Calor.Creme; var g = b.Child as StackPanel; if (g == null) Pintar((FrameworkElement)b.Child, cor); else { Pintar((FrameworkElement)g.Children[0], cor); ((TextBlock)g.Children[1]).Foreground = cor; } Focar(b, s); });
   }
   // Musica nova: a capa, o nome e o fundo antigos somem enquanto os novos entram. So pausou: troca o desenho do botao.
   void TrocarDisco(Musica m) {

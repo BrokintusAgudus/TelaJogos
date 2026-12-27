@@ -6,6 +6,8 @@ using System.Windows.Media;
 static class Calor {
   public static readonly Color CREME = Color.FromRgb(255, 243, 226), AMBAR = Color.FromRgb(255, 184, 107), CAFE = Color.FromRgb(19, 12, 10);
   public static readonly SolidColorBrush Creme = Fixo(CREME), Ambar = Fixo(AMBAR);
+  // O escolhido: aceso, do creme ao ambar. FOCO e o mesmo tom numa cor so, para o que muda de cor aos poucos.
+  public static readonly Color FOCO = Color.FromRgb(255, 219, 174); public static readonly Brush Aceso = Luz(); static Brush Luz() { var g = new LinearGradientBrush(Color.FromRgb(255, 236, 208), Color.FromRgb(255, 201, 138), 20); g.Freeze(); return g; }
   static SolidColorBrush Fixo(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
   // Cinza vira o tom quente de mesma claridade; 255 e o creme.
   public static Color De(byte a, byte v) { return v == 255 ? Color.FromArgb(a, CREME.R, CREME.G, CREME.B) : v == 0 ? Color.FromArgb(a, 0, 0, 0) : Color.FromArgb(a, v, (byte)(v * 0.93), (byte)(v * 0.85)); }
