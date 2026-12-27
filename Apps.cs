@@ -142,7 +142,13 @@ static class Janelas {
 
 // Faixa sempre por cima que nunca rouba o foco do programa: serve para a barra e para o teclado.
 class Faixa : Window {
-  public Faixa(UIElement dentro, bool vidro = false) { WindowStyle = WindowStyle.None; AllowsTransparency = vidro; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true; Focusable = false; Background = vidro ? Brushes.Transparent : Brushes.Black; WindowStartupLocation = WindowStartupLocation.Manual; Left = Top = -4000; Width = Height = 10; Content = new Viewbox { Stretch = Stretch.Fill, Child = dentro }; SourceInitialized += (s, e) => { var h = Alca; Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x08000000 | 0x80); }; }
+  [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct Beiras { public int E, D, C, B; }
+  [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(IntPtr h, ref Beiras b);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint cor, byte a, uint f);
+  // solta: transparente sem copiar cada quadro da placa de video para a memoria. Por cima de um jogo pesado e o que separa liso de engasgado.
+  public static bool PodeSolta { get { return RenderCapability.Tier >> 16 == 2 && !SystemParameters.IsRemoteSession; } }
+  void Soltar(IntPtr h) { var f = HwndSource.FromHwnd(h); f.CompositionTarget.BackgroundColor = Colors.Transparent; var b = new Beiras { E = -1, D = -1, C = -1, B = -1 }; DwmExtendFrameIntoClientArea(h, ref b); Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x80000); SetLayeredWindowAttributes(h, 0, 255, 2); }
+  public Faixa(UIElement dentro, bool vidro = false, bool solta = false) { if (solta) SourceInitialized += (s, e) => Soltar(Alca); WindowStyle = WindowStyle.None; AllowsTransparency = vidro && !solta; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; ShowActivated = false; Topmost = true; Focusable = false; Background = vidro ? Brushes.Transparent : Brushes.Black; WindowStartupLocation = WindowStartupLocation.Manual; Left = Top = -4000; Width = Height = 10; Content = new Viewbox { Stretch = Stretch.Fill, Child = dentro }; SourceInitialized += (s, e) => { var h = Alca; Janelas.SetWindowLong(h, -20, Janelas.GetWindowLong(h, -20) | 0x08000000 | 0x80); }; }
   public IntPtr Alca { get { return new WindowInteropHelper(this).Handle; } }
   public void Em(int x, int y, int l, int a) { bool t = this is Tampa; if (!t && Janelas.Acima == IntPtr.Zero) return; if (!IsVisible) Show(); Janelas.SetWindowPos(Alca, t || Janelas.Tampado == IntPtr.Zero ? new IntPtr(-1) : Janelas.Tampado, x, y, l, a, 0x10 | 0x40); }
 }
