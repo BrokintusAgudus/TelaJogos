@@ -44,6 +44,14 @@ With more than one display, it asks whether you want **one at a time** or **both
 
 After that, the app stays next to the clock. Click its icon to open the window.
 
+### If a game is missing
+
+1. In console mode, open **Settings > System > Find games on this PC**. In the window, it is on the **Download** page.
+2. Choose **Scan the drives**. It takes from a few seconds to a minute.
+3. Take out anything that isn't a game and press **Add**.
+
+To see the games in your Epic or GOG account, open the store's official app and sign in there. TelaJogos never asks for your password.
+
 ## 3. Use it with a controller
 
 It works with PlayStation (DualSense) and Xbox controllers.
@@ -155,5 +163,6 @@ Windows only shows game FPS to users with that permission. Under **Optimize > Me
 | The PS button also opens Steam or the Game Bar | In Steam, under Settings > Controller > Advanced settings, turn off the **guide button chords** option and the option that makes the **guide button focus Steam**. Steam's PS + other button shortcuts stop working. In games where Steam handles the controller, it may still open. In the app window, under Settings, check the "PS button opens" button |
 | The menu doesn't show over the game | Set the game to borderless window |
 | The controller doesn't respond | Turn it off and on; the app finds it within seconds |
-| A game is missing from the list | Use the option to add a game already on this PC |
-| Something else went wrong | Right-click the app icon, open the log and tell us in [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues). Before pasting the log, check that it shows nothing you'd rather keep private |
+| A game is missing from the list | Use **Find games on this PC** (section 2) |
+| The screen stutters | In console mode, **Settings > Performance > Visual effects > Light** |
+| Something else went wrong | In the window, **Settings > Application > Report a problem** copies the technical details, with your name and folders removed, and opens [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues) |

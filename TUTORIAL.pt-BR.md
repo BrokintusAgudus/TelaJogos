@@ -44,6 +44,14 @@ Com mais de uma tela, ele pergunta se você quer **uma por vez** ou **as duas ju
 
 Depois, o app fica ao lado do relógio. Clique no ícone para abrir a janela.
 
+### Se faltar algum jogo
+
+1. No modo console, abra **Configurações > Sistema > Procurar jogos neste PC**. Na janela, fica na página **Baixar**.
+2. Escolha **Varrer os discos**. Leva de alguns segundos a um minuto.
+3. Tire o que não for jogo e aperte **Adicionar**.
+
+Para ver os jogos da sua conta da Epic ou do GOG, abra o app oficial da loja e entre na conta por lá. O TelaJogos nunca pede a sua senha.
+
 ## 3. Usar com o controle
 
 Funciona com controle de PlayStation (DualSense) e de Xbox.
@@ -155,5 +163,6 @@ O Windows só mostra o FPS dos jogos a quem tem essa permissão. Em **Otimizar >
 | O botão PS abre a Steam ou a Game Bar junto | Na Steam, em Configurações > Controle > Configurações avançadas, desligue **Ativar atalhos do botão central para controles** e **Botão Guia coloca a Steam em primeiro plano**. Com isso, os atalhos PS + outro botão da Steam param de funcionar. Em jogos em que a Steam cuida do controle, ela ainda pode abrir. Na janela do app, em Ajustes, veja o botão "Botão PS abre" |
 | O menu não aparece por cima do jogo | Ponha o jogo em janela sem borda |
 | O controle não responde | Desligue e ligue o controle; o app o encontra em alguns segundos |
-| Um jogo não aparece na lista | Use a parte de adicionar um jogo que já está no PC |
-| Outra coisa deu errado | Clique com o botão direito no ícone do app, abra **Ver registro** e conte o que houve em [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues). Antes de colar o registro, confira se não há nada que você não queira mostrar |
+| Um jogo não aparece na lista | Use **Procurar jogos neste PC** (parte 2) |
+| A tela engasga | No modo console, **Configurações > Desempenho > Efeitos visuais > Leves** |
+| Outra coisa deu errado | Na janela, **Ajustes > Aplicativo > Contar um problema** copia os dados técnicos, sem o seu nome e as suas pastas, e abre a página de [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues) |
