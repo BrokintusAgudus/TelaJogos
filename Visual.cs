@@ -99,7 +99,7 @@ class Cartao : Panel {
 }
 // Fundo pronto numa imagem so; os botoes e textos ficam por cima.
 abstract class Quadro : Panel, ComArte {
-  protected Bitmap arte; protected bool em; public Bitmap Arte { get { return arte; } }
+  protected Bitmap arte; protected bool em; public virtual Bitmap Arte { get { return arte; } }
   protected Quadro() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); BackColor = Janela.Fundo; }
   protected virtual Rectangle Moldura { get { return ClientRectangle; } }
   void Passou() { bool a = IsHandleCreated && ClientRectangle.Contains(PointToClient(Cursor.Position)); if (a != em) { em = a; Invalidate(); } }
@@ -114,9 +114,14 @@ abstract class Quadro : Panel, ComArte {
 // Capa em pe. Clique, Enter ou espaco escolhe; dois cliques abrem. M = folga para o contorno afastado.
 class CartaoJogo : Quadro {
   public const int M = 6, LC = 160, LARG = LC + 2 * M, CAPA = 240, ALT = 292, ALTB = 336; public readonly Label Estado; public event Action Escolheu, Abriu; bool marcado; public bool Marcado { set { if (marcado != value) { marcado = value; Invalidate(); } } }
-  public CartaoJogo(Jogo g, bool baixa = false) {
-    Size = new Size(LARG, baixa ? ALTB : ALT); arte = new Bitmap(LARG, Height, PixelFormat.Format32bppPArgb); SetStyle(ControlStyles.Selectable, true); TabStop = true; AccessibleName = g.Titulo; AccessibleRole = AccessibleRole.ListItem;
+  // A capa so nasce quando vai aparecer: com centenas de jogos, abrir o app nao le todas de uma vez.
+  readonly Jogo jogo; public bool TemArte { get { return arte != null; } } public static Action Pintou; public override Bitmap Arte { get { Fazer(); return arte; } }
+  public void Fazer() {
+    if (arte != null || IsDisposed) return; var g = jogo; arte = new Bitmap(LARG, Height, PixelFormat.Format32bppPArgb);
     using (var c = new Bitmap(LC, CAPA, PixelFormat.Format32bppPArgb)) { using (var d = Graphics.FromImage(c)) Capa(d, g); using (var d = Graphics.FromImage(arte)) { d.Clear(Janela.Fundo); Forma.Colar(d, c, new Point(M, M), 6); using (var p = Forma.Redondo(new RectangleF(M + 0.5f, M + 0.5f, LC - 2, CAPA - 2), 6)) using (var l = new Pen(Color.FromArgb(26, 255, 255, 255))) d.DrawPath(l, p); } }
+  }
+  public CartaoJogo(Jogo g, bool baixa = false) {
+    jogo = g; Size = new Size(LARG, baixa ? ALTB : ALT); SetStyle(ControlStyles.Selectable, true); TabStop = true; AccessibleName = g.Titulo; AccessibleRole = AccessibleRole.ListItem;
     Controls.Add(Forma.Texto(g.Titulo, new Rectangle(M - 3, M + CAPA + 8, LC + 6, 20), new Font("Segoe UI Semibold", 9.75f), Color.FromArgb(222, 222, 224))); Estado = Forma.Texto("", new Rectangle(M - 3, M + CAPA + 27, LC + 6, 18), new Font("Segoe UI", 9), Color.FromArgb(150, 150, 154)); Controls.Add(Estado);
     foreach (var c in new Control[] { this, Controls[0], Estado }) { c.Click += (s, e) => { if (Escolheu != null) { Escolheu(); Focus(); } }; c.DoubleClick += (s, e) => { if (Abriu != null) Abriu(); }; }
     ParentChanged += (s, e) => { if (Escolheu != null) Cursor = Cursors.Hand; else TabStop = false; };
@@ -125,7 +130,7 @@ class CartaoJogo : Quadro {
   protected override void OnKeyDown(KeyEventArgs e) { base.OnKeyDown(e); if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) && Escolheu != null) { e.Handled = true; Escolheu(); } }
   protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); } protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
   protected override void OnPaintBackground(PaintEventArgs e) {
-    var g = e.Graphics; g.DrawImage(arte, new Rectangle(0, 0, arte.Width, arte.Height)); if (!marcado && !em && !Focused) return; g.SmoothingMode = SmoothingMode.AntiAlias;
+    if (arte == null) { Fazer(); if (Pintou != null) Pintou(); } var g = e.Graphics; g.DrawImage(arte, new Rectangle(0, 0, arte.Width, arte.Height)); if (!marcado && !em && !Focused) return; g.SmoothingMode = SmoothingMode.AntiAlias;
     using (var p = Forma.Redondo(new RectangleF(1, 1, LARG - 3, CAPA + 2 * M - 3), 10)) using (var c = new Pen(marcado ? Color.White : Color.FromArgb(Focused ? 170 : 70, 255, 255, 255), 2)) g.DrawPath(c, p);
   }
   static void Capa(Graphics d, Jogo g) {

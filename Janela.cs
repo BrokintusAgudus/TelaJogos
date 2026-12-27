@@ -98,7 +98,7 @@ partial class Janela : Form {
     bJogar = Icone("jogar", "Jogar", new Rectangle(30, 234, 124, 42), Acento); bJogar.Font = new Font("Segoe UI Semibold", 11); bJogar.Click += (s, e) => { if (escolhido != null) Jogar(escolhido); };
     casa = Seletor(new Rectangle(166, 234, 284, 42), Color.FromArgb(20, 20, 23), out bCasaLG, out bCasaTV); bCasaLG.Click += (s, e) => { if (escolhido != null && escolhido.Casa != Tela.LG) TrocarCasa(escolhido); }; bCasaTV.Click += (s, e) => { if (escolhido != null && escolhido.Casa != Tela.TV) TrocarCasa(escolhido); };
     var rest = Icone("desfazer", "Desfazer ajustes", new Rectangle(462, 234, 158, 42), Cinza); rest.Leve = true; bRest = rest; bRest.Click += (s, e) => { if (escolhido != null) Restaurar(escolhido); }; dica.SetToolTip(bRest, "Volta os gráficos deste jogo para como estavam antes do app"); palco.Controls.AddRange(new Control[] { bJogar, casa, bRest });
-    grade = new Panel { AutoScroll = true, BackColor = Fundo }; pj.Controls.Add(grade); Jogos();
+    grade = new Panel { AutoScroll = true, BackColor = Fundo }; pj.Controls.Add(grade); CartaoJogo.Pintou = () => adianta.Start(); adianta.Tick += (s, e) => Adiantar(); if (!SemPagina) Jogos();
     pc = new PaginaPC(d, m.Log); pc.Mudou += () => Mostra(); baixar = new PaginaBaixar(m.Log, () => { Jogos(); Pagina(0); Mostra(); });
     // ajustes: tres abas, cada uma com o que e dela
     var pa = new Panel { BackColor = Fundo }; pa.Controls.Add(new Label { Text = "Ajustes", Bounds = new Rectangle(X0 - 4, 24, 400, 36), Font = titulo }); var nomes = new[] { "Jogos", "Modo console", "Aplicativo" }; int xa = X0; abasAj = new Aba[3]; folhas = new Panel[3];
@@ -130,6 +130,12 @@ partial class Janela : Form {
   void ChegouCapa(string t) {
     foreach (var g in cartoes.Keys.Where(x => x.Titulo == t).ToList()) { var g0 = g; var v = cartoes[g]; if (v.IsDisposed) continue; var p = new CartaoJogo(g) { Location = v.Location }; p.Escolheu += () => Escolher(g0); p.Abriu += () => { Escolher(g0); if (g0.Abrir != null) Jogar(g0); }; cartoes[g] = p; grade.Controls.Add(p); grade.Controls.Remove(v); v.Dispose(); if (escolhido == g) Escolher(g); }
   }
+  // Escondido ao lado do relogio, a pagina de jogos espera a janela ser aberta (Mostrar monta).
+  public static bool SemPagina; readonly System.Windows.Forms.Timer adianta = new System.Windows.Forms.Timer { Interval = 30 };
+  // Prepara as duas fileiras de baixo, uma capa por vez, para a rolagem nao engasgar.
+  void Adiantar() {
+    if (!Visible) { adianta.Stop(); return; } int fim = grade.Height + 2 * (CartaoJogo.ALT + 14); var c = grade.Controls.OfType<CartaoJogo>().FirstOrDefault(x => !x.TemArte && x.Top < fim && x.Bottom > 0); if (c == null) adianta.Stop(); else c.Fazer();
+  }
   // As capas, das jogadas ha pouco para as antigas. Clicar escolhe, dois cliques abrem.
   void Jogos() {
     bool meus = aba == 0; grade.SuspendLayout(); grade.AutoScrollPosition = Point.Empty; foreach (Control c in grade.Controls.Cast<Control>().ToArray()) c.Dispose(); grade.Controls.Clear(); cartoes.Clear(); baixando.Clear(); var ins = Programa.Instalados(); lista0 = string.Join("|", ins.Select(x => x.Nome).ToArray()); var busca = procurar.Text.Trim(); Func<string, bool> bate = t => busca == "" || System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(t, busca, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
@@ -151,6 +157,9 @@ partial class Janela : Form {
     casa.Left = bJogar.Right + 12; casa.Visible = !Tela.Uma; bRest.Left = Tela.Uma ? casa.Left : casa.Right + 12; bRest.Visible = g.Arquivo != ""; Mostra();
   }
   void IrAba(int i) { aba = i; mostrar = 30; abaPC.Sel = i == 0; abaBaixar.Sel = i == 1; if (i == 1) LerConta(false); Jogos(); Mostra(); }
+  public static string TestarPreguica(Func<string, bool, string> ok) {
+    var r = System.Diagnostics.Stopwatch.StartNew(); var l = Enumerable.Range(0, 300).Select(i => new CartaoJogo(new Jogo("j" + i, "") { Titulo = "Jogo " + i })).ToList(); long ms = r.ElapsedMilliseconds; bool nenhuma = l.All(x => !x.TemArte); using (var b = new Bitmap(CartaoJogo.LARG, CartaoJogo.ALT)) l[3].DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); var s = ok("janela: 300 jogos nao leem 300 capas de uma vez (" + ms + " ms)", nenhuma && l.Count(x => x.TemArte) == 1 && l[3].TemArte); foreach (var x in l) x.Dispose(); return s;
+  }
   public bool ExemploSemArte() { IrAba(0); var c = cartoes.FirstOrDefault(x => !fichas.ContainsKey(x.Key.Nome) || fichas[x.Key.Nome].Fundo == null); if (c.Value == null) return true; c.Value.Clicar(); return escolhido == c.Key && cartoes.Count(x => x.Value.Focused || x.Key == escolhido) >= 1; }
   public void ExemploCor(int i) { IrAba(0); if (i < cartoes.Count) cartoes.ElementAt(i).Value.Clicar(); }
   public void ExemploBaixar() { conta = Contas.ParaBaixar(); IrAba(1); }

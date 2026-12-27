@@ -43,8 +43,12 @@ static class Problema {
     var s = new StringBuilder(); var m = Maquina.Atual; s.AppendLine("TelaJogos " + Atualiza.Nome(Atualiza.VERSAO) + " · " + Idioma.Qual); s.AppendLine(Janelas()); s.AppendLine(m.Processador + " · " + m.RamGB + " GB RAM · " + m.VideoGB.ToString("0.#") + " GB VRAM"); s.AppendLine(Driver());
     s.AppendLine("Telas: " + string.Join(", ", Screen.AllScreens.Select(x => Verifica.Tamanho(x.DeviceName)).ToArray()));
     try { var f = Path.Combine(dir, "efeitos.txt"); s.AppendLine("Efeitos: " + (File.Exists(f) ? File.ReadAllText(f).Trim().Replace("\t", " ") : "auto")); } catch (IOException) { }
-    var l = new List<string>(); try { if (File.Exists(Arq(dir))) l.AddRange(File.ReadAllLines(Arq(dir)).Reverse().Take(4).Reverse().Select(x => Corta(x, 900))); var r = Path.Combine(dir, "registro.txt"); if (File.Exists(r)) l.AddRange(File.ReadLines(r).Where(x => Regex.IsMatch(x, @"\b(ERRO|AVISO|Efeitos leves|Tempos \(ms\))")).Reverse().Take(12).Reverse().Select(x => Corta(x, 400))); } catch (IOException) { }
+    var l = new List<string>(); try { if (File.Exists(Arq(dir))) l.AddRange(File.ReadAllLines(Arq(dir)).Reverse().Take(4).Reverse().Select(x => Corta(x, 900))); var r = Path.Combine(dir, "registro.txt"); if (File.Exists(r)) l.AddRange(Juntas(File.ReadLines(r).Where(x => Regex.IsMatch(x, @"\b(ERRO|AVISO|Efeitos leves|Tempos \(ms\))")).Reverse(), 12).Select(x => Corta(x, 400))); } catch (IOException) { }
     if (l.Count > 0) { s.AppendLine(); foreach (var x in l) s.AppendLine(x); } return Limpar(s.ToString(), Environment.UserName, Environment.MachineName).Trim();
+  }
+  // A mesma mensagem repetida vira uma linha so, com a contagem. Recebe da mais nova para a mais velha.
+  public static List<string> Juntas(IEnumerable<string> l, int n) {
+    return l.Take(4000).GroupBy(x => Regex.Replace(x, @"^\S+ \S+ ", "")).Take(n).Reverse().Select(g => g.First() + (g.Count() > 1 ? " (" + g.Count() + "x)" : "")).ToList();
   }
   static string Corta(string s, int n) { return s.Length > n ? s.Substring(0, n) + "…" : s; }
   public static void Abrir() { try { Process.Start(new ProcessStartInfo(PAGINA) { UseShellExecute = true }); } catch (Exception) { } }
@@ -54,6 +58,7 @@ static class Problema {
     r.Add(ok("problema: nada da pessoa sai no texto", !Regex.IsMatch(t, "(?i)fulano|users|appdata|mail|192|sala|7656|servidor|a\\.b") && t.Contains("ERRO em …") && t.EndsWith("fim")));
     var a = DateTime.Now; Func<double, string, string> l = (min, q) => a.AddMinutes(-min).ToString("yyyy-MM-dd HH:mm:ss") + "\t" + q + "\terro"; r.Add(ok("problema: volta sozinho uma vez, sem ficar caindo", PodeVoltar(new string[0], a) && PodeVoltar(new[] { l(30, "caiu"), l(1, "janela"), "lixo" }, a) && !PodeVoltar(new[] { l(2, "caiu") }, a)));
     for (int i = 0; i < 90; i++) Anotar(pasta, "janela", new string('x', 1000) + "\r\n  fim " + i); var f = new FileInfo(Arq(pasta)); r.Add(ok("problema: o arquivo de erros nao cresce sem fim", f.Length < TETO + 4000 && File.ReadAllLines(f.FullName).Last().EndsWith("| fim 89"))); f.Delete();
+    r.Add(ok("problema: mensagem repetida vira uma linha", string.Join("|", Juntas(new[] { "27/12 10:03:00 ERRO b", "27/12 10:02:00 ERRO a", "27/12 10:01:00 ERRO b" }, 12)) == "27/12 10:02:00 ERRO a|27/12 10:03:00 ERRO b (2x)"));
     var j = Juntar(pasta); r.Add(ok("problema: junta os dados do PC", j.StartsWith("TelaJogos 1.") && j.Contains("Windows 1") && j.IndexOf(Environment.UserName, StringComparison.OrdinalIgnoreCase) < 0)); return r;
   }
 }
