@@ -186,7 +186,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Cancelar a abertura.** Escolheu o jogo errado? Aperte Cancelar na tela de abertura: você volta na hora, e o jogo que ia abrir é fechado. Um jogo que já estava aberto nunca é fechado. A tela também mostra quanto tempo cada jogo costuma levar no seu PC.
 - **Novidades sempre à vista.** O botão Atualizar fica no alto da tela. As novidades aparecem antes de atualizar e mais uma vez quando a versão nova abre.
 - **Limpo de fábrica.** A barra de baixo mostra só o essencial, e o botão Mais guarda o resto. As explicações aparecem só na linha escolhida.
-- **Leve no PC.** As animações param quando ninguém está vendo, o app confere menos coisas quando ninguém está usando o PC e devolve memória enquanto você joga.
+- **Leve no PC.** As animações param quando ninguém está vendo, o app confere menos coisas quando ninguém está usando o PC e devolve memória enquanto você joga. Ao lado do relógio, usa cerca de 18 MB de memória e 0,05% do processador. Com o console aberto, de 140 a 300 MB e por volta de 1%, medido em um Ryzen 7 5700X. Se a tela engasgar em um PC mais fraco, o app tira sozinho as animações que pesam. Dá para escolher em Configurações > Desempenho > Efeitos visuais.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.
 - **Pausa a música ao abrir um jogo.** Spotify tocando no celular ou em outro aparelho continua. Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
@@ -196,7 +196,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
 - **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
-- **Leve no seu PC.** Ao lado do relógio, usa cerca de 18 MB de memória e 0,05% do processador. Com o console aberto, de 140 a 300 MB e por volta de 1%, medido em um Ryzen 7 5700X. Se a tela engasgar em um PC mais fraco, o app tira sozinho as animações que pesam. Dá para escolher em Configurações > Desempenho > Efeitos visuais.
+- **Procurar jogos neste PC.** Um botão varre os discos atrás de jogos instalados fora das lojas, e você escolhe quais entram. Na Steam, na Epic e no GOG, deixe a sua conta aberta no app oficial: o TelaJogos lê a lista que esse app guarda no PC e nunca pede senha.
 - **Jogos salvos.** Copia o seu progresso depois de cada partida para Documentos\TelaJogos_saves e devolve qualquer uma das 5 últimas cópias em Mais > Jogos salvos. Em jogos com pastas muito grandes, guarda os jogos salvos mais novos, até 300 MB. Desliga em Configurações, Jogos e telas.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
 

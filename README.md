@@ -169,7 +169,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Cancel a launch.** Picked the wrong game? Press Cancel on the opening screen: you go straight back, and the game that was starting is closed. A game that was already open is never touched. The screen also shows how long each game usually takes on your PC.
 - **Always see what's new.** An Update button sits at the top of the screen. The news shows before you update and once more when the new version opens.
 - **Clean by default.** The bottom bar shows only the essentials, and More holds the rest. Explanations show only on the selected line.
-- **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play.
+- **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play. Next to the clock it uses about 18 MB of memory and 0.05% of the processor. With the console open, 140 to 300 MB and around 1%, measured on a Ryzen 7 5700X. If the screen stutters on a slower PC, the app removes the heavy animations by itself. You can choose in Settings > Performance > Visual effects.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.
 - **Pauses music when a game opens.** Spotify playing on your phone or another device is left alone. Works for games started from the console or outside it. Turn it off in Settings, Sound.
@@ -180,7 +180,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
 - **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In the Customize button.
 - **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
-- **Light on your PC.** Next to the clock it uses about 18 MB of memory and 0.05% of the processor. With the console open, 140 to 300 MB and around 1%, measured on a Ryzen 7 5700X. If the screen stutters on a slower PC, the app removes the heavy animations by itself. You can choose in Settings > Performance > Visual effects.
+- **Find games on this PC.** One button scans your drives for games installed outside the stores, and you choose which ones go in. For Steam, Epic and GOG, keep the official app signed in: TelaJogos reads the list that app stores on your PC and never asks for a password.
 - **Saved games.** Copies your progress after each session into Documents\TelaJogos_saves and brings back any of the last 5 copies from More > Saved games. For games with very large save folders, it keeps the newest saves, up to 300 MB. Turn it off in Settings, Games and screens.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
 
