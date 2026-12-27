@@ -1,5 +1,5 @@
 // Capa, arte de fundo e logo dos jogos que nao vieram da Steam. Procura pelo nome na loja publica da Steam e guarda no PC.
-// So sai o nome do jogo, sem conta nem senha. A pessoa pode desligar em Configuracoes > Jogos e telas.
+// So sai o nome do jogo, sem conta nem senha. A pessoa pode desligar em Configuracoes > Sistema.
 using System;
 using System.Collections.Generic;
 using System.IO;

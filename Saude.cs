@@ -67,7 +67,8 @@ class Partida {
   public bool Folga { get { return n >= 60 && mem > 0 && mem / tot < 0.85 && usos.OrderBy(x => x).ElementAt(n * 9 / 10) < 70; } } // 10 minutos ou mais, e em 90% do tempo sobrou placa
   public readonly Medida Q = new Medida(); int Alto { get { return usos.Count == 0 ? 0 : usos.OrderBy(x => x).ElementAt(n * 9 / 10); } }
   // 1 = sobe os graficos, -1 = baixa, 0 = deixa. Com FPS medido vale o FPS; sem ele, o uso da placa.
-  public int Rumo(int meta) { return n >= 12 && Q.Serve && meta > 0 ? Medida.Decidir(Q.Boa.Fps, Q.Boa.Piores, meta, soma / n, Alto, mem / tot) : Folga ? 1 : NoLimite ? -1 : 0; }
+  public bool Longa { get { return n >= 48 && Q.Boa.Segundos >= 300; } } // 8 minutos: abrir, ver o menu e sair nao diz como o jogo roda
+  public int Rumo(int meta) { return Q.Serve && meta > 0 ? !Longa ? 0 : Medida.Decidir(Q.Boa.Fps, Q.Boa.Piores, meta, soma / n, Alto, mem / tot) : Folga ? 1 : NoLimite ? -1 : 0; }
   public Registro Medido(DateTime f, string nome, string tela) { return !Q.Serve ? null : new Registro { Quando = f, Nome = nome, Titulo = titulo, Tela = tela, Min = (int)(f - ini).TotalMinutes, Fps = (int)Math.Round(Q.Boa.Fps), Piores = (int)Math.Round(Q.Boa.Piores), Travadas = Q.PorMinuto, Uso = n == 0 ? 0 : soma / n }; }
   public void Ler(int temp, int uso, int memMB, int totMB, int larg) {
     n++; usos.Add(uso); soma += uso; if (uso >= 95) cheio++; quente = Math.Max(quente, temp); if (memMB > mem) mem = memMB; if (totMB > 0) tot = totMB; if (larg > 0 && uso >= 30 && larg < 8) magro++;

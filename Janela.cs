@@ -320,7 +320,7 @@ partial class Janela : Form {
       var md = partidas[g].Medido(DateTime.Now, g.Nome, onde ?? ""); naTela.Remove(g);
       if (md != null) { motor.Log("FPS de " + g.Nome + ": " + md.Fps + ", piores " + md.Piores + ", travadas/min " + md.Travadas.ToString("0.0") + " | quadros: jogo " + partidas[g].Q.Jogo.Quadros + ", Windows " + partidas[g].Q.Sistema.Quadros); try { if (!NivelConsole.Ligado(dir, g.Nome)) Historico.Guardar(dir, md); ultimoFps[md.Nome + "|" + md.Tela] = md.Fps; } catch (IOException x) { motor.Log("ERRO ao guardar o FPS: " + x.Message); } }
       if (rumo > 0 && motor.CriaQuadros(g)) rumo = 0; // parte do FPS e quadro gerado: nao sobe
-      if (grafLigado && !NivelConsole.Ligado(dir, g.Nome) && (rumo != 0 || md != null) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) { pedido[g] = new Espera { R = md, Rumo = rumo, Meta = meta, Tela = onde }; aliviar[g] = DateTime.Now.AddSeconds(20); } // espera o jogo terminar de gravar
+      if (grafLigado && !NivelConsole.Ligado(dir, g.Nome) && (rumo != 0 || md != null && partidas[g].Longa) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) { pedido[g] = new Espera { R = md, Rumo = rumo, Meta = meta, Tela = onde }; aliviar[g] = DateTime.Now.AddSeconds(20); } // espera o jogo terminar de gravar
       var r = partidas[g].Fim(DateTime.Now, meta); var de = partidas[g].Desde; DepoisDoNivel(g, de, td == null ? 60 : td.Hz); partidas.Remove(g); CopiarSaves(g, de, ab.Count == 0 && partidas.Count == 0); if (r == null) continue;
       try { File.AppendAllText(Path.Combine(dir, "partidas.txt"), DateTime.Now.ToString("dd/MM HH:mm") + "  " + r + "\r\n", System.Text.Encoding.UTF8); } catch (IOException) { }
       Avisar("Resumo da partida", r, ToolTipIcon.Info);
