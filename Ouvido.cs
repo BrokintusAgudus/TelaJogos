@@ -67,7 +67,7 @@ class Ouvido {
   // DualSense e DualShock 4: por cabo, por adaptador e por Bluetooth. A ordem dos botoes e a mesma que o Windows usa.
   public static bool DaSony(string pid, bool bt, byte[] b, int n, out Estado e) {
     e = Parado; bool ds5 = pid == "0CE6" || pid == "0DF2"; int s, q; if (b[0] == 1 && ds5 && !bt) { s = 1; q = 8; } else if (b[0] == 1) { s = 1; q = 5; } else if (b[0] == 0x31 && ds5) { s = 2; q = 9; } else if (b[0] == 0x11 && !ds5) { s = 3; q = 7; } else return false;
-    if (n < q + 3 || b.Length < q + 3) return false; e.X = b[s] * 257; e.Y = b[s + 1] * 257; e.Z = b[s + 2] * 257; e.R = b[s + 3] * 257; e.Pov = Seta(b[q] & 15); e.Bot = b[q] >> 4 | b[q + 1] << 4 | (b[q + 2] & 3) << 12; return true;
+    if (n < q + 5 || b.Length < q + 5) return false; e.X = b[s] * 257; e.Y = b[s + 1] * 257; e.Z = b[s + 2] * 257; e.R = b[s + 3] * 257; int g = ds5 && q >= 8 ? s + 4 : q + 3; e.U = b[g] * 257; e.V = b[g + 1] * 257; e.Pov = Seta(b[q] & 15); e.Bot = b[q] >> 4 | b[q + 1] << 4 | (b[q + 2] & 3) << 12; return true;
   }
   public static int Escala(long v, int min, int max) { return (int)Math.Max(0, Math.Min(65535, (v - min) * 65535 / Math.Max(1, (long)max - min))); }
   bool Geral(int n, out Estado e) {

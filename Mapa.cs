@@ -80,7 +80,7 @@ class Mapeador {
     if (!barrados.TryGetValue(c, out b)) { b = barrados[c] = Mapa.Protegido(IOPath.GetFileNameWithoutExtension(c), Mapa.Raiz(c)); if (b) log("Controle como teclado: este jogo tem anti-trapaca, nao simulo nada"); } return !b;
   }
   void Rodar() {
-    var ctl = new Controle { Espera = 5 }; bool rapido = false; DateTime ver = DateTime.MinValue; bool meu = false; double sx = 0, sy = 0; var w = Stopwatch.StartNew();
+    Controle.LerFolga(AppDomain.CurrentDomain.BaseDirectory); var ctl = new Controle { Espera = 5 }; bool rapido = false; DateTime ver = DateTime.MinValue; bool meu = false; double sx = 0, sy = 0; var w = Stopwatch.StartNew();
     try { while (!fim) try {
       var m = alvo; if (m != null && DateTime.Now >= ver) { ver = DateTime.Now.AddMilliseconds(120); meu = Meu(); } if (m == null || !meu) { Trocar(new HashSet<string>()); if (rapido) { timeEndPeriod(1); rapido = false; } w.Restart(); Thread.Sleep(m == null ? 300 : 120); continue; }
       if (!rapido) { timeBeginPeriod(1); rapido = true; } double dt = Math.Min(0.05, w.Elapsed.TotalSeconds); w.Restart(); var a = ctl.Olhar(); if ((a.Bot & 0xC00) == 0xC00) a.Bot = 0; Trocar(m.Querer(a)); if (a.Tem) { double x, y; m.Mover(a, out x, out y); sx += x * dt; sy += y * dt; int ix = (int)sx, iy = (int)sy; if (ix != 0 || iy != 0) { sx -= ix; sy -= iy; Rato.Mexer(ix, iy); } } Thread.Sleep(4);

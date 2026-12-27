@@ -1529,3 +1529,40 @@ Deixa o alto da tela livre	Keeps the top of the screen clear	Deja libre la parte
 Tudo junto no meio da tela	Everything together mid-screen	Todo junto en medio de la pantalla	Tout au milieu de l'écran	Alles zusammen in der Mitte
 O menu do jogo tem quatro formatos: escolha em Personalizar, dentro dele	The game menu has four layouts: pick one in its Customize list	El menú del juego tiene cuatro formatos: elige en Personalizar, dentro de él	Le menu du jeu a quatre dispositions : à choisir dans Personnaliser	Das Spielmenü hat vier Anordnungen: im Menü unter Anpassen wählen
 Mais leve durante o jogo: o menu escondido gasta metade e devolve a memória	Lighter during play: the hidden menu uses half as much and gives memory back	Más ligero durante el juego: el menú oculto gasta la mitad y devuelve la memoria	Plus léger en jeu : le menu caché consomme moitié moins et rend la mémoire	Schonender beim Spielen: Das versteckte Menü braucht nur die Hälfte und gibt Speicher frei
+Menu do TelaJogos	TelaJogos menu	Menú de TelaJogos	Menu de TelaJogos	TelaJogos-Menü
+O aviso de conquista ficou menor e aparece junto com o da Steam	The achievement alert is smaller and shows up together with Steam's	El aviso de logro es más pequeño y aparece junto con el de Steam	L'alerte de succès est plus petite et s'affiche en même temps que celle de Steam	Der Erfolgshinweis ist kleiner und erscheint zeitgleich mit dem von Steam
+L2 e R2 trocam os filtros em Troféus e na Biblioteca; L1 e R1 seguem nas abas	L2 and R2 switch the filters in Trophies and Library; L1 and R1 still switch tabs	L2 y R2 cambian los filtros en Trofeos y en la Biblioteca; L1 y R1 siguen en las pestañas	L2 et R2 changent les filtres dans Trophées et Bibliothèque ; L1 et R1 restent sur les onglets	L2 und R2 wechseln die Filter in Trophäen und Bibliothek; L1 und R1 weiterhin die Tabs
+Testador de controle: botões, analógicos e gatilhos na hora, e acerta a folga do seu	Controller tester: buttons, sticks and triggers live, and it tunes the dead zone to yours	Prueba del mando: botones, sticks y gatillos al momento, y ajusta la zona muerta del tuyo	Test de la manette : boutons, sticks et gâchettes en direct, et zone morte réglée pour la vôtre	Controller-Test: Tasten, Sticks und Trigger live, und die Totzone passt sich deinem an
+Botão PS abre um menu rápido com programas, música, som, controle e energia	The PS button opens a quick menu with programs, music, sound, controller and power	El botón PS abre un menú rápido con programas, música, sonido, mando y energía	La touche PS ouvre un menu rapide : programmes, musique, son, manette et alimentation	Die PS-Taste öffnet ein Schnellmenü mit Programmen, Musik, Ton, Controller und Energie
+No Xbox e nos jogos na nuvem, o controle não conta mais duas vezes	In Xbox and cloud games, each press no longer counts twice	En Xbox y en los juegos en la nube, cada toque ya no cuenta dos veces	Dans Xbox et les jeux en cloud, chaque appui ne compte plus double	In Xbox und bei Cloud-Spielen zählt ein Tastendruck nicht mehr doppelt
+O PC agora: visual novo e a linha escolhida fica acesa	The PC now: new look, and the selected row lights up	El PC ahora: nuevo aspecto y la fila elegida se ilumina	Le PC maintenant : nouveau look et la ligne choisie s'allume	Der PC jetzt: neues Aussehen, und die gewählte Zeile leuchtet
+Quem usa o controle	Who uses the controller	Quién usa el mando	Qui utilise la manette	Wer den Controller nutzt
+O programa entende o controle sozinho	The program understands the controller by itself	El programa entiende el mando por sí solo	Le programme gère la manette tout seul	Das Programm versteht den Controller selbst
+O TelaJogos anda pelos botões do programa	TelaJogos moves through the program's buttons	TelaJogos se mueve por los botones del programa	TelaJogos parcourt les boutons du programme	TelaJogos springt durch die Tasten des Programms
+O programa	The program	El programa	Le programme	Das Programm
+O TelaJogos	TelaJogos	TelaJogos	TelaJogos	TelaJogos
+Esquerda e direita mudam o volume	Left and right change the volume	Izquierda y derecha cambian el volumen	Gauche et droite changent le volume	Links und rechts ändern die Lautstärke
+Testar botões, analógicos e gatilhos	Test buttons, sticks and triggers	Probar botones, sticks y gatillos	Tester boutons, sticks et gâchettes	Tasten, Sticks und Trigger testen
+Suspender, desligar e o controle	Sleep, shut down and the controller	Suspender, apagar y el mando	Veille, arrêt et la manette	Energie sparen, Herunterfahren und Controller
+Menu rápido	Quick menu	Menú rápido	Menu rapide	Schnellmenü
+Testar o controle	Test the controller	Probar el mando	Tester la manette	Controller testen
+Botões, analógicos e gatilhos na hora, e acerta a folga do seu	Buttons, sticks and triggers live, and it tunes the dead zone to yours	Botones, sticks y gatillos al momento, y ajusta la zona muerta del tuyo	Boutons, sticks et gâchettes en direct, et zone morte réglée pour la vôtre	Tasten, Sticks und Trigger live, und die Totzone passt sich deinem an
+O PC agora	The PC now	El PC ahora	Le PC maintenant	Der PC jetzt
+Ligue um controle e ele aparece aqui	Turn on a controller and it shows up here	Enciende un mando y aparecerá aquí	Allumez une manette et elle apparaît ici	Controller einschalten, dann erscheint er hier
+Bateria em {0}	Battery at {0}	Batería al {0}	Batterie à {0}	Akku bei {0}
+Aperte tudo e gire os dois analógicos	Press everything and spin both sticks	Pulsa todo y gira los dos sticks	Appuyez sur tout et faites tourner les deux sticks	Alles drücken und beide Sticks drehen
+Analógico esquerdo	Left stick	Stick izquierdo	Stick gauche	Linker Stick
+Analógico direito	Right stick	Stick derecho	Stick droit	Rechter Stick
+Gatilhos	Triggers	Gatillos	Gâchettes	Trigger
+Segure para sair	Hold to exit	Mantén para salir	Maintenir pour quitter	Zum Beenden halten
+Solte para medir o centro	Let go to measure the center	Suelta para medir el centro	Relâchez pour mesurer le centre	Loslassen, um die Mitte zu messen
+Puxa {0}% sozinho	Drifts {0}% by itself	Se desvía {0}% solo	Dérive de {0} % tout seul	Driftet {0} % von selbst
+Centro certo. Agora gire até a borda	Center is good. Now spin it along the edge	Centro correcto. Ahora gíralo hasta el borde	Centre correct. Tournez-le jusqu'au bord	Mitte stimmt. Jetzt am Rand entlang drehen
+Centro certo, chega em todos os lados	Center is good, reaches every side	Centro correcto, llega a todos los lados	Centre correct, atteint tous les bords	Mitte stimmt, erreicht alle Seiten
+Esquerdo {0}%, direito {1}%	Left {0}%, right {1}%	Izquierdo {0}%, derecho {1}%	Gauche {0} %, droite {1} %	Links {0} %, rechts {1} %
+O analógico pode estar gasto ou sujo. Ao sair, o ponteiro do TelaJogos passa a ignorar esse tanto.	The stick may be worn or dirty. When you exit, the TelaJogos pointer will ignore that much.	El stick puede estar gastado o sucio. Al salir, el puntero de TelaJogos ignorará ese desvío.	Le stick est peut-être usé ou sale. En sortant, le pointeur de TelaJogos ignorera cet écart.	Der Stick ist vielleicht abgenutzt oder verschmutzt. Beim Beenden ignoriert der TelaJogos-Zeiger diese Abweichung.
+Tudo certo com este controle.	This controller is all good.	Este mando está perfecto.	Tout va bien avec cette manette.	Mit diesem Controller ist alles in Ordnung.
+Pausada	Paused	En pausa	En pause	Pausiert
+Tocando	Playing	Sonando	En lecture	Läuft
+Controle PlayStation	PlayStation controller	Mando de PlayStation	Manette PlayStation	PlayStation-Controller
+Controle Xbox	Xbox controller	Mando de Xbox	Manette Xbox	Xbox-Controller

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes, PS, L3 }
+enum Tecla { Nada, Cima, Baixo, Esq, Dir, Ok, Voltar, Quadrado, Triangulo, L1, R1, Criar, Opcoes, PS, L3, L2, R2 }
 
 // O botao PS serve para duas coisas: um toque abre a lista ou o menu, segurar desliga o controle. So da para saber qual foi quando ele solta.
 class ToqueCurto {
@@ -27,12 +27,12 @@ class Controle {
 
   // Os numeros do Xbox no mesmo formato do outro caminho, para o resto do app nao precisar saber qual controle e.
   static INFO DoXbox(int bot, int lt, int rt, int lx, int ly, int rx, int ry) {
-    int b = 0; int[] de = { 0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0x20, 0x10, 0x40, 0x80, 0x400 }; for (int k = 0; k < de.Length; k++) if ((bot & de[k]) != 0) b |= 1 << k;
+    int b = 0; int[] de = { 0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0x20, 0x10, 0x40, 0x80, 0x400 }; for (int k = 0; k < de.Length; k++) if ((bot & de[k]) != 0) b |= 1 << k; if (lt > 100) b |= 1 << 11; if (rt > 100) b |= 1 << 12; // os gatilhos tambem valem como botao
     int v = ((bot & 2) != 0 ? 1 : 0) - ((bot & 1) != 0 ? 1 : 0), h = ((bot & 8) != 0 ? 1 : 0) - ((bot & 4) != 0 ? 1 : 0); int pov = v == 0 && h == 0 ? 65535 : v < 0 ? (h < 0 ? 31500 : h * 4500) : v > 0 ? 18000 - h * 4500 : h > 0 ? 9000 : 27000;
-    return new INFO { botoes = b, pov = pov, x = lx + 32768, y = 32767 - ly, z = 32768 + (lt - rt) * 128, u = rx + 32768, r = 32767 - ry };
+    return new INFO { botoes = b, pov = pov, x = lx + 32768, y = 32767 - ly, z = 32768 + (lt - rt) * 128, u = rx + 32768, r = 32767 - ry, v = lt | rt << 8 };
   }
   static bool Reler(Fonte f) { if (f.X) return Pegar(f.Id, out f.I); Ouvido.Estado e; bool vivo = f.E == null || f.E.Ler(out e) && Passar(f, e); return vivo; }
-  static bool Passar(Fonte f, Ouvido.Estado e) { f.I = new INFO { botoes = e.Bot, pov = e.Pov, x = e.X, y = e.Y, z = e.Z, r = e.R, u = e.U, v = e.V }; return true; }
+  static bool Passar(Fonte f, Ouvido.Estado e) { f.I = new INFO { botoes = e.Bot, pov = e.Pov, x = e.X, y = e.Y, z = e.Z, r = e.R, u = e.U, v = f.Sony ? e.V : -1 }; return true; }
   // Abre, le e fecha o controle sem parar em varias linhas, como no pior caso de verdade. Se a memoria corromper, o processo cai e a prova nao termina.
   public static int Martelar(int seg) {
     var fim = DateTime.Now.AddSeconds(seg); int n = 0; var ts = new List<System.Threading.Thread>(); for (int q = 0; q < 4; q++) { var t = new System.Threading.Thread(() => { while (DateTime.Now < fim) { var fs = Achar(new List<Fonte>(), true); for (int k = 0; k < 20; k++) foreach (var f in fs) Reler(f); foreach (var f in fs) Soltar(f); System.Threading.Interlocked.Increment(ref n); } }); t.Start(); ts.Add(t); } foreach (var t in ts) t.Join(); return n;
@@ -65,7 +65,7 @@ class Controle {
     return novo != null && (novo.Sony || !ps) ? novo : a;
   }
   // So nos testes: um arquivo faz o papel do controle. Sem a variavel no ambiente, nada disto roda.
-  static readonly string finge = Environment.GetEnvironmentVariable("TELAJOGOS_CONTROLE_TESTE"); static readonly Fonte falsa = new Fonte { Id = 99, Sony = true, Usando = true, I = new INFO { pov = 65535, x = 32768, y = 32768, z = 32768, r = 32768, u = 32768 } };
+  static readonly string finge = Environment.GetEnvironmentVariable("TELAJOGOS_CONTROLE_TESTE"); static readonly Fonte falsa = new Fonte { Id = 99, Sony = true, Usando = true, I = new INFO { pov = 65535, x = 32768, y = 32768, z = 32768, r = 32768 } };
   bool Fingir(out INFO i) { try { var p = System.IO.File.ReadAllText(finge).Trim().Split(' '); if (p.Length == 2) { falsa.I.botoes = int.Parse(p[0]); falsa.I.pov = int.Parse(p[1]); } } catch (Exception) { } if (atual != falsa) { atual = falsa; Sony = true; primeira = false; } i = falsa.I; return true; }
   bool Ler(out INFO i) { if (finge != null) return Fingir(out i);
     var t = DateTime.Now; if (t >= procurar) { procurar = t.AddSeconds(Espera); TalvezProcurar(t); } var ac = System.Threading.Interlocked.Exchange(ref achadas, null); if (ac != null) { foreach (var f in fontes) if (!ac.Contains(f)) Soltar(f); fontes = ac; } if (fontes.RemoveAll(f => !Reler(f)) > 0) depois = Math.Max(depois, 2); Assumir(Dono(fontes, atual, t)); i = atual != null ? atual.I : new INFO(); return atual != null;
@@ -101,14 +101,26 @@ class Controle {
     var de = sony ? new[] { 1, 2, 0, 3, 4, 5, -1, -1, 10, 11, 8, 9 } : new[] { 0, 1, 2, 3, 4, 5, -1, -1, 8, 9, 6, 7 }; int r = (l2 ? 64 : 0) | (r2 ? 128 : 0); for (int k = 0; k < 12; k++) if (de[k] >= 0 && (b & 1 << de[k]) != 0) r |= 1 << k;
     if (pov >= 0 && pov < 36000) { if (pov >= 29250 || pov <= 6750) r |= 1 << 12; if (pov >= 11250 && pov <= 24750) r |= 1 << 13; if (pov >= 20250 && pov <= 33750) r |= 1 << 14; if (pov >= 2250 && pov <= 15750) r |= 1 << 15; } return r;
   }
-  static void Alavanca(int x, int y, out double ox, out double oy) { double a = (x - 32768) / 32768.0, b = (y - 32768) / 32768.0, f = Math.Sqrt(a * a + b * b); if (f < 0.14) { ox = oy = 0; return; } double g = Math.Min(1, (f - 0.14) / 0.82) / f; ox = a * g; oy = b * g; }
+  static void Alavanca(int x, int y, out double ox, out double oy) { double a = (x - 32768) / 32768.0, b = (y - 32768) / 32768.0, f = Math.Sqrt(a * a + b * b); double q = folga; if (f < q) { ox = oy = 0; return; } double g = Math.Min(1, (f - q) / (0.96 - q)) / f; ox = a * g; oy = b * g; }
+
+  // Quanto do centro do analogico nao conta. O testador mede e acerta para o controle da pessoa.
+  static double folga = 0.14; static string ArqFolga(string dir) { return System.IO.Path.Combine(Mapa.Teste ?? dir, "folga.txt"); }
+  public static double LerFolga(string dir) { double v; try { var a = ArqFolga(dir); folga = System.IO.File.Exists(a) && double.TryParse(System.IO.File.ReadAllText(a).Trim(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out v) && v >= 0.05 && v <= 0.4 ? v : 0.14; } catch (System.IO.IOException) { } return folga; }
+  public static void PorFolga(string dir, bool sony, double v) { folga = v; try { System.IO.File.WriteAllText(ArqFolga(dir), v.ToString(System.Globalization.CultureInfo.InvariantCulture)); } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { } }
+  // Tudo como sai do controle, sem folga: e o que o testador mostra. Bot segue a ordem de Mapa.BOT.
+  public struct Cru { public bool Tem, Sony, Casa, Toque; public int Bot; public double Lx, Ly, Rx, Ry, L2, R2; }
+  public Cru Bruto() { INFO i; return Ler(out i) ? DeInfo(Sony, i) : new Cru { Sony = Sony }; }
+  static Cru DeInfo(bool sony, INFO i) {
+    Func<int, double> e = v => Math.Max(-1, Math.Min(1, (v - 32768) / 32767.0)); int b = i.botoes; bool l = (b & (sony ? 64 : 1 << 11)) != 0, r = (b & (sony ? 128 : 1 << 12)) != 0; double a = sony ? i.u / 65535.0 : i.v < 0 ? 0 : (i.v & 255) / 255.0, d = sony ? i.v / 65535.0 : i.v < 0 ? 0 : (i.v >> 8 & 255) / 255.0;
+    return new Cru { Tem = true, Sony = sony, Casa = (b & (sony ? 0x1000 : 0x400)) != 0, Toque = sony && (b & 0x2000) != 0, Bot = Todos16(sony, b, i.pov, l, r), Lx = e(i.x), Ly = e(i.y), Rx = e(sony ? i.z : i.u), Ry = e(i.r), L2 = l && a < 0.05 ? 1 : a, R2 = r && d < 0.05 ? 1 : d };
+  }
 
   public List<Tecla> Interpretar(int b, int pov, int x, int y, DateTime t) {
     var r = new List<Tecla>(); var dir = Tecla.Nada; bool meio = (b & (Sony ? 0x1000 : 0x400)) != 0;
     if (pov >= 0 && pov < 36000) dir = pov >= 31500 || pov < 4500 ? Tecla.Cima : pov < 13500 ? Tecla.Dir : pov < 22500 ? Tecla.Baixo : Tecla.Esq;
     else if (!SoSetas) { int dx = x - 32768, dy = y - 32768; if (Math.Max(Math.Abs(dx), Math.Abs(dy)) > 19000) dir = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? Tecla.Dir : Tecla.Esq) : (dy > 0 ? Tecla.Baixo : Tecla.Cima); }
-    var ordem = Sony ? new[] { Tecla.Quadrado, Tecla.Ok, Tecla.Voltar, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Nada, Tecla.Nada, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS }
-                     : new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS };
+    var ordem = Sony ? new[] { Tecla.Quadrado, Tecla.Ok, Tecla.Voltar, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.L2, Tecla.R2, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.PS }
+                     : new[] { Tecla.Ok, Tecla.Voltar, Tecla.Quadrado, Tecla.Triangulo, Tecla.L1, Tecla.R1, Tecla.Criar, Tecla.Opcoes, Tecla.Nada, Tecla.Nada, Tecla.Nada, Tecla.L2, Tecla.R2, Tecla.PS };
     if (primeira) { primeira = false; casa.Zerar(); casa.Passo(meio, t); antes = b; presa = dir; repetir = t.AddMilliseconds(420); return r; } // botao que ja estava apertado ao abrir nao conta
     if (casa.Passo(meio, t)) r.Add(Tecla.PS);
     for (int k = 0; k < ordem.Length - 1; k++) if (ordem[k] != Tecla.Nada && (b & ~antes & (1 << k)) != 0) r.Add(ordem[k]);
@@ -125,6 +137,8 @@ class Controle {
     ok("controle: X, bolinha, triangulo e quadrado", f(2, P, M, M, 100) == "Ok" && f(2, P, M, M, 150) == "" && f(4, P, M, M, 200) == "Voltar" && f(8, P, M, M, 250) == "Triangulo" && f(1, P, M, M, 300) == "Quadrado" && f(0, P, M, M, 350) == "");
     var gx = new Controle { Sony = false }; gx.Interpretar(0, P, M, M, t); int xc = DoXbox(0x400, 0, 0, 0, 0, 0, 0).botoes; ok("controle: um toque no botao PS e no botao Xbox", f(4096, P, M, M, 360) == "" && f(0, P, M, M, 370) == "PS" && f(0, P, M, M, 375) == "" && gx.Interpretar(xc, P, M, M, t.AddMilliseconds(50)).Count == 0 && string.Join(",", gx.Interpretar(0, P, M, M, t.AddMilliseconds(200))) == "PS");
     { var h = new Controle(); int q = 0; h.Interpretar(0, P, M, M, t); for (int ms = 50; ms < 11000; ms += 50) q += h.Interpretar(4096, P, M, M, t.AddMilliseconds(ms)).Count; q += h.Interpretar(0, P, M, M, t.AddMilliseconds(11000)).Count; ok("controle: segurar o PS para desligar nao abre nada", q == 0 && h.Interpretar(4096, P, M, M, t.AddMilliseconds(12000)).Count == 0 && h.Interpretar(0, P, M, M, t.AddMilliseconds(12100)).Count == 1); var l = new Controle(); l.Interpretar(4096, P, M, M, t); ok("controle: PS que ligou o controle nao conta", l.Interpretar(0, P, M, M, t.AddMilliseconds(100)).Count == 0); }
+    { var g = new Controle { Sony = true }; var h = new Controle { Sony = false }; g.Interpretar(0, P, M, M, t); h.Interpretar(0, P, M, M, t); var x1 = DoXbox(0, 255, 0, 0, 0, 0, 0); var x2 = DoXbox(0, 0, 255, 0, 0, 0, 0); ok("controle: gatilhos trocam a fileira, no PlayStation e no Xbox", string.Join(",", g.Interpretar(64, P, M, M, t.AddMilliseconds(50))) == "L2" && string.Join(",", g.Interpretar(128, P, M, M, t.AddMilliseconds(100))) == "R2" && string.Join(",", h.Interpretar(x1.botoes, P, M, M, t.AddMilliseconds(50))) == "L2" && string.Join(",", h.Interpretar(x2.botoes, P, M, M, t.AddMilliseconds(100))) == "R2");
+      var c1 = DeInfo(false, DoXbox(0x1000, 128, 255, 32767, 0, 0, 0)); Ouvido.Estado eo; var fo = new Fonte { Sony = true }; bool leu = Ouvido.DaSony("0CE6", false, new byte[] { 1, 0, 128, 128, 255, 200, 0, 9, 0x28, 0, 2, 0, 0, 0 }, 14, out eo); Passar(fo, eo); var c2 = DeInfo(true, fo.I); ok("testador: le alavancas e gatilhos nos dois tipos", c1.Bot == (1 | 128 | 64) && Math.Abs(c1.L2 - 0.5) < 0.01 && c1.R2 == 1 && c1.Lx > 0.99 && leu && c2.Lx < -0.99 && c2.Ry > 0.99 && Math.Abs(c2.L2 - 200 / 255.0) < 0.01 && c2.R2 == 0 && c2.Toque && (c2.Bot & 1) != 0); }
     ok("controle: setas", f(0, 9000, M, M, 400) == "Dir" && f(0, 27000, M, M, 450) == "Esq" && f(0, 0, M, M, 500) == "Cima" && f(0, 18000, M, M, 550) == "Baixo" && f(0, P, M, M, 600) == "");
     ok("controle: analogico, com folga no meio", f(0, P, 65000, M, 700) == "Dir" && f(0, P, 40000, M, 750) == "" && f(0, P, M, 500, 800) == "Cima" && f(0, P, M, M, 850) == "");
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");
@@ -135,7 +149,7 @@ class Controle {
     ok("controle: todos os botoes na mesma ordem", Traduzir(true, 2 | 1 | 1024 | 512, 4500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 12 | 1 << 15) && Traduzir(false, DoXbox(0x1000 | 0x4000 | 0x40 | 0x10 | 2 | 4, 0, 0, 0, 0, 0, 0).botoes, 22500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 13 | 1 << 14));
     c = new Controle { SoSetas = true }; f(0, P, M, M, 0); ok("controle: com ponteiro, so as setas contam", f(0, P, 65000, M, 50) == "" && f(0, 9000, M, M, 100) == "Dir");
     var xa = DoXbox(0x1000 | 0x20 | 1 | 8, 0, 255, 32767, 32767, 0, -32768); var xt = Traduzir(false, xa.botoes, xa.pov, xa.x, xa.y, xa.z, xa.r, xa.u);
-    ok("controle: Xbox lido certo", xa.botoes == (1 | 64) && xa.pov == 4500 && xt.Ok && xt.R2 && !xt.L2 && xt.Lx > 0.5 && xt.Ly < -0.5 && xt.Rx == 0 && xt.Ry > 0.99 && DoXbox(0, 0, 0, 0, 0, 0, 0).pov == 65535 && DoXbox(4, 0, 0, 0, 0, 0, 0).pov == 27000 && DoXbox(2, 0, 0, 0, 0, 0, 0).pov == 18000 && !Mexido(0, 65535, xa.u, 32767));
+    ok("controle: Xbox lido certo", xa.botoes == (1 | 64 | 1 << 12) && xa.pov == 4500 && xt.Ok && xt.R2 && !xt.L2 && xt.Lx > 0.5 && xt.Ly < -0.5 && xt.Rx == 0 && xt.Ry > 0.99 && DoXbox(0, 0, 0, 0, 0, 0, 0).pov == 65535 && DoXbox(4, 0, 0, 0, 0, 0, 0).pov == 27000 && DoXbox(2, 0, 0, 0, 0, 0, 0).pov == 18000 && !Mexido(0, 65535, xa.u, 32767));
     INFO parado = DoXbox(0, 0, 0, 0, 0, 0, 0), aperta = DoXbox(0x1000, 0, 0, 0, 0, 0, 0); var fp = new Fonte { Sony = true, I = parado }; var fx = new Fonte { X = true, I = parado }; var fs = new List<Fonte> { fx, fp }; var d = Dono(fs, null, t);
     bool a1 = d == fp; fx.I = aperta; d = Dono(fs, d, t.AddSeconds(1)); bool a2 = d == fx; fx.I = parado; d = Dono(fs, d, t.AddSeconds(2)); bool a3 = d == fx; fp.I = aperta; d = Dono(fs, d, t.AddSeconds(3)); bool a4 = d == fp; fx.I = aperta; d = Dono(fs, d, t.AddSeconds(3.02)); bool a5 = d == fp;
     ok("controle: dois ligados, vale o que esta na mao", a1 && a2 && a3 && a4); ok("controle: copia da Steam nao toma o lugar", a5); fs.Remove(fp); ok("controle: um desligou, segue no outro", Dono(fs, d, t.AddSeconds(9)) == fx);

@@ -181,12 +181,12 @@ class Foco {
 partial class Inicio {
   // ---- Modo moldura dentro dos aplicativos
   Foco foco; bool rodouFoco; DateTime guardaMouse; bool contouFoco;
-  bool ComFoco { get { return dentro && bots.Moldura && !solta && !cheia && !tecAberto && foco != null && foco.Tem; } }
+  bool ComFoco { get { return dentro && !proprio && bots.Moldura && !solta && !cheia && !tecAberto && foco != null && foco.Tem; } }
   Rect AreaDoApp { get { return new Rect(XA, AltBarra, LA, H0 - AltBarra); } }
   // Com a tela de carregamento na frente, a moldura espera: ela so aparece junto com o aplicativo.
   bool esperaCortina; void DepoisDaCortina() { if (esperaCortina) return; esperaCortina = true; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; t.Tick += (o, e) => { if (dentro && Coberto) return; t.Stop(); esperaCortina = false; if (dentro && ComFoco && foco != null && foco.Tem) foco.Mudou(foco.Moldura); }; t.Start(); }
   void LigarFoco() {
-    if (!bots.Moldura || solta || !dentro) { PararFoco(); return; }
+    if (!bots.Moldura || solta || !dentro || proprio) { PararFoco(); return; }
     if (foco == null) { foco = new Foco(); foco.Mudou = r => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)(() => { if (!ComFoco || ratoNaMao) return; Despertar(); if (Coberto) { DepoisDaCortina(); return; } if (contorno == null) contorno = new Contorno(); contorno.Guiar(r); if (!contouFoco) { contouFoco = true; Estacionar(); DicasDaBarra(); } })); }
     contouFoco = false; foco.Site = !noDiscord && !outro; foco.Entrar(daFrente, AreaDoApp);
   }
