@@ -75,6 +75,18 @@ The app backs up the game's file before changing it. To undo, open **Optimize > 
 
 Not every game allows its graphics to be changed from outside. For those, the app only shows what to choose inside the game. The time on the button is a target, not a promise: the result depends on the game and the PC.
 
+### Max Optimization
+
+For offline games, **Optimize > Max Optimization** also adds frame generation (2x to 4x).
+
+1. Close the game and choose **Turn on Max Optimization**. The app downloads what it needs the first time.
+2. Start the game. In some games you also need to turn on DLSS frame generation in the graphics menu.
+3. To change between 2x, 3x and 4x, open the in-game menu and choose **Frames**.
+
+To cover every offline game at once, use **Settings > Performance > Max Optimization for all games**. The app works while no game is open, and the same screen restores all games.
+
+To undo one game, open the same screen and turn it off: the original files come back. If the game crashes or the picture glitches, turn it off. If your antivirus blocks a file, don't create an exception for it; leave Max Optimization off.
+
 ### Go back to a saved game
 
 After each session, the app keeps a copy of your progress when it finds the game's save folder. If it doesn't know the game, play and save once: it sees which save folder changed and remembers it. To go back to one:

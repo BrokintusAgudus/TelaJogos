@@ -75,6 +75,18 @@ O app guarda uma cópia do arquivo do jogo antes de mudar. Para desfazer, abra *
 
 Nem todo jogo deixa mudar os gráficos por fora. Nesses, o app só mostra o que escolher dentro do jogo. O tempo que aparece no botão é a meta, não uma promessa: o resultado depende do jogo e do PC.
 
+### Otimização máxima
+
+Nos jogos offline, **Otimizar > Otimização máxima** também liga a criação de quadros (de 2x a 4x).
+
+1. Feche o jogo e escolha **Ligar a otimização máxima**. Na primeira vez, o app baixa o que precisa.
+2. Abra o jogo. Em alguns, você também precisa ligar a geração de quadros do DLSS no menu de gráficos.
+3. Para trocar entre 2x, 3x e 4x, abra o menu por cima do jogo e escolha **Quadros**.
+
+Para cuidar de todos os jogos offline de uma vez, use **Configurações > Desempenho > Otimização máxima em todos os jogos**. O app trabalha quando não há jogo aberto, e a mesma tela devolve todos.
+
+Para desfazer um jogo, abra a mesma tela e desligue: os arquivos originais voltam. Se o jogo fechar sozinho ou a imagem falhar, desligue. Se o antivírus bloquear um arquivo, não crie exceção para ele; deixe a Otimização máxima desligada.
+
 ### Voltar a um jogo salvo
 
 Depois de cada partida, o app guarda uma cópia do seu progresso quando acha a pasta dos jogos salvos. Se não conhece o jogo, jogue e salve uma vez: ele vê qual pasta mudou e lembra dela. Para voltar a uma delas:

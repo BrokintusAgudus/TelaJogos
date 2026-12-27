@@ -2,7 +2,7 @@
 
 # TelaJogos
 
-**Turn your PC into a console. Every game, tuned for your machine.**
+**Turn your PC into a console. It is also a universal optimizer: it tunes each game for the hardware you have.**
 
 [**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.md) · [Português](README.pt-BR.md)
 
@@ -30,11 +30,50 @@ Press **Optimize** next to any game. The app reads your hardware and shows the t
 
 If you turn on FPS measurement, the next sessions check the changes in supported games, and what didn't help is undone.
 
+## Max Optimization: each game tuned to your hardware
+
+![Max Optimization screen for one game](docs/max-optimization-en.jpg)
+
+This goes beyond switching graphics from high to medium. Studios tune each game piece by piece for one machine. **Max Optimization** does that kind of work on your PC, for each game:
+
+1. **Reads your hardware.** Graphics card, video memory, processor, driver, and the resolution and refresh rate of the display.
+2. **Looks at the game.** Which files it has, what it supports, and whether it is online.
+3. **Tunes it.** Picks the graphics settings, in games that allow it, and adds frame generation: the game renders some frames and the graphics card creates the rest, from 2x to 4x.
+4. **Adapts while you play.** The app picks 2x, 3x or 4x for your display. You can change it from the in-game menu.
+5. **Puts everything back.** One press restores the original files.
+
+Measured in Resident Evil Requiem on an RTX 4060, in the same spot of the game:
+
+| Setting | Frames the game renders | Frames on screen |
+|---|---|---|
+| 1440p, 2x | 66 | 133 |
+| 1440p, 3x | 56 | 170 |
+| 1440p, 4x | 50 | 202 |
+| 4K with DLSS Performance, 2x | 44 | 88 |
+
+**What each PC can use**
+
+| Graphics card | Status |
+|---|---|
+| RTX 20, 30, 40 and 50 | Supported. Tested on an RTX 4060 |
+| AMD, Intel Arc and GTX | Experimental, through Intel XeSS, in games that already include DLSS frame generation. Not tested on those cards yet |
+
+**Good to know**
+
+- It is off until you turn it on. Choose one game, or press **Turn on for all games** once: the app then handles every offline game you have and the ones you install later.
+- If a game crashes right after the change, the app undoes it by itself. It also removes frame generation from games that already run faster than your display.
+- It is only for offline games. The app checks for anti-cheat and the game's Steam page, and leaves online games alone.
+- Older games (32-bit or without DirectX 11/12) can't use it. They keep the regular Optimize.
+- It can cause visual glitches or crashes in some games. Turning it off puts the files back.
+- Created frames make motion look smoother. They don't make the controls respond faster, and rendering fewer real frames can make them a little slower. On a 60 Hz TV, 2x is usually enough.
+
+Frame generation uses [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker) by dashdogy, with official NVIDIA DLSS and Intel XeSS files. The app downloads them from their GitHub pages when you turn it on and checks that each file is the original.
+
 ## Everything over the game
 
 ![Menu over the game with sharing and music](docs/overlay-en.jpg)
 
-Share, talk to friends, change the song, take a capture or set the volume of each app without leaving the match. They are ordinary Windows windows: nothing is injected into the game.
+Share, talk to friends, change the song, take a capture or set the volume of each app without leaving the match. They are ordinary Windows windows, separate from the game.
 
 ## All your games in one place
 
@@ -87,7 +126,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Make the in-game menu yours.** Pick and order its buttons, add programs and websites, show FPS in a corner, and set volume per program, sound output and microphone.
 - **Many stores.** Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot.
 - **Every change is tested.** With FPS measurement on, the next session judges each change. If it didn't help, the app undoes it.
-- **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows; nothing is injected into the game.
+- **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows, separate from the game.
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
@@ -144,7 +183,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 
 </details>
 
-The app doesn't read or change game memory. In Overwatch, League of Legends, Deadlock and Helldivers 2, turbo doesn't touch the game process. The app doesn't search for games or recommend download sites; you are responsible for where your files come from.
+Outside Max Optimization, the app doesn't read or change game memory. Max Optimization places a component in the folder of the offline game you choose, and that component runs inside the game. In Overwatch, League of Legends, Deadlock and Helldivers 2, turbo doesn't touch the game process. The app doesn't search for games or recommend download sites; you are responsible for where your files come from.
 
 ## Turn on the PC with the controller
 

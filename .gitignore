@@ -9,6 +9,9 @@
 !*.cs
 !*.ps1
 !idiomas.tsv
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
 !docs/
 !docs/*.png
 !docs/*.jpg

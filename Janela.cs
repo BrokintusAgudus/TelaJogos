@@ -305,6 +305,7 @@ partial class Janela : Form {
   void Partidas(HashSet<Jogo> ab) {
     foreach (var g in ab) if (!partidas.ContainsKey(g)) partidas[g] = new Partida(g.Titulo, DateTime.Now);
     Medir(ab);
+    if (ab.Count > 0 && atual != null) { var tn = Tela.De(atual); if (tn != null) foreach (var g in ab) { var s = NivelConsole.Passo(dir, g.Nome, tn.Hz); if (s != null) motor.Log("Quadros criados em " + g.Nome + ": " + s); } }
     if (n % 15 == 0) foreach (var g in ab) if (g.Arquivo == "" && !unreal.ContainsKey(g)) { var u = Unreal.Aberto(Vigia.NomesDosOutros()); if (u != null) unreal[g] = u; }
     if (leitura != Placa.Leitura) { leitura = Placa.Leitura; foreach (var p in partidas.Values) p.Ler(Placa.Temp, Placa.Uso, Placa.Mem, Placa.MemTotal, Placa.Larg);
       quente = ab.Count > 0 && (Placa.Termico || Placa.Temp >= 87) ? quente + 1 : 0;
@@ -313,13 +314,23 @@ partial class Janela : Form {
     foreach (var g in partidas.Keys.Where(k => !ab.Contains(k)).ToArray()) {
       var onde = naTela.ContainsKey(g) ? naTela[g] : atual; var td = onde == null ? null : Tela.De(onde); int meta = td == null ? 0 : Otimo.Meta(dir, g.Nome, onde, td.Hz), rumo = partidas[g].Rumo(meta); 
       var md = partidas[g].Medido(DateTime.Now, g.Nome, onde ?? ""); naTela.Remove(g);
-      if (md != null) { motor.Log("FPS de " + g.Nome + ": " + md.Fps + ", piores " + md.Piores + ", travadas/min " + md.Travadas.ToString("0.0") + " | quadros: jogo " + partidas[g].Q.Jogo.Quadros + ", Windows " + partidas[g].Q.Sistema.Quadros); try { Historico.Guardar(dir, md); ultimoFps[md.Nome + "|" + md.Tela] = md.Fps; } catch (IOException x) { motor.Log("ERRO ao guardar o FPS: " + x.Message); } }
+      if (md != null) { motor.Log("FPS de " + g.Nome + ": " + md.Fps + ", piores " + md.Piores + ", travadas/min " + md.Travadas.ToString("0.0") + " | quadros: jogo " + partidas[g].Q.Jogo.Quadros + ", Windows " + partidas[g].Q.Sistema.Quadros); try { if (!NivelConsole.Ligado(dir, g.Nome)) Historico.Guardar(dir, md); ultimoFps[md.Nome + "|" + md.Tela] = md.Fps; } catch (IOException x) { motor.Log("ERRO ao guardar o FPS: " + x.Message); } }
       if (rumo > 0 && motor.CriaQuadros(g)) rumo = 0; // parte do FPS e quadro gerado: nao sobe
-      if (grafLigado && (rumo != 0 || md != null) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) { pedido[g] = new Espera { R = md, Rumo = rumo, Meta = meta, Tela = onde }; aliviar[g] = DateTime.Now.AddSeconds(20); } // espera o jogo terminar de gravar
-      var r = partidas[g].Fim(DateTime.Now, meta); var de = partidas[g].Desde; partidas.Remove(g); CopiarSaves(g, de, ab.Count == 0 && partidas.Count == 0); if (r == null) continue;
+      if (grafLigado && !NivelConsole.Ligado(dir, g.Nome) && (rumo != 0 || md != null) && (g.Degraus.Count > 0 || unreal.ContainsKey(g))) { pedido[g] = new Espera { R = md, Rumo = rumo, Meta = meta, Tela = onde }; aliviar[g] = DateTime.Now.AddSeconds(20); } // espera o jogo terminar de gravar
+      var r = partidas[g].Fim(DateTime.Now, meta); var de = partidas[g].Desde; DepoisDoNivel(g, de, td == null ? 60 : td.Hz); partidas.Remove(g); CopiarSaves(g, de, ab.Count == 0 && partidas.Count == 0); if (r == null) continue;
       try { File.AppendAllText(Path.Combine(dir, "partidas.txt"), DateTime.Now.ToString("dd/MM HH:mm") + "  " + r + "\r\n", System.Text.Encoding.UTF8); } catch (IOException) { }
       Avisar("Resumo da partida", r, ToolTipIcon.Info);
     }
+  }
+
+  // Otimizacao maxima em todos os jogos: trabalha em segundo plano, so sem jogo aberto.
+  volatile bool livreTodos; int fazendoTodos; bool todosAntes; DateTime voltaTodos = DateTime.MinValue;
+  void PassoTodos(bool livre) {
+    livreTodos = livre; if (n % 10 != 0) return; bool lig = Todos.Ligado(dir); if (lig && !todosAntes) voltaTodos = DateTime.MinValue; todosAntes = lig; if (!lig || !livre || DateTime.Now < voltaTodos || Interlocked.Exchange(ref fazendoTodos, 1) == 1) return; voltaTodos = DateTime.Now.AddMinutes(30);
+    var th = new Thread(() => { try { var js = motor.Jogos.Concat(Programa.Instalados().Select(j => new Jogo(j.Nome, "") { Titulo = j.Titulo ?? j.Nome, Abrir = j.Abrir })).GroupBy(x => x.Nome).Select(x => x.First()).ToList(); Todos.Passar(dir, js, () => livreTodos, NivelConsole.Olhar, motor.Log); } catch (Exception x) { motor.Log("ERRO nivel console em todos: " + x.Message); } finally { fazendoTodos = 0; } }) { IsBackground = true, Priority = ThreadPriority.Lowest }; th.Start();
+  }
+  void DepoisDoNivel(Jogo g, DateTime de, int hz) {
+    if (!NivelConsole.Ligado(dir, g.Nome)) return; double reais = NivelConsole.Meio(g.Nome); var ate = DateTime.Now; ThreadPool.QueueUserWorkItem(_ => { Thread.Sleep(20000); try { if (Programa.Aberto(g, Programa.Processos())) return; var a = Todos.Fim(dir, g, de, ate, reais, hz); if (a == null) return; motor.Log("Otimizacao maxima em " + g.Nome + ": " + Todos.Estado(dir, g.Nome)); BeginInvoke((Action)(() => Avisar(a[0], a[1], ToolTipIcon.Info))); } catch (Exception x) { motor.Log("ERRO ao desfazer o nivel console: " + x.Message); } });
   }
 
   // Escuta os quadros so com jogo aberto, e so conta os do jogo que esta na frente.
@@ -403,7 +414,7 @@ partial class Janela : Form {
         var r = agora != chave || n % 30 == 0 ? motor.Rodada(Alvo, g => ab.Contains(g)) : new List<string>(); chave = agora;
         if (r.Count > 0) Avisar("Gráficos ajustados", string.Join(", ", r.ToArray()), ToolTipIcon.Info);
       }
-      abertosAntes = ab;
+      abertosAntes = ab; PassoTodos(ab.Count == 0 && la == null && doConsole == null && DateTime.Now > pressa);
     }
     if (Visible ? n % 3 == 0 : abertosAntes.Count > 0 && n % 10 == 0) Placa.Atualizar();
     if (Placa.Ruim && !avisouPlaca) {

@@ -258,6 +258,10 @@ static class Programa {
     foreach (var x in Lojas.Listar()) if (r.All(y => y.Nome != x.Nome)) { x.Titulo = x.Nome; r.Add(x); }
     return r.OrderBy(x => x.Titulo).ToList();
   }
+  // Pasta de um jogo da Steam pelo numero, mesmo dos que o app ja conhece. null = nao esta instalado.
+  public static string PastaPorId(string id) {
+    foreach (var ap in Bibliotecas()) try { var f = Path.Combine(ap, "appmanifest_" + id + ".acf"); if (!File.Exists(f)) continue; var m = Regex.Match(File.ReadAllText(f), "\"installdir\"\\s+\"([^\"]+)\""); if (m.Success) return Path.Combine(ap, "common", m.Groups[1].Value); } catch (IOException) { } return null;
+  }
   // Pasta do jogo da Steam em qualquer disco; se nao achar, a pasta padrao.
   static string Steam(string id, string pasta) {
     foreach (var ap in Bibliotecas()) if (File.Exists(Path.Combine(ap, "appmanifest_" + id + ".acf"))) return Path.Combine(ap, "common", pasta);
@@ -281,7 +285,7 @@ static class Programa {
     return Path.Combine(string.IsNullOrEmpty(d) ? @"C:\Program Files (x86)\Overwatch" : d, "Overwatch Launcher.exe");
   }
 
-  static List<Jogo> Lista() {
+  public static List<Jogo> Lista() {
     string la = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ra = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
       doc = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     Lojas.Conhecidos.Clear(); var l = new List<Jogo>();
@@ -388,6 +392,9 @@ static class Programa {
       for (string r; o.Count < 40 && (r = a[0] == "--subir" ? mo.Subir(j, a[2]) : mo.Aliviar(j, a[2])) != null;) o.Add(r); File.WriteAllLines(a[4], o.ToArray()); return 0;
     }
     // --caixa <pasta> <inicio do Windows>: confere se a ultima sessao acabou mal
+    if (a.Length == 4 && a[0] == "--nivel") { // --nivel pasta-de-ajustes jogo|* olhar|tirar|1..4: o mesmo que o botao faz, para testar com jogo de verdade
+      var so = new List<string>(); foreach (var g in Lista().Concat(Programa.Instalados().Select(j => new Jogo(j.Nome, "") { Titulo = j.Titulo ?? j.Nome, Abrir = j.Abrir })).Where(x => a[2] == "*" || x.Titulo == a[2] || x.Nome == a[2])) { var c = NivelConsole.Olhar(g, NivelConsole.PastaDo(g)); so.Add(g.Nome + " | " + g.Titulo + " | " + c.Tipo + " | " + c.Exe + " | " + c.Dll + " | " + (c.Gerador ?? "-")); int f; try { var tl = Tela.Atual() ?? g.Casa; if (a[3] == "tirar") NivelConsole.Desfazer(a[1], g, null, tl); else if (a[3] == "vigia") for (int i = 0; i < 16; i++) { var q = NivelConsole.Passo(a[1], g.Nome, Tela.De(tl).Hz); var ag = NivelConsole.Agora(a[1], g.Nome); so.Add(i * 5 + "s " + Tela.De(tl).Hz + " Hz " + (ag == null ? "sem leitura" : Math.Round(ag.Reais) + " > " + Math.Round(ag.Tela)) + " " + q); Thread.Sleep(5000); } else if (int.TryParse(a[3], out f)) { if (!NivelConsole.Escolher(a[1], g.Nome, f)) so.Add(NivelConsole.Fazer(a[1], g, null, tl, c, f, s => so.Add(s))); so.Add("feito"); } } catch (Exception x) { so.Add("ERRO " + x.GetType().Name + " " + x.Message); } }
+      File.WriteAllLines(Path.Combine(a[1], "nivel_saida.txt"), so.ToArray(), Encoding.UTF8); return 0; }
     if (a.Length == 3 && a[0] == "--otimo") { var lo = Lista(); foreach (var g in lo) if (!string.IsNullOrEmpty(g.Arquivo)) g.Arquivo = Path.Combine(a[1], "jogos", g.Nome + "-" + Path.GetFileName(g.Arquivo)); File.WriteAllLines(a[2], Otimo.Provar(a[1], lo)); return 0; } // otimiza copias dos arquivos de verdade
     if (a.Length == 3 && a[0] == "--caixa") {
       File.WriteAllText(Path.Combine(a[1], "caixa.txt"), new Caixa(a[1], x => { }).Conferir(DateTime.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture)) ?? "nada"); return 0;
@@ -432,10 +439,12 @@ static class Programa {
     }
     // --geral <pasta>: telas, lojas, meta do PC, jogos Unreal, links e verificacao, sem mudar nada deste PC
     if (a.Length == 2 && a[0] == "--geral") {
-      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Otimo.Testar(a[1]), () => BotoesMenu.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Trofeus.Testar(a[1]).ToArray(), () => Amigos.Testar(a[1]).ToArray(), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray(), () => Bateria.Testar().ToArray(), () => Standby.Testar().ToArray(), () => Rastreio.Testar(a[1]).ToArray(), () => Idioma.Testar().ToArray(), () => Cronometro.Testar(a[1]).ToArray(), () => NoDisco.Testar().ToArray(), () => Longe.Testar().ToArray(), () => Arranque.Testar(a[1]).ToArray(), () => Cortina.Testar().ToArray(), () => ProgramaAberto.Testar().ToArray(), () => Conquista.Testar(a[1]).ToArray(), () => Mapa.Testar(a[1]).ToArray(), () => Toque.Testar(a[1]).ToArray(), () => LolControle.Testar(a[1]).ToArray(), () => Troca.Testar().ToArray(), () => Quantas.Testar().ToArray(), () => Pronta.Testar().ToArray(), () => Primeiro.Testar(a[1]).ToArray(), () => Casca.Testar().ToArray(), () => Cena.Testar().ToArray(), () => Unity.Testar(a[1]).ToArray(), () => Saves.Testar(a[1]).ToArray() };
+      var o = new List<string>(); Lojas.Manual = Path.Combine(a[1], "adicionados.txt"); var fs = new Func<string[]>[] { () => Lojas.Testar(a[1]), () => Unreal.Testar(a[1]), () => Otimo.Testar(a[1]), () => NivelConsole.Testar(a[1]).ToArray(), () => Todos.Testar(a[1]).ToArray(), () => Efeitos.Testar(a[1]).ToArray(), () => BotoesMenu.Testar(a[1]), () => Torrent.Testar(a[1]), () => Contas.Testar(a[1]), () => Trofeus.Testar(a[1]).ToArray(), () => Amigos.Testar(a[1]).ToArray(), () => Historico.Testar(a[1]), () => Ajustador.Testar(a[1]), () => Espaco.Testar(a[1]), () => Preparo.Testar(a[1]), () => Verifica.Testar(a[1]), () => Modo.Testar().ToArray(), () => Lancador.Testar(a[1]).ToArray(), () => Bateria.Testar().ToArray(), () => Standby.Testar().ToArray(), () => Rastreio.Testar(a[1]).ToArray(), () => Idioma.Testar().ToArray(), () => Cronometro.Testar(a[1]).ToArray(), () => NoDisco.Testar().ToArray(), () => Longe.Testar().ToArray(), () => Arranque.Testar(a[1]).ToArray(), () => Cortina.Testar().ToArray(), () => ProgramaAberto.Testar().ToArray(), () => Conquista.Testar(a[1]).ToArray(), () => Mapa.Testar(a[1]).ToArray(), () => Toque.Testar(a[1]).ToArray(), () => LolControle.Testar(a[1]).ToArray(), () => Troca.Testar().ToArray(), () => Quantas.Testar().ToArray(), () => Pronta.Testar().ToArray(), () => Primeiro.Testar(a[1]).ToArray(), () => Casca.Testar().ToArray(), () => Cena.Testar().ToArray(), () => Unity.Testar(a[1]).ToArray(), () => Saves.Testar(a[1]).ToArray() };
       foreach (var f in fs) try { o.AddRange(f()); } catch (Exception e) { o.Add("FALHOU  " + e); } File.WriteAllLines(Path.Combine(a[1], "geral.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 3 && a[0] == "--olheiro") { File.WriteAllLines(a[1], Saves.Olheiro(DateTime.Now.AddHours(-double.Parse(a[2])))); return 0; } // que pastas de jogo salvo mudaram nas ultimas horas
+    if (a.Length == 3 && a[0] == "--todos") { // liga em todos os jogos do PC ou devolve, com as anotacoes numa pasta a parte
+      var so = new List<string>(); var js = Lista().Concat(Instalados().Select(j => new Jogo(j.Nome, "") { Titulo = j.Titulo ?? j.Nome, Abrir = j.Abrir })).GroupBy(x => x.Nome).Select(x => x.First()).ToList(); if (a[2] == "ligar") { Todos.PorLigado(a[1], true); so.Add("fez " + Todos.Passar(a[1], js, () => true, NivelConsole.Olhar, s => so.Add(s))); foreach (var g in js) so.Add(g.Nome + " | " + Todos.Estado(a[1], g.Nome) + " | " + NivelConsole.TipoDe(a[1], g.Nome)); } else { var h = Processos(); so.Add("faltou " + Todos.DevolverTodos(a[1], js, g => Aberto(g, h))); } File.WriteAllLines(Path.Combine(a[1], "todos_saida.txt"), so); return 0; }
     if (a.Length == 2 && a[0] == "--saves") { File.WriteAllLines(a[1], Saves.Olhar(Lista())); return 0; } // onde cada jogo guarda o progresso, sem copiar nada
     if (a.Length == 2 && a[0] == "--placa") { File.WriteAllLines(a[1], Placa.Testar()); return 0; }
     if (a.Length == 2 && a[0] == "--ps") { File.WriteAllLines(a[1], BotaoPS.Testar().Concat(TresToques.Testar())); return 0; } // filtro do botao PS, sem tocar no teclado
@@ -501,6 +510,7 @@ static class Programa {
       Forca.Pode = true; Mutex mb; if (Mutex.TryOpenExisting("TelaJogos_unico", out mb)) mb.Dispose(); else Process.Start(Application.ExecutablePath, "--minimizado");
       Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, () => new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null, a.Length == 2 && a[1] == "adianta"); return 0;
     }
+    if (a.Length == 3 && a[0] == "--fluidez") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Fluidez(dir, new Motor(dir, Lista()), a[1], a[2] == "fraco"); return 0; } // --fluidez pasta normal|fraco
     if (a.Length == 2 && a[0] == "--martelar") return Controle.Martelar(int.Parse(a[1])) > 0 ? 0 : 1; // prova de que a leitura do controle nao derruba o app
     if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--conquistas") return Trofeus.Guardar(dir, a[1], a[2]); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo

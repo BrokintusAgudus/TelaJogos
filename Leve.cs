@@ -22,11 +22,11 @@ static class Memoria {
 partial class Inicio {
   // ---- Animacoes sem fim: so andam com a pagina inicial na tela.
   readonly List<Clock> voltas = new List<Clock>(); List<Clock> doZoom = new List<Clock>(); bool vivendo = true;
-  Clock Volta(IAnimatable e, DependencyProperty p, DoubleAnimation a) { Timeline.SetDesiredFrameRate(a, 30); var c = a.CreateClock(); e.ApplyAnimationClock(p, c); if (!vivendo) c.Controller.Pause(); voltas.Add(c); return c; }
+  Clock Volta(IAnimatable e, DependencyProperty p, DoubleAnimation a) { Timeline.SetDesiredFrameRate(a, 30); var c = a.CreateClock(); e.ApplyAnimationClock(p, c); if (!vivendo || Efeitos.Leve > 0) c.Controller.Pause(); voltas.Add(c); return c; }
   // A arte que saiu continua andando ate sumir; depois para de vez.
   void LargarZoom() { var l = doZoom; doZoom = new List<Clock>(); if (l.Count == 0) return; var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) }; t.Tick += (s, e) => { t.Stop(); foreach (var c in l) { voltas.Remove(c); c.Controller.Pause(); } }; t.Start(); }
   public static bool Viva(bool dentro, string modo, bool abrindo, bool dormindo, bool abertura, bool naFrente) { return !dentro && modo == "" && !abrindo && !dormindo && !abertura && naFrente; }
-  void Ritmo() { bool v = Viva(dentro, modo, abrindo != null, dormindo, abertura != null, IsActive) && (DateTime.Now - mexeu).TotalSeconds < 30; if (v == vivendo) return; vivendo = v; foreach (var c in voltas) if (v) c.Controller.Resume(); else c.Controller.Pause(); }
+  void Ritmo() { bool v = Efeitos.Leve == 0 && Viva(dentro, modo, abrindo != null, dormindo, abertura != null, IsActive) && (DateTime.Now - mexeu).TotalSeconds < 30; if (v == vivendo) return; vivendo = v; foreach (var c in voltas) if (v) c.Controller.Resume(); else c.Controller.Pause(); }
 
   // ---- Dentro de um programa: 2 segundos sem mexer no controle e a leitura passa de cada quadro para 30 vezes por segundo.
   DispatcherTimer soneca; bool cochila, limpou; DateTime tocou;

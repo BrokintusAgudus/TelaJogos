@@ -2,7 +2,7 @@
 
 # TelaJogos
 
-**Transforme o seu PC em um console. Cada jogo ajustado para a sua máquina.**
+**Transforme o seu PC em um console. Também é um otimizador universal: ajusta cada jogo para as peças que você tem.**
 
 [**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.pt-BR.md) · [English](README.md)
 
@@ -30,11 +30,50 @@ Aperte **Otimizar** ao lado de qualquer jogo. O app lê as suas peças e mostra 
 
 Se você ligar a medição de FPS, as partidas seguintes conferem as mudanças nos jogos compatíveis, e o que não ajudou é desfeito.
 
+## Otimização máxima: cada jogo ajustado para as suas peças
+
+![Tela da Otimização máxima de um jogo](docs/max-optimization-pt.jpg)
+
+Vai além de trocar os gráficos de alto para médio. Os estúdios ajustam cada jogo peça por peça para uma máquina. A **Otimização máxima** faz isso no seu PC, em cada jogo:
+
+1. **Lê as suas peças.** Placa de vídeo, memória de vídeo, processador, driver, resolução e Hz da tela.
+2. **Olha o jogo.** Quais arquivos ele tem, o que ele aceita e se é online.
+3. **Ajusta.** Escolhe os gráficos, nos jogos que deixam, e liga a criação de quadros: o jogo calcula parte das imagens e a placa cria o resto, de 2x a 4x.
+4. **Se adapta durante o jogo.** O app escolhe 2x, 3x ou 4x pela sua tela. Dá para trocar no menu por cima do jogo.
+5. **Devolve tudo.** Um toque põe os arquivos originais de volta.
+
+Medido no Resident Evil Requiem com uma RTX 4060, no mesmo ponto do jogo:
+
+| Ajuste | Quadros que o jogo calcula | Quadros na tela |
+|---|---|---|
+| 1440p, 2x | 66 | 133 |
+| 1440p, 3x | 56 | 170 |
+| 1440p, 4x | 50 | 202 |
+| 4K com DLSS Desempenho, 2x | 44 | 88 |
+
+**O que cada PC pode usar**
+
+| Placa de vídeo | Situação |
+|---|---|
+| RTX 20, 30, 40 e 50 | Funciona. Testado em uma RTX 4060 |
+| AMD, Intel Arc e GTX | Experimental, pelo Intel XeSS, em jogos que já trazem a geração de quadros do DLSS. Ainda não testado nessas placas |
+
+**Bom saber**
+
+- Vem desligado. Você escolhe um jogo, ou aperta **Ligar em todos os jogos** uma vez: o app cuida de todos os jogos offline que você tem e dos que instalar depois.
+- Se um jogo fechar logo depois do ajuste, o app desfaz sozinho. Ele também tira a criação de quadros dos jogos que já passam do que a sua tela mostra.
+- É só para jogos offline. O app procura proteção contra trapaça, confere a página do jogo na Steam e não mexe nos online.
+- Jogos antigos (32 bits ou sem DirectX 11/12) não aceitam. Eles continuam com o Otimizar normal.
+- Pode dar falha na imagem ou fechar alguns jogos. Desligar devolve os arquivos.
+- Quadros criados deixam o movimento mais liso. Eles não fazem o controle responder mais rápido, e calcular menos quadros reais pode atrasar um pouco. Em TV de 60 Hz, 2x costuma bastar.
+
+A criação de quadros usa o [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker), de dashdogy, com arquivos oficiais do NVIDIA DLSS e do Intel XeSS. O app baixa tudo das páginas deles no GitHub quando você liga e confere se cada arquivo é o original.
+
 ## Tudo por cima do jogo
 
 ![Menu por cima do jogo com compartilhar e música](docs/overlay-pt.jpg)
 
-Compartilhe, fale com amigos, troque a música, tire uma captura ou mude o volume de cada app sem sair da partida. São janelas comuns do Windows: nada entra no jogo.
+Compartilhe, fale com amigos, troque a música, tire uma captura ou mude o volume de cada app sem sair da partida. São janelas comuns do Windows, separadas do jogo.
 
 ## Todos os seus jogos em um lugar só
 
@@ -88,7 +127,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Tela certa para cada jogo.** Cada jogo tem a sua tela. O som vai junto para a TV.
 - **Gráficos por tela.** Guarda um perfil de gráficos por tela e aplica com o jogo fechado. Jogos com ajuste: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem. Os outros ganham tela certa, turbo e resumo da partida.
 - **Aplicativos no modo console.** R1 abre a tela com Discord, compartilhar tela, navegador, sites de vídeo e os últimos endereços digitados. Eles rodam dentro do modo console, com os logins da pessoa. O controle vira mouse (alavanca esquerda move, direita rola, X clica) e há um teclado na tela. A chamada do Discord continua quando um jogo abre.
-- **Menu por cima do jogo.** Segurar Create + Options (View + Menu no Xbox) ou Ctrl+Shift+F11 escurece o jogo e abre um painel com compartilhar, amigos, navegador, captura, som (volume do Windows) e fechar o jogo; no alto ficam a placa de vídeo, o processador, a memória e a hora. São janelas comuns do Windows: nada entra no jogo e nenhum comando é enviado a ele, fora o pedido de fechar, que só sai depois de segurar o botão por 1 segundo. O jogo não é pausado. Jogos em tela cheia exclusiva podem minimizar enquanto o menu está aberto.
+- **Menu por cima do jogo.** Segurar Create + Options (View + Menu no Xbox) ou Ctrl+Shift+F11 escurece o jogo e abre um painel com compartilhar, amigos, navegador, captura, som (volume do Windows) e fechar o jogo; no alto ficam a placa de vídeo, o processador, a memória e a hora. São janelas comuns do Windows, separadas do jogo e nenhum comando é enviado a ele, fora o pedido de fechar, que só sai depois de segurar o botão por 1 segundo. O jogo não é pausado. Jogos em tela cheia exclusiva podem minimizar enquanto o menu está aberto.
 - **Otimizar para o seu PC.** Um botão ao lado de Jogar lê a placa, o processador e a tela e oferece dois jeitos: Resposta rápida (meta de 100 FPS ou mais, até 10 ms por quadro) e Imagem bonita (o que a tela mostra, com a melhor qualidade). Com o FPS medido, as partidas seguintes acertam os gráficos até chegar na meta. Ele nunca sobe a resolução sem folga provada, e diz quando o jogo já está no melhor ponto. Dá para voltar como estava. Em jogos que não deixam mudar os gráficos por fora, ele diz o que escolher dentro do jogo.
 - **Som separado.** No menu do jogo: volume de cada programa, saída de som e microfone.
 - **Menu do seu jeito.** Em Personalizar, a pessoa escolhe e ordena os botões do menu do jogo, põe programas e sites e liga o FPS num canto da tela.
@@ -160,7 +199,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 
 </details>
 
-O app não lê nem altera a memória dos jogos. Em Overwatch, League of Legends, Deadlock e Helldivers 2, o turbo não mexe no processo do jogo.
+Fora da Otimização máxima, o app não lê nem altera a memória dos jogos. A Otimização máxima coloca um componente na pasta do jogo offline que você escolher, e ele roda dentro do jogo. Em Overwatch, League of Legends, Deadlock e Helldivers 2, o turbo não mexe no processo do jogo.
 
 ## Ligar o PC pelo controle
 

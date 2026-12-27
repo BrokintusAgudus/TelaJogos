@@ -1,0 +1,29 @@
+# Compila e testa o app em cada Windows que o GitHub oferece. Sem placa de video: serve tambem de PC fraco.
+name: Testes
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        shell: powershell
+        run: .\compilar.ps1 -Saida TelaJogos.exe
+      - name: Testar
+        shell: powershell
+        run: .\testar_nuvem.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultado-${{ matrix.sistema }}
+          path: resultado

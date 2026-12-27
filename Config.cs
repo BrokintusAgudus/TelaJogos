@@ -93,6 +93,8 @@ partial class Inicio {
     } else if (q == 1) {
       yield return new Ajuste { Nome = "Modo", Sub = () => { var m = ModoAgora(); return m == "silencioso" ? "Menos calor e barulho. O FPS pode cair" : m == "equilibrado" ? "Força quando precisa, descanso quando dá" : m == "maximo" ? "Tudo para o jogo. A ventoinha pode subir" : "Você misturou os ajustes"; }, Valor = () => Modos.Nome(ModoAgora()), Muda = d => { int i = Array.IndexOf(Modos.TODOS, ModoAgora()); PorModo(Modos.TODOS[i < 0 ? 2 : Roda(i, d, 3)]); } };
       yield return ChaveApp("turbo", "Turbo", "Programas de fundo cedem a vez durante o jogo"); yield return ChaveApp("graficos", "Melhores gráficos sozinho", "Ajusta cada jogo pelo FPS e pela folga da placa");
+      yield return new Ajuste { Nome = "Otimização máxima em todos os jogos", Sub = () => "Ajusta os jogos offline para as suas peças", Valor = () => Todos.Ligado(dir) ? "Ligado" : "Desligado", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerTodos(); } };
+      yield return new Ajuste { Nome = "Efeitos visuais", Sub = () => Efeitos.Modo == "completos" ? "Todas as animações, em qualquer PC" : Efeitos.Modo == "leves" ? "Menos animações, tela mais leve" : Efeitos.Leve > 0 ? "O app viu a tela engasgar e deixou mais leve" : "Se a tela engasgar, o app deixa mais leve", Valor = () => Efeitos.Modo == "auto" ? "Automático" : Efeitos.Modo == "leves" ? "Leves" : "Completos", Muda = d => { Efeitos.Escolher(dir, Efeitos.MODOS[Roda(Array.IndexOf(Efeitos.MODOS, Efeitos.Modo), d, 3)]); PorEfeitos(); } };
       yield return new Ajuste { Nome = "Ver o PC agora", Sub = () => "Temperatura, uso e memória", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerSaude(); } };
     } else if (q == 2) {
       yield return new Ajuste { Nome = "Personalizar a tela inicial", Sub = () => "Estilo, capas, fundo, botões e música de abertura", Abre = () => { daConfig = false; SairApps(); VerPersonalizar(); } };
@@ -117,7 +119,7 @@ partial class Inicio {
     var falta = new List<string>(); if (!Opc("turbo")) falta.Add("turbo"); if (m == "maximo" && !Opc("graficos")) falta.Add("graficos"); foreach (var x in falta) { PorOpc(x, true); if (falta.Count > 1 && Mapa.Teste == null) Thread.Sleep(120); } // um pedido por vez
   }
   // Voltar de um painel aberto pelas configuracoes cai nelas de novo.
-  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
 
   // ---- Launcher de cada jogo
   void VerLauncher(Ficha f) {

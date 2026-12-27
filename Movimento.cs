@@ -27,7 +27,7 @@ partial class Inicio {
   readonly List<Mola> molas = new List<Mola>(); bool molando; TimeSpan molaR; readonly Mola mRola = new Mola(), mAnda = new Mola(), mAnelX = new Mola { Forca = 20 }, mAnelY = new Mola { Forca = 20 };
   void Levar(Mola m, double alvo, bool ja = false) { m.Alvo = alvo; if (ja || Calmo) { m.X = alvo; m.V = 0; m.Por(alvo); return; } if (m.Parada) return; if (!molas.Contains(m)) molas.Add(m); if (!molando) { molando = true; molaR = TimeSpan.Zero; CompositionTarget.Rendering += Molas; } }
   void Molas(object s, EventArgs e) {
-    var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == molaR) return; double dt = molaR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.1, (rt - molaR).TotalSeconds); molaR = rt;
+    var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == molaR) return; if (molaR != TimeSpan.Zero) Reparar((rt - molaR).TotalSeconds); double dt = molaR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.1, (rt - molaR).TotalSeconds); molaR = rt;
     for (int i = molas.Count - 1; i >= 0; i--) { var m = molas[i]; m.Passo(dt); m.Por(m.X); if (m.Parada) molas.RemoveAt(i); } if (molas.Count == 0) { molando = false; CompositionTarget.Rendering -= Molas; }
   }
   // A tela que sai continua visivel por cima, sumindo e deslizando, enquanto a nova chega por baixo: nunca um corte seco.
@@ -49,7 +49,7 @@ partial class Inicio {
     int v = Vez(e); if (Calmo || e.Visibility != Visibility.Visible) { e.Visibility = Visibility.Collapsed; return; } e.IsHitTestVisible = false; var a = new DoubleAnimation(0, TimeSpan.FromMilliseconds(ms)) { EasingFunction = freia }; a.Completed += (s, x) => { if (vezes[e] != v) return; e.Visibility = Visibility.Collapsed; e.IsHitTestVisible = true; }; e.BeginAnimation(OpacityProperty, a);
   }
   void Surgir(FrameworkElement e, int ms) { Vez(e); e.IsHitTestVisible = true; if (e.Visibility != Visibility.Visible) { e.BeginAnimation(OpacityProperty, null); e.Opacity = 0; e.Visibility = Visibility.Visible; } Anima(e, OpacityProperty, 1, ms); }
-  static readonly bool Calmo = !SystemParameters.ClientAreaAnimation;
+  // Calmo, sem transicoes: pedido do Windows ou PC sem folga. Fica em Efeitos.cs.
   // Sai de um valor e chega em outro depois de esperar a vez, sem piscar antes.
   static void Entra(IAnimatable e, DependencyProperty p, double de, double ate, int espera, int ms) {
     if (Calmo) { Anima(e, p, ate, 0); return; } var k = new DoubleAnimationUsingKeyFrames(); k.KeyFrames.Add(new DiscreteDoubleKeyFrame(de, TimeSpan.Zero)); if (espera > 0) k.KeyFrames.Add(new DiscreteDoubleKeyFrame(de, TimeSpan.FromMilliseconds(espera))); k.KeyFrames.Add(new EasingDoubleKeyFrame(ate, TimeSpan.FromMilliseconds(espera + ms), freia)); e.BeginAnimation(p, k);
