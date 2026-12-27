@@ -83,6 +83,8 @@ class Controle {
 
   // Botao PS ou Xbox apertado agora, em qualquer controle ligado.
   public bool BotaoCasa() { INFO i; bool leu = Ler(out i); if (finge != null) return leu && (i.botoes & 0x1000) != 0; foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) return true; return false; }
+  // As duas perguntas acima com uma leitura so: e o que o menu escondido faz o jogo inteiro.
+  public bool ComboECasa(out bool casa) { bool c = Combo(); casa = finge != null ? atual != null && (atual.I.botoes & 0x1000) != 0 : false; if (finge == null) foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) casa = true; return c; }
   // Os controles ligados de verdade neste instante.
   public List<Presenca.Visto> Presentes() { INFO i; Ler(out i); var l = new List<Presenca.Visto>(); if (finge == null) foreach (var f in fontes) if (f.X || f.E != null && f.E.Vivo) l.Add(new Presenca.Visto { Chave = f.X ? "x" + f.Id : f.E.Nome, Sony = f.Sony }); return l; }
   // De quem e o botao do meio apertado agora: PlayStation ou nao, e o numero no Windows.

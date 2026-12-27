@@ -58,8 +58,8 @@ class Rastreio {
   }
   void Lembrar(string s) { try { if (memo != null) File.WriteAllText(memo, s); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   string Lembrado() { try { return memo != null && File.Exists(memo) ? File.ReadAllText(memo) : null; } catch (IOException) { return null; } }
-  static DateTime viuSteam; static DateTime? abriu;
-  public static DateTime? SteamDesde() { if ((DateTime.Now - viuSteam).TotalSeconds < 5) return abriu; viuSteam = DateTime.Now; abriu = null; foreach (var p in Process.GetProcessesByName("steam")) using (p) try { abriu = p.StartTime; } catch (Exception) { abriu = DateTime.Now.AddHours(-12); } return abriu; }
+  static DateTime viuSteam; static DateTime? abriu; static uint pidSteam; // a lista de programas ja esta na mao: so pergunta a hora quando a Steam muda
+  public static DateTime? SteamDesde() { if ((DateTime.Now - viuSteam).TotalSeconds < 5) return abriu; viuSteam = DateTime.Now; uint id = Vigia.Foto().Where(x => string.Equals(x.Value, "steam", StringComparison.OrdinalIgnoreCase)).Select(x => x.Key).FirstOrDefault(); if (id == pidSteam) return abriu; pidSteam = id; abriu = null; if (id == 0) return null; try { using (var p = Process.GetProcessById((int)id)) abriu = p.StartTime; } catch (ArgumentException) { pidSteam = 0; } catch (Exception) { abriu = DateTime.Now.AddHours(-12); } return abriu; }
 
   public static IEnumerable<string> Testar(string pasta) {
     Func<string, bool, string> ok = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var d = Path.Combine(pasta, "baixar_teste"); Directory.CreateDirectory(Path.Combine(d, "logs")); var f = Path.Combine(d, @"logs\content_log.txt"); var memo = Path.Combine(d, "memo.txt"); var t = new DateTime(2026, 12, 25, 18, 57, 41); var velho = t.AddDays(-1);

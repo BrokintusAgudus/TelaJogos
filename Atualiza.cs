@@ -13,14 +13,14 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 72, PASSO = 1; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
+  public const int VERSAO = 72, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
   // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
   public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64) + (v == VERSAO && PASSO > 0 ? ".0." + PASSO : ""); }
   static int Conta(string s) { int v, p = 0; var q = s.Trim().Split('.'); return int.TryParse(q[0], out v) && (q.Length < 2 || int.TryParse(q[1], out p)) ? v * 1000 + p : int.MaxValue; }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Visual novo, mais aconchegante: tons de café, creme e luz âmbar no app inteiro", "Menu do jogo refeito: botões, música e números numa gaveta só, na lateral", "O menu do jogo tem quatro formatos: escolha em Personalizar, dentro dele", "Aviso com som e ícone quando um controle conecta, desconecta ou fica com pouca bateria", "O jogo só aparece quando já ocupa a tela, e dá para entrar no app sem fechar o jogo" };
+  public static readonly string[] DESTA = { "Visual novo, mais aconchegante: tons de café, creme e luz âmbar no app inteiro", "Menu do jogo refeito: botões, música e números numa gaveta só, na lateral", "O menu do jogo tem quatro formatos: escolha em Personalizar, dentro dele", "Aviso com som e ícone quando um controle conecta, desconecta ou fica com pouca bateria", "O jogo só aparece quando já ocupa a tela, e dá para entrar no app sem fechar o jogo", "Mais leve durante o jogo: o menu escondido gasta metade e devolve a memória" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO + (PASSO > 0 ? "." + PASSO : "")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.

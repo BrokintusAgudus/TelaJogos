@@ -115,13 +115,15 @@ Changed monitors or TVs? Use **Settings > Detect displays again**.
 
 With a game open, press the **PS or Xbox button**. You can share your screen, talk to friends, open the browser, take a capture, control music, set the volume of each program and close the game.
 
-Under **Customize** you choose the buttons, add programs and websites, and turn on FPS in the corner.
+Choose **TelaJogos** to enter the app without closing the game. To return, press the PS or Xbox button, or pick **Back to game**.
+
+Under **Customize** you choose the layout (drawer on the left or right, bar at the bottom, panel in the center) and the buttons, add programs and websites, and turn on FPS in the corner.
 
 The game must run in **borderless window**. In exclusive fullscreen, Windows doesn't let another window show on top.
 
 ### Music
 
-The widget in the top right corner shows the song that is playing. **Square** pauses, **L1 and R1** change the song. Press **up** to move into the widget and use the other buttons: shuffle, repeat and open Spotify. If Spotify is closed, **Square** opens it hidden and starts playing. On an Xbox controller, Square is X and L1/R1 are LB/RB.
+The menu shows the song that is playing. **Square** pauses, **L1 and R1** change the song. Press **right** (or **down**, with the panel in the center) to move into the music part and use the other buttons: shuffle, repeat and open Spotify. If Spotify is closed, **Square** opens it hidden and starts playing. On an Xbox controller, Square is X and L1/R1 are LB/RB.
 
 ### Turn off the controller
 

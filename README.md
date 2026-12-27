@@ -77,6 +77,10 @@ Frame generation uses [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker) b
 
 Share, talk to friends, change the song, take a capture or set the volume of each app without leaving the match. They are ordinary Windows windows, separate from the game.
 
+Pick the layout you like: drawer on the left, drawer on the right, bar at the bottom or panel in the center.
+
+![The four layouts of the game menu](docs/layouts-en.jpg)
+
 ## All your games in one place
 
 ![Library with covers](docs/library-en.jpg)
@@ -135,7 +139,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **The right display for each game.** Desk monitor or TV, picked per game. Sound follows the picture. Games with a launcher switch at the launcher.
 - **Graphics per display.** Keeps one graphics profile per display and applies it while the game is closed. Supported: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch, Resident Evil Requiem, and many Unreal games. Other games still get the right display, turbo and a session summary.
 - **Optimize for your PC.** A button next to Play reads your graphics card, processor and display and offers two targets: Fast response (100 FPS or more, up to 10 ms per frame) or Best picture. One press puts everything back.
-- **Make the in-game menu yours.** Pick and order its buttons, add programs and websites, show FPS in a corner, and set volume per program, sound output and microphone.
+- **Make the in-game menu yours.** Choose one of four layouts, pick and order its buttons, add programs and websites, show FPS in a corner, and set volume per program, sound output and microphone.
 - **Many stores.** Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot.
 - **Every change is tested.** With FPS measurement on, the next session judges each change. If it didn't help, the app undoes it.
 - **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows, separate from the game.
@@ -166,7 +170,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Your libraries.** Finds games from Steam, Epic, GOG and Xbox, plus the ones you add. It reads lists already on your PC, with no password.
 - **Settings without leaving the mode.** Sound (volume, output, stereo or surround, quality, app sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
 - **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
-- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art and time. During a game, a widget in the corner changes the song, pauses, shuffles and repeats without leaving the match, and starts Spotify hidden if it is closed.
+- **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art and time. During a game, the music part of the game menu changes the song, pauses, shuffles and repeats without leaving the match, and starts Spotify hidden if it is closed.
 - **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. L3 or Settings brings the pointer back.
 - **Mouse, if you want it.** In immersive mode, move the mouse and it appears. The wheel moves through games and lists, and right-click goes back. In apps, press L3 to turn the controller into a mouse. You can turn mouse use off in Settings.
 - **You choose the screens.** One screen at a time or both together, and which one immersive mode opens on. Watch a video on the TV while you play on the monitor: the video keeps its sound and speed. In Settings, System, or in the icon next to the clock.
@@ -182,6 +186,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Cancel a launch.** Picked the wrong game? Press Cancel on the opening screen: you go straight back, and the game that was starting is closed. A game that was already open is never touched. The screen also shows how long each game usually takes on your PC.
 - **Always see what's new.** An Update button sits at the top of the screen. The news shows before you update and once more when the new version opens.
 - **Clean by default.** The bottom bar shows only the essentials, and More holds the rest. Explanations show only on the selected line.
+- **Controller notices.** Sound and an icon in the corner when a controller connects, disconnects or runs low on battery.
 - **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play. Next to the clock it uses about 18 MB of memory and 0.05% of the processor. With immersive mode open, 140 to 300 MB and around 1%, measured on a Ryzen 7 5700X. If the screen stutters on a slower PC, the app removes the heavy animations by itself. You can choose in Settings > Performance > Visual effects.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.

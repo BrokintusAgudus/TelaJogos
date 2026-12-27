@@ -77,6 +77,10 @@ A criação de quadros usa o [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlo
 
 Compartilhe, fale com amigos, troque a música, tire uma captura ou mude o volume de cada app sem sair da partida. São janelas comuns do Windows, separadas do jogo.
 
+Escolha o formato: gaveta à esquerda, gaveta à direita, barra embaixo ou painel no centro.
+
+![Os quatro formatos do menu do jogo](docs/layouts-pt.jpg)
+
 ## Todos os seus jogos em um lugar só
 
 ![Biblioteca com capas](docs/library-pt.jpg)
@@ -144,7 +148,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **O jogo aparece pronto.** A tela de carregamento cobre tudo até o jogo ocupar a tela; launcher e avisos que pedem resposta continuam passando na frente.
 - **Otimizar para o seu PC.** Um botão ao lado de Jogar lê a placa, o processador e a tela e oferece dois jeitos: Resposta rápida (meta de 100 FPS ou mais, até 10 ms por quadro) e Imagem bonita (o que a tela mostra, com a melhor qualidade). Com o FPS medido, as partidas seguintes acertam os gráficos até chegar na meta. Ele nunca sobe a resolução sem folga provada, e diz quando o jogo já está no melhor ponto. Dá para voltar como estava. Em jogos que não deixam mudar os gráficos por fora, ele diz o que escolher dentro do jogo.
 - **Som separado.** No menu do jogo: volume de cada programa, saída de som e microfone.
-- **Menu do seu jeito.** Em Personalizar, a pessoa escolhe e ordena os botões do menu do jogo, põe programas e sites e liga o FPS num canto da tela.
+- **Menu do seu jeito.** Em Personalizar, a pessoa escolhe um dos quatro formatos, escolhe e ordena os botões do menu do jogo, põe programas e sites e liga o FPS num canto da tela.
 - **Dois controles ligados.** O app escuta todos (PlayStation e Xbox) e segue o último que foi usado; os desenhos dos botões mudam junto.
 - **Modo imersão.** Ao abrir, prepara o PC sozinho: programas de fundo cedem a vez, os programas marcados fecham, os gráficos dos jogos são conferidos e os ajustes seguros do Windows são feitos, sempre com como desfazer. Enquanto isso, uma abertura em 3D mostra cada jogo como uma torre, mais alta quanto mais horas jogadas; no fim elas se juntam e viram o símbolo do app. Qualquer botão pula. A tela de início é só a arte do jogo, a logo e as capas. As artes grandes vêm do endereço público da Steam, uma vez por jogo, e só o número do jogo é enviado.
 - **Tela de início.** Cheia, controlada pelo DualSense ou por um controle de Xbox, com painel de desempenho e chaves para fechar programas ao jogar. Fecha quando o jogo abre e volta quando ele termina. Também abre Stremio, Steam e Xbox, muda o volume e escurece quando fica parada.
@@ -181,7 +185,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
 - **Configurações sem sair do modo.** Som (volume, saída, estéreo ou surround, qualidade, sons do app), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
-- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa e tempo. Durante o jogo, um widget no canto troca de música, pausa, embaralha e repete sem sair da partida, e abre o Spotify escondido se ele estiver fechado.
+- **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa e tempo. Durante o jogo, a parte de música do menu do jogo troca de música, pausa, embaralha e repete sem sair da partida, e abre o Spotify escondido se ele estiver fechado.
 - **Três estilos de página inicial.** Fileira, Gaveta (a arte ocupa a tela e os jogos sobem com o direcional) ou Biblioteca. No botão Personalizar.
 - **Amigos separados por aplicativo.** Uma aba geral e uma para cada app do PC, com L1 e R1. A lista da Steam aparece aqui; Discord, Xbox e os outros abrem na tela deles, porque não deixam ler a lista de fora.
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O L3 ou as Configurações trazem o ponteiro de volta.
@@ -199,6 +203,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Cancelar a abertura.** Escolheu o jogo errado? Aperte Cancelar na tela de abertura: você volta na hora, e o jogo que ia abrir é fechado. Um jogo que já estava aberto nunca é fechado. A tela também mostra quanto tempo cada jogo costuma levar no seu PC.
 - **Novidades sempre à vista.** O botão Atualizar fica no alto da tela. As novidades aparecem antes de atualizar e mais uma vez quando a versão nova abre.
 - **Limpo de fábrica.** A barra de baixo mostra só o essencial, e o botão Mais guarda o resto. As explicações aparecem só na linha escolhida.
+- **Aviso de controle.** Som e ícone no canto quando um controle conecta, desconecta ou fica com pouca bateria.
 - **Leve no PC.** As animações param quando ninguém está vendo, o app confere menos coisas quando ninguém está usando o PC e devolve memória enquanto você joga. Ao lado do relógio, usa cerca de 18 MB de memória e 0,05% do processador. Com o modo imersão aberto, de 140 a 300 MB e por volta de 1%, medido em um Ryzen 7 5700X. Se a tela engasgar em um PC mais fraco, o app tira sozinho as animações que pesam. Dá para escolher em Configurações > Desempenho > Efeitos visuais.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.

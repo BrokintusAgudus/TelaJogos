@@ -115,13 +115,15 @@ Trocou de monitor ou de TV? Use **Ajustes > Reconhecer telas de novo**.
 
 Com um jogo aberto, aperte o **botão PS ou Xbox**. Dá para compartilhar a tela, falar com amigos, abrir o navegador, tirar uma captura, controlar a música, mudar o volume de cada programa e fechar o jogo.
 
-Em **Personalizar** você escolhe os botões, põe programas e sites e liga o FPS no canto da tela.
+Escolha **TelaJogos** para entrar no app sem fechar o jogo. Para voltar, aperte o botão PS ou Xbox, ou escolha **Voltar ao jogo**.
+
+Em **Personalizar** você escolhe o formato (gaveta à esquerda ou à direita, barra embaixo, painel no centro) e os botões, põe programas e sites e liga o FPS no canto da tela.
 
 O jogo precisa estar em **janela sem borda**. Em tela cheia exclusiva, o Windows não deixa outra janela aparecer por cima.
 
 ### Música
 
-O widget no canto direito, no alto, mostra o que está tocando. **Quadrado** pausa, **L1 e R1** trocam de música. Aperte **para cima** para entrar no widget e usar os outros botões: aleatório, repetir e abrir o Spotify. Com o Spotify fechado, o **Quadrado** abre ele escondido e já começa a tocar. No controle de Xbox, o Quadrado é o X e L1/R1 são LB/RB.
+O menu mostra o que está tocando. **Quadrado** pausa, **L1 e R1** trocam de música. Aperte **para a direita** (ou **para baixo**, no painel no centro) para entrar na música e usar os outros botões: aleatório, repetir e abrir o Spotify. Com o Spotify fechado, o **Quadrado** abre ele escondido e já começa a tocar. No controle de Xbox, o Quadrado é o X e L1/R1 são LB/RB.
 
 ### Desligar o controle
 
