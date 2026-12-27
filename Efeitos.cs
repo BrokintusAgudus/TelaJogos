@@ -7,7 +7,7 @@ using System.Linq;
 using System.Windows.Media;
 
 static class Efeitos {
-  public static readonly string[] MODOS = { "auto", "completos", "leves" }; public static string Modo = "auto"; public static int Leve;
+  public static readonly string[] MODOS = { "auto", "completos", "leves" }; public static string Modo = "auto"; public static int Leve; public static bool Quieto; // nos testes de tela, varias copias juntas pareceriam um PC fraco
   static string Arq(string dir) { return Path.Combine(Mapa.Teste ?? dir, "efeitos.txt"); }
   public static void Ler(string dir) {
     Modo = "auto"; Leve = 0; try { if (File.Exists(Arq(dir))) { var c = File.ReadAllText(Arq(dir)).Trim().Split('\t'); int n; if (MODOS.Contains(c[0])) Modo = c[0]; if (c.Length > 1 && int.TryParse(c[1], out n) && n >= 0 && n <= 2) Leve = n; } } catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -34,7 +34,7 @@ static class Efeitos {
 
 partial class Inicio {
   static bool Calmo { get { return parado0 || Efeitos.Leve >= 2; } } static readonly bool parado0 = !System.Windows.SystemParameters.ClientAreaAnimation;
-  void Reparar(double seg) { if (Efeitos.Reparar(seg)) { Efeitos.Guardar(dir); if (Mapa.Teste == null) motor0("Efeitos leves, nivel " + Efeitos.Leve + ": a tela estava engasgando"); PorEfeitos(); } }
+  void Reparar(double seg) { if (!Efeitos.Quieto && Efeitos.Reparar(seg)) { Efeitos.Guardar(dir); if (Mapa.Teste == null) motor0("Efeitos leves, nivel " + Efeitos.Leve + ": a tela estava engasgando"); PorEfeitos(); } }
   // Desenhar em Full HD e aumentar foi medido e ficou pior sem placa de video: perde o redesenho so do pedaco que mudou.
   void PorEfeitos() {
     bool leve = Efeitos.Leve > 0; RenderOptions.SetBitmapScalingMode(raiz, leve ? BitmapScalingMode.Linear : BitmapScalingMode.HighQuality); if (leve) { LargarZoom(); foreach (var c in voltas) c.Controller.Pause(); vivendo = false; }

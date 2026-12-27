@@ -8,6 +8,8 @@
 
 Free and open source · Windows 10 and 11 · PlayStation and Xbox controllers
 
+[![Testes](https://github.com/BrokintusAgudus/TelaJogos/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/BrokintusAgudus/TelaJogos/actions/workflows/testes.yml)
+
 ![TelaJogos opening and browsing games with a controller](docs/tour.gif)
 
 </div>
@@ -178,6 +180,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
 - **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In the Customize button.
 - **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
+- **Light on your PC.** Next to the clock it uses about 18 MB of memory and 0.05% of the processor. With the console open, 140 to 300 MB and around 1%, measured on a Ryzen 7 5700X. If the screen stutters on a slower PC, the app removes the heavy animations by itself. You can choose in Settings > Performance > Visual effects.
 - **Saved games.** Copies your progress after each session into Documents\TelaJogos_saves and brings back any of the last 5 copies from More > Saved games. For games with very large save folders, it keeps the newest saves, up to 300 MB. Turn it off in Settings, Games and screens.
 - **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
 
@@ -240,6 +243,8 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 | PS or Xbox button, in console mode | Open programs. Press it again to go back to your video or app |
 
 ## How to use
+
+Every change is built and tested by GitHub Actions on Windows Server 2022, Windows Server 2025 and Windows 11 ARM. Those machines have no graphics card, so frame generation is tested on real PCs only.
 
 You need 64-bit Windows 10 or 11. The compiler already comes with Windows (.NET Framework 4).
 

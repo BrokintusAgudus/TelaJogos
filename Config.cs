@@ -109,6 +109,7 @@ partial class Inicio {
       yield return ChaveApp("ps_desliga", "Segurar PS desliga o controle", "3 segundos, em qualquer tela. No Xbox, o botão Xbox"); yield return new Ajuste { Nome = "Desligar o controle agora", Abre = () => DesligarCtl(s => cfgAviso.Text = s) };
       yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo console", "Na área de trabalho, com PS ou com o botão Xbox");
     } else {
+      yield return new Ajuste { Nome = "Procurar jogos neste PC", Sub = () => "Varre os discos e olha as contas da Steam, Epic e GOG", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerVarrer(); } };
       yield return Chave("Iniciar com o Windows", "O PC já liga nesta tela", () => Junto.Ligado(dir), v => { if (Mapa.Teste != null || Pedido.Mandar(dir, "direto", v ? "sim" : "nao")) Junto.Marca = v; else cfgAviso.Text = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; });
       yield return ChaveApp("completo", "Modo console completo", "Esconde a área de trabalho enquanto o console está aberto"); if (!Tela.Uma) yield return new Ajuste { Nome = "Tela do modo console", Sub = () => "Vale na próxima vez que ele abrir. Ao sair, a imagem volta", Valor = () => TelaConsole.Nome(TelaConsole.Ler(dir)), Muda = d => TelaConsole.Gravar(dir, TelaConsole.Rodar(TelaConsole.Ler(dir), d, TelaConsole.Opcoes())) }; yield return new Ajuste { Nome = "Seus atalhos", Sub = () => "Programas e sites na tela inicial", Abre = () => VerAtalhos() }; yield return new Ajuste { Nome = "Aviso de pausa", Sub = () => "Um lembrete curto por cima do jogo", Valor = () => Pausa.Nome(Pausa.Ler(dir)), Muda = d => Pausa.Por(dir, Pausa.TEMPOS[Roda(Array.IndexOf(Pausa.TEMPOS, Pausa.Ler(dir)), d, 4)]) }; yield return DaNova(); yield return Chave("Avisar de versão nova", "Olha no GitHub uma vez por dia. Nunca instala sozinho", () => Atualiza.Avisa(dir), v => Atualiza.PorAvisa(dir, v));
     }
@@ -119,7 +120,7 @@ partial class Inicio {
     var falta = new List<string>(); if (!Opc("turbo")) falta.Add("turbo"); if (m == "maximo" && !Opc("graficos")) falta.Add("graficos"); foreach (var x in falta) { PorOpc(x, true); if (falta.Count > 1 && Mapa.Teste == null) Thread.Sleep(120); } // um pedido por vez
   }
   // Voltar de um painel aberto pelas configuracoes cai nelas de novo.
-  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos", "varrer" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
 
   // ---- Launcher de cada jogo
   void VerLauncher(Ficha f) {

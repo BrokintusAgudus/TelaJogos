@@ -8,6 +8,8 @@
 
 Grátis e de código aberto · Windows 10 e 11 · Controles de PlayStation e Xbox
 
+[![Testes](https://github.com/BrokintusAgudus/TelaJogos/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/BrokintusAgudus/TelaJogos/actions/workflows/testes.yml)
+
 ![TelaJogos abrindo e passando pelos jogos com o controle](docs/tour.gif)
 
 </div>
@@ -194,6 +196,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
 - **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
+- **Leve no seu PC.** Ao lado do relógio, usa cerca de 18 MB de memória e 0,05% do processador. Com o console aberto, de 140 a 300 MB e por volta de 1%, medido em um Ryzen 7 5700X. Se a tela engasgar em um PC mais fraco, o app tira sozinho as animações que pesam. Dá para escolher em Configurações > Desempenho > Efeitos visuais.
 - **Jogos salvos.** Copia o seu progresso depois de cada partida para Documentos\TelaJogos_saves e devolve qualquer uma das 5 últimas cópias em Mais > Jogos salvos. Em jogos com pastas muito grandes, guarda os jogos salvos mais novos, até 300 MB. Desliga em Configurações, Jogos e telas.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
 
@@ -256,6 +259,8 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 | Botão PS ou Xbox, no modo console | Programas abertos. Aperte de novo para voltar ao vídeo ou programa |
 
 ## Como usar
+
+Cada mudança é compilada e testada pelo GitHub Actions no Windows Server 2022, no Windows Server 2025 e no Windows 11 ARM. Essas máquinas não têm placa de vídeo, então a criação de quadros só é testada em PCs de verdade.
 
 Precisa do Windows 10 ou 11 de 64 bits. O compilador já vem com o Windows (.NET Framework 4).
 

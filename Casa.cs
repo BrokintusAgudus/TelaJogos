@@ -63,7 +63,7 @@ partial class Inicio {
   static double Aberta(Alvo a) { a.Fala.Measure(new Size(double.PositiveInfinity, BOLA)); return Math.Ceiling(44 + a.Fala.DesiredSize.Width); }
   // Botoes do jogo escolhido: so entra o que funciona para ele.
   void MontarAcoes() {
-    telaAcoes.Children.Clear(); acoes.Clear(); if (fichas.Count == 0) return; var f = fichas[sel]; double x = 0; Action<string, string, Action> por = (n, d, a) => { var b = Botao(telaAcoes, new Alvo { Nome = n, Des = d, F = a, Forte = d == "Jogar" }, x, 56); x += b.B.Width + 12; };
+    telaAcoes.Children.Clear(); acoes.Clear(); if (fichas.Count == 0) { Botao(telaAcoes, new Alvo { Nome = "Procurar jogos", Des = "Grade", F = () => VerVarrer(), Forte = true }, 0, 56); iAcao = 0; Andares(); return; } var f = fichas[sel]; double x = 0; Action<string, string, Action> por = (n, d, a) => { var b = Botao(telaAcoes, new Alvo { Nome = n, Des = d, F = a, Forte = d == "Jogar" }, x, 56); x += b.B.Width + 12; };
     por("Jogar", "Jogar", () => Jogar(f)); if (f.App == null) por("Otimizar", "Medidor", () => VerOtimo(f)); por("Mais", "Mais", () => VerMais(f)); PorMusica(x); iAcao = Math.Min(iAcao, acoes.Count - 1); Andares();
   }
   // Tudo que o jogo tem, num painel so, para a tela inicial ficar limpa.

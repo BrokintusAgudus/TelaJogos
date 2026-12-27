@@ -83,7 +83,7 @@ static class Contas {
   public static List<Titulo> ParaBaixar() {
     var tem = new HashSet<string>(); foreach (var ap in Programa.Bibliotecas()) try { foreach (var f in Directory.GetFiles(ap, "appmanifest_*.acf")) { var id = Regex.Match(f, @"_(\d+)\.acf").Groups[1].Value; if (Andamento(id) >= 100) tem.Add(id); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
     var nomes = new HashSet<string>(Lojas.Listar().Select(x => Lojas.Simples(x.Nome))); if (File.Exists(Programa.Overwatch())) nomes.Add("overwatch"); var epic = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Catalog\catcache.bin");
-    return Steam(Programa.PastaSteam()).Where(x => !tem.Contains(x.Id)).Concat(Epic(epic)).Where(x => !nomes.Contains(Lojas.Simples(x.Nome))).OrderByDescending(x => x.Min).ThenBy(x => x.Nome, StringComparer.CurrentCultureIgnoreCase).ToList();
+    return Steam(Programa.PastaSteam()).Where(x => !tem.Contains(x.Id)).Concat(Epic(epic)).Concat(Galaxy.Conta(Galaxy.Arq())).Where(x => !nomes.Contains(Lojas.Simples(x.Nome))).OrderByDescending(x => x.Min).ThenBy(x => x.Nome, StringComparer.CurrentCultureIgnoreCase).ToList();
   }
   // -1 = nao pedido; 0 a 99 = baixando; 100 = instalado.
   public static int Andamento(string id) {
