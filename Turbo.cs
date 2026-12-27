@@ -101,7 +101,7 @@ class Turbo {
     fundo.Clear(); fundo.Add("ping"); var ini = new ProcessStartInfo("ping.exe", "-n 30 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true };
     using (var a = Process.Start(ini)) using (var b = Process.Start(ini)) {
       try {
-        b.PriorityClass = ProcessPriorityClass.Idle; var foto = new Dictionary<uint, string> { { (uint)a.Id, "ping" }, { (uint)b.Id, "ping" }, { 4000000, "ping" } }; var t = new Turbo(x => { });
+        a.PriorityClass = ProcessPriorityClass.Normal; b.PriorityClass = ProcessPriorityClass.Idle; var foto = new Dictionary<uint, string> { { (uint)a.Id, "ping" }, { (uint)b.Id, "ping" }, { 4000000, "ping" } }; var t = new Turbo(x => { });
         Func<Process, ProcessPriorityClass> pr = p => { p.Refresh(); return p.PriorityClass; };
         t.Passo(false, new Jogo[0], foto); ok("turbo: sem jogo nao mexe", pr(a) == ProcessPriorityClass.Normal);
         t.Passo(true, new Jogo[0], foto); ok("turbo: com jogo, o fundo cede a vez", pr(a) == ProcessPriorityClass.BelowNormal && t.Quantos == 1);

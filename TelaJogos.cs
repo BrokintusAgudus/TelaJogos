@@ -511,6 +511,7 @@ static class Programa {
       Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Rodar(dir, () => new Motor(dir, Lista()), a.Length == 1, a.Length == 2 && a[1].Contains(":") ? a[1] : null, a.Length == 2 && a[1] == "adianta"); return 0;
     }
     if (a.Length == 3 && a[0] == "--fluidez") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Telas.Reconhecer(dir, x => { }); Inicio.Fluidez(dir, new Motor(dir, Lista()), a[1], a[2] == "fraco"); return 0; } // --fluidez pasta normal|fraco
+    if (a.Length == 2 && a[0] == "--passeio") { string[] r; try { Telas.Reconhecer(a[1], x => { }); r = Inicio.Passear(dir, a[1]); } catch (Exception e) { r = new[] { "FALHOU  " + e }; } File.WriteAllLines(Path.Combine(a[1], "passeio.txt"), r); return 0; }
     if (a.Length == 2 && a[0] == "--martelar") return Controle.Martelar(int.Parse(a[1])) > 0 ? 0 : 1; // prova de que a leitura do controle nao derruba o app
     if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--conquistas") return Trofeus.Guardar(dir, a[1], a[2]); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo
