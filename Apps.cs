@@ -114,7 +114,7 @@ static class Janelas {
       foreach (var x in l.Skip(1)) if (long.TryParse(x, out v) && IsWindow(new IntPtr(v)) && (GetWindowLong(new IntPtr(v), -20) & 8) != 0) { SetWindowPos(new IntPtr(v), new IntPtr(-2), 0, 0, 0, 0, 0x13); n++; } File.Delete(ArqPresos); return n; } catch (IOException) { return 0; } catch (UnauthorizedAccessException) { return 0; }
   }
   public static void Devolver(IntPtr h, LUGAR l) { Lembrar(h, false); if (!IsWindow(h)) return; SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x13); if (l.mostra == 2) l.mostra = 7; else if (l.mostra == 1) l.mostra = 4; SetWindowPlacement(h, ref l); }
-  public static void Esconder(IntPtr h) { ShowWindow(h, 7); }
+  public static void Esconder(IntPtr h) { ShowWindow(h, 7); } public static void Restaurar(IntPtr h) { ShowWindow(h, 9); }
   public static void Fechar(IntPtr h) { if (IsWindow(h)) PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }
   // Filme em tela cheia: o programa tira a propria moldura e ocupa a tela toda.
   public static bool Cheia(IntPtr h, int w, int a) { RET r; GetWindowRect(h, out r); return (GetWindowLong(h, -16) & 0xC00000) == 0 && r.l == 0 && r.t == 0 && r.r == w && r.b == a; }

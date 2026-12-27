@@ -65,7 +65,7 @@ static class Vigia {
     if (!m.Success || !EhJogo(m.Groups[1].Value) || Regex.IsMatch(m.Groups[2].Value, "crash|report|redist|setup|unins|anticheat", RegexOptions.IgnoreCase)) return null;
     return m.Groups[1].Value;
   }
-  static string DeQuem(string c) { return PastaDe(c) ?? (c == null || c.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0 ? null : Lojas.De(c, Lojas.Listar())); }
+  public static string DeQuem(string c) { return PastaDe(c) ?? (c == null || c.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0 ? null : Lojas.De(c, Lojas.Listar())); }
   static Dictionary<uint, KeyValuePair<string, string>> vistos = new Dictionary<uint, KeyValuePair<string, string>>(); // pid -> nome, pasta do jogo
   // Jogos da Steam abertos que nao estao na lista. So olha o caminho de cada programa uma vez.
   public static HashSet<string> Outros(Dictionary<uint, string> foto) {

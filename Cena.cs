@@ -32,7 +32,7 @@ partial class Inicio {
     g.Children[0].BeginAnimation(ScaleTransform.ScaleXProperty, a(escala)); g.Children[0].BeginAnimation(ScaleTransform.ScaleYProperty, a(escala)); g.Children[1].BeginAnimation(TranslateTransform.YProperty, a(y));
   }
   // Com launcher: a logo sobe e a linha desce, abrindo espaco para ele no meio.
-  void Arrumar(bool com) { if (palcoLogo == null) return; Desliza(palcoLogo, com ? -466 : 0, com ? 0.45 : 1); Desliza(palcoTrilho, com ? 338 : 0, 1); Desliza(recado, com ? 334 : 0, 1); palcoPe.Children.Clear(); if (com && lancMouse) { Dica(palcoPe, Tecla.Ok, "Clicar"); Dica(palcoPe, Tecla.Criar, "Cancelar", true); } else Dica(palcoPe, Tecla.Voltar, "Voltar", true); }
+  void Arrumar(bool com) { if (palcoLogo == null) return; if (palcoCancela != null) palcoCancela.Visibility = com ? Visibility.Collapsed : Visibility.Visible; Desliza(palcoLogo, com ? -466 : 0, com ? 0.45 : 1); Desliza(palcoTrilho, com ? 338 : 0, 1); Desliza(recado, com ? 334 : 0, 1); palcoPe.Children.Clear(); if (com && lancMouse) { Dica(palcoPe, Tecla.Ok, "Clicar"); Dica(palcoPe, Tecla.Criar, "Cancelar", true); } else if (com) Dica(palcoPe, Tecla.Voltar, "Cancelar", true); }
   int recolhi; void RecolherSteam() { foreach (var x in Janelas.Soltas()) if (Cena.Sobra(Janelas.Dono(x), Janelas.Titulo(x))) { Janelas.Esconder(x); recolhi++; } }
   void ComecarPalco(Ficha f) { antesLanc = new HashSet<IntPtr>(Janelas.Soltas()); lancador = IntPtr.Zero; cobriu = nasceu = DateTime.MinValue; try { File.WriteAllText(Cena.Arq(dir), f.Fundo ?? ""); } catch (IOException) { } }
 

@@ -39,6 +39,7 @@ class Standby {
   readonly Action<string> log; readonly Action<string, bool> acabou; long conta; bool viuSteam; public string Fim { get; private set; } public bool Apagada { get; private set; } // tela apagada; sem isso, a pessoa continua usando o PC
   IntPtr pedido, janela; Vigilia v; DateTime comecou, medir; uint toque; bool apagou; public bool Ativo { get { return v != null; } }
   public Standby(Action<string> l, Action<string, bool> a) { log = l; acabou = a; Fim = ""; }
+  public static double SemTocar() { return unchecked((uint)Environment.TickCount - Toque()) / 1000.0; } // segundos desde o ultimo toque no mouse ou no teclado
   static uint Toque() { var u = new ULTIMA { tam = 8 }; return GetLastInputInfo(ref u) ? u.quando : 0; }
   // Vale a placa de rede que mais recebeu, para nao contar duas vezes a mesma coisa.
   public static long Recebidos() { long m = 0; try { foreach (var n in NetworkInterface.GetAllNetworkInterfaces()) if (n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback) m = Math.Max(m, n.GetIPv4Statistics().BytesReceived); } catch (NetworkInformationException) { } return m; }

@@ -380,9 +380,9 @@ partial class Janela : Form {
     try { var avs = som.Passo(OutraTela.DoSom(t, som.Onde, Tela.TV, OutraTela.Agora().Count > 0), somLigado && !pausa.Checked); if (avs != null) Avisar("Som n" + Tela.Frase(Tela.TV), avs, ToolTipIcon.Warning); } catch (Exception x) { motor.Log("ERRO som: " + x.Message); }
     if (nova || n % 10 == 0) ligadas = Troca.Conectadas(); ConferirTelas(t); if (cand == null) return;
     {
-      var foto = Vigia.Foto(); if (rapida) foto = SemEncerrado(foto, pidJan); procs = new HashSet<string>(foto.Values, StringComparer.OrdinalIgnoreCase); var ab = new HashSet<Jogo>(motor.Jogos.Where(Aberto)); foreach (var p in Vigia.Outros(foto)) if (p != "JogoTeste") ab.Add(Outro(p));
+      var foto = Vigia.Foto(); if (rapida) foto = SemEncerrado(foto, pidJan); procs = new HashSet<string>(foto.Values, StringComparer.OrdinalIgnoreCase); var ab = new HashSet<Jogo>(motor.Jogos.Where(Aberto)); foreach (var p in Vigia.Outros(foto)) if (p != "JogoTeste") ab.Add(Outro(p)); PassoCancelar(foto, ab);
       if (abertosAntes != null) foreach (var g in ab) if (!abertosAntes.Contains(g)) { VerPesado(g); if (Tocador.PausaNoJogo(dir)) Tocador.PausarTudo(q => motor.Log("Jogo aberto: pausei " + q)); break; }
-      if (daVez == null || !ab.Contains(daVez)) daVez = ab.FirstOrDefault() ?? daVez;
+      daVez = Vez(daVez, ab, abertosAntes, doConsole ?? daJanela);
       auto.Destino = ligado && daVez != null ? daVez.Casa : null; auto.Ficar = doConsole != null || NoConsole();
       // O iniciador do jogo ja abriu: a tela e a resolucao mudam agora, antes de o jogo nascer.
       Jogo la = null; var idLa = iniciador.Passo(x => ab.Any(g => NumeroDe(g) == x)); if (idLa != null && ab.Count == 0) { la = DoNumero(idLa); if (la != null) { if (daVez != la) motor.Log("Iniciador aberto: " + la.Titulo); daVez = la; auto.Destino = ligado ? la.Casa : null; } }
@@ -490,11 +490,14 @@ partial class Janela : Form {
       var r = Preparo.Corrigir(dir, Verifica.Ver(dir), () => doConsole != null || pausa.Checked, motor.Log); Preparo.Por(dir, "windows", Preparo.Windows(r), r[1] == 0); motor.Log("PC preparado: " + string.Join("; ", Preparo.Ler(dir).Select(x => x.Value.Key).ToArray()));
     } catch (Exception x) { motor.Log("ERRO no preparo: " + x.Message); } Preparo.Por(dir, Preparo.FIM, "PC pronto"); });
   }
+  // Dois jogos abertos ao mesmo tempo: vale o que a pessoa pediu por ultimo, nao o que abriu primeiro.
+  public static Jogo Vez(Jogo agora, HashSet<Jogo> ab, HashSet<Jogo> antes, Jogo pedido) { if (pedido != null && ab.Contains(pedido)) return pedido; var novo = antes == null ? null : ab.FirstOrDefault(x => !antes.Contains(x)); return novo ?? (agora != null && ab.Contains(agora) ? agora : ab.FirstOrDefault() ?? agora); }
+  string menuDe; // o jogo para quem o menu nasceu
   // O menu fica pronto e escondido enquanto o jogo estiver aberto.
   string menuTela; // a tela ou a resolucao mudou: o menu recomeca, para medir tudo de novo
   void MenuDoJogo(HashSet<Jogo> ab) {
     bool vivo = false; try { vivo = menuJogo != null && !menuJogo.HasExited; } catch (InvalidOperationException) { } bool quer = ab.Count > 0 && menuLigado && daVez != null && daVez.Nome != "JogoTeste";
-    if (!quer) { if (vivo) { Inicio.Chamar(true); menuJogo = null; } menuTentou = DateTime.MinValue; return; } if (vivo && menuTela != Tela.Atual() + Modo.Posto) { menuTela = Tela.Atual() + Modo.Posto; menuTentou = DateTime.MinValue; Inicio.Chamar(true); return; } if (vivo || (DateTime.Now - menuTentou).TotalSeconds < 30) return; menuTentou = DateTime.Now; menuTela = Tela.Atual() + Modo.Posto; Func<string, string> q = s => "\"" + (s ?? "").Replace("\"", "") + "\"";
+    if (!quer) { if (vivo) { Inicio.Chamar(true); menuJogo = null; } menuTentou = DateTime.MinValue; return; } if (vivo && (menuTela != Tela.Atual() + Modo.Posto || menuDe != daVez.Nome)) { if (!Inicio.Chamar(true)) return; if (menuDe != daVez.Nome) motor.Log("Menu do jogo: agora em " + daVez.Titulo); menuTela = Tela.Atual() + Modo.Posto; menuDe = daVez.Nome; menuTentou = DateTime.MinValue; return; } if (vivo || (DateTime.Now - menuTentou).TotalSeconds < 30) return; menuTentou = DateTime.Now; menuTela = Tela.Atual() + Modo.Posto; menuDe = daVez.Nome; Func<string, string> q = s => "\"" + (s ?? "").Replace("\"", "") + "\"";
     try { menuJogo = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--menu " + q(daVez.Nome) + " " + q(daVez.Titulo) + " " + q(Ficha.Numero(daVez)) + " " + q(string.Join("|", daVez.Procs))) { UseShellExecute = false }); } catch (Exception x) { motor.Log("ERRO menu do jogo: " + x.Message); }
   }
   // Fechou o jogo aberto pela janela: ela volta para a frente, depois da troca de tela.
@@ -546,11 +549,11 @@ partial class Janela : Form {
   void Atender() {
     var p = Pedido.Pegar(dir); if (p == null) return;
     if (p[0] == "windows") IrAoWindows(); else if (p[0] == "alternar") Alternar(); else if (p[0] == "telas") PorTelas(p.Length > 1 ? p[1] : ""); else if (p[0] == "app") usandoApp = p.Length > 1 && p[1] == "1"; // navegador ou Discord na tela: nada deles pode ficar lento ou fechar
-    else if (p[0] == "standby") standby.Comecar(Handle, p.Length > 1 && p[1] == "desligar" ? "desligar" : "suspender", true); else if (p[0] == "opcao") { var oq = opcoes.FirstOrDefault(x => x.Id != null && p.Length > 2 && x.Id == p[1]); if (oq != null && oq.Valor() != (p[2] == "sim")) { oq.Muda(); Mostra(); } } else if (p[0] == "fim") AoTerminar(p.Length > 1 ? p[1] : ""); else if (p[0] == "direto") { PorDireto(p.Length > 1 && p[1] == "sim"); Mostra(); } else if (p[0] == "timer") { int m; PorTimer(p.Length > 1 ? p[1] : "", p.Length > 2 && int.TryParse(p[2], out m) ? m : 0); } else if (p[0] == "desistir") doConsole = null; else if (p[0] == "atualizar") InstalarDoConsole();
+    else if (p[0] == "standby") standby.Comecar(Handle, p.Length > 1 && p[1] == "desligar" ? "desligar" : "suspender", true); else if (p[0] == "opcao") { var oq = opcoes.FirstOrDefault(x => x.Id != null && p.Length > 2 && x.Id == p[1]); if (oq != null && oq.Valor() != (p[2] == "sim")) { oq.Muda(); Mostra(); } } else if (p[0] == "fim") AoTerminar(p.Length > 1 ? p[1] : ""); else if (p[0] == "direto") { PorDireto(p.Length > 1 && p[1] == "sim"); Mostra(); } else if (p[0] == "timer") { int m; PorTimer(p.Length > 1 ? p[1] : "", p.Length > 2 && int.TryParse(p[2], out m) ? m : 0); } else if (p[0] == "cancelar") CancelarAbertura(p.Length > 1 ? p[1] : ""); else if (p[0] == "atualizar") InstalarDoConsole();
     else if (p.Length > 1) {
       var g = motor.Jogos.FirstOrDefault(x => x.Nome == p[1]) ?? (Programa.Instalados().Any(x => x.Nome == p[1]) ? Outro(p[1]) : null); if (g == null) { motor.Log("Pedido desconhecido: " + p[1]); return; }
       if (p[0] == "casa") TrocarCasa(g);
-      else if (p[0] == "jogar") { int id; if (g.Abrir == null && p.Length > 2 && int.TryParse(p[2], out id)) g.Abrir = "steam://rungameid/" + id; doConsole = g; porAtras = 0; janJogo = IntPtr.Zero; jaEstavam = new HashSet<IntPtr>(Janelas.Todas()); try { cortina.Arte(File.Exists(Cena.Arq(dir)) ? File.ReadAllText(Cena.Arq(dir)) : null); } catch (IOException) { } consolePediu = DateTime.Now; consoleViu = false; semJogo = 0; Jogar(g); daJanela = null; }
+      else if (p[0] == "jogar") { int id; if (g.Abrir == null && p.Length > 2 && int.TryParse(p[2], out id)) g.Abrir = "steam://rungameid/" + id; doConsole = g; porAtras = 0; janJogo = IntPtr.Zero; jaEstavam = new HashSet<IntPtr>(Janelas.Todas()); try { cortina.Arte(File.Exists(Cena.Arq(dir)) ? File.ReadAllText(Cena.Arq(dir)) : null); } catch (IOException) { } consolePediu = DateTime.Now; consoleViu = false; semJogo = 0; AntesDeAbrir(g); Jogar(g); daJanela = null; }
     }
   }
   // O jogo abriu atras de outro programa: vem para a frente uma vez, assim que a janela dele aparece. So a janela; nenhuma tecla vai para o jogo.
@@ -558,6 +561,13 @@ partial class Janela : Form {
   void TrazerJogo(Jogo g) {
     if (trouxe) return; if ((DateTime.Now - viuJogo).TotalSeconds > 60) { trouxe = true; return; }
     foreach (var nome in g.Procs) foreach (var p in Process.GetProcessesByName(nome.TrimEnd('*'))) using (p) { IntPtr h; try { h = p.MainWindowHandle; } catch (InvalidOperationException) { continue; } if (h == IntPtr.Zero || !Janelas.Grande(h)) continue; trouxe = true; if (Janelas.GetForegroundWindow() == h || Janelas.Dono(Janelas.GetForegroundWindow()) == nome) return; if (!PorNaFrente(h) || Janelas.GetForegroundWindow() != h) { if (!Mapa.Protegido(g.Titulo, null)) { keybd_event(0xE8, 0, 0, UIntPtr.Zero); keybd_event(0xE8, 0, 2, UIntPtr.Zero); PorNaFrente(h); } } motor.Log("Jogo na frente: " + g.Titulo + (Janelas.GetForegroundWindow() == h ? "" : " (o Windows nao deixou)")); return; }
+  }
+  // Depois disso, outra janela tomou a frente sozinha: o jogo volta. Se a pessoa mexeu no mouse ou no teclado, a escolha foi dela.
+  public static bool Devolve(double idade, double naFrente, double semTocar, int vezes) { return idade < 120 && naFrente >= 1 && semTocar > naFrente + 0.7 && vezes < 5; }
+  int devolvi; void Devolver(Jogo g) {
+    if (!trouxe || NoConsole()) return; var fr = Janelas.GetForegroundWindow(); if (fr == IntPtr.Zero || !Devolve((DateTime.Now - viuJogo).TotalSeconds, (DateTime.Now - frenteMudou).TotalSeconds, Standby.SemTocar(), devolvi)) return;
+    var dono = Janelas.Dono(fr); if (dono == "" || DoJogo(fr, dono, g) || dono.StartsWith("TelaJogos", StringComparison.OrdinalIgnoreCase) || (Janelas.GetWindowLong(fr, -20) & 8) != 0) return; // por cima de tudo = aberto pelo nosso menu
+    foreach (var nome in g.Procs) foreach (var p in Process.GetProcessesByName(nome.TrimEnd('*'))) using (p) { IntPtr h; try { h = p.MainWindowHandle; } catch (InvalidOperationException) { continue; } if (h == IntPtr.Zero || !Janelas.Grande(h)) continue; devolvi++; Janelas.Esconder(fr); if (Janelas.IsIconic(h)) Janelas.Restaurar(h); PorNaFrente(h); motor.Log("Jogo de volta para a frente: " + g.Titulo + (Janelas.GetForegroundWindow() == h ? "" : " (o Windows nao deixou)")); return; }
   }
   // Jogo sem borda que nasceu antes de a tela mudar de resolucao fica pequeno no meio: a janela dele passa a cobrir a tela. Anti-trapaca: nao mexe.
   [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c); [DllImport("user32.dll")] static extern int GetSystemMetrics(int i); [DllImport("user32.dll", EntryPoint = "GetWindowRect")] static extern bool Medir(IntPtr h, out QUADRO r); struct QUADRO { public int l, t, r, b; } string assentado; int assentou;
@@ -590,7 +600,7 @@ partial class Janela : Form {
   }
   // Fechou o jogo aberto pelo modo console: volta para a tela de inicio na mesma tela. So a pessoa muda de tela.
   void VoltarAoConsole(HashSet<Jogo> ab) {
-    if (doConsole == null) return; if (ab.Count > 0) { if (ab.Contains(doConsole)) { if (!consoleViu) { trouxe = false; viuJogo = DateTime.Now; } consoleViu = true; TrazerJogo(doConsole); } semJogo = 0; return; }
+    if (doConsole == null) return; if (ab.Count > 0) { if (ab.Contains(doConsole)) { if (!consoleViu) { trouxe = false; devolvi = 0; viuJogo = DateTime.Now; } consoleViu = true; TrazerJogo(doConsole); Devolver(doConsole); } semJogo = 0; return; }
     if (!consoleViu && !NoConsole() && (DateTime.Now - consolePediu).TotalMinutes > 5) { doConsole = null; return; } // o jogo nunca abriu
     if (consoleViu && ++semJogo >= (rapida ? 1 : 3)) { doConsole = null; abertosAntes = ab; AbrirConsole(true, true); }
   }

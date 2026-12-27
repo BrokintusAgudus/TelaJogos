@@ -142,12 +142,13 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Sua semana.** Veja quanto você jogou em cada um dos últimos 7 dias e em quais jogos. Fica só no seu PC.
 - **Atualiza por dentro.** Aperte Procurar atualização em Ajustes. O app baixa a versão nova desta página, confere se o arquivo é o original e reabre. Se a nova não abrir, a de antes volta. Ele procura uma vez por dia e nunca instala sozinho. Dá para desligar.
 - **Jogos recompilados.** Versões para PC feitas por fãs de clássicos, como Zelda 64 Recompiled e Unleashed Recompiled. O TelaJogos baixa só a recompilação, da página oficial de cada projeto. O jogo é seu: ele pede o seu arquivo original, confere, e sem ele nada é baixado. O app nunca baixa o jogo nem diz onde achar.
+- **Cancelar a abertura.** Escolheu o jogo errado? Aperte Cancelar na tela de abertura: você volta na hora, e o jogo que ia abrir é fechado. Um jogo que já estava aberto nunca é fechado. A tela também mostra quanto tempo cada jogo costuma levar no seu PC.
 - **Novidades sempre à vista.** O botão Atualizar fica no alto da tela. As novidades aparecem antes de atualizar e mais uma vez quando a versão nova abre.
 - **Limpo de fábrica.** A barra de baixo mostra só o essencial, e o botão Mais guarda o resto. As explicações aparecem só na linha escolhida.
 - **Leve no PC.** As animações param quando ninguém está vendo, o app confere menos coisas quando ninguém está usando o PC e devolve memória enquanto você joga.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.
-- **Pausa a música ao abrir um jogo.** Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
+- **Pausa a música ao abrir um jogo.** Spotify tocando no celular ou em outro aparelho continua. Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
 - **Cada aplicativo com o fundo dele.** O nome, o estado e a cor do programa escolhido tomam a tela. O programa que você já usou mostra a última imagem dele, desfocada e guardada só na memória.
 - **Teclado que acompanha o campo.** O console puxa o programa para cima, mostra o que você digita acima das teclas e o Pesquisar acha a busca do programa sozinho.
 - **Tela de descanso com as horas.** Depois de 5 minutos parado, a arte dos jogos passa devagar com a hora grande, a data e a música que está tocando.

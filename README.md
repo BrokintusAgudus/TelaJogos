@@ -125,12 +125,13 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Your week.** See how much you played on each of the last 7 days and which games took your time. It stays on your PC.
 - **Updates inside the app.** Press Check for updates in Settings. The app downloads the new version from this page, checks that the file is the original and restarts. If the new one doesn't open, the old one comes back. It looks for a new version once a day and never installs by itself. You can turn that off.
 - **Recompiled games.** Fan-made PC versions of classics, such as Zelda 64 Recompiled and Unleashed Recompiled. TelaJogos downloads only the recompilation, from each project's official page. The game is yours: it asks for your original file, checks it, and downloads nothing without it. It never downloads games or tells you where to find them.
+- **Cancel a launch.** Picked the wrong game? Press Cancel on the opening screen: you go straight back, and the game that was starting is closed. A game that was already open is never touched. The screen also shows how long each game usually takes on your PC.
 - **Always see what's new.** An Update button sits at the top of the screen. The news shows before you update and once more when the new version opens.
 - **Clean by default.** The bottom bar shows only the essentials, and More holds the rest. Explanations show only on the selected line.
 - **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.
-- **Pauses music when a game opens.** Works for games started from the console or outside it. Turn it off in Settings, Sound.
+- **Pauses music when a game opens.** Spotify playing on your phone or another device is left alone. Works for games started from the console or outside it. Turn it off in Settings, Sound.
 - **Each app with its own backdrop.** The name, status and color of the selected program fill the screen. A program you already used shows its last picture, blurred and kept only in memory.
 - **Keyboard that follows the field.** The console pulls the program up, shows what you type above the keys, and Search finds the program's own search box.
 - **Idle screen with a clock.** After 5 minutes idle, your games' art moves slowly with a large clock, the date and the song playing.
