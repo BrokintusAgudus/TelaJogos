@@ -68,13 +68,13 @@ partial class Inicio {
   // Chegou no fim da fila: ela da um tranquinho e volta.
   double rolagemAlvo; void Limite(int lado) { if (Calmo) return; mRola.V -= lado * 700; Levar(mRola, rolagemAlvo); Toque.Tocar("limite"); }
   // A moldura do jogo escolhido respira devagar.
-  void Respirar() { var b = new SolidColorBrush(Colors.White); moldura.BorderBrush = b; if (!Calmo) Volta(b, Brush.OpacityProperty, new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(1500)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); }
+  void Respirar() { var b = new SolidColorBrush(Calor.CREME); moldura.BorderBrush = b; if (!Calmo) Volta(b, Brush.OpacityProperty, new DoubleAnimation(1, 0.5, TimeSpan.FromMilliseconds(1500)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }); }
   ScaleTransform zoomAgora; // o da arte que esta na tela
   void Mergulhar(bool sim) { if (zoomAgora != null && !Calmo) Escala(zoomAgora, sim ? 1.16 : 1.03, sim ? 2600 : 700); }
   int linhaNova = -1; void Linha(FrameworkElement b) { if (linhaNova < 0 || Calmo) return; int v = 40 + linhaNova++ * 34; Entra(De(b).T, TranslateTransform.YProperty, 18, 0, v, 340); Entra(b, OpacityProperty, 0, 1, v, 260); }
   // Aplicativos e capturas chegam pelo lado em que a aba esta.
   // Mais largo que a tela: ao deslizar, a tela de tras nao aparece na beirada.
-  static System.Windows.Shapes.Rectangle FundoLargo() { var r = new System.Windows.Shapes.Rectangle { Width = 2160, Height = 1320, Fill = new SolidColorBrush(Color.FromRgb(11, 11, 14)) }; Canvas.SetLeft(r, -120); Canvas.SetTop(r, -120); return r; }
+  static System.Windows.Shapes.Rectangle FundoLargo() { var r = new System.Windows.Shapes.Rectangle { Width = 2160, Height = 1320, Fill = new SolidColorBrush(Color.FromRgb(24, 15, 13)) }; Canvas.SetLeft(r, -120); Canvas.SetTop(r, -120); return r; }
   readonly TranslateTransform vem = new TranslateTransform(); void Chegar(int aba, int antes) { Deslizar(aba >= antes ? 60 : -60, 0, 460); }
 
   // ---- Vitrine: parado alguns minutos, passa devagar pela arte dos jogos. A logo muda de lugar e tudo fica escuro, para nao marcar a TV.

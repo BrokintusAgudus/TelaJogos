@@ -14,7 +14,7 @@ using IOPath = System.IO.Path;
 
 partial class Inicio {
   static string Pintura(string pasta, string nome, int w, int h, Color a, Color b) {
-    var d = new DrawingVisual(); using (var c = d.RenderOpen()) { c.DrawRectangle(new LinearGradientBrush(a, b, 60), null, new Rect(0, 0, w, h)); c.DrawEllipse(new SolidColorBrush(Color.FromArgb(70, 255, 255, 255)), null, new Point(w * 0.7, h * 0.35), h * 0.2, h * 0.2); }
+    var d = new DrawingVisual(); using (var c = d.RenderOpen()) { c.DrawRectangle(new LinearGradientBrush(a, b, 60), null, new Rect(0, 0, w, h)); c.DrawEllipse(new SolidColorBrush(Color.FromArgb(70, 255, 243, 226)), null, new Point(w * 0.7, h * 0.35), h * 0.2, h * 0.2); }
     var r = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); r.Render(d); var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(r)); var p = IOPath.Combine(pasta, nome + ".png"); using (var s = File.Create(p)) e.Save(s); return p;
   }
   static List<Ficha> DeExemplo(string pasta) {

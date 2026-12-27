@@ -135,7 +135,7 @@ class Cortina : Form {
   Bitmap arte; public void Arte(string arq) {
     var velha = arte; arte = null; try { if (!string.IsNullOrEmpty(arq) && File.Exists(arq)) using (var o = Image.FromFile(arq)) arte = new Bitmap(o, new Size(Math.Min(1920, o.Width), Math.Max(1, o.Height * Math.Min(1920, o.Width) / o.Width))); } catch (Exception) { } if (velha != null) velha.Dispose(); Invalidate();
   }
-  protected override void OnPaint(PaintEventArgs e) { if (arte == null) return; double k = Math.Max((double)Width / arte.Width, (double)Height / arte.Height); int w = (int)(arte.Width * k) + 1, a = (int)(arte.Height * k) + 1; e.Graphics.DrawImage(arte, (Width - w) / 2, (Height - a) / 2, w, a); using (var b = new SolidBrush(Color.FromArgb(150, 4, 4, 6))) e.Graphics.FillRectangle(b, ClientRectangle); }
+  protected override void OnPaint(PaintEventArgs e) { if (arte == null) return; double k = Math.Max((double)Width / arte.Width, (double)Height / arte.Height); int w = (int)(arte.Width * k) + 1, a = (int)(arte.Height * k) + 1; e.Graphics.DrawImage(arte, (Width - w) / 2, (Height - a) / 2, w, a); using (var b = new SolidBrush(Color.FromArgb(150, 15, 8, 7))) e.Graphics.FillRectangle(b, ClientRectangle); }
   // O app caiu com a barra escondida: devolve ao abrir de novo.
   public static void Socorro(string dir) { var m = Path.Combine(dir, "cortina.txt"); try { if (File.Exists(m)) { Barra(true); File.Delete(m); } } catch (IOException) { Barra(true); } }
   public static void Vigiar(string dir, int pid) { try { using (var p = Process.GetProcessById(pid)) p.WaitForExit(); } catch (ArgumentException) { } Socorro(dir); }

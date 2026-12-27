@@ -32,20 +32,20 @@ class CartaoTela : Cartao {
   protected override void OnGotFocus(EventArgs e) { BackColor = Janela.Cinza; base.OnGotFocus(e); } protected override void OnLostFocus(EventArgs e) { if (!sobre) BackColor = Janela.Linha; base.OnLostFocus(e); }
   protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) OnClick(EventArgs.Empty); base.OnKeyDown(e); } protected override bool IsInputKey(Keys k) { return k == Keys.Enter || base.IsInputKey(k); }
   static void Monitor(Graphics g, Rectangle r, bool acesa) {
-    using (var p = Forma.Redondo(r, 7)) { if (acesa) using (var b = new SolidBrush(Color.FromArgb(240, 240, 243))) g.FillPath(b, p); using (var l = new Pen(acesa ? Color.FromArgb(240, 240, 243) : Color.FromArgb(84, 84, 90), 2)) g.DrawPath(l, p); }
-    using (var l = new Pen(acesa ? Color.FromArgb(240, 240, 243) : Color.FromArgb(84, 84, 90), 2) { StartCap = LineCap.Round, EndCap = LineCap.Round }) { int m = r.X + r.Width / 2; g.DrawLine(l, m, r.Bottom + 1, m, r.Bottom + 9); g.DrawLine(l, m - 14, r.Bottom + 10, m + 14, r.Bottom + 10); }
+    using (var p = Forma.Redondo(r, 7)) { if (acesa) using (var b = new SolidBrush(Color.FromArgb(251, 237, 219))) g.FillPath(b, p); using (var l = new Pen(acesa ? Color.FromArgb(251, 237, 219) : Color.FromArgb(98, 83, 68), 2)) g.DrawPath(l, p); }
+    using (var l = new Pen(acesa ? Color.FromArgb(251, 237, 219) : Color.FromArgb(98, 83, 68), 2) { StartCap = LineCap.Round, EndCap = LineCap.Round }) { int m = r.X + r.Width / 2; g.DrawLine(l, m, r.Bottom + 1, m, r.Bottom + 9); g.DrawLine(l, m - 14, r.Bottom + 10, m + 14, r.Bottom + 10); }
   }
   protected override void OnPaint(PaintEventArgs e) {
     base.OnPaint(e); var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; Monitor(g, new Rectangle(Width / 2 - 92, 34, 100, 60), true); Monitor(g, new Rectangle(Width / 2 + 24, 50, 72, 44), duas);
-    var f = TextFormatFlags.HorizontalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix; TextRenderer.DrawText(g, Idioma.T(duas ? "As duas juntas" : "Uma por vez"), new Font("Segoe UI Semibold", 13), new Rectangle(12, 126, Width - 24, 30), Color.White, f);
+    var f = TextFormatFlags.HorizontalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix; TextRenderer.DrawText(g, Idioma.T(duas ? "As duas juntas" : "Uma por vez"), new Font("Segoe UI Semibold", 13), new Rectangle(12, 126, Width - 24, 30), Color.FromArgb(255, 243, 226), f);
     TextRenderer.DrawText(g, Idioma.T(duas ? "As duas ficam ligadas. O jogo abre na que você escolheu." : "Só a tela em uso fica ligada. A outra apaga sozinha."), new Font("Segoe UI", 9.75f), new Rectangle(20, 160, Width - 40, 60), Janela.Claro, f);
   }
 }
 class PerguntaTelas : Form {
   public string Escolha = "";
   public PerguntaTelas() {
-    Text = "TelaJogos"; BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10.5f); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(620, 372);
-    Controls.Add(Forma.Texto("Como você quer usar as telas?", new Rectangle(27, 22, 566, 36), new Font("Segoe UI Semibold", 17), Color.White)); Controls.Add(Forma.Texto("Achei mais de uma tela neste PC. Dá para mudar depois em Ajustes.", new Rectangle(28, 60, 566, 24), Font, Janela.Claro));
+    Text = "TelaJogos"; BackColor = Janela.Fundo; ForeColor = Color.FromArgb(255, 243, 226); Font = new Font("Segoe UI", 10.5f); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(620, 372);
+    Controls.Add(Forma.Texto("Como você quer usar as telas?", new Rectangle(27, 22, 566, 36), new Font("Segoe UI Semibold", 17), Color.FromArgb(255, 243, 226))); Controls.Add(Forma.Texto("Achei mais de uma tela neste PC. Dá para mudar depois em Ajustes.", new Rectangle(28, 60, 566, 24), Font, Janela.Claro));
     foreach (bool d in new[] { false, true }) { bool x = d; var c = new CartaoTela(d) { Bounds = new Rectangle(d ? 316 : 30, 104, 274, 238), AccessibleName = d ? "As duas juntas" : "Uma por vez" }; c.Click += (s, e) => { Escolha = x ? "duas" : "uma"; DialogResult = DialogResult.OK; }; Controls.Add(c); }
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); }

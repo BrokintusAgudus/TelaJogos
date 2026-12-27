@@ -115,14 +115,14 @@ class Longe {
 abstract class JanelaLista : Form {
   protected readonly Panel lista; protected readonly Label sub; protected readonly Action<string> log; protected int y;
   protected JanelaLista(string titulo, Action<string> l) {
-    log = l; Text = Idioma.T(titulo); BackColor = Janela.Fundo; ForeColor = Color.White; Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(720, 620);
+    log = l; Text = Idioma.T(titulo); BackColor = Janela.Fundo; ForeColor = Color.FromArgb(255, 243, 226); Font = new Font("Segoe UI", 10); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(720, 620);
     Controls.Add(new Label { Text = titulo, Bounds = new Rectangle(22, 16, 520, 38), Font = new Font("Segoe UI Semibold", 18) }); sub = Forma.Texto("Lendo...", new Rectangle(24, 56, 672, 22), new Font("Segoe UI", 9.75f), Janela.Claro); Controls.Add(sub); lista = new Panel { Bounds = new Rectangle(24, 92, 690, 516), AutoScroll = true }; Controls.Add(lista);
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); Janela.RolagemEscura(lista); }
   protected void Limpar() { lista.SuspendLayout(); lista.AutoScrollPosition = Point.Empty; foreach (Control c in lista.Controls.Cast<Control>().ToArray()) c.Dispose(); lista.Controls.Clear(); y = 0; }
   protected void Secao(string s) { if (y > 0) y += 16; lista.Controls.Add(Forma.Secao(s, -3, y)); y += 28; }
   protected Button Item(string nome, string texto, int estado, string botao, Action f) {
-    var c = new Cartao { Bounds = new Rectangle(0, y, 664, 56), BackColor = Janela.Fundo, Sinal = estado == 0 ? "certo" : null, Ponto = estado == 0 ? Color.Empty : estado == 1 ? Color.White : Color.FromArgb(92, 92, 97) }; int w = botao == null ? 630 : 510; c.Controls.Add(Forma.Texto(nome, new Rectangle(26, 8, w, 21), new Font("Segoe UI Semibold", 10.5f), Color.White)); c.Controls.Add(Forma.Texto(texto, new Rectangle(26, 30, w, 20), new Font("Segoe UI", 9.5f), Janela.Claro)); Button b = null;
+    var c = new Cartao { Bounds = new Rectangle(0, y, 664, 56), BackColor = Janela.Fundo, Sinal = estado == 0 ? "certo" : null, Ponto = estado == 0 ? Color.Empty : estado == 1 ? Color.FromArgb(255, 243, 226) : Color.FromArgb(106, 91, 76) }; int w = botao == null ? 630 : 510; c.Controls.Add(Forma.Texto(nome, new Rectangle(26, 8, w, 21), new Font("Segoe UI Semibold", 10.5f), Color.FromArgb(255, 243, 226))); c.Controls.Add(Forma.Texto(texto, new Rectangle(26, 30, w, 20), new Font("Segoe UI", 9.5f), Janela.Claro)); Button b = null;
     if (botao != null) { b = Janela.Botao(botao, new Rectangle(546, 11, 118, 34), Janela.Cinza); b.Font = new Font("Segoe UI Semibold", 9.5f); b.Click += (s, e) => f(); c.Controls.Add(b); } lista.Controls.Add(c); y += 57; lista.Controls.Add(Forma.Fio(0, y - 1, 664)); return b;
   }
   protected void Abrir(string arq, string args = "") { try { Process.Start(new ProcessStartInfo(arq, args) { UseShellExecute = true }); } catch (Exception x) { log("ERRO: " + x.Message); } }

@@ -86,8 +86,8 @@ static class Depois {
 class AvisoFim : Form {
   int s = 60;
   public AvisoFim(string fim, Func<bool> mexeu, string titulo = "Os downloads terminaram") {
-    Text = "TelaJogos"; FormBorderStyle = FormBorderStyle.None; TopMost = true; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.None; ClientSize = new Size(460, 196); BackColor = Color.FromArgb(17, 17, 20); ForeColor = Color.White; Font = new Font("Segoe UI", 11);
-    Paint += (a, b) => { using (var p = new Pen(Color.FromArgb(52, 52, 58))) b.Graphics.DrawRectangle(p, 0, 0, Width - 1, Height - 1); }; Controls.Add(new Label { Text = titulo, Bounds = new Rectangle(24, 22, 412, 32), Font = new Font("Segoe UI Semibold", 15), BackColor = BackColor }); var l = new Label { Bounds = new Rectangle(25, 60, 412, 44), ForeColor = Janela.Claro, BackColor = BackColor }; Controls.Add(l);
+    Text = "TelaJogos"; FormBorderStyle = FormBorderStyle.None; TopMost = true; ShowInTaskbar = false; StartPosition = FormStartPosition.CenterScreen; AutoScaleMode = AutoScaleMode.None; ClientSize = new Size(460, 196); BackColor = Color.FromArgb(31, 21, 18); ForeColor = Color.FromArgb(255, 243, 226); Font = new Font("Segoe UI", 11);
+    Paint += (a, b) => { using (var p = new Pen(Color.FromArgb(75, 54, 48))) b.Graphics.DrawRectangle(p, 0, 0, Width - 1, Height - 1); }; Controls.Add(new Label { Text = titulo, Bounds = new Rectangle(24, 22, 412, 32), Font = new Font("Segoe UI Semibold", 15), BackColor = BackColor }); var l = new Label { Bounds = new Rectangle(25, 60, 412, 44), ForeColor = Janela.Claro, BackColor = BackColor }; Controls.Add(l);
     var no = Janela.Botao("Cancelar", new Rectangle(24, 126, 200, 44), Janela.Acento); no.DialogResult = DialogResult.Cancel; var ja = Janela.Botao(fim == "desligar" ? "Desligar já" : "Suspender já", new Rectangle(236, 126, 200, 44), Janela.Cinza); ja.DialogResult = DialogResult.OK; Controls.Add(no); Controls.Add(ja); AcceptButton = CancelButton = no;
     Action m = () => l.Text = (fim == "desligar" ? "O PC desliga em " : "O PC suspende em ") + s + " segundos. Para cancelar, aperte qualquer botão do controle."; m(); mexeu(); int k = 0; var t = new Timer { Interval = 250 }; t.Tick += (a, b) => { if (k > 3 && mexeu()) { t.Stop(); DialogResult = DialogResult.Cancel; return; } if (++k % 4 != 0) return; if (--s <= 0) { t.Stop(); DialogResult = DialogResult.OK; } else m(); };
     Shown += (a, b) => { t.Start(); Activate(); }; FormClosed += (a, b) => t.Dispose();
@@ -101,9 +101,9 @@ class CartaoBaixar : Panel {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; using (var p = Forma.Redondo(new RectangleF(0.5f, 0.5f, Width - 1, Height - 1), 9)) using (var b = new SolidBrush(Janela.Linha)) g.FillPath(b, p); const TextFormatFlags F = TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter; int w = Width - 28;
     using (var n = new Font("Segoe UI Semibold", 9.5f)) using (var q = new Font("Segoe UI", 8.5f)) {
-      if (d == null) TextRenderer.DrawText(g, "Esperando downloads", n, new Rectangle(14, 10, w, 20), Color.White, F); else {
-        var pc = d.Porcento; int lp = TextRenderer.MeasureText(g, pc, n, new Size(200, 20), F).Width; TextRenderer.DrawText(g, pc, n, new Rectangle(Width - 14 - lp, 10, lp + 2, 20), Color.White, F); TextRenderer.DrawText(g, d.Nome, n, new Rectangle(14, 10, w - lp - 10, 20), Color.White, F);
-        using (var b = new SolidBrush(Color.FromArgb(62, 62, 68))) g.FillRectangle(b, 14, 37, w, 4); if (d.Feito >= 0) g.FillRectangle(Brushes.White, 14, 37, Math.Max(3, w * d.Feito / 100), 4); TextRenderer.DrawText(g, d.Detalhe, q, new Rectangle(14, 47, w, 18), Janela.Claro, F); }
-      int y = d == null ? 32 : 68; TextRenderer.DrawText(g, Depois.Frase(fim), q, new Rectangle(14, y, w, 18), fim == "" ? Janela.Claro : Color.White, F); }
+      if (d == null) TextRenderer.DrawText(g, "Esperando downloads", n, new Rectangle(14, 10, w, 20), Color.FromArgb(255, 243, 226), F); else {
+        var pc = d.Porcento; int lp = TextRenderer.MeasureText(g, pc, n, new Size(200, 20), F).Width; TextRenderer.DrawText(g, pc, n, new Rectangle(Width - 14 - lp, 10, lp + 2, 20), Color.FromArgb(255, 243, 226), F); TextRenderer.DrawText(g, d.Nome, n, new Rectangle(14, 10, w - lp - 10, 20), Color.FromArgb(255, 243, 226), F);
+        using (var b = new SolidBrush(Color.FromArgb(87, 64, 57))) g.FillRectangle(b, 14, 37, w, 4); if (d.Feito >= 0) g.FillRectangle(Brushes.White, 14, 37, Math.Max(3, w * d.Feito / 100), 4); TextRenderer.DrawText(g, d.Detalhe, q, new Rectangle(14, 47, w, 18), Janela.Claro, F); }
+      int y = d == null ? 32 : 68; TextRenderer.DrawText(g, Depois.Frase(fim), q, new Rectangle(14, y, w, 18), fim == "" ? Janela.Claro : Color.FromArgb(255, 243, 226), F); }
   }
 }

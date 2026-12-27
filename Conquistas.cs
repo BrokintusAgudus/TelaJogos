@@ -48,11 +48,11 @@ class Conquista {
 partial class Inicio {
   // ---- Numeros do jogo, grandes, so com o que existe de verdade.
   readonly StackPanel placar = Lado();
-  static Grid Barra(double w, double h, double parte) { var g = new Grid { Width = w, Height = h, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(new Rectangle { Fill = Branco(0.24), RadiusX = h / 2, RadiusY = h / 2 }); g.Children.Add(new Rectangle { Fill = Brushes.White, RadiusX = h / 2, RadiusY = h / 2, HorizontalAlignment = HorizontalAlignment.Left, Width = parte <= 0 ? 0 : Math.Max(h, w * Math.Min(1, parte)) }); return g; }
+  static Grid Barra(double w, double h, double parte) { var g = new Grid { Width = w, Height = h, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(new Rectangle { Fill = Branco(0.24), RadiusX = h / 2, RadiusY = h / 2 }); g.Children.Add(new Rectangle { Fill = Calor.Creme, RadiusX = h / 2, RadiusY = h / 2, HorizontalAlignment = HorizontalAlignment.Left, Width = parte <= 0 ? 0 : Math.Max(h, w * Math.Min(1, parte)) }); return g; }
   void Placar(Ficha f) {
     placar.Children.Clear(); Action<string, string, double> col = (v, n, parte) => {
       if (placar.Children.Count > 0) placar.Children.Add(new Rectangle { Width = 1, Height = 44, Fill = Branco(0.22), Margin = new Thickness(30, 4, 30, 0), VerticalAlignment = VerticalAlignment.Top });
-      var p = new StackPanel(); p.Children.Add(Texto(v, 29, FontWeights.SemiBold, Colors.White)); p.Children.Add(Texto(n, 18, FontWeights.Normal, Color.FromRgb(206, 206, 213))); if (parte >= 0) { var b = Barra(150, 4, parte); b.Margin = new Thickness(0, 8, 0, 0); p.Children.Add(b); } placar.Children.Add(p); };
+      var p = new StackPanel(); p.Children.Add(Texto(v, 29, FontWeights.SemiBold, Calor.CREME)); p.Children.Add(Texto(n, 18, FontWeights.Normal, Color.FromRgb(218, 204, 186))); if (parte >= 0) { var b = Barra(150, 4, parte); b.Margin = new Thickness(0, 8, 0, 0); p.Children.Add(b); } placar.Children.Add(p); };
     if (f.App == null) {
       if (f.Min > 0) col(Ficha.Tempo(f.Min), "Tempo de jogo", -1);
       if (f.Jogado > 0) { var d = Foto.Faz(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(f.Jogado).ToLocalTime(), DateTime.Now); col(char.ToUpper(d[0]) + d.Substring(1), "Última vez", -1); }
@@ -68,5 +68,5 @@ partial class Inicio {
     int vez = ++corVez; if (f.Fundo == null) { Tingir(Cor(f), ms); return; } Color c; lock (cores) if (cores.TryGetValue(f.Fundo, out c)) { Tingir(c, ms); return; }
     System.Threading.ThreadPool.QueueUserWorkItem(_ => { var n = CorDa(f.Fundo); lock (cores) cores[f.Fundo] = n; Dispatcher.BeginInvoke((Action)(() => { if (vez == corVez) Tingir(n, 500); })); });
   }
-  void Tingir(Color c, int ms) { var m = Mescla(CHAO, c, 0.13); foreach (var g in tons) g.BeginAnimation(GradientStop.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Color.FromArgb(g.Color.A, m.R, m.G, m.B), TimeSpan.FromMilliseconds(Calmo ? 0 : ms))); }
+  void Tingir(Color c, int ms) { var m = Mescla(CHAO, Mescla(c, Calor.AMBAR, 0.4), 0.13); foreach (var g in tons) g.BeginAnimation(GradientStop.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Color.FromArgb(g.Color.A, m.R, m.G, m.B), TimeSpan.FromMilliseconds(Calmo ? 0 : ms))); }
 }

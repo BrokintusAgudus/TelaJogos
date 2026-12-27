@@ -26,7 +26,7 @@ static class Forma {
     double z = Math.Max((double)r.Width / i.Width, (double)r.Height / i.Height); float w = (float)(i.Width * z), h = (float)(i.Height * z); d.InterpolationMode = InterpolationMode.HighQualityBicubic; d.PixelOffsetMode = PixelOffsetMode.HighQuality; d.DrawImage(i, r.X + (r.Width - w) * px, r.Y + (r.Height - h) * py, w, h);
   }
   public static Panel Fio(int x, int y, int w) { return new Panel { Bounds = new Rectangle(x, y, w, 1), BackColor = Janela.Fio }; }
-  public static Label Secao(string s, int x, int y) { return Texto(Idioma.T(s).ToUpper(new CultureInfo("pt-BR")), new Rectangle(x, y, 600, 20), new Font("Segoe UI Semibold", 9), Color.FromArgb(138, 138, 142)); }
+  public static Label Secao(string s, int x, int y) { return Texto(Idioma.T(s).ToUpper(new CultureInfo("pt-BR")), new Rectangle(x, y, 600, 20), new Font("Segoe UI Semibold", 9), Color.FromArgb(151, 136, 121)); }
   public static void Sombra(Graphics d, Rectangle r, Color de, Color ate, float ang) { var m = r; m.Inflate(1, 1); using (var b = new LinearGradientBrush(m, de, ate, ang)) d.FillRectangle(b, r); }
   // Recorta com cantos redondos e lisos sobre a cor do fundo.
   public static void Colar(Graphics d, Bitmap b, Point onde, float canto) { d.SmoothingMode = SmoothingMode.AntiAlias; using (var t = new TextureBrush(b)) using (var p = Redondo(new RectangleF(onde.X, onde.Y, b.Width - 1, b.Height - 1), canto)) { t.TranslateTransform(onde.X, onde.Y); d.FillPath(t, p); } }
@@ -77,9 +77,9 @@ class Bot : Button {
   protected override void OnMouseUp(MouseEventArgs e) { ap = false; base.OnMouseUp(e); Invalidate(); }
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics; Forma.Fundo(this, g); bool branco = !leve && BackColor.R > 180, luz = em && Enabled; var r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-    var fundo = leve ? Color.FromArgb(sel ? 44 : luz ? 26 : 0, 255, 255, 255) : branco ? (ap ? Color.FromArgb(208, 208, 212) : luz ? Color.FromArgb(230, 230, 233) : BackColor) : ap ? Forma.Claro(BackColor, 6) : luz ? Forma.Claro(BackColor, 16) : BackColor;
-    using (var p = Forma.Redondo(r, Math.Min(8, Height / 4f))) using (var b = new SolidBrush(fundo)) { g.FillPath(b, p); if (!leve && !branco) using (var c = new Pen(luz ? Color.FromArgb(84, 84, 90) : Color.FromArgb(52, 52, 57))) g.DrawPath(c, p); if (Focused && ShowFocusCues) using (var c = new Pen(branco ? Janela.Fundo : Color.White, 1.5f)) using (var q = Forma.Redondo(new RectangleF(3, 3, Width - 7, Height - 7), 5)) g.DrawPath(c, q); }
-    var cor = branco ? Janela.Fundo : !Enabled ? Color.FromArgb(120, 120, 124) : leve ? (sel || luz ? Color.White : Color.FromArgb(178, 178, 182)) : ForeColor; var f = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+    var fundo = leve ? Color.FromArgb(sel ? 44 : luz ? 26 : 0, 255, 255, 255) : branco ? (ap ? Color.FromArgb(219, 205, 187) : luz ? Color.FromArgb(241, 227, 209) : BackColor) : ap ? Forma.Claro(BackColor, 6) : luz ? Forma.Claro(BackColor, 16) : BackColor;
+    using (var p = Forma.Redondo(r, Math.Min(8, Height / 4f))) using (var b = new SolidBrush(fundo)) { g.FillPath(b, p); if (!leve && !branco) using (var c = new Pen(luz ? Color.FromArgb(98, 83, 68) : Color.FromArgb(74, 54, 48))) g.DrawPath(c, p); if (Focused && ShowFocusCues) using (var c = new Pen(branco ? Janela.Fundo : Color.FromArgb(255, 243, 226), 1.5f)) using (var q = Forma.Redondo(new RectangleF(3, 3, Width - 7, Height - 7), 5)) g.DrawPath(c, q); }
+    var cor = branco ? Janela.Fundo : !Enabled ? Color.FromArgb(133, 118, 103) : leve ? (sel || luz ? Color.FromArgb(255, 243, 226) : Color.FromArgb(189, 175, 157)) : ForeColor; var f = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
     if (icone == null) { TextRenderer.DrawText(g, Text, Font, ClientRectangle, cor, f | TextFormatFlags.HorizontalCenter); return; }
     int w = Math.Min(Width - 44, TextRenderer.MeasureText(g, Text, Font, Size, TextFormatFlags.NoPadding).Width), x = (Width - w - 24) / 2; Traco.Desenhar(g, icone, x, (Height - 16) / 2f, 16, cor); TextRenderer.DrawText(g, Text, Font, new Rectangle(x + 24, 0, w + 4, Height), cor, f | TextFormatFlags.Left | TextFormatFlags.NoPadding);
   }
@@ -93,7 +93,7 @@ class Cartao : Panel {
     if (Glifo == null && Letra == null && Selo == null) return; var r = new Rectangle(14, Math.Min(14, (Height - 40) / 2), 40, 40);
     using (var p = Forma.Redondo(r, 9)) using (var b = new SolidBrush(SeloCor.IsEmpty ? Janela.Cinza : SeloCor)) g.FillPath(b, p);
     if (Selo != null) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(Selo, r.X + 7, r.Y + 7, 26, 26); }
-    else if (Glifo != null) Traco.Desenhar(g, Glifo, r.X + 10, r.Y + 10, 20, Color.White); else using (var f = new Font("Segoe UI Semibold", 13)) TextRenderer.DrawText(g, Letra, f, r, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+    else if (Glifo != null) Traco.Desenhar(g, Glifo, r.X + 10, r.Y + 10, 20, Color.FromArgb(255, 243, 226)); else using (var f = new Font("Segoe UI Semibold", 13)) TextRenderer.DrawText(g, Letra, f, r, Color.FromArgb(255, 243, 226), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
   }
   protected override void Dispose(bool d) { if (d && Selo != null) { Selo.Dispose(); Selo = null; } base.Dispose(d); }
 }
@@ -118,11 +118,11 @@ class CartaoJogo : Quadro {
   readonly Jogo jogo; public bool TemArte { get { return arte != null; } } public static Action Pintou; public override Bitmap Arte { get { Fazer(); return arte; } }
   public void Fazer() {
     if (arte != null || IsDisposed) return; var g = jogo; arte = new Bitmap(LARG, Height, PixelFormat.Format32bppPArgb);
-    using (var c = new Bitmap(LC, CAPA, PixelFormat.Format32bppPArgb)) { using (var d = Graphics.FromImage(c)) Capa(d, g); using (var d = Graphics.FromImage(arte)) { d.Clear(Janela.Fundo); Forma.Colar(d, c, new Point(M, M), 6); using (var p = Forma.Redondo(new RectangleF(M + 0.5f, M + 0.5f, LC - 2, CAPA - 2), 6)) using (var l = new Pen(Color.FromArgb(26, 255, 255, 255))) d.DrawPath(l, p); } }
+    using (var c = new Bitmap(LC, CAPA, PixelFormat.Format32bppPArgb)) { using (var d = Graphics.FromImage(c)) Capa(d, g); using (var d = Graphics.FromImage(arte)) { d.Clear(Janela.Fundo); Forma.Colar(d, c, new Point(M, M), 6); using (var p = Forma.Redondo(new RectangleF(M + 0.5f, M + 0.5f, LC - 2, CAPA - 2), 6)) using (var l = new Pen(Color.FromArgb(26, 255, 243, 226))) d.DrawPath(l, p); } }
   }
   public CartaoJogo(Jogo g, bool baixa = false) {
     jogo = g; Size = new Size(LARG, baixa ? ALTB : ALT); SetStyle(ControlStyles.Selectable, true); TabStop = true; AccessibleName = g.Titulo; AccessibleRole = AccessibleRole.ListItem;
-    Controls.Add(Forma.Texto(g.Titulo, new Rectangle(M - 3, M + CAPA + 8, LC + 6, 20), new Font("Segoe UI Semibold", 9.75f), Color.FromArgb(222, 222, 224))); Estado = Forma.Texto("", new Rectangle(M - 3, M + CAPA + 27, LC + 6, 18), new Font("Segoe UI", 9), Color.FromArgb(150, 150, 154)); Controls.Add(Estado);
+    Controls.Add(Forma.Texto(g.Titulo, new Rectangle(M - 3, M + CAPA + 8, LC + 6, 20), new Font("Segoe UI Semibold", 9.75f), Color.FromArgb(233, 219, 201))); Estado = Forma.Texto("", new Rectangle(M - 3, M + CAPA + 27, LC + 6, 18), new Font("Segoe UI", 9), Color.FromArgb(161, 147, 129)); Controls.Add(Estado);
     foreach (var c in new Control[] { this, Controls[0], Estado }) { c.Click += (s, e) => { if (Escolheu != null) { Escolheu(); Focus(); } }; c.DoubleClick += (s, e) => { if (Abriu != null) Abriu(); }; }
     ParentChanged += (s, e) => { if (Escolheu != null) Cursor = Cursors.Hand; else TabStop = false; };
   }
@@ -131,16 +131,16 @@ class CartaoJogo : Quadro {
   protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); } protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
   protected override void OnPaintBackground(PaintEventArgs e) {
     if (arte == null) { Fazer(); if (Pintou != null) Pintou(); } var g = e.Graphics; g.DrawImage(arte, new Rectangle(0, 0, arte.Width, arte.Height)); if (!marcado && !em && !Focused) return; g.SmoothingMode = SmoothingMode.AntiAlias;
-    using (var p = Forma.Redondo(new RectangleF(1, 1, LARG - 3, CAPA + 2 * M - 3), 10)) using (var c = new Pen(marcado ? Color.White : Color.FromArgb(Focused ? 170 : 70, 255, 255, 255), 2)) g.DrawPath(c, p);
+    using (var p = Forma.Redondo(new RectangleF(1, 1, LARG - 3, CAPA + 2 * M - 3), 10)) using (var c = new Pen(marcado ? Color.FromArgb(255, 243, 226) : Color.FromArgb(Focused ? 170 : 70, 255, 255, 255), 2)) g.DrawPath(c, p);
   }
   static void Capa(Graphics d, Jogo g) {
     var r = new Rectangle(0, 0, LC, CAPA); bool feito = false;
     try { var f = Ficha.CapaDe(g); if (f != null) using (var i = Image.FromFile(f)) { Forma.Cobrir(d, i, r); feito = true; }
       if (!feito && (f = Ficha.CapaLarga(g)) != null) using (var i = Image.FromFile(f)) { // so tem arte deitada: ela inteira, sobre ela mesma desfocada
-        using (var p = new Bitmap(9, 14)) { using (var q = Graphics.FromImage(p)) Forma.Cobrir(q, i, new Rectangle(0, 0, 9, 14)); Forma.Cobrir(d, p, new Rectangle(-12, -12, LC + 24, CAPA + 24)); } using (var b = new SolidBrush(Color.FromArgb(90, 10, 10, 10))) d.FillRectangle(b, r);
+        using (var p = new Bitmap(9, 14)) { using (var q = Graphics.FromImage(p)) Forma.Cobrir(q, i, new Rectangle(0, 0, 9, 14)); Forma.Cobrir(d, p, new Rectangle(-12, -12, LC + 24, CAPA + 24)); } using (var b = new SolidBrush(Color.FromArgb(90, 21, 13, 11))) d.FillRectangle(b, r);
         int h = Math.Min(130, LC * i.Height / i.Width); Forma.Cobrir(d, i, new Rectangle(0, 92 - h / 2, LC, h)); feito = true; }
     } catch (Exception) { } // arte estragada: segue para a cor
-    if (!feito) { Forma.Sombra(d, r, Color.FromArgb(38, 38, 43), Color.FromArgb(17, 17, 20), 65f); var m = new Rectangle(0, 58, LC, 72);
+    if (!feito) { Forma.Sombra(d, r, Color.FromArgb(57, 41, 36), Color.FromArgb(31, 21, 18), 65f); var m = new Rectangle(0, 58, LC, 72);
       try { var exe = g.Onde != null ? g.Onde() : g.Abrir; if (File.Exists(exe)) using (var i = Icon.ExtractAssociatedIcon(exe)) using (var b = i.ToBitmap()) { d.InterpolationMode = InterpolationMode.HighQualityBicubic; d.DrawImage(b, (LC - 64) / 2, m.Y + 4, 64, 64); feito = true; } } catch (Exception) { }
       if (!feito) using (var f = new FontFamily("Segoe UI")) using (var l = new GraphicsPath()) using (var s = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center }) { d.SmoothingMode = SmoothingMode.AntiAlias; l.AddString(g.Titulo.Substring(0, 1), f, (int)FontStyle.Bold, 54, m, s); d.FillPath(Brushes.White, l); /* DrawString aqui deixava as letras da janela toda serrilhadas */ } }
   }
@@ -149,7 +149,7 @@ class CartaoJogo : Quadro {
 class Palco : Quadro {
   public const int LARG = 872, ALT = 300; readonly Label nome, extra; public readonly Label Estado;
   public Palco() {
-    arte = new Bitmap(LARG, ALT, PixelFormat.Format32bppPArgb); Size = arte.Size; Visible = false; nome = Forma.Texto("", new Rectangle(28, 106, 700, 60), new Font("Segoe UI Semibold", 26), Color.White); Estado = Forma.Texto("", new Rectangle(30, 176, 700, 22), new Font("Segoe UI Semibold", 10.5f), Color.White); extra = Forma.Texto("", new Rectangle(30, 198, 700, 20), new Font("Segoe UI", 9.75f), Color.FromArgb(214, 214, 217));
+    arte = new Bitmap(LARG, ALT, PixelFormat.Format32bppPArgb); Size = arte.Size; Visible = false; nome = Forma.Texto("", new Rectangle(28, 106, 700, 60), new Font("Segoe UI Semibold", 26), Color.FromArgb(255, 243, 226)); Estado = Forma.Texto("", new Rectangle(30, 176, 700, 22), new Font("Segoe UI Semibold", 10.5f), Color.FromArgb(255, 243, 226)); extra = Forma.Texto("", new Rectangle(30, 198, 700, 20), new Font("Segoe UI", 9.75f), Color.FromArgb(225, 211, 193));
     Controls.AddRange(new Control[] { nome, Estado, extra });
   }
   // Leva a arte para a cor do fundo, da esquerda para a direita e de cima para baixo. Ponto a ponto, numa passada so.
@@ -166,12 +166,12 @@ class Palco : Quadro {
         if (f != null && f.Fundo != null) using (var i = Image.FromFile(f.Fundo)) { Forma.Cobrir(d, i, r, 0.68f, 0.24f); feito = true; }
         else { var c = Ficha.CapaLarga(g); if (c != null) using (var i = Image.FromFile(c)) using (var p = new Bitmap(22, 9)) { using (var q = Graphics.FromImage(p)) Forma.Cobrir(q, i, new Rectangle(0, 0, 22, 9)); Forma.Cobrir(d, p, new Rectangle(-30, -30, LARG + 60, ALT + 60)); feito = true; } } // so tem arte pequena: vira um fundo desfocado
       } catch (Exception) { }
-      if (!feito) Forma.Sombra(d, r, Color.FromArgb(21, 21, 25), Color.FromArgb(44, 44, 50), 20f); 
+      if (!feito) Forma.Sombra(d, r, Color.FromArgb(36, 25, 22), Color.FromArgb(65, 47, 42), 20f); 
     }
     Escurecer(b); using (var d = Graphics.FromImage(b)) {
       if (f != null && f.Logo != null) try { using (var i = Image.FromFile(f.Logo)) { double z = Math.Min(360.0 / i.Width, 92.0 / i.Height); float h = (float)(i.Height * z); d.InterpolationMode = InterpolationMode.HighQualityBicubic; Forma.Logo(d, i, new Rectangle(32, (int)(164 - h), (int)(i.Width * z), (int)h)); logo = true; } } catch (Exception) { }
     }
-    var final = new Bitmap(LARG, ALT, PixelFormat.Format32bppPArgb); using (var d = Graphics.FromImage(final)) { d.Clear(Janela.Fundo); Forma.Colar(d, b, Point.Empty, 12); using (var p = Forma.Redondo(new RectangleF(0.5f, 0.5f, LARG - 2, ALT - 2), 12)) using (var l = new Pen(Color.FromArgb(24, 255, 255, 255))) d.DrawPath(l, p); } b.Dispose();
+    var final = new Bitmap(LARG, ALT, PixelFormat.Format32bppPArgb); using (var d = Graphics.FromImage(final)) { d.Clear(Janela.Fundo); Forma.Colar(d, b, Point.Empty, 12); using (var p = Forma.Redondo(new RectangleF(0.5f, 0.5f, LARG - 2, ALT - 2), 12)) using (var l = new Pen(Color.FromArgb(24, 255, 243, 226))) d.DrawPath(l, p); } b.Dispose();
     var v = arte; arte = final; if (v != null) v.Dispose(); nome.Text = g.Titulo; nome.Visible = !logo; extra.Text = f == null ? "" : f.Ultima.Replace("   •   ", "  ·  "); extra.Visible = extra.Text != ""; Visible = true; Invalidate(true);
   }
   protected override void OnPaintBackground(PaintEventArgs e) { e.Graphics.DrawImage(arte, new Rectangle(0, 0, arte.Width, arte.Height)); }
@@ -182,7 +182,7 @@ class Aba : Button {
   public Aba(string t) { Text = t; sel = t == "Seus jogos"; Font = new Font("Segoe UI Semibold", 12); Cursor = Cursors.Hand; SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); }
   protected override void OnMouseEnter(EventArgs e) { em = true; base.OnMouseEnter(e); Invalidate(); } protected override void OnMouseLeave(EventArgs e) { em = false; base.OnMouseLeave(e); Invalidate(); }
   protected override void OnPaint(PaintEventArgs e) {
-    Forma.Fundo(this, e.Graphics); var t = TextRenderer.MeasureText(e.Graphics, Text, Font, Size, TextFormatFlags.NoPadding); TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, 0, Width, Height - 6), sel || em ? Color.White : Color.FromArgb(140, 140, 144), TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
+    Forma.Fundo(this, e.Graphics); var t = TextRenderer.MeasureText(e.Graphics, Text, Font, Size, TextFormatFlags.NoPadding); TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, 0, Width, Height - 6), sel || em ? Color.FromArgb(255, 243, 226) : Color.FromArgb(153, 138, 123), TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
     if (sel) using (var b = new SolidBrush(Janela.Realce)) e.Graphics.FillRectangle(b, 1, Height - 4, t.Width - 2, 2); if (Focused && ShowFocusCues) e.Graphics.DrawRectangle(Pens.White, 0, 0, Width - 1, Height - 1);
   }
 }
@@ -192,17 +192,17 @@ class Nav : Button {
   public Nav(string i, string t) { icone = i; Text = t; SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); Cursor = Cursors.Hand; Size = new Size(204, 42); }
   protected override void OnMouseEnter(EventArgs e) { em = true; base.OnMouseEnter(e); Invalidate(); } protected override void OnMouseLeave(EventArgs e) { em = false; base.OnMouseLeave(e); Invalidate(); }
   protected override void OnPaint(PaintEventArgs e) {
-    var g = e.Graphics; Forma.Fundo(this, g); var c = sel || em ? Color.White : Janela.Claro; var fl = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine; using (var p = Forma.Redondo(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 8)) { if (sel || em) using (var b = new SolidBrush(Color.FromArgb(sel ? 28 : 19, 255, 255, 255))) g.FillPath(b, p); if (Focused && ShowFocusCues) g.DrawPath(Pens.White, p); }
+    var g = e.Graphics; Forma.Fundo(this, g); var c = sel || em ? Color.FromArgb(255, 243, 226) : Janela.Claro; var fl = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine; using (var p = Forma.Redondo(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), 8)) { if (sel || em) using (var b = new SolidBrush(Color.FromArgb(sel ? 28 : 19, 255, 255, 255))) g.FillPath(b, p); if (Focused && ShowFocusCues) g.DrawPath(Pens.White, p); }
     if (sel) using (var p = Forma.Redondo(new RectangleF(0, 10, 3, 22), 1.4f)) g.FillPath(Brushes.White, p); Traco.Desenhar(g, icone, 12, 11, 20, c);
-    using (var f = new Font(sel ? "Segoe UI Semibold" : "Segoe UI", 10.5f)) TextRenderer.DrawText(g, Text, f, new Rectangle(44, 0, 120, Height), c, fl); if (conta != "") using (var f = new Font("Segoe UI Semibold", 9)) TextRenderer.DrawText(g, conta, f, new Rectangle(160, 0, 32, Height), sel ? Color.White : Janela.Claro, fl | TextFormatFlags.Right);
+    using (var f = new Font(sel ? "Segoe UI Semibold" : "Segoe UI", 10.5f)) TextRenderer.DrawText(g, Text, f, new Rectangle(44, 0, 120, Height), c, fl); if (conta != "") using (var f = new Font("Segoe UI Semibold", 9)) TextRenderer.DrawText(g, conta, f, new Rectangle(160, 0, 32, Height), sel ? Color.FromArgb(255, 243, 226) : Janela.Claro, fl | TextFormatFlags.Right);
   }
 }
 class Chavinha : CheckBox {
   public string Sub; public Chavinha() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); AutoSize = false; AutoCheck = false; Cursor = Cursors.Hand; }
   protected override void OnPaint(PaintEventArgs e) {
     Forma.Fundo(this, e.Graphics); int m = Sub == null ? Height : Height / 2 + 1; TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, 0, Width - 50, m), ForeColor, (Sub == null ? TextFormatFlags.VerticalCenter : TextFormatFlags.Bottom) | TextFormatFlags.Left); if (Sub != null) using (var f = new Font("Segoe UI", 9.75f)) TextRenderer.DrawText(e.Graphics, Sub, f, new Rectangle(0, m, Width - 50, Height - m), Janela.Claro, TextFormatFlags.Top | TextFormatFlags.Left);
-    var r = new RectangleF(Width - 45, (Height - 24) / 2f, 42, 24); using (var p = Forma.Redondo(r, 11.9f)) using (var b = new SolidBrush(Checked ? Color.White : Color.FromArgb(50, 50, 54))) e.Graphics.FillPath(b, p); if (Focused && ShowFocusCues) { r.Inflate(2.5f, 2.5f); using (var p = Forma.Redondo(r, 14)) e.Graphics.DrawPath(Pens.White, p); r.Inflate(-2.5f, -2.5f); }
-    using (var b = new SolidBrush(Checked ? Janela.Fundo : Color.White)) e.Graphics.FillEllipse(b, Checked ? r.Right - 21 : r.X + 3, r.Y + 3, 18, 18);
+    var r = new RectangleF(Width - 45, (Height - 24) / 2f, 42, 24); using (var p = Forma.Redondo(r, 11.9f)) using (var b = new SolidBrush(Checked ? Color.FromArgb(255, 243, 226) : Color.FromArgb(72, 52, 46))) e.Graphics.FillPath(b, p); if (Focused && ShowFocusCues) { r.Inflate(2.5f, 2.5f); using (var p = Forma.Redondo(r, 14)) e.Graphics.DrawPath(Pens.White, p); r.Inflate(-2.5f, -2.5f); }
+    using (var b = new SolidBrush(Checked ? Janela.Fundo : Color.FromArgb(255, 243, 226))) e.Graphics.FillEllipse(b, Checked ? r.Right - 21 : r.X + 3, r.Y + 3, 18, 18);
   }
 }
 // Barra fina com nome e valor.
@@ -210,7 +210,7 @@ class Medidor : Control {
   double parte; string valor = ""; public Medidor(string t) { Text = t; SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); SetStyle(ControlStyles.Selectable, false); }
   public void Por(string v, double p) { p = Math.Max(0, Math.Min(1, p)); if (v == valor && Math.Abs(p - parte) < 0.005) return; valor = v; parte = p; AccessibleName = Text + " " + v; Invalidate(); }
   protected override void OnPaint(PaintEventArgs e) {
-    Forma.Fundo(this, e.Graphics); TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, 0, Width, 20), Janela.Claro, TextFormatFlags.Left | TextFormatFlags.NoPadding); TextRenderer.DrawText(e.Graphics, valor, Font, new Rectangle(0, 0, Width, 20), Color.White, TextFormatFlags.Right | TextFormatFlags.NoPadding);
+    Forma.Fundo(this, e.Graphics); TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, 0, Width, 20), Janela.Claro, TextFormatFlags.Left | TextFormatFlags.NoPadding); TextRenderer.DrawText(e.Graphics, valor, Font, new Rectangle(0, 0, Width, 20), Color.FromArgb(255, 243, 226), TextFormatFlags.Right | TextFormatFlags.NoPadding);
     using (var p = Forma.Redondo(new RectangleF(0, 23, Width - 1, 5), 2.4f)) using (var b = new SolidBrush(Janela.Cinza)) e.Graphics.FillPath(b, p); float w = (float)((Width - 1) * parte); if (w >= 5) using (var p = Forma.Redondo(new RectangleF(0, 23, w, 5), 2.4f)) using (var b = new SolidBrush(parte > 0.92 ? Color.FromArgb(255, 178, 84) : Janela.Realce)) e.Graphics.FillPath(b, p);
   }
 }
