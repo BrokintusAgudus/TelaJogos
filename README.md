@@ -139,6 +139,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Many stores.** Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot.
 - **Every change is tested.** With FPS measurement on, the next session judges each change. If it didn't help, the app undoes it.
 - **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows, separate from the game.
+- **Enter the app with the game open.** The TelaJogos button in that menu opens the home screen without closing the game. The PS button, or "Back to game", takes you right back.
+- **Games show up ready.** The loading screen covers everything until the game fills the screen; launchers and prompts that need an answer still come to the front.
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.

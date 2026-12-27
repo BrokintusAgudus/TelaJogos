@@ -13,12 +13,12 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 71; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
+  public const int VERSAO = 72; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
   public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64); }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Aba Troféus muito mais lisa: a luz sobe e as torres andam sem engasgar, até na TV 4K", "Ela agora usa bem menos do processador", "As torres têm as cores da capa de cada jogo", "Aviso de conquista mais liso, e agora cobre o da Steam por inteiro" };
+  public static readonly string[] DESTA = { "O jogo só aparece quando já ocupa a tela: a janela pequena do começo fica escondida", "Botão TelaJogos no menu do jogo: entre no app sem fechar o jogo", "Voltar ao jogo com um aperto, pelo botão PS ou pela tela inicial", "A passagem do carregamento para o jogo ficou suave" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO.ToString()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.

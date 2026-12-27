@@ -89,7 +89,7 @@ static class Janelas {
   public static List<IntPtr> Filhas(IntPtr h) { var l = new List<IntPtr> { h }; EnumChildWindows(h, (x, y) => { l.Add(x); return true; }, IntPtr.Zero); return l; }
   // Roda do mouse entregue direto a janela, no lugar pedido: o ponteiro nao precisa estar la.
   public static void Rolar(IntPtr h, int x, int y, int d) { IntPtr alvo = h; int maior = 0; EnumChildWindows(h, (z, l) => { RET q; if (IsWindowVisible(z) && Classe(z) == "Chrome_RenderWidgetHostHWND" && GetWindowRect(z, out q) && x >= q.l && x < q.r && y >= q.t && y < q.b && (q.r - q.l) * (q.b - q.t) > maior) { maior = (q.r - q.l) * (q.b - q.t); alvo = z; } return true; }, IntPtr.Zero); while (d != 0) { int p = Math.Max(-1200, Math.Min(1200, d)); d -= p; PostMessage(alvo, 0x20A, new IntPtr((long)p << 16), new IntPtr((y & 0xFFFF) << 16 | x & 0xFFFF)); } }
-  static string Classe(IntPtr h) { var s = new StringBuilder(80); GetClassNameW(h, s, 80); return s.ToString(); }
+  public static string Classe(IntPtr h) { var s = new StringBuilder(80); GetClassNameW(h, s, 80); return s.ToString(); }
   public static string Titulo(IntPtr h) { var s = new StringBuilder(300); GetWindowTextW(h, s, 300); return s.ToString(); }
   public static string Dono(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); try { using (var x = Process.GetProcessById((int)p)) return x.ProcessName; } catch (Exception) { return ""; } }
   public static bool Boa(IntPtr h) { if (!IsWindowVisible(h) || Classe(h) != "Chrome_WidgetWin_1" || (GetWindowLong(h, -20) & 0x80) != 0 || Titulo(h) == "") return false; RET r; GetWindowRect(h, out r); return IsIconic(h) || r.r - r.l >= 420 && r.b - r.t >= 320; }

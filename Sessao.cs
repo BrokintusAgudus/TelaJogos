@@ -127,6 +127,9 @@ class Cortina : Form {
   }
   // Na frente de tudo que a pessoa ja tinha aberto; o console, o launcher e o jogo ficam na frente dela.
   public void Cobrir() { if (!posta) return; SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); SetWindowPos(Handle, new IntPtr(-2), 0, 0, 0, 0, 0x13); }
+  // Presa na frente de tudo por um instante, e depois de volta para tras do jogo.
+  public void PorCima() { if (posta) SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); }
+  public void PorTras(IntPtr h) { if (!posta) return; SetWindowPos(Handle, new IntPtr(-2), 0, 0, 0, 0, 0x13); if (h != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0) SetWindowPos(Handle, h, 0, 0, 0, 0, 0x13); }
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   public void Atras(IntPtr h) { if (posta && h != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0) SetWindowPos(Handle, h, 0, 0, 0, 0, 0x13); }
   Bitmap arte; public void Arte(string arq) {
