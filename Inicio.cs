@@ -243,8 +243,8 @@ partial class Inicio : Window {
   FrameworkElement Botao(Tecla t) { return Desenhar(t, ctl.Sony || !ctl.Ligado); }
   static FrameworkElement Desenhar(Tecla t, bool ps) {
     var g = new Grid { Width = 40, Height = 40, Margin = new Thickness(0, 0, 11, 0) };
-    if (t == Tecla.L1 || t == Tecla.R1 || t == Tecla.Opcoes || t == Tecla.Criar || t == Tecla.L3 || t == Tecla.L2 || t == Tecla.R2) {
-      var n = t == Tecla.L2 ? (ps ? "L2" : "LT") : t == Tecla.R2 ? (ps ? "R2" : "RT") : t == Tecla.L3 ? (ps ? "L3" : "LS") : t == Tecla.L1 ? (ps ? "L1" : "LB") : t == Tecla.R1 ? (ps ? "R1" : "RB") : t == Tecla.Opcoes ? (ps ? "OPTIONS" : "MENU") : (ps ? "CREATE" : "VIEW"); g.Width = n.Length > 2 ? 104 : 54;
+    if (t == Tecla.PS || t == Tecla.L1 || t == Tecla.R1 || t == Tecla.Opcoes || t == Tecla.Criar || t == Tecla.L3 || t == Tecla.L2 || t == Tecla.R2) {
+      var n = t == Tecla.PS ? (ps ? "PS" : "XBOX") : t == Tecla.L2 ? (ps ? "L2" : "LT") : t == Tecla.R2 ? (ps ? "R2" : "RT") : t == Tecla.L3 ? (ps ? "L3" : "LS") : t == Tecla.L1 ? (ps ? "L1" : "LB") : t == Tecla.R1 ? (ps ? "R1" : "RB") : t == Tecla.Opcoes ? (ps ? "OPTIONS" : "MENU") : (ps ? "CREATE" : "VIEW"); g.Width = n.Length > 2 ? 104 : 54;
       var x = Texto(17, FontWeights.Bold); x.Text = n; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(new Border { CornerRadius = new CornerRadius(10), BorderBrush = B(170, 255), BorderThickness = new Thickness(1.5), Height = 34, Background = new SolidColorBrush(Color.FromArgb(170, 42, 29, 26)), Child = x }); return g;
     }
     g.Children.Add(new Ellipse { Fill = B(18, 255), Stroke = B(125, 255), StrokeThickness = 1.5 });

@@ -24,7 +24,7 @@ static partial class Audio {
     } catch (COMException) { } finally { foreach (var x in new[] { l, o, a, e }) if (x != null) Marshal.ReleaseComObject(x); }
   }
   static string ExeDe(uint pid, bool win) { if (win || pid == 0) return "*"; var c = Vigia.Caminho(pid); return c == null ? null : Path.GetFileNameWithoutExtension(c); }
-  static string Bonito(uint pid, string exe) { if (exe == "*") return "Sons do Windows"; try { var c = Vigia.Caminho(pid); var d = c == null ? "" : (FileVersionInfo.GetVersionInfo(c).FileDescription ?? "").Trim(); return d.Length > 1 && d.Length < 40 ? d : exe; } catch (IOException) { return exe; } }
+  static string Bonito(uint pid, string exe) { if (exe == "*") return "Sons do Windows"; var certo = Espaco.Certo(exe); if (certo != null) return certo; try { var c = Vigia.Caminho(pid); var d = c == null ? "" : (FileVersionInfo.GetVersionInfo(c).FileDescription ?? "").Trim(); return d.Length > 1 && d.Length < 40 ? d : exe; } catch (IOException) { return exe; } }
   public static List<Canal> Canais() {
     var r = new List<Canal>(); Sessoes((pid, win, est, v) => { var x = ExeDe(pid, win); if (x == null) return; float n; bool m; v.Ver(out n); v.VerMudo(out m); var c = r.FirstOrDefault(y => string.Equals(y.Exe, x, StringComparison.OrdinalIgnoreCase)); if (c == null) r.Add(c = new Canal { Exe = x, Pid = pid, Nome = Bonito(pid, x), Volume = (int)Math.Round(n * 100), Mudo = m }); c.Toca |= est == 1; }); return r;
   }

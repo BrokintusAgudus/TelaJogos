@@ -135,7 +135,9 @@ static class Janelas {
     RET v; if (Classe(h) != "Chrome_WidgetWin_1" && DwmGetWindowAttribute(h, 9, out v, 16) == 0) { c.l = v.l; c.r = v.r; c.b = v.b; if (maior == 0) c.t = v.t; } // a borda que nao se ve deixava uma fresta do lado
     int e = Folga(c.l - f.l), t0 = Folga(c.t - f.t, 160), d = Folga(f.r - c.r), b = Folga(f.b - c.b); int X = x0 - e, Y = barra - t0 - sobe, L = w + e + d, A = a - barra + t0 + b; Lembrar(h, true); if (f.l != X || f.t != Y || f.r - f.l != L || f.b - f.t != A) SetWindowPos(h, Acima, X, Y, L, A, 0x10 | 0x40 | 0x400); else if (Acima != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0) SetWindowPos(h, Acima, 0, 0, 0, 0, 0x13); else return; // ja esta por cima: mexer de novo esconderia o contorno
   }
-  public static void Inteira(IntPtr h, int w, int a) { if (IsIconic(h)) ShowWindow(h, 9); Lembrar(h, true); if (!Cheia(h, w, a)) SetWindowPos(h, Acima, 0, 0, w, a, 0x10 | 0x40 | 0x400); }
+  public static void Inteira(IntPtr h, int w, int a) { if (IsIconic(h)) ShowWindow(h, 9); Lembrar(h, true); if (Cheia(h, w, a)) return; RET f, v; int e = 0, t = 0, d = 0, b = 0;
+    if (GetWindowRect(h, out f) && DwmGetWindowAttribute(h, 9, out v, 16) == 0) { e = Folga(v.l - f.l, 40); t = Folga(v.t - f.t, 40); d = Folga(f.r - v.r, 40); b = Folga(f.b - v.b, 40); if (e + d > 0) { int fio = Math.Max(1, (int)Math.Round(w / 1280.0)); e += fio; d += fio; b += fio; } } // a moldura que nao se ve, e o fio em volta, ficam para fora da tela
+    SetWindowPos(h, Acima, -e, -t, w + e + d, a + t + b, 0x10 | 0x40 | 0x400); }
   public static bool Grande(IntPtr h) { RET r; return GetWindowRect(h, out r) && (IsIconic(h) || r.r - r.l >= 360 && r.b - r.t >= 260); }
   static int Folga(int v, int max = 24) { return v < 0 || v > max ? 0 : v; }
 }

@@ -170,7 +170,7 @@ partial class Inicio {
     IntPtr AcharJogo(IntPtr senao) { foreach (var n in procs) foreach (var p in Process.GetProcessesByName(n)) using (p) { try { var h = p.MainWindowHandle; if (DoJogo(h)) return h; } catch (InvalidOperationException) { } } return senao; }
     bool DoJogo(IntPtr h) { if (h == IntPtr.Zero || !Janelas.IsWindow(h)) return false; uint p; Janelas.GetWindowThreadProcessId(h, out p); var c = Vigia.Caminho(p); return c != null && Dele(IOPath.GetFileNameWithoutExtension(c), procs, nome, () => Vigia.Outros(new Dictionary<uint, string> { { p, IOPath.GetFileNameWithoutExtension(c) } })); }
     static bool Dele(string exe, HashSet<string> procs, string nome, Func<HashSet<string>> outros) { return procs.Contains(exe) || procs.Count == 0 && outros().Contains(nome); }
-    static string SteamPasta() { return Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", "")).Replace('/', '\\') ?? ""; }
+    static string SteamPasta() { var tst = Environment.GetEnvironmentVariable("TELAJOGOS_STEAM_TESTE"); if (tst != null) return tst; return Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", "")).Replace('/', '\\') ?? ""; }
     // Discord e navegador abrem encaixados, como no modo console, e o Sair volta para o jogo.
     void Programa(string qual) { var h = jogo; Fechar(() => Process.Start(new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath, "--console " + qual + ":" + h.ToInt64()) { UseShellExecute = false })); }
 
