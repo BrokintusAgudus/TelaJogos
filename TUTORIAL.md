@@ -135,9 +135,15 @@ The app never asks for a password and keeps nothing outside your PC. Discord, Xb
 
 ### Achievement notice
 
-When you unlock an achievement in a Steam game, a notice with sound appears at the top center of the screen. Steam's own notice stays in the corner. Achievements that fewer than 10% of players have appear in gold. It shows the picture, the game, your account total and how many players have that achievement. The app follows the total Steam keeps on the PC and asks the running Steam which one it was, with no password and without changing anything. In games with anti-cheat it shows the notice without asking which one. Turn it off or see your latest achievement under **Settings > Games and screens**.
+When you unlock an achievement in a Steam game, a notice with sound appears at the top center of the screen. Steam's own notice stays in the corner. Want the app's notice to cover Steam's? Under **Settings > Games and screens > Achievement notice**, pick the corner where Steam shows its own. Steam's may be visible for 1 or 2 seconds before it is covered. Achievements that fewer than 10% of players have appear in gold. It shows the picture, the game, your account total and how many players have that achievement. The app follows the total Steam keeps on the PC and asks the running Steam which one it was, with no password and without changing anything. In games with anti-cheat it shows the notice without asking which one. Turn it off or see an example in the same place.
 
-In exclusive full screen only the sound plays, so the game is not minimized. Games from other stores don't show notices here yet, because those stores don't save achievements in a way the app can read.
+In exclusive full screen only the sound plays, so the game is not minimized. Notices during play are still only for Steam games.
+
+### Trophies and platinum
+
+In immersive mode, press R1 until you reach the **Trophies** tab. Each game is a tower, and each achievement lights up a floor. Move with the d-pad and press Cross (A on Xbox) to see what is left, one by one, easiest first. On each achievement, Cross looks for a video tip. Secret ones only show if you ask.
+
+To include games from other stores, install GOG Galaxy, link your accounts there and let it load the list. The app reads what GOG Galaxy saved on the PC, with no password. Some stores only give the totals, without the list.
 
 ## 7. Start the PC in immersive mode
 

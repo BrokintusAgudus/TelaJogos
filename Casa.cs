@@ -41,12 +41,12 @@ partial class Inicio {
 
   // Abas no alto, iguais em todas as telas. L1 e R1 passam de uma para outra.
   void Abas(Canvas onde, int qual) {
-    var p = Lado(); if (sobre == null) p.Children.Add(Lateral(Tecla.L1)); var nomes = new[] { "Jogos", "Biblioteca", "Aplicativos", "Capturas" };
-    for (int i = 0; i < 4; i++) { if (sobre != null && i != 2) continue; int k = i; var t = Texto(nomes[i], 23, i == qual ? FontWeights.SemiBold : FontWeights.Normal, Colors.White); t.Opacity = i == qual ? 1 : 0.55; var c = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(i == 0 || sobre != null ? 6 : 17, 0, 17, 0) }; c.Children.Add(t); c.Children.Add(new Rectangle { Height = 3, RadiusX = 1.5, RadiusY = 1.5, Fill = i == qual ? Brushes.White : Brushes.Transparent, Margin = new Thickness(0, 7, 0, 0) }); c.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (k != qual) Aba(k); }; p.Children.Add(c); }
+    var p = Lado(); if (sobre == null) p.Children.Add(Lateral(Tecla.L1)); var nomes = new[] { "Jogos", "Biblioteca", "Aplicativos", "Capturas", "Troféus" };
+    for (int i = 0; i < nomes.Length; i++) { if (sobre != null && i != 2) continue; int k = i; var t = Texto(nomes[i], 23, i == qual ? FontWeights.SemiBold : FontWeights.Normal, Colors.White); t.Opacity = i == qual ? 1 : 0.55; var c = new StackPanel { Background = Brushes.Transparent, Margin = new Thickness(i == 0 || sobre != null ? 6 : 17, 0, 17, 0) }; c.Children.Add(t); c.Children.Add(new Rectangle { Height = 3, RadiusX = 1.5, RadiusY = 1.5, Fill = i == qual ? Brushes.White : Brushes.Transparent, Margin = new Thickness(0, 7, 0, 0) }); c.MouseLeftButtonUp += (s, e) => { e.Handled = true; if (k != qual) Aba(k); }; p.Children.Add(c); }
     if (sobre == null) p.Children.Add(Lateral(Tecla.R1)); Por(p, X0 + 62, 68); onde.Children.Add(p);
   }
   FrameworkElement Lateral(Tecla t) { var b = Botao(t); b.LayoutTransform = new ScaleTransform(0.72, 0.72); b.Opacity = 0.7; b.VerticalAlignment = VerticalAlignment.Top; b.Margin = new Thickness(0, 1, 10, 0); return b; }
-  void Aba(int k) { k = (k + 4) % 4; if (k == 0) { Toque.Tocar("aba"); SairApps(); } else if (k == 1) VerBiblioteca(); else if (k == 2) VerApps(); else VerFotos(); }
+  void Aba(int k) { k = (k + 5) % 5; if (k == 0) { Toque.Tocar("aba"); SairApps(); } else if (k == 1) VerBiblioteca(); else if (k == 2) VerApps(); else if (k == 3) VerFotos(); else VerTrofeus(); }
   Canvas abasCasa; void AbasDaCasa() { if (abasCasa != null) frente.Children.Remove(abasCasa); abasCasa = new Canvas(); Abas(abasCasa, 0); frente.Children.Add(abasCasa); }
 
   Alvo Botao(Canvas onde, Alvo a, double x, double alt) {
@@ -68,7 +68,7 @@ partial class Inicio {
   }
   // Tudo que o jogo tem, num painel so, para a tela inicial ficar limpa.
   void VerMais(Ficha f) {
-    Toque.Tocar("abrir"); Painel("mais", f.G.Titulo, null); var id = Ficha.Numero(f.G); if (f.Total > 0) Por("Conquistas", () => VerConquistas(f), "Trofeu", null, null, f.Feitas + " de " + f.Total); int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) Por("Capturas", () => VerFotos(f), "Captura", null, null, q == 1 ? "1 foto" : q + " fotos");
+    Toque.Tocar("abrir"); Painel("mais", f.G.Titulo, null); var id = Ficha.Numero(f.G); if (f.Total > 0) Por("Conquistas", () => VerConquistas(f), "Trofeu", null, null, f.Feitas >= f.Total ? "Platinado" : "Faltam " + (f.Total - f.Feitas) + " para platinar"); int q = fotos.Count(z => DoJogo(z, f)); if (q > 0) Por("Capturas", () => VerFotos(f), "Captura", null, null, q == 1 ? "1 foto" : q + " fotos");
     if (PedeControle(f)) Por("Controle", () => VerControle(f), "Controle", "O que cada botão faz"); if (!Tela.Uma && f.App == null) Por("Tela: " + Tela.NomeDe(f.G.Casa), () => { TrocarTela(); VerMais(f); }, "Tela", "Aperte para trocar"); if (Direto.Tem(f.G)) Por(Direto.Ligado(dir, f.G) ? "Pular o launcher: ligado" : "Pular o launcher: desligado", () => VerLauncher(f), "Janela");
     if (Regex.IsMatch(id ?? "", @"^\d+$") && Web.Navegador() != null) { Por("Guias", () => { Fechar(); daCasa = true; AbrirSite("https://steamcommunity.com/app/" + id + "/guides/"); }, "Guias", "Dicas de outros jogadores"); Por("Página na loja", () => { Fechar(); daCasa = true; AbrirSite("https://store.steampowered.com/app/" + id + "/"); }, "Loja"); } if (f.App == null) { var cs = Saves.Copias(f.G.Titulo); Por("Jogos salvos", () => VerSaves(f), "Baixar", cs.Count == 0 ? "Guarde uma cópia do seu progresso" : Idioma.T("Última cópia") + ": " + Saves.Dia(Saves.Quando(cs[0]), DateTime.Now)); }
     if (f.App == null) Por("Organizar", () => VerGosto(f), "Estrela", f.Fav ? "Está nos favoritos" : "Favoritos, coleções e esconder"); if (opcoes.Count == 0) Por("Voltar", Fechar); PeDoPainel(); Marcar();
@@ -187,7 +187,7 @@ partial class Inicio {
   void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Toque.Tocar("abrir"); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
   void LerFotos() { var nomes = fichas.Where(x => x.Id != "").GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First().G.Titulo); ThreadPool.QueueUserWorkItem(_ => { var l = Foto.Todas(Foto.Pasta(), Programa.PastaSteam(), nomes); Dispatcher.BeginInvoke((Action)(() => { fotos = l; MontarAcoes(); Notas(); })); }); }
   // Fechou o que foi aberto pela tela inicial: volta para ela, e nao para a lista de aplicativos.
-  void VoltarDosApps() { if (daConfig && sobre == null) { daCasa = false; VerConfig(cfgQual, cfgLinha); return; } if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
+  void VoltarDosApps() { if (daCam && sobre == null) { daCam = false; if (cam != null) { VerCaminho(cam, camCasa); if (!camCasa) { Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220); } return; } } if (daConfig && sobre == null) { daCasa = false; VerConfig(cfgQual, cfgLinha); return; } if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
 
   // ---- Volume
   Rectangle nivel; TextBlock nivelTexto; double nivelAntes;
@@ -203,7 +203,7 @@ partial class Inicio {
   List<Foto> vistas = new List<Foto>(); int foto; Ficha soDele; readonly List<Border> quadros = new List<Border>(); readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>(); Image inteira; TextBlock legenda; const int COL = 8, PAG = 8; Image galA, galB; TextBlock galConta, galNome, galQuando, galMais;
   static BitmapSource Abre(string f, int larg) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = larg; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
   void VerFotos(Ficha f = null) {
-    Toque.Tocar("aba"); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; int antes = Onde; if (antes == 1 || antes == 2) Largar(-60, 0); MontarFotos(); if (modo != "foto") Chegar(3, antes); modo = "capturas"; opcoes.Clear(); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220);
+    Toque.Tocar("aba"); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; int antes = Onde; if (antes == 1 || antes == 2 || antes == 4) Largar(antes == 4 ? 60 : -60, 0); MontarFotos(); if (modo != "foto") Chegar(3, antes); modo = "capturas"; opcoes.Clear(); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220);
   }
   void Carregar(Image im, string arq, int larg, Func<bool> vale) { ThreadPool.QueueUserWorkItem(_ => { BitmapSource b; lock (minis) minis.TryGetValue(arq + "|" + larg, out b); if (b == null) { b = Abre(arq, larg); if (b != null && larg < 1000) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[arq + "|" + larg] = b; } } Dispatcher.BeginInvoke((Action)(() => { if (!vale()) return; im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); })); }); }
   int montagem;
@@ -236,7 +236,7 @@ partial class Inicio {
   void PorFoto() { var z = vistas[foto]; int k = foto, vez = montagem; legenda.Text = z.Jogo + "  ·  " + Foto.Faz(z.Quando, DateTime.Now) + "  ·  " + (foto + 1) + " de " + vistas.Count; Carregar(inteira, z.Arq, 1920, () => vez == montagem && foto == k); }
   void NasFotos(Tecla t) {
     if (modo == "foto") { if (t == Tecla.Voltar || t == Tecla.Ok) { Toque.Tocar("voltar"); modo = "capturas"; Largar(0, 0); MontarFotos(); } else if (t == Tecla.Esq && foto > 0 || t == Tecla.Dir && foto < vistas.Count - 1) { Toque.Tocar("mover"); foto += t == Tecla.Dir ? 1 : -1; PorFoto(); } return; }
-    if (t == Tecla.Voltar) { Toque.Tocar("voltar"); SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 2 : 0); return; } if (vistas.Count == 0) return; if (t == Tecla.Ok) { Toque.Tocar("escolher"); AbrirFoto(); return; }
+    if (t == Tecla.Voltar) { Toque.Tocar("voltar"); SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 2 : 4); return; } if (vistas.Count == 0) return; if (t == Tecla.Ok) { Toque.Tocar("escolher"); AbrirFoto(); return; }
     int n = foto + (t == Tecla.Esq ? -1 : t == Tecla.Dir ? 1 : t == Tecla.Cima ? -COL : t == Tecla.Baixo ? COL : 0); if (t == Tecla.Baixo && n >= vistas.Count && foto / COL < (vistas.Count - 1) / COL) n = vistas.Count - 1; if (n < 0 || n >= vistas.Count || n == foto) return; Toque.Tocar("mover"); int vira = n / PAG - foto / PAG; foto = n; if (vira != 0) { Largar(0, vira > 0 ? -70 : 70); MontarFotos(); Virar(vira); } else MarcarFotos();
   }
   static IEnumerable<string> TestarCasa(string pasta) {

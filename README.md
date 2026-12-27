@@ -95,6 +95,16 @@ Discord, Spotify, YouTube, Netflix and the browser open inside immersive mode. A
 
 After each session, the app keeps a copy of your saved game on your PC. Something went wrong? Go back to any of the last 5 copies with the controller, and undo it if you change your mind. It finds the saves of many Steam, Unity and Unreal games by itself, and for other games it learns the folder after you play and save once; online games keep progress on their own servers.
 
+## A city made of your games
+
+![Trophies tab: each game is a tower that lights up with every achievement](docs/trophies-en.jpg)
+
+Each game is a tower, and each achievement lights up a floor. See how far you are from platinum, open a game and go through what's left one by one, easiest first. Got them all? The top of the tower lights up and you earn an app trophy.
+
+![What is left in a game, one achievement at a time](docs/platinum-en.jpg)
+
+Achievements come from Steam and from the accounts you linked in GOG Galaxy (GOG, Epic, Xbox, Ubisoft, EA and others). No password: the app reads what is already on your PC. Reading GOG Galaxy is new and has only been tested with sample data.
+
 ## Friends and achievements
 
 | Friends | Achievements |
@@ -142,7 +152,8 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Sounds with a night mode.** Short, soft sounds for every action. From 10 PM to 7 AM they get very quiet on their own; you can also keep night mode always on, or turn the sounds off. Game volume is never touched.
 - **Controller in games without controller support.** Each button becomes a key, one stick moves and the other aims, or the stick moves the pointer. You can change every button. It never runs in games with anti-cheat. For League of Legends, the app only fills in the controller buttons in the game's own settings (WASD mode), with a backup and undo.
 - **Friends.** Your Steam friends with picture and current game, on the home screen and over the game: join, invite, send a ready-made message or write one with the controller, without opening Steam. No password, read from the Steam already open on the PC. Discord and other stores open on their own screen.
-- **Achievement notice.** An animated notice with sound at the top center when you unlock one in a Steam game, without covering Steam's own.
+- **Achievement notice.** An animated notice with sound when you unlock one in a Steam game. You choose: top center, or in the corner, over Steam's own.
+- **Trophies.** A tab with what is left for platinum in each game, a video tip for each achievement and 15 trophies from the app itself.
 - **Achievements.** The home screen shows how many you have in each Steam game, your latest ones and the easiest ones left. It only reads what Steam already saved on the PC.
 - **Game showcase.** After 5 minutes idle, immersive mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
 - **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.
@@ -267,4 +278,4 @@ The source code is all here, under the [MIT license](LICENSE): use it, change it
 
 Game names, logos and artwork belong to their owners. TelaJogos is not affiliated with Sony, Microsoft, Valve or any game publisher.
 
-<sub>Friends and songs in the pictures are examples. The in-game menu and achievement pictures show the app's real panels placed over game artwork.</sub>
+<sub>Friends, songs and achievement numbers in the pictures are examples. The in-game menu and achievement pictures show the app's real panels placed over game artwork.</sub>

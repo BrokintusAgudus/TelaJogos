@@ -315,7 +315,7 @@ partial class Inicio {
     achar = f; limite = DateTime.Now.AddSeconds(seg); if (!dentro && !Coberto) { Painel("abrindoapp", s, null); PeDoPainel(); AbrirCortina(s, exe); }
   }
   bool quieto; DateTime entrou; // quieto: a janela trocou de lugar sozinha; se nao voltar, so sai do programa
-  void Falhou(string s) { Toque.Tocar("erro"); achar = null; solta = daBib = false; TirarCortina(300); Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Painel("aviso", "Não consegui abrir", s); PeDoPainel(); }
+  void Falhou(string s) { Toque.Tocar("erro"); achar = null; solta = daBib = daCam = false; TirarCortina(300); Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Painel("aviso", "Não consegui abrir", s); PeDoPainel(); }
   void Procurar() { var h = achar(); if (h != IntPtr.Zero) { achar = null; if (outro && Intocavel(h)) { Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Topmost = false; Focar(h); if (Coberto) { fora = h; Carregar(h, antesApp != null && antesApp.Contains(h)); } Esperar(() => Janelas.Aparece(h) && !Janelas.IsIconic(h), false); return; } var velha = web; if (outro) exeApp = Janelas.Dono(h); Entrar(h); if (!noDiscord && !outro && velha != IntPtr.Zero && velha != h) { var pv = presas.FirstOrDefault(x => x.H == velha); presas.RemoveAll(x => x.H == velha); if (pv != null) { if (pv.Nossa) Janelas.Fechar(velha); else Janelas.Devolver(velha, pv.Antes); } } } else if (DateTime.Now > limite && quieto) { quieto = false; achar = null; SairDoApp(); } else if (DateTime.Now > limite) Falhou("O programa demorou demais para abrir. Tente de novo."); }
 
   void Entrar(IntPtr h) {

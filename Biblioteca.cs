@@ -33,7 +33,7 @@ class Livro {
 partial class Inicio {
   const int BCOL = 8, BPAG = 16; List<Livro> livros, estante = new List<Livro>(); int livro, filtro; string procura = ""; bool lendoLivros, daBib, solta; DateTime leuLivros; readonly List<Point> cantosL = new List<Point>(); Border anelL; readonly TranslateTransform lugarL = new TranslateTransform(); readonly List<Grid> lombadas = new List<Grid>(); TextBlock livroNome, livroInfo; readonly Random dado = new Random(); Action<string> busca;
   // Em qual aba esta: para as telas chegarem do lado certo.
-  int Onde { get { return modo == "biblioteca" ? 1 : modo == "apps" ? 2 : modo == "capturas" || modo == "foto" ? 3 : 0; } }
+  int Onde { get { return modo == "biblioteca" ? 1 : modo == "apps" ? 2 : modo == "capturas" || modo == "foto" ? 3 : modo == "trofeus" || modo == "caminho" ? 4 : 0; } }
 
   void VerBiblioteca() {
     Toque.Tocar("aba"); int antes = Onde; LerLivros(); if (antes > 1) Largar(60, 0); Arrumar(); if (antes != 1) Chegar(1, antes); modo = "biblioteca"; opcoes.Clear(); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220);

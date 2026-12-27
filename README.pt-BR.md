@@ -95,6 +95,16 @@ Discord, Spotify, YouTube, Netflix e o navegador abrem dentro do modo imersão. 
 
 Depois de cada partida, o app guarda no seu PC uma cópia do jogo salvo. Deu algo errado? Volte a qualquer uma das 5 últimas cópias pelo controle, e desfaça se mudar de ideia. Ele acha sozinho os jogos salvos de muitos jogos da Steam, da Unity e da Unreal, e nos outros aprende a pasta depois que você joga e salva uma vez; jogos online guardam o progresso no servidor deles.
 
+## Uma cidade com os seus jogos
+
+![Aba Troféus: cada jogo é uma torre que acende a cada conquista](docs/trophies-pt.jpg)
+
+Cada jogo é uma torre, e cada conquista acende um andar. Veja quanto falta para platinar, abra o jogo e siga conquista por conquista, com as mais fáceis primeiro. Platinou? O alto da torre acende, e você ganha um troféu do app.
+
+![O que falta em um jogo, conquista por conquista](docs/platinum-pt.jpg)
+
+As conquistas vêm da Steam e das contas que você ligou no GOG Galaxy (GOG, Epic, Xbox, Ubisoft, EA e outras). Sem senha: o app lê o que já está no seu PC. A leitura do GOG Galaxy ainda é nova e foi testada só com dados de exemplo.
+
 ## Amigos e conquistas
 
 | Amigos | Conquistas |
@@ -158,7 +168,8 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Sons com modo noturno.** Sons curtos e suaves em cada ação. Das 22h às 7h eles ficam bem baixinhos sozinhos; dá para deixar o noturno sempre ligado ou desligar os sons. O volume do jogo nunca muda.
 - **Controle em jogos que não aceitam controle.** Cada botão vira uma tecla, uma alavanca anda e a outra mira, ou a alavanca move o ponteiro. Dá para mudar todos os botões. Nunca funciona em jogo com anti-trapaça. No League of Legends, o app só completa os botões de controle na configuração do próprio jogo (modo WASD), com cópia e desfazer.
 - **Amigos.** Os seus amigos da Steam com foto e jogo, na tela inicial e por cima do jogo: entrar, chamar, mandar mensagem pronta ou escrever uma com o controle, sem abrir a Steam. Sem senha, lido da Steam já aberta no PC. Discord e outras lojas abrem na tela delas.
-- **Aviso de conquista.** Animado e com som, no alto e no centro, quando você ganha uma em um jogo da Steam, sem cobrir o aviso dela.
+- **Aviso de conquista.** Animado e com som, quando você ganha uma em um jogo da Steam. Você escolhe: no alto e no centro, ou no canto, por cima do aviso da Steam.
+- **Troféus.** Uma aba com o que falta para platinar cada jogo, dica em vídeo para cada conquista e 15 troféus do próprio app.
 - **Conquistas.** A tela inicial mostra quantas você tem em cada jogo da Steam, as últimas e as mais fáceis que faltam. Só lê o que a Steam já guardou no PC.
 - **Vitrine dos jogos.** Parado 5 minutos, o modo imersão passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
 - **Jogos no disco.** Lista os jogos da Steam por tamanho e mostra os que estão sem abrir há 3 meses. Desinstalar passa sempre pela pergunta da própria Steam.
@@ -283,4 +294,4 @@ O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e com
 
 Nomes, logos e artes dos jogos são dos seus donos. O TelaJogos não tem ligação com Sony, Microsoft, Valve ou qualquer editora de jogos.
 
-<sub>Os amigos e as músicas das imagens são exemplos. As imagens do menu no jogo e da conquista mostram os painéis reais do app sobre a arte de um jogo.</sub>
+<sub>Os amigos, as músicas e os números de conquistas das imagens são exemplos. As imagens do menu no jogo e da conquista mostram os painéis reais do app sobre a arte de um jogo.</sub>

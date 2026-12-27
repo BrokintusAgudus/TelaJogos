@@ -135,9 +135,15 @@ O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.n
 
 ### Aviso de conquista
 
-Ao ganhar uma conquista em um jogo da Steam, um aviso com som aparece no alto da tela, no centro. O aviso da Steam continua no canto. Conquistas que menos de 10% dos jogadores têm aparecem em dourado. Ele mostra a imagem, o nome do jogo, o total da sua conta e quantos jogadores têm aquela conquista. O app acompanha o total que a Steam guarda no PC e pergunta à Steam aberta qual foi, sem senha e sem alterar nada. Em jogos com proteção contra trapaça, ele avisa sem perguntar qual foi. Desligue ou veja a sua última conquista em **Configurações > Jogos e telas**.
+Ao ganhar uma conquista em um jogo da Steam, um aviso com som aparece no alto da tela, no centro. O aviso da Steam continua no canto. Prefere que o do app fique por cima do da Steam? Em **Configurações > Jogos e telas > Aviso de conquista**, escolha o canto em que a Steam mostra o dela. O da Steam pode aparecer por 1 ou 2 segundos antes de ser coberto. Conquistas que menos de 10% dos jogadores têm aparecem em dourado. Ele mostra a imagem, o nome do jogo, o total da sua conta e quantos jogadores têm aquela conquista. O app acompanha o total que a Steam guarda no PC e pergunta à Steam aberta qual foi, sem senha e sem alterar nada. Em jogos com proteção contra trapaça, ele avisa sem perguntar qual foi. Desligue ou veja um exemplo no mesmo lugar.
 
-Em tela cheia exclusiva só o som toca, para não minimizar o jogo. Jogos de outras lojas ainda não avisam por aqui, porque elas não guardam as conquistas de um jeito que o app consiga ler.
+Em tela cheia exclusiva só o som toca, para não minimizar o jogo. O aviso durante a partida ainda é só para jogos da Steam.
+
+### Troféus e platina
+
+No modo imersão, vá com R1 até a aba **Troféus**. Cada jogo é uma torre, e cada conquista acende um andar. Ande com o direcional e aperte X (A no Xbox) para ver o que falta, uma por uma, com as mais fáceis primeiro. Em cada conquista, X procura uma dica em vídeo. As secretas só aparecem se você pedir.
+
+Para incluir jogos de outras lojas, instale o GOG Galaxy, ligue as suas contas nele e deixe carregar a lista. O app lê o que o GOG Galaxy guardou no PC, sem senha. Em algumas lojas vêm só os números, sem a lista.
 
 ## 7. Ligar o PC direto no modo imersão
 

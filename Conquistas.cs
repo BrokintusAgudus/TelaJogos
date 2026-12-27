@@ -57,17 +57,10 @@ partial class Inicio {
       if (f.Min > 0) col(Ficha.Tempo(f.Min), "Tempo de jogo", -1);
       if (f.Jogado > 0) { var d = Foto.Faz(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(f.Jogado).ToLocalTime(), DateTime.Now); col(char.ToUpper(d[0]) + d.Substring(1), "Última vez", -1); }
       var me = medidas.LastOrDefault(x => x.Nome == f.G.Nome); if (me != null) col(me.Fps + " FPS", "Última medida", -1);
-      if (f.Total > 0) col(f.Feitas + " de " + f.Total, "Conquistas", (double)f.Feitas / f.Total);
+      if (f.Total > 0) col(f.Feitas + " de " + f.Total, f.Total > 1 && f.Feitas >= f.Total ? "Platinado" : "Conquistas", (double)f.Feitas / f.Total);
     }
     info.Text = f.App != null ? f.Info : placar.Children.Count == 0 ? "Pronto para jogar" : "";
   }
-  void VerConquistas(Ficha f) {
-    Toque.Tocar("abrir"); var l = Conquista.Lista(Conquista.Pasta(Programa.PastaSteam()), f.Id); Painel("conquistas", "Conquistas", f.Feitas + " de " + f.Total); var b = Barra(LP, 8, (double)f.Feitas / f.Total); b.Margin = new Thickness(0, -10, 0, 8); painel.Children.Add(b);
-    Action<string, List<Conquista>> parte = (n, q) => { if (q.Count == 0) return; var t = Texto(n, 18, FontWeights.SemiBold, CLARO); t.Margin = new Thickness(0, 22, 0, 10); painel.Children.Add(t);
-      foreach (var c in q) { var g = new DockPanel { Margin = new Thickness(0, 0, 0, 12) }; var lado = Texto(c.Feita ? Foto.Faz(c.Quando, DateTime.Now) : Math.Round(c.Quantos) + "% dos jogadores têm", 18, FontWeights.Normal, CLARO); lado.Margin = new Thickness(24, 3, 0, 0); DockPanel.SetDock(lado, Dock.Right); g.Children.Add(lado); var p = new StackPanel(); var a = Texto(c.Nome, 22, FontWeights.SemiBold, Colors.White); a.TextTrimming = TextTrimming.CharacterEllipsis; p.Children.Add(a); if (c.Des != "") { var d = Texto(c.Des, 18, FontWeights.Normal, CLARO); d.TextTrimming = TextTrimming.CharacterEllipsis; p.Children.Add(d); } g.Children.Add(p); Linha(g); painel.Children.Add(g); } };
-    parte("Últimas conquistas", Conquista.Ultimas(l)); parte("As mais fáceis que faltam", Conquista.Faltam(l)); PeDoPainel();
-  }
-
   // ---- A sombra da tela pega um pouco da cor do jogo.
   readonly List<GradientStop> tons = new List<GradientStop>(); readonly Dictionary<string, Color> cores = new Dictionary<string, Color>(); int corVez;
   Rectangle Tom(Rectangle r) { tons.AddRange(((LinearGradientBrush)r.Fill).GradientStops); return r; }
