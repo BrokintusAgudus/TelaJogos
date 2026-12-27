@@ -20,7 +20,7 @@ static class Atualiza {
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Visual novo, mais aconchegante: tons de café, creme e luz âmbar no app inteiro", "Menu do jogo refeito: botões à esquerda, listas ao lado e música no canto", "Aviso com som e ícone quando um controle conecta, desconecta ou fica com pouca bateria", "O jogo só aparece quando já ocupa a tela, e dá para entrar no app sem fechar o jogo" };
+  public static readonly string[] DESTA = { "Visual novo, mais aconchegante: tons de café, creme e luz âmbar no app inteiro", "Menu do jogo refeito: botões, música e números numa gaveta só, na lateral", "Aviso com som e ícone quando um controle conecta, desconecta ou fica com pouca bateria", "O jogo só aparece quando já ocupa a tela, e dá para entrar no app sem fechar o jogo" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO + (PASSO > 0 ? "." + PASSO : "")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.
