@@ -29,6 +29,7 @@ static class Verifica {
   static readonly Guid ALTO = new Guid("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"), EQUILIBRADO = new Guid("381b4222-f694-41f0-9685-ff5bb260df2e"), ECONOMIA = new Guid("a1841308-3541-4fab-bc81-f71556f20b4a");
   const string GB = @"HKEY_CURRENT_USER\Software\Microsoft\GameBar", DVR = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR";
 
+  public static string Tamanho(string d) { var m = Agora(d); return m.w + "x" + m.h + " " + m.hz + " Hz"; }
   static MODO Agora(string d) { var m = new MODO(); m.tam = (ushort)Marshal.SizeOf(typeof(MODO)); EnumDisplaySettingsW(d, -1, ref m); return m; }
   static bool PorHz(string d, uint hz) { var m = Agora(d); if (m.w == 0) return false; m.hz = hz; m.campos = 0x400000; return ChangeDisplaySettingsExW(d, ref m, IntPtr.Zero, 2, IntPtr.Zero) == 0 && ChangeDisplaySettingsExW(d, ref m, IntPtr.Zero, 1, IntPtr.Zero) == 0; } // primeiro so pergunta se da
   static Guid Plano() { IntPtr p; if (PowerGetActiveScheme(IntPtr.Zero, out p) != 0) return Guid.Empty; var g = (Guid)Marshal.PtrToStructure(p, typeof(Guid)); LocalFree(p); return g; }

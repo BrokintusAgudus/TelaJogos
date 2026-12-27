@@ -197,6 +197,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
 - **Capa em todos os jogos.** Jogos de outras lojas ganham capa, arte de fundo e logo. O app usa primeiro os endereços que os apps da Epic e do GOG guardam no PC e depois procura o nome do jogo na loja pública da Steam. Só o nome é enviado, e dá para desligar em Configurações > Sistema.
+- **Contar um problema.** Em Ajustes > Aplicativo, junta o seu Windows, as peças e os últimos erros do app, sem o seu nome, as suas pastas e a sua rede. Você vê o texto inteiro, copia e decide se publica. Se o programa ao lado do relógio cair, ele anota o motivo e volta sozinho.
 - **Procurar jogos neste PC.** Um botão varre os discos atrás de jogos instalados fora das lojas, e você escolhe quais entram. Na Steam, na Epic e no GOG, deixe a sua conta aberta no app oficial: o TelaJogos lê a lista que esse app guarda no PC e nunca pede senha.
 - **Jogos salvos.** Copia o seu progresso depois de cada partida para Documentos\TelaJogos_saves e devolve qualquer uma das 5 últimas cópias em Mais > Jogos salvos. Em jogos com pastas muito grandes, guarda os jogos salvos mais novos, até 300 MB. Desliga em Configurações, Jogos e telas.
 - **Saúde do PC.** Discos, erros do Windows, memória, placa de vídeo e resumo de cada partida.
