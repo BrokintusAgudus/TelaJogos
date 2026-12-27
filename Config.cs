@@ -107,6 +107,7 @@ partial class Inicio {
       yield return Chave("Moldura nos aplicativos", "Anda de botão em botão, sem ponteiro", () => bots.Moldura, v => { bots.Moldura = v; bots.Guardar(dir); });
       yield return Chave("Usar o mouse", "Mexa nele e ele aparece. O botão direito volta", () => comRato, PorRato); yield return new Ajuste { Nome = "Velocidade do ponteiro", Valor = () => char.ToUpper(VEL[bots.Vel - 1][0]) + VEL[bots.Vel - 1].Substring(1), Muda = d => { bots.Vel = Math.Max(1, Math.Min(5, bots.Vel + d)); bots.Guardar(dir); } }; yield return Chave("Setas pulam de botão em botão", "Desligado, valem como as setas do teclado", () => bots.Pula, v => { bots.Pula = v; bots.Guardar(dir); });
       yield return ChaveApp("ps_desliga", "Segurar PS desliga o controle", "3 segundos, em qualquer tela. No Xbox, o botão Xbox"); yield return new Ajuste { Nome = "Desligar o controle agora", Abre = () => DesligarCtl(s => cfgAviso.Text = s) };
+      yield return ChaveApp("aviso_controle", "Aviso de controle conectado", "No canto, com som, em qualquer tela");
       yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo imersão", "Na área de trabalho, com PS ou com o botão Xbox");
     } else {
       yield return new Ajuste { Nome = "Procurar jogos neste PC", Sub = () => "Varre os discos e olha as contas da Steam, Epic e GOG", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerVarrer(); } };

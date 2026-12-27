@@ -207,7 +207,7 @@ partial class Inicio {
     }
     static void NomeSom() { Toque.Tocar("voltar"); }
     int pausaDita; void PassoPausa() { int min = (int)(DateTime.Now - inicio).TotalMinutes; if (!Pausa.Hora(dir, min, ref pausaDita)) return; if (TelaExclusiva()) { Toque.Tocar("pronto"); return; } Avisar(Pausa.Frase(min)); recadoFim = DateTime.Now.AddSeconds(7); }
-    void Pilha() { Bateria.Atualizar(ctl); var c = Bateria.Agora; if (!c.Baixa) { if (c.Nivel > 25 || c.Carregando) avisouBat = false; } else if (!avisouBat && !aberto) { avisouBat = true; Avisar("Bateria do controle em " + c.Nivel + "%", false); } }
+    void Pilha() { Bateria.Atualizar(ctl); } // quem avisa da carga fraca e o app ao lado do relogio, em qualquer tela
     void Numeros() { cBat.Visibility = Bateria.Agora.Nivel >= 0 ? Visibility.Visible : Visibility.Collapsed; vBat.Text = Bateria.Agora.Texto; hora.Text = DateTime.Now.ToString("HH:mm"); var min = (int)(DateTime.Now - inicio).TotalMinutes; tempo.Text = min < 1 ? "Aberto agora" : "Aberto há " + Ficha.Tempo(min); Placa.Atualizar(); med.Ler(); cPlaca.Visibility = Placa.Leitura > 0 ? Visibility.Visible : Visibility.Collapsed; vPlaca.Text = Placa.Uso + "%" + (Placa.Temp > 0 ? "  ·  " + Placa.Temp + " °C" : ""); cCpu.Visibility = med.Cpu >= 0 ? Visibility.Visible : Visibility.Collapsed; vCpu.Text = Math.Round(med.Cpu) + "%"; vRam.Text = med.RamTexto.Replace(" GB de ", " / "); }
     DateTime casaDesde = DateTime.MaxValue; readonly ToqueCurto curto = new ToqueCurto();
     void Tique() {

@@ -48,6 +48,7 @@ static class Bateria {
   static Carga Xbox(int i) { XBAT b; try { return XInputGetBatteryInformation(i, 0, out b) == 0 ? DoXbox(b.tipo, b.nivel) : new Carga(); } catch (DllNotFoundException) { return new Carga(); } catch (EntryPointNotFoundException) { return new Carga(); } }
 
   public static volatile Carga Agora = new Carga(); static DateTime vez; static int lendo;
+  public static void Esquecer() { Agora = new Carga(); vez = DateTime.MinValue; } // controle novo: a carga do outro nao serve
   // Chamado a toda hora pelas telas; so le de verdade uma vez por minuto, fora da tela.
   public static void Atualizar(Controle c) {
     if (!c.Ligado) { Agora = new Carga(); vez = DateTime.MinValue; return; } if (DateTime.Now < vez || Interlocked.Exchange(ref lendo, 1) == 1) return; vez = DateTime.Now.AddMinutes(1); bool sony = c.Sony; int id = c.Numero;

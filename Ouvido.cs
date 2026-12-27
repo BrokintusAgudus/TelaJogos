@@ -56,7 +56,7 @@ class Ouvido {
     lock (vez) {
       for (int k = 0; k < 4 && !morto; k++) {
         if (!lendo) { for (int i = 0; i < 24; i += 8) Marshal.WriteInt64(ov, i, 0); Marshal.WriteIntPtr(ov, 24, ev); if (!ReadFile(h, mem, tam, IntPtr.Zero, ov) && Marshal.GetLastWin32Error() != 997) { Fim(); break; } lendo = true; }
-        if (Marshal.ReadInt32(ov) == PENDENTE) break; int n; lendo = false; if (!GetOverlappedResult(h, ov, out n, false)) { Fim(); break; } if (n > 1) { Marshal.Copy(mem, b, 0, tam); Estado x; if (Entender(n, out x)) agora = x; }
+        if (Marshal.ReadInt32(ov) == PENDENTE) break; int n; lendo = false; if (!GetOverlappedResult(h, ov, out n, false)) { Fim(); break; } if (n > 1) { Marshal.Copy(mem, b, 0, tam); Estado x; if (Entender(n, out x)) { agora = x; ouviu = DateTime.UtcNow; } }
       }
       e = agora; return !morto;
     }
@@ -81,7 +81,9 @@ class Ouvido {
     if (morto) return; morto = true; if (lendo) { int n; CancelIoEx(h, ov); GetOverlappedResult(h, ov, out n, true); lendo = false; } // a memoria so e solta depois que o Windows larga dela
     h.Dispose(); if (dados != IntPtr.Zero) HidD_FreePreparsedData(dados); if (ev != IntPtr.Zero) CloseHandle(ev); Marshal.FreeHGlobal(mem); Marshal.FreeHGlobal(ov); dados = ev = mem = ov = IntPtr.Zero; agora = Parado;
   }
-  public bool Morto { get { return morto; } }
+  DateTime ouviu; public bool Morto { get { return morto; } }
+  // Pelo cabo ou por adaptador o controle fala sem parar: calado, ele desligou e so o adaptador ficou. Por Bluetooth ele pode se calar parado na mesa.
+  public bool Vivo { get { return !morto && (bt || (DateTime.UtcNow - ouviu).TotalSeconds < 1.5); } }
   public void Fechar() { lock (vez) Fim(); }
 
   public static IEnumerable<string> Testar() {
