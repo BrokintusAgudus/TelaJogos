@@ -248,6 +248,7 @@ partial class Inicio : Window {
       var x = Texto(17, FontWeights.Bold); x.Text = n; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(new Border { CornerRadius = new CornerRadius(10), BorderBrush = B(170, 255), BorderThickness = new Thickness(1.5), Height = 34, Background = new SolidColorBrush(Color.FromArgb(170, 42, 29, 26)), Child = x }); return g;
     }
     g.Children.Add(new Ellipse { Fill = B(18, 255), Stroke = B(125, 255), StrokeThickness = 1.5 });
+    if (t == Tecla.Dir) { g.Children.Add(new Path { Data = Geometry.Parse("M16,13 L25,20 L16,27 Z"), Fill = Calor.Creme }); return g; }
     if (t == Tecla.Cima) { g.Children.Add(new Path { Data = Geometry.Parse("M20,9 L26,17 H14 Z M20,31 L26,23 H14 Z"), Fill = Calor.Creme }); return g; }
     if (!ps) { var x = Texto(22, FontWeights.Bold); x.Text = t == Tecla.Ok ? "A" : t == Tecla.Voltar ? "B" : t == Tecla.Quadrado ? "X" : "Y"; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center;  g.Children.Add(x); return g; }
     var d = t == Tecla.Ok ? "M13,13 L27,27 M27,13 L13,27" : t == Tecla.Voltar ? "M20,11.5 A8.5,8.5 0 1 1 19.99,11.5 Z" : t == Tecla.Quadrado ? "M12.5,12.5 H27.5 V27.5 H12.5 Z" : "M20,10.5 L29,26 H11 Z";
