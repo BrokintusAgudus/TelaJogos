@@ -2,7 +2,7 @@
 
 # TelaJogos
 
-**Transforme o seu PC em um console. Também é um otimizador universal: ajusta cada jogo para as peças que você tem.**
+**O otimizador universal de jogos para Windows. Ajusta cada jogo para as peças que você tem e junta tudo em uma tela cheia feita para o controle.**
 
 [**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.pt-BR.md) · [English](README.md)
 
@@ -87,7 +87,7 @@ Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net e Riot. Na Steam e na 
 
 ![Tela de aplicativos com Discord, Spotify, navegador e vídeo](docs/apps-pt.jpg)
 
-Discord, Spotify, YouTube, Netflix e o navegador abrem dentro do modo console. Uma moldura anda de botão em botão, então você não precisa de mouse.
+Discord, Spotify, YouTube, Netflix e o navegador abrem dentro do modo imersão. Uma moldura anda de botão em botão, então você não precisa de mouse.
 
 ## O seu progresso guardado
 
@@ -113,7 +113,7 @@ Depois de cada partida, o app guarda no seu PC uma cópia do jogo salvo. Deu alg
 
 1. [Baixe o `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), ou [compile pelo código](TUTORIAL.pt-BR.md#1-instalar) com um comando.
 2. Ponha numa pasta só dele e abra. Ele oferece verificar o seu PC primeiro.
-3. Na área de trabalho, aperte o botão PS ou Xbox 3 vezes para abrir o modo console.
+3. Na área de trabalho, aperte o botão PS ou Xbox 3 vezes para abrir o modo imersão.
 
 O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, as telas, o menu no jogo, os problemas comuns e como remover o app.
 
@@ -128,13 +128,13 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Baixar.** Abre as lojas e entrega links ao navegador ou ao programa de torrent da pessoa. O app não procura jogos nem indica sites. Quem usa responde pela origem dos arquivos.
 - **Tela certa para cada jogo.** Cada jogo tem a sua tela. O som vai junto para a TV.
 - **Gráficos por tela.** Guarda um perfil de gráficos por tela e aplica com o jogo fechado. Jogos com ajuste: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem. Os outros ganham tela certa, turbo e resumo da partida.
-- **Aplicativos no modo console.** R1 abre a tela com Discord, compartilhar tela, navegador, sites de vídeo e os últimos endereços digitados. Eles rodam dentro do modo console, com os logins da pessoa. O controle vira mouse (alavanca esquerda move, direita rola, X clica) e há um teclado na tela. A chamada do Discord continua quando um jogo abre.
+- **Aplicativos no modo imersão.** R1 abre a tela com Discord, compartilhar tela, navegador, sites de vídeo e os últimos endereços digitados. Eles rodam dentro do modo imersão, com os logins da pessoa. O controle vira mouse (alavanca esquerda move, direita rola, X clica) e há um teclado na tela. A chamada do Discord continua quando um jogo abre.
 - **Menu por cima do jogo.** Segurar Create + Options (View + Menu no Xbox) ou Ctrl+Shift+F11 escurece o jogo e abre um painel com compartilhar, amigos, navegador, captura, som (volume do Windows) e fechar o jogo; no alto ficam a placa de vídeo, o processador, a memória e a hora. São janelas comuns do Windows, separadas do jogo e nenhum comando é enviado a ele, fora o pedido de fechar, que só sai depois de segurar o botão por 1 segundo. O jogo não é pausado. Jogos em tela cheia exclusiva podem minimizar enquanto o menu está aberto.
 - **Otimizar para o seu PC.** Um botão ao lado de Jogar lê a placa, o processador e a tela e oferece dois jeitos: Resposta rápida (meta de 100 FPS ou mais, até 10 ms por quadro) e Imagem bonita (o que a tela mostra, com a melhor qualidade). Com o FPS medido, as partidas seguintes acertam os gráficos até chegar na meta. Ele nunca sobe a resolução sem folga provada, e diz quando o jogo já está no melhor ponto. Dá para voltar como estava. Em jogos que não deixam mudar os gráficos por fora, ele diz o que escolher dentro do jogo.
 - **Som separado.** No menu do jogo: volume de cada programa, saída de som e microfone.
 - **Menu do seu jeito.** Em Personalizar, a pessoa escolhe e ordena os botões do menu do jogo, põe programas e sites e liga o FPS num canto da tela.
 - **Dois controles ligados.** O app escuta todos (PlayStation e Xbox) e segue o último que foi usado; os desenhos dos botões mudam junto.
-- **Modo console.** Ao abrir, prepara o PC sozinho: programas de fundo cedem a vez, os programas marcados fecham, os gráficos dos jogos são conferidos e os ajustes seguros do Windows são feitos, sempre com como desfazer. Enquanto isso, uma abertura em 3D mostra cada jogo como uma torre, mais alta quanto mais horas jogadas; no fim elas se juntam e viram o símbolo do app. Qualquer botão pula. A tela de início é só a arte do jogo, a logo e as capas. As artes grandes vêm do endereço público da Steam, uma vez por jogo, e só o número do jogo é enviado.
+- **Modo imersão.** Ao abrir, prepara o PC sozinho: programas de fundo cedem a vez, os programas marcados fecham, os gráficos dos jogos são conferidos e os ajustes seguros do Windows são feitos, sempre com como desfazer. Enquanto isso, uma abertura em 3D mostra cada jogo como uma torre, mais alta quanto mais horas jogadas; no fim elas se juntam e viram o símbolo do app. Qualquer botão pula. A tela de início é só a arte do jogo, a logo e as capas. As artes grandes vêm do endereço público da Steam, uma vez por jogo, e só o número do jogo é enviado.
 - **Tela de início.** Cheia, controlada pelo DualSense ou por um controle de Xbox, com painel de desempenho e chaves para fechar programas ao jogar. Fecha quando o jogo abre e volta quando ele termina. Também abre Stremio, Steam e Xbox, muda o volume e escurece quando fica parada.
 - **Gráficos que se ajustam.** Em jogos com limite de FPS, o app procura a melhor combinação: placa no máximo, baixa um ajuste; placa sobrando, sobe um. O que não aguentou fica anotado. Vale para No Man's Sky, Cyberpunk 2077 e jogos na Unreal.
 - **Turbo.** Durante o jogo, programas de fundo conhecidos cedem a vez no processador e a tela não apaga. Qualquer programa pesado de fundo, como um vídeo sendo exportado, fica com um quarto do processador até o jogo fechar. Voz, som, gravação e lojas ficam livres.
@@ -146,34 +146,34 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Downloads no próprio app.** Mostra o jogo, a porcentagem, a velocidade e o tempo que falta, sem abrir a Steam. Ao terminar, o PC pode ficar ligado, suspender ou desligar, com 60 segundos para cancelar.
 - **Standby que baixa.** A tela apaga, os downloads continuam e o PC dorme quando eles acabam.
 - **Timer para desligar.** Suspende ou desliga depois de 30 minutos a 3 horas, com aviso de 60 segundos para cancelar.
-- **Inicia com o Windows.** Opcional: o PC liga direto no modo console. Fica em Ajustes e, no modo console, em Configurações, Sistema. Com isso ligado, o app também tira a espera que o Windows faz antes de abrir os programas do início e cobre a tela assim que começa. Desligou, tudo volta como estava.
-- **Tela de carregamento.** Ao abrir um aplicativo, uma tela cobre tudo até o conteúdo dele estar pronto. Ao voltar para o console, o aplicativo fica recolhido, sem aparecer atrás.
-- **Modo console completo.** Com "Iniciar o modo console com o Windows" ligado, o TelaJogos abre antes da área de trabalho, que carrega escondida atrás dele. A área de trabalho e a barra ficam escondidas também com o jogo abrindo, rodando e fechando. Para ir ao Windows, use Energia > "Voltar para o Windows" ou, com um jogo aberto, Ctrl+Shift+F12. A cada ligada, o app primeiro devolve o início normal do Windows e só assume de novo depois que o modo console abriu bem: se algo falhar, a ligada seguinte é a comum. Nesse modo a tecla Windows chama o console ou o menu do jogo, e não o menu Iniciar; painéis de fone e mouse só abrem depois que o console está pronto. "Voltar para o Windows" devolve tudo ao normal, com o jogo recolhido.
-- **Launcher dentro do console.** Enquanto o jogo abre, a arte dele cobre a tela e a janela do launcher fica sozinha no meio. Ali o controle vira mouse, menos nos jogos com anti-trapaça, e para assim que o jogo aparece.
+- **Inicia com o Windows.** Opcional: o PC liga direto no modo imersão. Fica em Ajustes e, no modo imersão, em Configurações, Sistema. Com isso ligado, o app também tira a espera que o Windows faz antes de abrir os programas do início e cobre a tela assim que começa. Desligou, tudo volta como estava.
+- **Tela de carregamento.** Ao abrir um aplicativo, uma tela cobre tudo até o conteúdo dele estar pronto. Ao voltar para o modo imersão, o aplicativo fica recolhido, sem aparecer atrás.
+- **Modo imersão completo.** Com "Iniciar o modo imersão com o Windows" ligado, o TelaJogos abre antes da área de trabalho, que carrega escondida atrás dele. A área de trabalho e a barra ficam escondidas também com o jogo abrindo, rodando e fechando. Para ir ao Windows, use Energia > "Voltar para o Windows" ou, com um jogo aberto, Ctrl+Shift+F12. A cada ligada, o app primeiro devolve o início normal do Windows e só assume de novo depois que o modo imersão abriu bem: se algo falhar, a ligada seguinte é a comum. Nesse modo a tecla Windows chama o TelaJogos ou o menu do jogo, e não o menu Iniciar; painéis de fone e mouse só abrem depois que o TelaJogos está pronto. "Voltar para o Windows" devolve tudo ao normal, com o jogo recolhido.
+- **Launcher dentro do app.** Enquanto o jogo abre, a arte dele cobre a tela e a janela do launcher fica sozinha no meio. Ali o controle vira mouse, menos nos jogos com anti-trapaça, e para assim que o jogo aparece.
 - **Trocar de programa pelo controle.** O botão PS ou Xbox mostra os programas abertos. Dá para ir a um deles, com o controle virando mouse, ou fechar.
 - **Uma tela por vez ou as duas juntas.** O app pergunta na primeira vez e cumpre: apaga a que não está em uso, ou deixa as duas e só muda qual é a principal. Dá para mudar em Ajustes.
 - **O jogo cobre a tela inteira e fica na frente.** Se o Windows voltar a TV para outra resolução, o app corrige. Se outro programa ficar na frente, o jogo vem.
-- **Biblioteca.** Todos os jogos que você tem na Steam e na Epic, instalados ou não, com capas, filtros, busca que filtra enquanto você digita e sorteio. Dá para baixar sem sair do modo console: a janela da Steam abre por cima e o controle move o ponteiro.
+- **Biblioteca.** Todos os jogos que você tem na Steam e na Epic, instalados ou não, com capas, filtros, busca que filtra enquanto você digita e sorteio. Dá para baixar sem sair do modo imersão: a janela da Steam abre por cima e o controle move o ponteiro.
 - **O fundo acompanha o jogo.** Na Biblioteca e nas Capturas, a tela pega as cores da capa ou da foto escolhida. As capturas abrem em galeria: a foto grande, o jogo e a data ao lado, as outras numa fita.
 - **Sons com modo noturno.** Sons curtos e suaves em cada ação. Das 22h às 7h eles ficam bem baixinhos sozinhos; dá para deixar o noturno sempre ligado ou desligar os sons. O volume do jogo nunca muda.
 - **Controle em jogos que não aceitam controle.** Cada botão vira uma tecla, uma alavanca anda e a outra mira, ou a alavanca move o ponteiro. Dá para mudar todos os botões. Nunca funciona em jogo com anti-trapaça. No League of Legends, o app só completa os botões de controle na configuração do próprio jogo (modo WASD), com cópia e desfazer.
 - **Amigos.** Os seus amigos da Steam com foto e jogo, na tela inicial e por cima do jogo: entrar, chamar, mandar mensagem pronta ou escrever uma com o controle, sem abrir a Steam. Sem senha, lido da Steam já aberta no PC. Discord e outras lojas abrem na tela delas.
 - **Aviso de conquista.** Animado e com som, no alto e no centro, quando você ganha uma em um jogo da Steam, sem cobrir o aviso dela.
 - **Conquistas.** A tela inicial mostra quantas você tem em cada jogo da Steam, as últimas e as mais fáceis que faltam. Só lê o que a Steam já guardou no PC.
-- **Vitrine dos jogos.** Parado 5 minutos, o modo console passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
+- **Vitrine dos jogos.** Parado 5 minutos, o modo imersão passa devagar pela arte dos jogos. Depois de mais 30, fica escuro para proteger a tela.
 - **Jogos no disco.** Lista os jogos da Steam por tamanho e mostra os que estão sem abrir há 3 meses. Desinstalar passa sempre pela pergunta da própria Steam.
 - **Ligar de longe.** Em Meu PC, mostra o que já está pronto e o que falta para ligar o PC pelo controle ou pela rede.
-- **Bateria do controle.** Aparece no alto do modo console quando o controle informa a carga.
+- **Bateria do controle.** Aparece no alto do modo imersão quando o controle informa a carga.
 - **Resolução da tela pelo jogo.** Se o jogo não roda na resolução da TV, a TV muda para a do jogo, para o menu abrir por cima sem minimizar nada. Depois tudo volta.
 - **Iniciadores.** Jogo que abre um iniciador antes troca de tela já nele.
-- **Configurações no console.** Som (volume, saída, estéreo ou surround, qualidade, sons do console), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
+- **Configurações sem sair do modo.** Som (volume, saída, estéreo ou surround, qualidade, sons do app), desempenho (silencioso, equilibrado, máximo), jogos e telas, controle e sistema. Só aparecem as opções que a sua saída de som aceita.
 - **Abrir direto, sem launcher.** Nos jogos que deixam, pula a janela do launcher. Jogos com anti-trapaça ficam como estão.
 - **Música na tela inicial e no menu do jogo.** Mostra o que está tocando no Spotify ou no navegador, com capa e tempo. Durante o jogo, um widget no canto troca de música, pausa, embaralha e repete sem sair da partida, e abre o Spotify escondido se ele estiver fechado.
 - **Três estilos de página inicial.** Fileira, Gaveta (a arte ocupa a tela e os jogos sobem com o direcional) ou Biblioteca. No botão Personalizar.
 - **Amigos separados por aplicativo.** Uma aba geral e uma para cada app do PC, com L1 e R1. A lista da Steam aparece aqui; Discord, Xbox e os outros abrem na tela deles, porque não deixam ler a lista de fora.
 - **Andar nos aplicativos sem mouse.** No Spotify, YouTube, Discord e outros, uma moldura passa de botão em botão pelo direcional e rola a página sozinha. O R3 ou as Configurações trazem o ponteiro de volta.
-- **Mouse, se quiser.** No modo console, mexa no mouse e ele aparece. A roda passa os jogos e as listas, e o botão direito volta. Nos aplicativos, aperte L3 para o controle virar mouse. Dá para desligar o mouse em Configurações.
-- **Você escolhe as telas.** Uma por vez ou as duas juntas, e em qual delas o modo console abre. Veja um vídeo na TV enquanto joga no monitor: o vídeo mantém o som e a velocidade. Em Configurações, Sistema, ou no ícone ao lado do relógio.
+- **Mouse, se quiser.** No modo imersão, mexa no mouse e ele aparece. A roda passa os jogos e as listas, e o botão direito volta. Nos aplicativos, aperte L3 para o controle virar mouse. Dá para desligar o mouse em Configurações.
+- **Você escolhe as telas.** Uma por vez ou as duas juntas, e em qual delas o modo imersão abre. Veja um vídeo na TV enquanto joga no monitor: o vídeo mantém o som e a velocidade. Em Configurações, Sistema, ou no ícone ao lado do relógio.
 - **Tela inicial do seu jeito.** Mude o estilo, o tamanho das capas, o fundo e a moldura vendo tudo na hora. Escolha o que aparece e mude a ordem dos botões de baixo, ou esconda os que não usa.
 - **Sua música de abertura.** Fique com a original, escolha uma calma, use uma música do seu PC ou nenhuma. A sua pode continuar baixinho na tela inicial e para quando um jogo abre.
 - **Favoritos e escondidos.** Ponha os jogos que você mais joga no começo da tela inicial e esconda os que não quer ver. Os escondidos continuam na Biblioteca.
@@ -186,15 +186,15 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Cancelar a abertura.** Escolheu o jogo errado? Aperte Cancelar na tela de abertura: você volta na hora, e o jogo que ia abrir é fechado. Um jogo que já estava aberto nunca é fechado. A tela também mostra quanto tempo cada jogo costuma levar no seu PC.
 - **Novidades sempre à vista.** O botão Atualizar fica no alto da tela. As novidades aparecem antes de atualizar e mais uma vez quando a versão nova abre.
 - **Limpo de fábrica.** A barra de baixo mostra só o essencial, e o botão Mais guarda o resto. As explicações aparecem só na linha escolhida.
-- **Leve no PC.** As animações param quando ninguém está vendo, o app confere menos coisas quando ninguém está usando o PC e devolve memória enquanto você joga. Ao lado do relógio, usa cerca de 18 MB de memória e 0,05% do processador. Com o console aberto, de 140 a 300 MB e por volta de 1%, medido em um Ryzen 7 5700X. Se a tela engasgar em um PC mais fraco, o app tira sozinho as animações que pesam. Dá para escolher em Configurações > Desempenho > Efeitos visuais.
+- **Leve no PC.** As animações param quando ninguém está vendo, o app confere menos coisas quando ninguém está usando o PC e devolve memória enquanto você joga. Ao lado do relógio, usa cerca de 18 MB de memória e 0,05% do processador. Com o modo imersão aberto, de 140 a 300 MB e por volta de 1%, medido em um Ryzen 7 5700X. Se a tela engasgar em um PC mais fraco, o app tira sozinho as animações que pesam. Dá para escolher em Configurações > Desempenho > Efeitos visuais.
 - **Desligar o controle.** Segure PS ou o botão Xbox por 3 segundos, em qualquer tela. O vídeo ou o jogo continua na tela. Vale por Bluetooth e para controles de Xbox. Num adaptador USB ou no cabo, o PC não consegue desligar o DualSense, e o app avisa para continuar segurando.
 - **Volume de cada app.** Jogo, música, conversa e navegador, um por um, por cima do jogo ou nas Configurações.
-- **Pausa a música ao abrir um jogo.** Spotify tocando no celular ou em outro aparelho continua. Vale para jogos abertos pelo console ou por fora. Desliga em Configurações, Som.
+- **Pausa a música ao abrir um jogo.** Spotify tocando no celular ou em outro aparelho continua. Vale para jogos abertos pelo app ou por fora. Desliga em Configurações, Som.
 - **Cada aplicativo com o fundo dele.** O nome, o estado e a cor do programa escolhido tomam a tela. O programa que você já usou mostra a última imagem dele, desfocada e guardada só na memória.
-- **Teclado que acompanha o campo.** O console puxa o programa para cima, mostra o que você digita acima das teclas e o Pesquisar acha a busca do programa sozinho.
+- **Teclado que acompanha o campo.** O app puxa o programa para cima, mostra o que você digita acima das teclas e o Pesquisar acha a busca do programa sozinho.
 - **Tela de descanso com as horas.** Depois de 5 minutos parado, a arte dos jogos passa devagar com a hora grande, a data e a música que está tocando.
 - **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
-- **Fechou, fechou junto.** Ao sair do console, fecha o que ele abriu. O que já estava aberto continua.
+- **Fechou, fechou junto.** Ao sair do modo imersão, fecha o que ele abriu. O que já estava aberto continua.
 - **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
 - **Capa em todos os jogos.** Jogos de outras lojas ganham capa, arte de fundo e logo. O app usa primeiro os endereços que os apps da Epic e do GOG guardam no PC e depois procura o nome do jogo na loja pública da Steam. Só o nome é enviado, e dá para desligar em Configurações > Sistema.
 - **Contar um problema.** Em Ajustes > Aplicativo, junta o seu Windows, as peças e os últimos erros do app, sem o seu nome, as suas pastas e a sua rede. Você vê o texto inteiro, copia e decide se publica. Se o programa ao lado do relógio cair, ele anota o motivo e volta sozinho.
@@ -208,11 +208,11 @@ Fora da Otimização máxima, o app não lê nem altera a memória dos jogos. A 
 
 ## Ligar o PC pelo controle
 
-Dá para apertar o botão PS ou Xbox no sofá e o PC acordar já no modo console. Três coisas são necessárias:
+Dá para apertar o botão PS ou Xbox no sofá e o PC acordar já no modo imersão. Três coisas são necessárias:
 
 1. **O PC suspenso, não desligado.** Desligado por completo, a porta USB não recebe o aviso do controle. Por isso o app oferece "suspender" ao terminar os downloads.
 2. **Um adaptador USB que saiba acordar o PC.** O Bluetooth comum muitas vezes não acorda.
-3. **No app:** Ajustes > Iniciar o modo console com o Windows.
+3. **No app:** Ajustes > Iniciar o modo imersão com o Windows.
 
 | Controle | Adaptador | O que fazer |
 |---|---|---|
@@ -245,7 +245,7 @@ O controle não liga um PC desligado, mas a rede liga. Quem manda o sinal é o c
 5. **No celular**, na mesma rede, use qualquer app de Wake on LAN com o "Endereço físico" que o `ipconfig /all` mostra para a placa do cabo.
 6. Desligue o PC e mande o sinal.
 
-O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas (menos a BIOS) e mostra o endereço para copiar. Para cair direto no modo console, deixe ligado "Iniciar o modo console com o Windows"; o Windows ainda pode pedir o PIN antes.
+O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas (menos a BIOS) e mostra o endereço para copiar. Para cair direto no modo imersão, deixe ligado "Iniciar o modo imersão com o Windows"; o Windows ainda pode pedir o PIN antes.
 
 **Situação:** ainda não testado no PC onde o app foi feito.
 
@@ -255,10 +255,10 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 |---|---|
 | Ctrl+Shift+F9 | Trocar de tela |
 | Ctrl+Shift+F10 | Abrir a janela |
-| Ctrl+Shift+F11, ou segurar Create + Options (View + Menu no Xbox) | Modo console; com um jogo aberto, o menu do jogo |
-| Ctrl+Shift+F12 | Entrar e sair do modo console, ou trazer o Windows com um jogo aberto |
-| Botão PS ou Xbox 3 vezes, na área de trabalho | Modo console (dá para desligar em Ajustes) |
-| Botão PS ou Xbox, no modo console | Programas abertos. Aperte de novo para voltar ao vídeo ou programa |
+| Ctrl+Shift+F11, ou segurar Create + Options (View + Menu no Xbox) | Modo imersão; com um jogo aberto, o menu do jogo |
+| Ctrl+Shift+F12 | Entrar e sair do modo imersão, ou trazer o Windows com um jogo aberto |
+| Botão PS ou Xbox 3 vezes, na área de trabalho | Modo imersão (dá para desligar em Ajustes) |
+| Botão PS ou Xbox, no modo imersão | Programas abertos. Aperte de novo para voltar ao vídeo ou programa |
 
 ## Como usar
 

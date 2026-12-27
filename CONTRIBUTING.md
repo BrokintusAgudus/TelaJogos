@@ -37,7 +37,7 @@ Não crie releases: o app de todo mundo se atualiza por elas. Quem publica é o 
 |---|---|
 | `TelaJogos.cs` | Começo do app, lista de jogos e comandos de teste |
 | `Janela.cs`, `Visual.cs` | A janela e o programa ao lado do relógio |
-| `Inicio.cs`, `Casa.cs`, `Movimento.cs` | O modo console |
+| `Inicio.cs`, `Casa.cs`, `Movimento.cs` | O modo imersão |
 | `Menu.cs` | O menu por cima do jogo |
 | `Otimo.cs`, `Maquina.cs` (Unreal), `Unity.cs` | Ajuste de gráficos |
 | `Nivel.cs`, `Todos.cs` | Otimização máxima |

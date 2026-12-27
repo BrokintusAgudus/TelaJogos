@@ -2,7 +2,7 @@
 
 # TelaJogos
 
-**Turn your PC into a console. It is also a universal optimizer: it tunes each game for the hardware you have.**
+**The universal game optimizer for Windows. It tunes each game for the hardware you have, and puts everything on one full-screen home for your controller.**
 
 [**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.md) · [Português](README.pt-BR.md)
 
@@ -87,7 +87,7 @@ Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot. For Steam an
 
 ![Apps screen with Discord, Spotify, browser and streaming](docs/apps-en.jpg)
 
-Discord, Spotify, YouTube, Netflix and the browser open inside console mode. A frame moves from button to button, so you don't need a mouse.
+Discord, Spotify, YouTube, Netflix and the browser open inside immersive mode. A frame moves from button to button, so you don't need a mouse.
 
 ## Your progress, kept safe
 
@@ -113,14 +113,14 @@ After each session, the app keeps a copy of your saved game on your PC. Somethin
 
 1. [Download `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), or [build it from source](TUTORIAL.md#1-install) with one command.
 2. Put it in a folder of its own and open it. It offers to check your PC first.
-3. On the desktop, press the PS or Xbox button 3 times to open console mode.
+3. On the desktop, press the PS or Xbox button 3 times to open immersive mode.
 
 The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, displays, the in-game menu, common problems and how to remove the app.
 
 <details>
 <summary><b>See everything it does</b></summary>
 
-- **Console mode.** A full-screen home driven by a DualSense or Xbox controller: your games, Discord, browser, screen sharing, captures, sound and power. It prepares the PC while it opens.
+- **Immersive mode.** A full-screen home driven by a DualSense or Xbox controller: your games, Discord, browser, screen sharing, captures, sound and power. It prepares the PC while it opens.
 - **One screen at a time, or both.** The app asks once and sticks to it. Change it anytime in Settings.
 - **The right display for each game.** Desk monitor or TV, picked per game. Sound follows the picture. Games with a launcher switch at the launcher.
 - **Graphics per display.** Keeps one graphics profile per display and applies it while the game is closed. Supported: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch, Resident Evil Requiem, and many Unreal games. Other games still get the right display, turbo and a session summary.
@@ -132,31 +132,31 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
-- **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings, or in Settings > System inside console mode. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
-- **Loading screen.** When you open an app, a screen covers everything until its content is ready. Back in console mode, the app is tucked away and never shows behind.
-- **Full console mode.** With "Start console mode with Windows" on, TelaJogos opens before the Windows desktop, which loads hidden behind it. The desktop and taskbar stay hidden while games open, run and close. To go to Windows, choose Power > "Back to Windows", or press Ctrl+Shift+F12 with a game open. Each time the PC turns on, the app restores the normal Windows start first and only takes over again after console mode has opened correctly, so if something fails, the next start is the normal one.
-- **Launchers inside the console.** While a game opens, its artwork fills the screen and the launcher window sits alone in the middle. The controller works as a mouse there, except in games with anti-cheat protection, and stops as soon as the game appears.
+- **Starts with Windows.** Optional: the PC goes straight to immersive mode. Turn it on in Settings, or in Settings > System inside immersive mode. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
+- **Loading screen.** When you open an app, a screen covers everything until its content is ready. Back in immersive mode, the app is tucked away and never shows behind.
+- **Full immersive mode.** With "Start immersive mode with Windows" on, TelaJogos opens before the Windows desktop, which loads hidden behind it. The desktop and taskbar stay hidden while games open, run and close. To go to Windows, choose Power > "Back to Windows", or press Ctrl+Shift+F12 with a game open. Each time the PC turns on, the app restores the normal Windows start first and only takes over again after immersive mode has opened correctly, so if something fails, the next start is the normal one.
+- **Launchers inside the app.** While a game opens, its artwork fills the screen and the launcher window sits alone in the middle. The controller works as a mouse there, except in games with anti-cheat protection, and stops as soon as the game appears.
 - **Switch apps with the controller.** The PS or Xbox button lists open programs. Go to one, with the controller as a mouse, or close it.
 - **Two displays on at once.** If you use both at the same time, the app only changes which one is the main display.
-- **Library.** Every game you own on Steam and Epic, installed or not, with covers, filters, search as you type and a random pick. Start a download without leaving console mode: the Steam window opens on top and the controller moves the pointer.
+- **Library.** Every game you own on Steam and Epic, installed or not, with covers, filters, search as you type and a random pick. Start a download without leaving immersive mode: the Steam window opens on top and the controller moves the pointer.
 - **Sounds with a night mode.** Short, soft sounds for every action. From 10 PM to 7 AM they get very quiet on their own; you can also keep night mode always on, or turn the sounds off. Game volume is never touched.
 - **Controller in games without controller support.** Each button becomes a key, one stick moves and the other aims, or the stick moves the pointer. You can change every button. It never runs in games with anti-cheat. For League of Legends, the app only fills in the controller buttons in the game's own settings (WASD mode), with a backup and undo.
 - **Friends.** Your Steam friends with picture and current game, on the home screen and over the game: join, invite, send a ready-made message or write one with the controller, without opening Steam. No password, read from the Steam already open on the PC. Discord and other stores open on their own screen.
 - **Achievement notice.** An animated notice with sound at the top center when you unlock one in a Steam game, without covering Steam's own.
 - **Achievements.** The home screen shows how many you have in each Steam game, your latest ones and the easiest ones left. It only reads what Steam already saved on the PC.
-- **Game showcase.** After 5 minutes idle, console mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
+- **Game showcase.** After 5 minutes idle, immersive mode slowly shows your games' art. After 30 more, it goes dark to protect the screen.
 - **Games on disk.** Lists Steam games by size and shows the ones not opened for 3 months. Uninstalling always goes through Steam's own prompt.
 - **Remote power check.** PC check > Turn on the PC remotely shows what is ready and what is missing to start the PC with the controller or over the network.
-- **Controller battery.** Shown at the top of console mode when the controller reports it.
+- **Controller battery.** Shown at the top of immersive mode when the controller reports it.
 - **Turbo.** Background programs step aside while you play and come back afterwards.
 - **PC check.** Finds what costs FPS, fixes it with one click, and can undo it.
 - **Your libraries.** Finds games from Steam, Epic, GOG and Xbox, plus the ones you add. It reads lists already on your PC, with no password.
-- **Settings inside the console.** Sound (volume, output, stereo or surround, quality, console sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
+- **Settings without leaving the mode.** Sound (volume, output, stereo or surround, quality, app sounds), performance (quiet, balanced, maximum), games and screens, controller and system. Only options your audio output accepts are shown.
 - **Straight to the game, no launcher.** Skips the launcher window in games that allow it. Games with anti-cheat are left alone.
 - **Music on the home screen and in the game menu.** Shows what is playing in Spotify or the browser, with cover art and time. During a game, a widget in the corner changes the song, pauses, shuffles and repeats without leaving the match, and starts Spotify hidden if it is closed.
 - **Browse apps without a mouse.** In Spotify, YouTube, Discord and other apps, a frame moves from button to button with the D-pad and scrolls the page by itself. R3 or Settings brings the pointer back.
-- **Mouse, if you want it.** In console mode, move the mouse and it appears. The wheel moves through games and lists, and right-click goes back. In apps, press L3 to turn the controller into a mouse. You can turn mouse use off in Settings.
-- **You choose the screens.** One screen at a time or both together, and which one console mode opens on. Watch a video on the TV while you play on the monitor: the video keeps its sound and speed. In Settings, System, or in the icon next to the clock.
+- **Mouse, if you want it.** In immersive mode, move the mouse and it appears. The wheel moves through games and lists, and right-click goes back. In apps, press L3 to turn the controller into a mouse. You can turn mouse use off in Settings.
+- **You choose the screens.** One screen at a time or both together, and which one immersive mode opens on. Watch a video on the TV while you play on the monitor: the video keeps its sound and speed. In Settings, System, or in the icon next to the clock.
 - **Make the home screen yours.** Change the page style, cover size, background and frame and watch it happen live. Choose what is shown, and reorder or hide the bottom buttons.
 - **Your opening music.** Keep the original, pick a calm one, use a song from your PC or none. Your song can keep playing softly on the home screen, and it stops when a game opens.
 - **Favorites and hidden games.** Pin the games you play most to the start of the home screen and hide the ones you don't want to see. Hidden games stay in the Library.
@@ -169,15 +169,15 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Cancel a launch.** Picked the wrong game? Press Cancel on the opening screen: you go straight back, and the game that was starting is closed. A game that was already open is never touched. The screen also shows how long each game usually takes on your PC.
 - **Always see what's new.** An Update button sits at the top of the screen. The news shows before you update and once more when the new version opens.
 - **Clean by default.** The bottom bar shows only the essentials, and More holds the rest. Explanations show only on the selected line.
-- **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play. Next to the clock it uses about 18 MB of memory and 0.05% of the processor. With the console open, 140 to 300 MB and around 1%, measured on a Ryzen 7 5700X. If the screen stutters on a slower PC, the app removes the heavy animations by itself. You can choose in Settings > Performance > Visual effects.
+- **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play. Next to the clock it uses about 18 MB of memory and 0.05% of the processor. With immersive mode open, 140 to 300 MB and around 1%, measured on a Ryzen 7 5700X. If the screen stutters on a slower PC, the app removes the heavy animations by itself. You can choose in Settings > Performance > Visual effects.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.
-- **Pauses music when a game opens.** Spotify playing on your phone or another device is left alone. Works for games started from the console or outside it. Turn it off in Settings, Sound.
+- **Pauses music when a game opens.** Spotify playing on your phone or another device is left alone. Works for games started from the app or outside it. Turn it off in Settings, Sound.
 - **Each app with its own backdrop.** The name, status and color of the selected program fill the screen. A program you already used shows its last picture, blurred and kept only in memory.
-- **Keyboard that follows the field.** The console pulls the program up, shows what you type above the keys, and Search finds the program's own search box.
+- **Keyboard that follows the field.** The app pulls the program up, shows what you type above the keys, and Search finds the program's own search box.
 - **Idle screen with a clock.** After 5 minutes idle, your games' art moves slowly with a large clock, the date and the song playing.
 - **Your shortcuts and your buttons.** Put programs and sites on the home screen and choose what each controller button does. The arrows jump from button to button in programs that allow it.
-- **Closes what it opened.** Leaving the console closes what it opened. Anything already open stays open.
+- **Closes what it opened.** Leaving immersive mode closes what it opened. Anything already open stays open.
 - **Three home page styles.** Row, Drawer (the art fills the screen and the games slide up with the D-pad) or Library. In the Customize button.
 - **Friends split by app.** One general tab and one for each app on the PC, with L1 and R1. The Steam list shows up right here; Discord, Xbox and the others open on their own screen, because they don't let outside apps read the list.
 - **Cover art for every game.** Games from other stores get their cover, background and logo. The app first uses the addresses the Epic and GOG apps keep on your PC, then looks the game's name up in the public Steam store. Only the name is sent, and you can turn this off in Settings > System.
@@ -192,11 +192,11 @@ Outside Max Optimization, the app doesn't read or change game memory. Max Optimi
 
 ## Turn on the PC with the controller
 
-You can press the PS or Xbox button from the couch and have the PC wake straight into console mode. It takes three things:
+You can press the PS or Xbox button from the couch and have the PC wake straight into immersive mode. It takes three things:
 
 1. **The PC asleep, not shut down.** When it is fully off, the USB port can't pass the controller's signal along. That's why the app offers "sleep" when downloads finish.
 2. **A USB adapter that can wake the PC.** Ordinary Bluetooth often can't.
-3. **In the app:** Settings > Start console mode with Windows.
+3. **In the app:** Settings > Start immersive mode with Windows.
 
 | Controller | Adapter | What to do |
 |---|---|---|
@@ -229,7 +229,7 @@ The controller can't start a PC that is shut down, but the network can. The sign
 5. **On the phone**, on the same network, use any Wake-on-LAN app with the "Physical address" that `ipconfig /all` shows for the cabled card.
 6. Shut the PC down and send the signal.
 
-TelaJogos doesn't send the signal or change these settings, but it checks most of them for you (except the BIOS) and shows the address to copy. To land straight in console mode, keep "Start console mode with Windows" on; Windows may still ask for your PIN first.
+TelaJogos doesn't send the signal or change these settings, but it checks most of them for you (except the BIOS) and shows the address to copy. To land straight in immersive mode, keep "Start immersive mode with Windows" on; Windows may still ask for your PIN first.
 
 **Status:** not tested yet on the PC this app was built on.
 
@@ -239,10 +239,10 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 |---|---|
 | Ctrl+Shift+F9 | Switch display |
 | Ctrl+Shift+F10 | Open the window |
-| Ctrl+Shift+F11, or hold Create + Options (View + Menu on Xbox) | Console mode; with a game open, the game menu |
-| Ctrl+Shift+F12 | Enter and exit console mode, or bring Windows back while a game is open |
-| PS or Xbox button 3 times, on the desktop | Console mode (can be turned off in Settings) |
-| PS or Xbox button, in console mode | Open programs. Press it again to go back to your video or app |
+| Ctrl+Shift+F11, or hold Create + Options (View + Menu on Xbox) | Immersive mode; with a game open, the game menu |
+| Ctrl+Shift+F12 | Enter and exit immersive mode, or bring Windows back while a game is open |
+| PS or Xbox button 3 times, on the desktop | Immersive mode (can be turned off in Settings) |
+| PS or Xbox button, in immersive mode | Open programs. Press it again to go back to your video or app |
 
 ## How to use
 

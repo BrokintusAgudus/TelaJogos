@@ -8,7 +8,7 @@
 4. [Optimize a game](#4-optimize-a-game)
 5. [Pick a display for each game](#5-pick-a-display-for-each-game)
 6. [Menu over the game](#6-menu-over-the-game)
-7. [Start the PC in console mode](#7-start-the-pc-in-console-mode)
+7. [Start the PC in immersive mode](#7-start-the-pc-in-immersive-mode)
 8. [Measure FPS](#8-measure-fps)
 9. [Turn it off or remove it](#9-turn-it-off-or-remove-it)
 10. [Common problems](#10-common-problems)
@@ -46,7 +46,7 @@ After that, the app stays next to the clock. Click its icon to open the window.
 
 ### If a game is missing
 
-1. In console mode, open **Settings > System > Find games on this PC**. In the window, it is on the **Download** page.
+1. In immersive mode, open **Settings > System > Find games on this PC**. In the window, it is on the **Download** page.
 2. Choose **Scan the drives**. It takes from a few seconds to a minute.
 3. Take out anything that isn't a game and press **Add**.
 
@@ -56,7 +56,7 @@ To see the games in your Epic or GOG account, open the store's official app and 
 
 It works with PlayStation (DualSense) and Xbox controllers.
 
-To open console mode, press the **PS or Xbox button 3 times** on the desktop, hold **Create + Options** (View + Menu on Xbox), or press Ctrl+Shift+F11.
+To open immersive mode, press the **PS or Xbox button 3 times** on the desktop, hold **Create + Options** (View + Menu on Xbox), or press Ctrl+Shift+F11.
 
 | Button | What it does |
 |---|---|
@@ -71,11 +71,11 @@ To open console mode, press the **PS or Xbox button 3 times** on the desktop, ho
 
 To leave, choose **Back to Windows**.
 
-Don't want the 3 presses? Turn off **Settings > PS button 3 times opens console mode**.
+Don't want the 3 presses? Turn off **Settings > PS button 3 times opens immersive mode**.
 
 ## 4. Optimize a game
 
-1. In console mode, pick the game and move up to **Optimize**.
+1. In immersive mode, pick the game and move up to **Optimize**.
 2. Choose **Fast response** (more FPS and a quicker controller) or **Best picture**.
 3. Start the game.
 
@@ -129,7 +129,7 @@ Hold **PS** or the **Xbox button** for 3 seconds, on any screen. Your video or g
 
 ### Friends
 
-In the game menu or on the console home screen, open **Friends**. With Steam open and signed in, you see your friends with their picture and current game. Pick someone to join their game (when the lobby is open), invite them to play, send a ready-made message or write your own with the on-screen keyboard. Steam stays in the background.
+In the game menu or on the immersive mode home screen, open **Friends**. With Steam open and signed in, you see your friends with their picture and current game. Pick someone to join their game (when the lobby is open), invite them to play, send a ready-made message or write your own with the on-screen keyboard. Steam stays in the background.
 
 The app never asks for a password and keeps nothing outside your PC. Discord, Xbox, Battle.net and other stores don't let outside apps read the list: each one has its own tab (L1 and R1) and opens on its own screen.
 
@@ -139,9 +139,9 @@ When you unlock an achievement in a Steam game, a notice with sound appears at t
 
 In exclusive full screen only the sound plays, so the game is not minimized. Games from other stores don't show notices here yet, because those stores don't save achievements in a way the app can read.
 
-## 7. Start the PC in console mode
+## 7. Start the PC in immersive mode
 
-Turn on **Settings > Start console mode with Windows**. If something goes wrong on one start, the next one is the normal Windows start.
+Turn on **Settings > Start immersive mode with Windows**. If something goes wrong on one start, the next one is the normal Windows start.
 
 To wake the PC with the controller or start it from afar, see [Turn on the PC with the controller](README.md#turn-on-the-pc-with-the-controller).
 
@@ -152,7 +152,7 @@ Windows only shows game FPS to users with that permission. Under **Optimize > Me
 ## 9. Turn it off or remove it
 
 1. For each game you optimized, use **Put it back as it was**.
-2. In **Settings**, turn off **Start console mode with Windows** and **Start with Windows**.
+2. In **Settings**, turn off **Start immersive mode with Windows** and **Start with Windows**.
 3. Right-click the icon next to the clock and choose **Exit**.
 4. Delete the app folder and the shortcut.
 
@@ -164,5 +164,5 @@ Windows only shows game FPS to users with that permission. Under **Optimize > Me
 | The menu doesn't show over the game | Set the game to borderless window |
 | The controller doesn't respond | Turn it off and on; the app finds it within seconds |
 | A game is missing from the list | Use **Find games on this PC** (section 2) |
-| The screen stutters | In console mode, **Settings > Performance > Visual effects > Light** |
+| The screen stutters | In immersive mode, **Settings > Performance > Visual effects > Light** |
 | Something else went wrong | In the window, **Settings > Application > Report a problem** copies the technical details, with your name and folders removed, and opens [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues) |

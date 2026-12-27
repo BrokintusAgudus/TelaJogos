@@ -13,12 +13,12 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 68; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
+  public const int VERSAO = 69; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
   public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64); }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Otimização máxima: um botão em Otimizar que ajusta o jogo para as suas peças e cria até 4x mais imagens", "Funciona com RTX 20, 30, 40 e 50, e em teste com AMD, Intel Arc e GTX", "Se quiser, ligue uma vez e ele cuida de todos os jogos offline, até dos que você instalar depois", "Só em jogos sem proteção contra trapaça, e volta como era com um toque", "Um botão procura os jogos que já estão no PC e mostra os da sua conta da Steam, Epic e GOG", "Capa, arte de fundo e logo também nos jogos de outras lojas", "Contar um problema, em Ajustes: junta os dados técnicos sem nada pessoal", "Mais leve: abre mais rápido, aguenta centenas de jogos e tira as animações se a tela engasgar" };
+  public static readonly string[] DESTA = { "O modo console agora se chama modo imersão", "Otimização máxima: um botão em Otimizar que ajusta o jogo para as suas peças e cria até 4x mais imagens", "Funciona com RTX 20, 30, 40 e 50, e em teste com AMD, Intel Arc e GTX", "Se quiser, ligue uma vez e ele cuida de todos os jogos offline, até dos que você instalar depois", "Só em jogos sem proteção contra trapaça, e volta como era com um toque", "Um botão procura os jogos que já estão no PC e mostra os da sua conta da Steam, Epic e GOG", "Contar um problema, em Ajustes: junta os dados técnicos sem nada pessoal", "Mais leve: abre mais rápido, aguenta centenas de jogos e tira as animações se a tela engasgar" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO.ToString()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.

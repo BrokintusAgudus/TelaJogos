@@ -92,7 +92,6 @@ Sobreposição da NVIDIA	NVIDIA overlay	Superposición de NVIDIA	Overlay NVIDIA	
 Espaço para o jogo	Room for the game	Espacio para el juego	Place pour le jeu	Platz fürs Spiel
 Olhar de novo	Check again	Revisar de nuevo	Revérifier	Erneut prüfen
 Lendo...	Reading...	Leyendo...	Lecture...	Wird gelesen...
-Ligue a chave para o programa fechar com o jogo ou o modo console, e voltar depois.	Turn the switch on and the program closes for games or console mode, then comes back.	Activa el interruptor y el programa se cierra al jugar o en modo consola, y vuelve después.	Activez l'interrupteur : le programme se ferme pour le jeu ou le mode console, puis revient.	Schalter an: Das Programm schließt sich fürs Spiel oder den Konsolenmodus und kommt danach zurück.
 {0} de {1} da placa em uso agora	{0} of {1} of graphics memory in use now	{0} de {1} de la gráfica en uso ahora	{0} sur {1} de la carte utilisés	{0} von {1} Grafikspeicher in Benutzung
 Programas abertos	Open programs	Programas abiertos	Programmes ouverts	Offene Programme
 Fechado agora	Closed now	Cerrado ahora	Fermé	Jetzt geschlossen
@@ -230,7 +229,6 @@ Ir para a tela do jogo ao abrir	Go to the game's display on launch	Ir a la panta
 Cada jogo abre na tela que você escolheu para ele, e tudo volta ao fechar.	Each game opens on the display you chose, and everything goes back when it closes.	Cada juego se abre en la pantalla que elegiste y todo vuelve al cerrar.	Chaque jeu s'ouvre sur l'écran choisi, et tout revient à la fermeture.	Jedes Spiel öffnet sich auf dem gewählten Bildschirm, danach ist alles wie vorher.
 Som acompanha a tela	Sound follows the display	El sonido sigue a la pantalla	Le son suit l'écran	Ton folgt dem Bildschirm
 O som sai na mesma tela do jogo.	Sound plays from the same display as the game.	El sonido sale por la misma pantalla del juego.	Le son sort du même écran que le jeu.	Der Ton kommt vom selben Bildschirm wie das Spiel.
-Turbo durante o jogo e o modo console	Turbo while playing and in console mode	Turbo durante el juego y el modo consola	Turbo pendant le jeu et le mode console	Turbo im Spiel und im Konsolenmodus
 Programas de fundo cedem a vez. Os pesados, como exportar vídeo, ficam com 1/4 do processador.	Background programs step aside. Heavy ones, like video exports, get 1/4 of the processor.	Los programas de fondo ceden el paso. Los pesados, como exportar vídeo, usan 1/4 del procesador.	Les programmes de fond cèdent la place. Les plus lourds, comme l'export vidéo, ont 1/4 du processeur.	Hintergrundprogramme treten zurück. Schwere, etwa Videoexport, bekommen 1/4 des Prozessors.
 Procurar os melhores gráficos de cada jogo	Find the best graphics for each game	Buscar los mejores gráficos de cada juego	Trouver les meilleurs réglages de chaque jeu	Beste Grafik für jedes Spiel finden
 Depois da partida, sobe ou baixa um ajuste conforme o FPS e a folga da placa.	After each session, raises or lowers one setting based on FPS and card headroom.	Tras la partida, sube o baja un ajuste según los FPS y el margen de la gráfica.	Après la partie, monte ou baisse un réglage selon les FPS et la marge de la carte.	Nach der Sitzung wird je nach FPS und Reserven eine Einstellung erhöht oder gesenkt.
@@ -244,7 +242,6 @@ Idioma	Language	Idioma	Langue	Sprache
 Trocar de idioma para {0}?\n\nVou fechar e abrir o app.	Change the language to {0}?\n\nI'll restart the app.	¿Cambiar el idioma a {0}?\n\nReiniciaré la app.	Changer la langue en {0} ?\n\nJe vais relancer l'app.	Sprache auf {0} ändern?\n\nIch starte die App neu.
 Tela em uso	Display in use	Pantalla en uso	Écran utilisé	Aktiver Bildschirm
 Usar esta tela agora	Use this display now	Usar esta pantalla ahora	Utiliser cet écran	Diesen Bildschirm nutzen
-Modo console	Console mode	Modo consola	Mode console	Konsolenmodus
 Tela cheia para o controle. No controle: segure Create + Options, ou View + Menu no Xbox	Full screen for the controller. On it: hold Create + Options, or View + Menu on Xbox	Pantalla completa para el mando. En él: mantén Create + Options, o View + Menu en Xbox	Plein écran pour la manette. Maintenez Create + Options, ou View + Menu sur Xbox	Vollbild für den Controller. Halte Create + Options, bei Xbox View + Menu
 Placa de vídeo: temperatura, uso e memória	Graphics card: temperature, usage and memory	Gráfica: temperatura, uso y memoria	Carte graphique : température, usage et mémoire	Grafikkarte: Temperatur, Auslastung und Speicher
 Seus jogos	Your games	Tus juegos	Vos jeux	Deine Spiele
@@ -261,7 +258,6 @@ Reconhecer telas de novo	Detect displays again	Detectar pantallas	Redétecter le
 Atalhos	Shortcuts	Atajos	Raccourcis	Tastenkürzel
 Trocar de tela	Switch display	Cambiar de pantalla	Changer d'écran	Bildschirm wechseln
 Abrir esta janela	Open this window	Abrir esta ventana	Ouvrir cette fenêtre	Dieses Fenster öffnen
-Modo console ou menu do jogo	Console mode or game menu	Modo consola o menú del juego	Mode console ou menu du jeu	Konsolenmodus oder Spielmenü
 O mesmo, no controle	Same, on the controller	Lo mismo, en el mando	Pareil, à la manette	Dasselbe am Controller
 Tela grande: {0}\nTela rápida: {1}\n\nVou fechar e abrir o app para usar.	Big display: {0}\nFast display: {1}\n\nI'll restart the app to use them.	Pantalla grande: {0}\nPantalla rápida: {1}\n\nReiniciaré la app para usarlas.	Grand écran : {0}\nÉcran rapide : {1}\n\nJe vais relancer l'app pour les utiliser.	Großer Bildschirm: {0}\nSchneller Bildschirm: {1}\n\nIch starte die App dafür neu.
 Tela grande	Big display	Grande	Grand écran	Groß
@@ -631,16 +627,11 @@ O app não consegue ver. Ligue "PCIE Devices Power On" e desligue "Deep Sleep"	T
 Endereço para o app do celular	Address for the phone app	Dirección para la app del móvil	Adresse pour l'app du téléphone	Adresse für die Handy-App
 Copiar	Copy	Copiar	Copier	Kopieren
 Copiado	Copied	Copiado	Copié	Kopiert
-Iniciar o modo console com o Windows	Start console mode with Windows	Iniciar el modo consola con Windows	Lancer le mode console avec Windows	Konsolenmodus mit Windows starten
 O PC já liga na tela cheia. Vale também quando o controle acorda o PC da suspensão.	The PC starts in full screen. Also when the controller wakes it from sleep.	El PC arranca a pantalla completa. También cuando el mando lo despierta.	Le PC démarre en plein écran. Aussi quand la manette le réveille.	Der PC startet im Vollbild. Auch wenn der Controller ihn weckt.
 Iniciar com o Windows: ligado	Start with Windows: on	Iniciar con Windows: activado	Lancer avec Windows : activé	Mit Windows starten: an
 Iniciar com o Windows: desligado	Start with Windows: off	Iniciar con Windows: desactivado	Lancer avec Windows : désactivé	Mit Windows starten: aus
 O PC já liga nesta tela	The PC starts on this screen	El PC arranca en esta pantalla	Le PC démarre sur cet écran	Der PC startet auf diesem Bildschirm
 Aperte para o PC já ligar nesta tela	Press to have the PC start on this screen	Pulsa para que el PC arranque en esta pantalla	Appuyez pour que le PC démarre ici	Drücken, damit der PC hier startet
-Modo console completo	Full console mode	Modo consola completo	Mode console complet	Voller Konsolenmodus
-Esconde a área de trabalho. Os programas que abrem com o Windows esperam você sair do console.	Hides the desktop. Programs that start with Windows wait until you leave console mode.	Oculta el escritorio. Los programas de inicio esperan a que salgas de la consola.	Masque le bureau. Les programmes de démarrage attendent que vous quittiez la console.	Blendet den Desktop aus. Autostart-Programme warten, bis du die Konsole verlässt.
-Entrar e sair do modo console	Enter and exit console mode	Entrar y salir de la consola	Entrer et quitter la console	Konsole öffnen und beenden
-Programas abertos, no console	Open programs, in the console	Programas abiertos, en consola	Programmes ouverts, en console	Offene Programme, Konsole
 Botão PS ou Xbox	PS or Xbox button	Botón PS o Xbox	Bouton PS ou Xbox	PS-/Xbox-Taste
 Abertos	Open apps	Abiertos	Ouverts	Geöffnet
 Nenhum programa	No programs	Ninguno	Aucun	Keine
@@ -732,13 +723,10 @@ Vídeos, nota e tamanho do jogo	Videos, rating and game size	Vídeos, nota y tam
 Chamando a Steam	Calling Steam	Llamando a Steam	Appel de Steam	Steam wird gerufen
 Buscar jogo	Search games	Buscar juego	Chercher un jeu	Spiel suchen
 Digite o nome do jogo	Type the game's name	Escribe el nombre del juego	Tapez le nom du jeu	Spielnamen eingeben
-Sons do console: ligados	Console sounds: on	Sonidos de la consola: sí	Sons de la console : activés	Konsolentöne: an
-Sons do console: desligados	Console sounds: off	Sonidos de la consola: no	Sons de la console : désactivés	Konsolentöne: aus
 O som do jogo não muda	Game sound stays the same	El sonido del juego no cambia	Le son du jeu ne change pas	Der Spielton bleibt gleich
 Modo noturno: ligado	Night mode: on	Modo nocturno: sí	Mode nuit : activé	Nachtmodus: an
 Modo noturno: desligado	Night mode: off	Modo nocturno: no	Mode nuit : désactivé	Nachtmodus: aus
 Modo noturno: das 22h às 7h	Night mode: 10 PM to 7 AM	Modo nocturno: de 22 h a 7 h	Mode nuit : de 22 h à 7 h	Nachtmodus: 22 bis 7 Uhr
-Sons do console bem baixinhos	Very quiet console sounds	Sonidos de la consola muy bajos	Sons de la console très doux	Sehr leise Konsolentöne
 Abrir para ouvir	Open to listen	Abrir para escuchar	Ouvrir pour écouter	Zum Anhören öffnen
 Tocar	Play	Reproducir	Lire	Abspielen
 Próxima	Next	Siguiente	Suivant	Weiter
@@ -822,7 +810,6 @@ Qualidade	Quality	Calidad	Qualité	Qualität
 Para jogos, 48 kHz é o natural	48 kHz is the natural choice for games	Para juegos, 48 kHz es lo natural	Pour les jeux, 48 kHz est le choix naturel	Für Spiele ist 48 kHz üblich
 Som espacial e efeitos	Spatial sound and effects	Sonido espacial y efectos	Son spatial et effets	Raumklang und Effekte
 Na tela do Windows, com o controle	On the Windows screen, with the controller	En la pantalla de Windows, con el mando	Dans l'écran de Windows, à la manette	Im Windows-Fenster, mit dem Controller
-Sons do console	Console sounds	Sonidos de la consola	Sons de la console	Konsolentöne
 O modo noturno deixa tudo bem baixinho	Night mode makes everything very quiet	El modo nocturno baja mucho el volumen	Le mode nuit rend tout très discret	Der Nachtmodus macht alles sehr leise
 Pausar a música ao abrir um jogo	Pause music when a game opens	Pausar la música al abrir un juego	Mettre la musique en pause au lancement d'un jeu	Musik beim Spielstart anhalten
 Dá para tocar de novo no menu do jogo	You can play it again from the game menu	Puedes reanudarla en el menú del juego	Vous pouvez la relancer depuis le menu du jeu	Im Spielmenü kannst du sie wieder starten
@@ -856,7 +843,6 @@ Setas pulam de botão em botão	D-pad jumps between buttons	La cruceta salta ent
 Desligado, valem como as setas do teclado	When off, they act as keyboard arrows	Desactivado, valen como las flechas del teclado	Désactivé, elles agissent comme les flèches du clavier	Wenn aus, wirken sie wie die Pfeiltasten
 Iniciar com o Windows	Start with Windows	Iniciar con Windows	Démarrer avec Windows	Mit Windows starten
 O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo.	The app next to the clock did not answer. Open TelaJogos and try again.	La app junto al reloj no respondió. Abre TelaJogos e inténtalo de nuevo.	L'app près de l'horloge n'a pas répondu. Ouvrez TelaJogos et réessayez.	Die App neben der Uhr hat nicht geantwortet. Öffne TelaJogos und versuche es erneut.
-Esconde a área de trabalho enquanto o console está aberto	Hides the desktop while the console is open	Oculta el escritorio mientras la consola está abierta	Masque le bureau tant que la console est ouverte	Blendet den Desktop aus, solange die Konsole offen ist
 Programas e sites na tela inicial	Programs and sites on the home screen	Programas y sitios en la pantalla de inicio	Programmes et sites sur l'écran d'accueil	Programme und Seiten auf dem Startbildschirm
 Suspender, timer, desligar	Sleep, timer, shut down	Suspender, temporizador, apagar	Veille, minuteur, arrêt	Energie sparen, Timer, Ausschalten
 Escolha onde escrever	Choose where to type	Elige dónde escribir	Choisissez où écrire	Wähle, wo du schreiben willst
@@ -957,7 +943,6 @@ Põe você no grupo do Windows que lê medições	Adds you to the Windows group 
 Medição de FPS: falta reiniciar o PC	FPS measuring: restart the PC to finish	Medición de FPS: falta reiniciar el PC	Mesure des FPS : redémarrez le PC	FPS-Messung: PC neu starten
 Medição ligada. Vale depois de reiniciar o PC.	Measuring is on. It works after you restart the PC.	Medición activada. Funciona al reiniciar el PC.	Mesure activée. Effective après redémarrage.	Messung an. Gilt nach dem Neustart des PCs.
 A medição continua desligada.	Measuring is still off.	La medición sigue desactivada.	La mesure reste désactivée.	Die Messung bleibt aus.
-Botão PS 3 vezes abre o modo console	PS button 3 times opens console mode	Botón PS 3 veces abre el modo consola	Bouton PS 3 fois : ouvre le mode console	PS-Taste 3-mal öffnet den Konsolenmodus
 No controle de Xbox, o botão Xbox. Vale na área de trabalho, sem jogo aberto.	On an Xbox controller, the Xbox button. Works on the desktop, with no game open.	En un mando de Xbox, el botón Xbox. Funciona en el escritorio, sin juegos abiertos.	Sur une manette Xbox, le bouton Xbox. Sur le bureau, sans jeu ouvert.	Beim Xbox-Controller die Xbox-Taste. Gilt auf dem Desktop, ohne offenes Spiel.
 Na área de trabalho, com PS ou com o botão Xbox	On the desktop, with the PS or Xbox button	En el escritorio, con el botón PS o Xbox	Sur le bureau, avec le bouton PS ou Xbox	Auf dem Desktop, mit PS- oder Xbox-Taste
 Conquista desbloqueada	Achievement unlocked	Logro desbloqueado	Succès déverrouillé	Erfolg freigeschaltet
@@ -1101,7 +1086,6 @@ Mouse	Mouse	Ratón	Souris	Maus
 Moldura	Frame	Marco	Cadre	Rahmen
 Usar o mouse	Use the mouse	Usar el ratón	Utiliser la souris	Maus verwenden
 Mexa nele e ele aparece. O botão direito volta	Move it and it appears. Right-click goes back	Muévelo y aparece. El botón derecho vuelve atrás	Bougez-la et elle apparaît. Le clic droit revient en arrière	Bewegen, dann erscheint sie. Rechtsklick geht zurück
-Tela do modo console	Console mode screen	Pantalla del modo consola	Écran du mode console	Bildschirm für den Konsolenmodus
 Vale na próxima vez que ele abrir. Ao sair, a imagem volta	Applies next time it opens. When you leave, the picture goes back	Se aplica la próxima vez que se abra. Al salir, la imagen vuelve	S'applique à la prochaine ouverture. En quittant, l'image revient	Gilt ab dem nächsten Öffnen. Beim Verlassen kehrt das Bild zurück
 Procurando...	Checking...	Buscando...	Recherche...	Suche läuft...
 Você já tem a versão mais nova	You have the latest version	Ya tienes la última versión	Vous avez la dernière version	Du hast die neueste Version
@@ -1187,7 +1171,6 @@ Calma	Calm	Tranquila	Calme	Ruhig
 Uma música minha	My own music	Una música mía	Ma propre musique	Eigene Musik
 Sem música	No music	Sin música	Sans musique	Keine Musik
 Da pasta Músicas ou Downloads	From the Music or Downloads folder	De la carpeta Música o Descargas	Du dossier Musique ou Téléchargements	Aus dem Ordner Musik oder Downloads
-Toca quando o modo console abre. Segue o volume e o modo noturno dos sons do console.	Plays when console mode opens. Follows the volume and night mode of the console sounds.	Suena al abrir el modo consola. Sigue el volumen y el modo nocturno de los sonidos de la consola.	Jouée à l'ouverture du mode console. Suit le volume et le mode nuit des sons de la console.	Läuft beim Öffnen des Konsolenmodus. Folgt der Lautstärke und dem Nachtmodus der Konsolentöne.
 Continuar na tela inicial	Keep playing on the home screen	Seguir en la pantalla de inicio	Continuer sur l'écran d'accueil	Auf dem Startbildschirm weiterspielen
 Ligado. Toca baixinho e para ao abrir um jogo	On. Plays softly and stops when a game opens	Activado. Suena bajito y para al abrir un juego	Activé. Joue doucement et s'arrête au lancement d'un jeu	An. Läuft leise und stoppt beim Spielstart
 Escolha a música	Choose the music	Elige la música	Choisissez la musique	Musik auswählen
@@ -1196,7 +1179,6 @@ Nenhuma música nas pastas Músicas e Downloads. Ponha um arquivo MP3, M4A, WAV,
 Usar e ouvir	Use and listen	Usar y escuchar	Utiliser et écouter	Verwenden und anhören
 Atualizar o TelaJogos	Update TelaJogos	Actualizar TelaJogos	Mettre à jour TelaJogos	TelaJogos aktualisieren
 Você está na versão {0}.	You are on version {0}.	Tienes la versión {0}.	Vous avez la version {0}.	Du hast Version {0}.
-O console volta sozinho no fim	The console comes back by itself at the end	La consola vuelve sola al terminar	La console revient seule à la fin	Die Konsole kommt am Ende von selbst zurück
 Novidades da versão {0}	What's new in version {0}	Novedades de la versión {0}	Nouveautés de la version {0}	Neu in Version {0}
 TelaJogos atualizado	TelaJogos updated	TelaJogos actualizado	TelaJogos mis à jour	TelaJogos aktualisiert
 Atualizar agora	Update now	Actualizar ahora	Mettre à jour maintenant	Jetzt aktualisieren
@@ -1396,3 +1378,22 @@ Estes dados ajudam a achar a causa. Não têm o seu nome nem as suas pastas. Cop
 Copiar e abrir a página	Copy and open the page	Copiar y abrir la página	Copier et ouvrir la page	Kopieren und Seite öffnen
 Contar um problema, em Ajustes: junta os dados técnicos sem nada pessoal	Report a problem, in Settings: gathers the technical details with nothing personal	Contar un problema, en Ajustes: reúne los datos técnicos sin nada personal	Signaler un problème, dans Réglages : réunit les données techniques, sans rien de personnel	Problem melden, in Einstellungen: sammelt technische Daten ohne Persönliches
 Mais leve: abre mais rápido, aguenta centenas de jogos e tira as animações se a tela engasgar	Lighter: opens faster, handles hundreds of games and drops animations if the screen stutters	Más ligero: abre más rápido, aguanta cientos de juegos y quita animaciones si la pantalla se traba	Plus léger : s'ouvre plus vite, gère des centaines de jeux et retire les animations si l'écran saccade	Leichter: öffnet schneller, schafft Hunderte Spiele und lässt Animationen weg, wenn es ruckelt
+Ligue a chave para o programa fechar com o jogo ou o modo imersão, e voltar depois.	Turn the switch on and the program closes for games or immersive mode, then comes back.	Activa el interruptor y el programa se cierra al jugar o en modo inmersión, y vuelve después.	Activez l'interrupteur : le programme se ferme pour le jeu ou le mode immersion, puis revient.	Schalter an: Das Programm schließt sich fürs Spiel oder den Immersionsmodus und kommt danach zurück.
+Turbo durante o jogo e o modo imersão	Turbo while playing and in immersive mode	Turbo durante el juego y el modo inmersión	Turbo pendant le jeu et le mode immersion	Turbo im Spiel und im Immersionsmodus
+Modo imersão	Immersive mode	Modo inmersión	Mode immersion	Immersionsmodus
+Modo imersão ou menu do jogo	Immersive mode or game menu	Modo inmersión o menú del juego	Mode immersion ou menu du jeu	Immersionsmodus oder Spielmenü
+Iniciar o modo imersão com o Windows	Start immersive mode with Windows	Iniciar el modo inmersión con Windows	Lancer le mode immersion avec Windows	Immersionsmodus mit Windows starten
+Modo imersão completo	Full immersive mode	Modo inmersión completo	Mode immersion complet	Voller Immersionsmodus
+Esconde a área de trabalho. Os programas que abrem com o Windows esperam você sair do modo.	Hides the desktop. Programs that start with Windows wait until you leave the mode.	Oculta el escritorio. Los programas de inicio esperan a que salgas del modo.	Masque le bureau. Les programmes de démarrage attendent que vous quittiez le mode.	Blendet den Desktop aus. Autostart-Programme warten, bis du den Modus verlässt.
+Entrar e sair do modo imersão	Enter and exit immersive mode	Entrar y salir del modo inmersión	Entrer et quitter l'immersion	Immersion öffnen und beenden
+Programas abertos, no modo imersão	Open programs, in immersive mode	Programas abiertos, en inmersión	Programmes ouverts, en immersion	Offene Programme, Immersion
+Sons do app: ligados	App sounds: on	Sonidos de la app: sí	Sons de l'app : activés	App-Töne: an
+Sons do app: desligados	App sounds: off	Sonidos de la app: no	Sons de l'app : désactivés	App-Töne: aus
+Sons do app bem baixinhos	Very quiet app sounds	Sonidos de la app muy bajos	Sons de l'app très doux	Sehr leise App-Töne
+Sons do app	App sounds	Sonidos de la app	Sons de l'app	App-Töne
+Esconde a área de trabalho enquanto o modo está aberto	Hides the desktop while the mode is open	Oculta el escritorio mientras el modo está abierto	Masque le bureau tant que le mode est ouvert	Blendet den Desktop aus, solange der Modus offen ist
+Botão PS 3 vezes abre o modo imersão	PS button 3 times opens immersive mode	Botón PS 3 veces abre el modo inmersión	Bouton PS 3 fois : ouvre le mode immersion	PS-Taste 3-mal öffnet den Immersionsmodus
+Tela do modo imersão	Immersive mode screen	Pantalla del modo inmersión	Écran du mode immersion	Bildschirm für den Immersionsmodus
+Toca quando o modo imersão abre. Segue o volume e o modo noturno dos sons do app.	Plays when immersive mode opens. Follows the volume and night mode of the app sounds.	Suena al abrir el modo inmersión. Sigue el volumen y el modo nocturno de los sonidos de la app.	Jouée à l'ouverture du mode immersion. Suit le volume et le mode nuit des sons de l'app.	Läuft beim Öffnen des Immersionsmodus. Folgt der Lautstärke und dem Nachtmodus der App-Töne.
+O app volta sozinho no fim	The app comes back by itself at the end	La app vuelve sola al terminar	L'app revient seule à la fin	Die App kommt am Ende von selbst zurück
+O modo console agora se chama modo imersão	Console mode is now called immersive mode	El modo consola ahora se llama modo inmersión	Le mode console s'appelle désormais mode immersion	Der Konsolenmodus heißt jetzt Immersionsmodus

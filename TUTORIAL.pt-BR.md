@@ -8,7 +8,7 @@
 4. [Otimizar um jogo](#4-otimizar-um-jogo)
 5. [Escolher a tela de cada jogo](#5-escolher-a-tela-de-cada-jogo)
 6. [Menu por cima do jogo](#6-menu-por-cima-do-jogo)
-7. [Ligar o PC direto no modo console](#7-ligar-o-pc-direto-no-modo-console)
+7. [Ligar o PC direto no modo imersão](#7-ligar-o-pc-direto-no-modo-imersão)
 8. [Medir o FPS](#8-medir-o-fps)
 9. [Desligar ou remover](#9-desligar-ou-remover)
 10. [Problemas comuns](#10-problemas-comuns)
@@ -46,7 +46,7 @@ Depois, o app fica ao lado do relógio. Clique no ícone para abrir a janela.
 
 ### Se faltar algum jogo
 
-1. No modo console, abra **Configurações > Sistema > Procurar jogos neste PC**. Na janela, fica na página **Baixar**.
+1. No modo imersão, abra **Configurações > Sistema > Procurar jogos neste PC**. Na janela, fica na página **Baixar**.
 2. Escolha **Varrer os discos**. Leva de alguns segundos a um minuto.
 3. Tire o que não for jogo e aperte **Adicionar**.
 
@@ -56,7 +56,7 @@ Para ver os jogos da sua conta da Epic ou do GOG, abra o app oficial da loja e e
 
 Funciona com controle de PlayStation (DualSense) e de Xbox.
 
-Para abrir o modo console, aperte o **botão PS ou Xbox 3 vezes** na área de trabalho, segure **Create + Options** (View + Menu no Xbox) ou aperte Ctrl+Shift+F11.
+Para abrir o modo imersão, aperte o **botão PS ou Xbox 3 vezes** na área de trabalho, segure **Create + Options** (View + Menu no Xbox) ou aperte Ctrl+Shift+F11.
 
 | Botão | O que faz |
 |---|---|
@@ -71,11 +71,11 @@ Para abrir o modo console, aperte o **botão PS ou Xbox 3 vezes** na área de tr
 
 Para sair, escolha **Voltar para o Windows**.
 
-Não quer os 3 toques? Desligue em **Ajustes > Botão PS 3 vezes abre o modo console**.
+Não quer os 3 toques? Desligue em **Ajustes > Botão PS 3 vezes abre o modo imersão**.
 
 ## 4. Otimizar um jogo
 
-1. No modo console, escolha o jogo e suba até **Otimizar**.
+1. No modo imersão, escolha o jogo e suba até **Otimizar**.
 2. Escolha **Resposta rápida** (mais FPS e controle respondendo antes) ou **Imagem bonita**.
 3. Aperte **Jogar agora**.
 
@@ -129,7 +129,7 @@ Segure **PS** ou o **botão Xbox** por 3 segundos, em qualquer tela. O vídeo ou
 
 ### Amigos
 
-No menu do jogo ou na tela inicial do console, abra **Amigos**. Com a Steam aberta e na sua conta, aparecem os seus amigos, com foto e o jogo de cada um. Escolha uma pessoa para entrar no jogo dela (quando a sala está aberta), chamar para jogar, mandar uma mensagem pronta ou escrever a sua no teclado da tela. A Steam fica quieta no fundo.
+No menu do jogo ou na tela inicial do modo imersão, abra **Amigos**. Com a Steam aberta e na sua conta, aparecem os seus amigos, com foto e o jogo de cada um. Escolha uma pessoa para entrar no jogo dela (quando a sala está aberta), chamar para jogar, mandar uma mensagem pronta ou escrever a sua no teclado da tela. A Steam fica quieta no fundo.
 
 O app não pede senha e não guarda nada fora do seu PC. Discord, Xbox, Battle.net e outras lojas não deixam ler a lista de fora: cada uma tem a sua aba (L1 e R1) e abre na tela dela.
 
@@ -139,9 +139,9 @@ Ao ganhar uma conquista em um jogo da Steam, um aviso com som aparece no alto da
 
 Em tela cheia exclusiva só o som toca, para não minimizar o jogo. Jogos de outras lojas ainda não avisam por aqui, porque elas não guardam as conquistas de um jeito que o app consiga ler.
 
-## 7. Ligar o PC direto no modo console
+## 7. Ligar o PC direto no modo imersão
 
-Ligue **Ajustes > Iniciar o modo console com o Windows**. Se algo der errado numa ligada, a seguinte volta a ser a normal do Windows.
+Ligue **Ajustes > Iniciar o modo imersão com o Windows**. Se algo der errado numa ligada, a seguinte volta a ser a normal do Windows.
 
 Para acordar o PC pelo controle ou ligar de longe, veja [Ligar o PC pelo controle](README.pt-BR.md#ligar-o-pc-pelo-controle).
 
@@ -152,7 +152,7 @@ O Windows só mostra o FPS dos jogos a quem tem essa permissão. Em **Otimizar >
 ## 9. Desligar ou remover
 
 1. Em cada jogo que você otimizou, use **Voltar como estava**.
-2. Em **Ajustes**, desligue **Iniciar o modo console com o Windows** e **Abrir junto com o Windows**.
+2. Em **Ajustes**, desligue **Iniciar o modo imersão com o Windows** e **Abrir junto com o Windows**.
 3. Clique com o botão direito no ícone ao lado do relógio e escolha **Sair**.
 4. Apague a pasta do app e o atalho.
 
@@ -164,5 +164,5 @@ O Windows só mostra o FPS dos jogos a quem tem essa permissão. Em **Otimizar >
 | O menu não aparece por cima do jogo | Ponha o jogo em janela sem borda |
 | O controle não responde | Desligue e ligue o controle; o app o encontra em alguns segundos |
 | Um jogo não aparece na lista | Use **Procurar jogos neste PC** (parte 2) |
-| A tela engasga | No modo console, **Configurações > Desempenho > Efeitos visuais > Leves** |
+| A tela engasga | No modo imersão, **Configurações > Desempenho > Efeitos visuais > Leves** |
 | Outra coisa deu errado | Na janela, **Ajustes > Aplicativo > Contar um problema** copia os dados técnicos, sem o seu nome e as suas pastas, e abre a página de [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues) |
