@@ -64,7 +64,7 @@ partial class Inicio {
       PintarToca();
     }
     void PintarToca() {
-      for (int i = 0; i < tocaBot.Count; i++) { var b = tocaBot[i]; bool s = i == tocaSel, claro = s || tocaSel < 0 && b.Grande; b.B.Background = claro ? ACESO : Branco(b.Aceso ? 0.2 : 0.1); Inicio.Pintar(b.I, claro ? Brushes.Black : Calor.Creme); b.B.RenderTransform = new ScaleTransform(s ? 1.1 : 1, s ? 1.1 : 1); b.B.Effect = s ? new System.Windows.Media.Effects.DropShadowEffect { Color = Calor.AMBAR, BlurRadius = 24, ShadowDepth = 0, Opacity = 0.45 } : null; }
+      for (int i = 0; i < tocaBot.Count; i++) { var b = tocaBot[i]; bool s = i == tocaSel, claro = s; b.B.Background = claro ? ACESO : Branco(b.Aceso || b.Grande ? 0.2 : 0.1); Inicio.Pintar(b.I, claro ? Brushes.Black : Calor.Creme); b.B.RenderTransform = new ScaleTransform(s ? 1.1 : 1, s ? 1.1 : 1); b.B.Effect = s ? new System.Windows.Media.Effects.DropShadowEffect { Color = Calor.AMBAR, BlurRadius = 24, ShadowDepth = 0, Opacity = 0.45 } : null; }
       Dicas();
     }
     void DicasToca() { if (tocaSel >= tocaBot.Count) return; Atalho0(pe, tocaBot[tocaSel].Nome, () => FazToca(tocaSel), Tecla.Ok); if (DaVez != null) Atalho0(pe, "Trocar", () => Tocador.Mandar("proxima"), Tecla.L1, Tecla.R1); Atalho0(pe, "Voltar", () => LargarToca(), Tecla.Voltar); }
