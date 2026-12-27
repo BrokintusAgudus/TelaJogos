@@ -46,8 +46,9 @@ partial class Inicio {
       if (Musica.Spotify() != null) l.Add(new Botao0 { Nome = "Abrir o Spotify", Des = "Spotify", Faz = "abrir" }); return l;
     }
     void MontarToca() {
+      if (!Gav && comToca != TemToca) { MontarBarra(); Marcar(0); Dicas(); if (sub != null) Recolher(); }
       var m = DaVez; tocaCanto = Tocador.Vez; tocaPs = ps; tocaNada = m == null; tocaIndo = SpotifyAtras.Indo; Toca.Children.Clear(); tocaAnda = null; tocaPos = null; double topo = m == null ? 84 : 128, alt = topo + 134; Toca.Height = alt; var tom = TomDa(m); var c1 = Escuro(Mescla(tom, Calor.AMBAR, 0.35), 0.34);
-      var linhaT = new Rectangle { Width = LTC - 2 * MB, Height = 1, Fill = Branco(0.09) }; Por(linhaT, MB, 0); Toca.Children.Add(linhaT); /* faz parte da gaveta: sem caixa propria */
+      var linhaT = new Rectangle { Width = LTC - 2 * MB, Height = 1, Fill = Branco(0.09) }; Por(linhaT, MB, 0); if (Gav) Toca.Children.Add(linhaT); /* faz parte da gaveta: sem caixa propria */
       var capa = new Border { Width = topo, Height = topo, CornerRadius = new CornerRadius(16), Background = m != null && m.Capa != null ? (Brush)new ImageBrush(m.Capa) { Stretch = Stretch.UniformToFill } : new LinearGradientBrush(Escuro(tom, 1), Escuro(tom, 0.6), 60) }; if (m == null || m.Capa == null) { var d = Desenho(m == null || m.App == "Spotify" ? "Spotify" : "Som", topo * 0.44); Inicio.Pintar(d, Calor.Creme); d.HorizontalAlignment = HorizontalAlignment.Center; d.VerticalAlignment = VerticalAlignment.Center; capa.Child = d; } Por(capa, MB, 24); Toca.Children.Add(capa);
       double x = MB + topo + 22, w = LTC - x - MB; var t = Texto(m == null ? "Spotify" : m.Titulo, 25, FontWeights.SemiBold, Calor.CREME); t.TextTrimming = TextTrimming.CharacterEllipsis; t.MaxWidth = m == null ? w : w - 44; Por(t, x, m == null ? 32 : 24); Toca.Children.Add(t);
       var a = Texto(m == null ? (tocaIndo ? "Abrindo o Spotify" : "Nada tocando agora") : m.Artista != "" ? m.Artista : m.App, 19, FontWeights.Normal, Calor.CREME); a.Opacity = 0.74; a.TextTrimming = TextTrimming.CharacterEllipsis; a.MaxWidth = w; Por(a, x, m == null ? 68 : 60); Toca.Children.Add(a);
@@ -74,16 +75,16 @@ partial class Inicio {
     void Atalho0(StackPanel g, string s, Action f, params Tecla[] ts) { var p = Lado(); p.Background = Brushes.Transparent; p.Margin = new Thickness(0, 0, 26, 0); foreach (var t in ts) { var b = Desenhar(t, ps); b.LayoutTransform = new ScaleTransform(0.72, 0.72); p.Children.Add(b); } var x = Texto(s, 18, FontWeights.Normal, Color.FromRgb(243, 229, 211)); x.VerticalAlignment = VerticalAlignment.Center; p.Children.Add(x); p.MouseLeftButtonUp += (o, e) => { e.Handled = true; if (!ctl.EmUso()) f(); }; g.Children.Add(p); }
     // Direcional: para cima entra no widget, esquerda e direita andam nos botoes, para baixo volta para a barra.
     bool NoToca(Tecla t) {
-      if (tocaSel < 0) { bool entra = TemToca && (sub == null ? t == Tecla.Dir && Vizinho(t) < 0 : t == Tecla.Dir && !sub.StartsWith("pers_") && lin < linhas.Count && linhas[lin].Lado == null); if (entra) EntrarToca(); return entra; }
+      if (tocaSel < 0) { bool entra = TemToca && (!Gav && sub != null ? false : sub == null ? t == Tecla.Baixo && Fmt == "painel" && Vizinho(t) < 0 || t == Tecla.Dir && Vizinho(t) < 0 : t == Tecla.Dir && !sub.StartsWith("pers_") && lin < linhas.Count && linhas[lin].Lado == null); if (entra) EntrarToca(); return entra; }
       if (t == Tecla.Esq || t == Tecla.Dir) { int n = Math.Max(0, Math.Min(tocaBot.Count - 1, tocaSel + (t == Tecla.Dir ? 1 : -1))); if (n == tocaSel) { if (t == Tecla.Esq) LargarToca(); return true; } Toque.Tocar("mover"); tocaSel = n; PintarToca(); return true; }
-      if (t == Tecla.Ok) { FazToca(tocaSel); return true; } if (t == Tecla.Baixo || t == Tecla.Voltar) { NomeSom(); LargarToca(); return true; } if (t == Tecla.PS) { LargarToca(); return false; } return t == Tecla.Cima;
+      if (t == Tecla.Ok) { FazToca(tocaSel); return true; } if (t == Tecla.Baixo || t == Tecla.Voltar) { NomeSom(); LargarToca(); return true; } if (t == Tecla.PS) { LargarToca(); return false; } if (t == Tecla.Cima && Fmt == "painel") LargarToca(); return t == Tecla.Cima;
     }
     // Os botoes que o menu nao usa ficam com a musica, em qualquer lista, menos ao mudar a ordem da barra.
     bool NaMusica(Tecla t) {
       if (sub != null && sub.StartsWith("pers_") || !TemToca) return false; bool tem = DaVez != null; string o = t == Tecla.Quadrado ? "pausar" : t == Tecla.R1 ? "proxima" : t == Tecla.L1 ? "anterior" : null;
       if (o != null && tem) { Toque.Tocar("mover"); Tocador.Mandar(o); return true; } if (o == "pausar") { FazToca(tocaBot.FindIndex(b => b.Faz == "ligar")); return true; } if (t == Tecla.Triangulo && Musica.Spotify() != null) { Toque.Tocar("escolher"); Programa("spotify"); return true; } return o != null || t == Tecla.Triangulo;
     }
-    void LugarToca(int w, int a) { if (fToca == null) return; if (!TemToca) { if (tocaSel >= 0) LargarToca(); fToca.Hide(); return; } double k = a / 1080.0; fToca.Em(0, (int)((1080 - PE - NUM - Toca.Height) * k), (int)(LTC * k), (int)(Toca.Height * k)); }
-    void PassoToca() { if (tocaCanto != Tocador.Vez || tocaPs != ps || tocaNada != (DaVez == null) || tocaIndo != SpotifyAtras.Indo) { MontarToca(); LugarToca(GetSystemMetrics(0), GetSystemMetrics(1)); return; } var m = DaVez; if (m == null || tocaAnda == null || tique % 30 != 0) return; double p = m.Parte(DateTime.Now); tocaAnda.ScaleX = p; var s = Relogio(p * m.Fim); if (tocaPos.Text != s) tocaPos.Text = s; }
+    void LugarToca(int w, int a) { if (fToca == null) return; if (!TemToca || Fmt == "painel" && sub != null && listaEsq) { if (tocaSel >= 0) LargarToca(); fToca.Hide(); return; } double k = a / 1080.0; var c = Corpo(w / k); Em(fToca, new Rect(c.X + tocaX, Gav ? 1080 - PE - NUM - Toca.Height : c.Y + tocaY, LTC, Toca.Height), k); }
+    void PassoToca() { if (tocaCanto != Tocador.Vez || tocaPs != ps || tocaNada != (DaVez == null) || tocaIndo != SpotifyAtras.Indo) { MontarToca(); Lugar(); return; } var m = DaVez; if (m == null || tocaAnda == null || tique % 30 != 0) return; double p = m.Parte(DateTime.Now); tocaAnda.ScaleX = p; var s = Relogio(p * m.Fim); if (tocaPos.Text != s) tocaPos.Text = s; }
   }
 }

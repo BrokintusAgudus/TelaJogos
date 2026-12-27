@@ -248,6 +248,7 @@ partial class Inicio : Window {
       var x = Texto(17, FontWeights.Bold); x.Text = n; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(new Border { CornerRadius = new CornerRadius(10), BorderBrush = B(170, 255), BorderThickness = new Thickness(1.5), Height = 34, Background = new SolidColorBrush(Color.FromArgb(170, 42, 29, 26)), Child = x }); return g;
     }
     g.Children.Add(new Ellipse { Fill = B(18, 255), Stroke = B(125, 255), StrokeThickness = 1.5 });
+    if (t == Tecla.Baixo) { g.Children.Add(new Path { Data = Geometry.Parse("M13,16 L20,25 L27,16 Z"), Fill = Calor.Creme }); return g; }
     if (t == Tecla.Dir) { g.Children.Add(new Path { Data = Geometry.Parse("M16,13 L25,20 L16,27 Z"), Fill = Calor.Creme }); return g; }
     if (t == Tecla.Cima) { g.Children.Add(new Path { Data = Geometry.Parse("M20,9 L26,17 H14 Z M20,31 L26,23 H14 Z"), Fill = Calor.Creme }); return g; }
     if (!ps) { var x = Texto(22, FontWeights.Bold); x.Text = t == Tecla.Ok ? "A" : t == Tecla.Voltar ? "B" : t == Tecla.Quadrado ? "X" : "Y"; x.HorizontalAlignment = HorizontalAlignment.Center; x.VerticalAlignment = VerticalAlignment.Center;  g.Children.Add(x); return g; }
