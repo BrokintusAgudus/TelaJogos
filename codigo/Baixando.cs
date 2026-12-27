@@ -1,5 +1,5 @@
 // Progresso dos downloads da Steam dentro do app. O arquivo do jogo so ganha a porcentagem no fim, entao o app junta duas coisas:
-// o diario da Steam (o que comecou e o tamanho) e a internet recebida desde esse momento.
+// o diario da Steam (o que comecou e o tamanho) e quanto a Steam ja gravou no disco. Sem esse numero, vale a internet recebida.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,20 +28,24 @@ class Download {
 
 class Rastreio {
   const double SOBRA = 1.05; // a internet recebida e uns 5% maior que o download (medido em 25/12/2026)
-  class Conta { public long Antes, Total, Rede = -1; public bool Baixa, Instala; }
-  readonly string arq, memo; readonly Dictionary<string, Conta> l = new Dictionary<string, Conta>(); readonly Queue<KeyValuePair<DateTime, long>> medidas = new Queue<KeyValuePair<DateTime, long>>(); long pos = -1; string resto = ""; readonly Func<string, string> nome; int maior; string idAntes = "";
+  class Conta { public long Antes, Total, Rede = -1, NoDisco, Ocupa, Disco = -1; public bool Baixa, Instala; }
+  readonly string arq, memo; readonly Dictionary<string, Conta> l = new Dictionary<string, Conta>(); readonly Queue<KeyValuePair<DateTime, long>> medidas = new Queue<KeyValuePair<DateTime, long>>(), partes = new Queue<KeyValuePair<DateTime, long>>(); Func<long> disco; long pos = -1; string resto = ""; readonly Func<string, string> nome; int maior; string idAntes = "";
   public Download Agora { get; private set; } public string Terminou { get; private set; } // nome do jogo que acabou de ser baixado, so nessa passada
-  static readonly Regex linha = new Regex(@"^\[([\d-]+ [\d:]+)\] AppID (\d+) (update started : download (\d+)/(\d+)|App update changed : (.*)|finished update)");
+  static readonly Regex linha = new Regex(@"^\[([\d-]+ [\d:]+)\] AppID (\d+) (update started : download (\d+)/(\d+)(?:.*? stage (?<sa>\d+)/(?<sb>\d+))?|App update changed : (.*)|finished update)");
   public Rastreio(string steam, string memoria, Func<string, string> n) { arq = steam == null ? null : Path.Combine(steam, @"logs\content_log.txt"); memo = memoria; nome = n; }
 
   // desde = quando a Steam abriu (nulo = fechada). rede = bytes recebidos pelo PC; so e pedido quando ha download.
-  public Download Passo(DateTime? desde, DateTime t, Func<long> rede) {
-    Terminou = null; if (arq == null || desde == null) { l.Clear(); return Agora = null; } bool primeira = pos < 0; Ler(desde.Value, t, rede, primeira);
-    var a = l.FirstOrDefault(x => x.Value.Baixa); if (a.Value == null) a = l.FirstOrDefault(x => x.Value.Instala && x.Value.Total > 0); if (a.Value == null) { medidas.Clear(); return Agora = null; } var c = a.Value; if (a.Key != idAntes) { idAntes = a.Key; maior = 0; medidas.Clear(); }
+  public Download Passo(DateTime? desde, DateTime t, Func<long> rede, Func<long> gravou = null) {
+    disco = gravou; Terminou = null; if (arq == null || desde == null) { l.Clear(); return Agora = null; } bool primeira = pos < 0; Ler(desde.Value, t, rede, primeira);
+    var a = l.FirstOrDefault(x => x.Value.Baixa); if (a.Value == null) a = l.FirstOrDefault(x => x.Value.Instala && x.Value.Total > 0); if (a.Value == null) { Limpar(); return Agora = null; } var c = a.Value; if (a.Key != idAntes) { idAntes = a.Key; maior = 0; Limpar(); }
     if (c.Instala && !c.Baixa) return Agora = new Download { Id = a.Key, Nome = nome(a.Key), Feito = 100, Instalando = true };
-    long r = rede(); medidas.Enqueue(new KeyValuePair<DateTime, long>(t, r)); while (medidas.Count > 2 && (t - medidas.Peek().Key).TotalSeconds > 6) medidas.Dequeue(); double s = (t - medidas.Peek().Key).TotalSeconds; long vel = s >= 1 ? (long)(Math.Max(0, r - medidas.Peek().Value) / s / SOBRA) : 0;
-    var d = new Download { Id = a.Key, Nome = nome(a.Key), Vel = vel }; if (c.Rede >= 0 && r >= c.Rede && c.Total > 0) { double feito = Math.Min(c.Total * 0.99, c.Antes + (r - c.Rede) / SOBRA); maior = Math.Max(maior, (int)(feito * 100 / c.Total)); d.Feito = maior; if (vel > 50000) d.Falta = (int)Math.Min(359999, (c.Total - feito) / vel); } return Agora = d;
+    long r = rede(), vel = (long)(Ritmo(medidas, t, r) / SOBRA); var d = new Download { Id = a.Key, Nome = nome(a.Key), Vel = vel }; double feito = -1, total = c.Total, passo = vel;
+    long g = disco != null && c.Ocupa > 0 && c.Disco >= 0 ? disco() : -1; if (g >= c.Disco && g >= 0) { total = c.Ocupa; feito = c.NoDisco + g - c.Disco; passo = Ritmo(partes, t, g); } else if (c.Rede >= 0 && r >= c.Rede && c.Total > 0) feito = c.Antes + (r - c.Rede) / SOBRA;
+    if (feito >= 0) { feito = Math.Min(total * 0.99, feito); maior = Math.Max(maior, (int)(feito * 100 / total)); d.Feito = maior; if (passo > 50000) { double f = (total - feito) / passo; falta = falta < 0 || (t - faltaEm).TotalSeconds > 10 ? f : Math.Max(0, falta - (t - faltaEm).TotalSeconds) * 0.9 + f * 0.1; faltaEm = t; d.Falta = (int)Math.Min(359999, falta); } } return Agora = d;
   }
+  // Media dos ultimos 20 segundos: o numero na tela nao fica pulando.
+  double falta = -1; DateTime faltaEm; void Limpar() { medidas.Clear(); partes.Clear(); falta = -1; }
+  static double Ritmo(Queue<KeyValuePair<DateTime, long>> l, DateTime t, long v) { l.Enqueue(new KeyValuePair<DateTime, long>(t, v)); while (l.Count > 2 && (t - l.Peek().Key).TotalSeconds > 20) l.Dequeue(); double s = (t - l.Peek().Key).TotalSeconds; return s >= 1 ? Math.Max(0, v - l.Peek().Value) / s : 0; }
   void Ler(DateTime desde, DateTime t, Func<long> rede, bool primeira) {
     try {
       if (!File.Exists(arq)) return; using (var f = new FileStream(arq, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
@@ -52,12 +56,14 @@ class Rastreio {
   }
   void Uma(Match m, DateTime q, DateTime t, Func<long> rede) {
     var id = m.Groups[2].Value; Conta c; if (!l.TryGetValue(id, out c)) l[id] = c = new Conta();
-    if (m.Groups[4].Success) { c.Antes = long.Parse(m.Groups[4].Value); c.Total = long.Parse(m.Groups[5].Value); var ch = id + "|" + m.Groups[1].Value; c.Rede = -1; if ((t - q).TotalSeconds < 5) { c.Rede = rede(); Lembrar(ch + "|" + c.Rede); } else { var g = Lembrado(); if (g != null && g.StartsWith(ch + "|")) long.TryParse(g.Substring(ch.Length + 1), out c.Rede); } if (id == idAntes) { maior = 0; medidas.Clear(); } }
+    if (m.Groups[4].Success) { c.Antes = long.Parse(m.Groups[4].Value); c.Total = long.Parse(m.Groups[5].Value); var ch = id + "|" + m.Groups[1].Value; c.Rede = c.Disco = -1; c.NoDisco = c.Ocupa = 0; if (m.Groups["sb"].Success) { c.NoDisco = long.Parse(m.Groups["sa"].Value); c.Ocupa = long.Parse(m.Groups["sb"].Value); }
+      if ((t - q).TotalSeconds < 5) { c.Rede = rede(); if (disco != null) c.Disco = disco(); Lembrar(ch + "|" + c.Rede + "|" + c.Disco); } else { var g = (Lembrado() ?? "").Split('|'); if (g.Length >= 3 && g[0] + "|" + g[1] == ch) { long.TryParse(g[2], out c.Rede); if (g.Length < 4 || !long.TryParse(g[3], out c.Disco)) c.Disco = -1; } } if (id == idAntes) { maior = 0; Limpar(); } }
     else if (m.Groups[6].Success) { var e = m.Groups[6].Value.Trim(); if (e == "None") l.Remove(id); else { c.Baixa = e.Contains("Downloading"); c.Instala = !c.Baixa; } }
     else if (c.Total > 0 && (t - q).TotalSeconds < 10) Terminou = nome(id);
   }
   void Lembrar(string s) { try { if (memo != null) File.WriteAllText(memo, s); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   string Lembrado() { try { return memo != null && File.Exists(memo) ? File.ReadAllText(memo) : null; } catch (IOException) { return null; } }
+  public static long Gravou() { return pidSteam == 0 ? -1 : Vigia.Gravou(pidSteam); }
   static DateTime viuSteam; static DateTime? abriu; static uint pidSteam; // a lista de programas ja esta na mao: so pergunta a hora quando a Steam muda
   public static DateTime? SteamDesde() { if ((DateTime.Now - viuSteam).TotalSeconds < 5) return abriu; viuSteam = DateTime.Now; uint id = Vigia.Foto().Where(x => string.Equals(x.Value, "steam", StringComparison.OrdinalIgnoreCase)).Select(x => x.Key).FirstOrDefault(); if (id == pidSteam) return abriu; pidSteam = id; abriu = null; if (id == 0) return null; try { using (var p = Process.GetProcessById((int)id)) abriu = p.StartTime; } catch (ArgumentException) { pidSteam = 0; } catch (Exception) { abriu = DateTime.Now.AddHours(-12); } return abriu; }
 
@@ -69,6 +75,9 @@ class Rastreio {
     yield return ok("downloads: porcentagem, velocidade e tempo", a != null && a.Nome == "Jogo 10" && a.Feito == 40 && Math.Abs(a.Vel - 40000000) < 200000 && a.Falta >= 14 && a.Falta <= 16);
     var y = new Rastreio(d, memo, nome); var b2 = y.Passo(t.AddHours(-1), t.AddSeconds(20), r); yield return ok("downloads: app reaberto no meio continua de onde estava", b2 != null && b2.Feito == 40); File.Delete(memo); var w = new Rastreio(d, memo, nome); b2 = w.Passo(t.AddHours(-1), t.AddSeconds(20), r); yield return ok("downloads: sem saber o comeco, nao inventa porcentagem", b2 != null && b2.Feito == -1 && b2.Porcento == "Baixando");
     File.AppendAllText(f, li(t.AddSeconds(30), "10 App update changed : Running Update,Committing,")); a = z.Passo(t.AddHours(-1), t.AddSeconds(30), r); bool inst = a != null && a.Instalando; File.AppendAllText(f, li(t.AddSeconds(31), "10 finished update, 1 mounted depots") + li(t.AddSeconds(31), "10 App update changed : None")); a = z.Passo(t.AddHours(-1), t.AddSeconds(31), r); yield return ok("downloads: instala, avisa e termina", inst && a == null && z.Terminou == "Jogo 10");
+    long gravado = 700; Func<long> gr = () => gravado; var v2 = new Rastreio(d, memo, nome); v2.Passo(t.AddHours(-1), t.AddSeconds(40), r, gr); File.AppendAllText(f, li(t.AddSeconds(50), "12 update started : download 0/400000000, store 0/0, reuse 0/0, delta 0/0, stage 0/3000000000 ") + li(t.AddSeconds(50), "12 App update changed : Running Update,Downloading,Staging,")); a = v2.Passo(t.AddHours(-1), t.AddSeconds(50), r, gr);
+    for (int i = 1; i <= 25; i++) { rede += 90000000; gravado += i % 2 == 0 ? 80000000 : 40000000; a = v2.Passo(t.AddHours(-1), t.AddSeconds(50 + i), r, gr); } yield return ok("downloads: vale o que ja esta no disco, sem contar a internet de outros programas", a != null && a.Feito == 49 && a.Falta >= 22 && a.Falta <= 28);
+    var v3 = new Rastreio(d, memo, nome); a = v3.Passo(t.AddHours(-1), t.AddSeconds(76), r, gr); yield return ok("downloads: app reaberto lembra o disco tambem", a != null && a.Feito == 49);
     string fim; Download.Gravar(d, new Download { Id = "10", Nome = "Jogo", Feito = 40, Vel = 9, Falta = 3 }, "desligar"); a = Download.Ler(d, out fim); yield return ok("downloads: o modo console recebe", a != null && a.Nome == "Jogo" && a.Feito == 40 && fim == "desligar"); Download.Gravar(d, null, ""); yield return ok("downloads: o modo console ve que acabou", Download.Ler(d, out fim) == null && fim == "");
     yield return ok("downloads: textos", new Download { Vel = 23 << 20, Falta = 130 }.Detalhe == "23 MB/s  ·  Faltam 2 min" && new Download { Vel = 2 << 20, Falta = 7500 }.Detalhe.EndsWith("Faltam 2 h 5 min"));
   }

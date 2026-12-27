@@ -8,7 +8,7 @@ Só precisa do Windows de 64 bits. No PowerShell, na pasta do projeto:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\compilar.ps1 -Saida TelaJogos.exe
-powershell -ExecutionPolicy Bypass -File .\testar_nuvem.ps1
+powershell -ExecutionPolicy Bypass -File .\ferramentas\testar_nuvem.ps1
 ```
 
 O segundo comando roda os testes e grava imagens de cada tela em `resultado\`. Leva alguns minutos.
@@ -29,9 +29,11 @@ Não crie releases: o app de todo mundo se atualiza por elas. Quem publica é o 
 - **Leve.** Ler disco, rede ou placa de vídeo fica fora da tela principal, e nada fica maior por causa de quem tem muitos jogos.
 - **Só dados reais.** Sem número inventado na tela.
 - **C# 5.** É o compilador que já vem com o Windows: sem `$"..."`, `?.` nem `nameof`.
-- **Textos.** Escreva em português no código e ponha as traduções em `idiomas.tsv` (pt, en, es, fr, de, separados por tab).
+- **Textos.** Escreva em português no código e ponha as traduções em `codigo/idiomas.tsv` (pt, en, es, fr, de, separados por tab).
 
 ## Onde fica cada coisa
+
+O código fica em `codigo/`, os testes e outros scripts em `ferramentas/`.
 
 | Arquivo | O que faz |
 |---|---|
@@ -54,7 +56,7 @@ You only need 64-bit Windows. In PowerShell, from the project folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\compilar.ps1 -Saida TelaJogos.exe
-powershell -ExecutionPolicy Bypass -File .\testar_nuvem.ps1
+powershell -ExecutionPolicy Bypass -File .\ferramentas\testar_nuvem.ps1
 ```
 
 The second command runs the tests and saves an image of each screen in `resultado\`. It takes a few minutes.
@@ -75,4 +77,5 @@ Don't create releases: everyone's app updates from them. The project owner publi
 - **Light.** Disk, network and graphics card reads stay off the main thread, and big libraries must not slow it down.
 - **Real data only.** No made-up numbers on screen.
 - **C# 5.** It is the compiler that comes with Windows: no `$"..."`, `?.` or `nameof`.
-- **Text.** Write it in Portuguese in the code and add translations to `idiomas.tsv` (pt, en, es, fr, de, separated by tabs).
+- **Where things are.** The code is in `codigo/`, tests and other scripts in `ferramentas/`.
+- **Text.** Write it in Portuguese in the code and add translations to `codigo/idiomas.tsv` (pt, en, es, fr, de, separated by tabs).

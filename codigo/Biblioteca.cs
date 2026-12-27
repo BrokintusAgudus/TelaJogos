@@ -108,6 +108,6 @@ partial class Inicio {
   }
   void Instalar(Livro z) {
     if (z.Loja != "Steam") { try { Process.Start(z.Instalar); } catch (Exception x) { Falhou(x.Message); return; } Close(); return; }
-    var exe = IOPath.Combine(Programa.PastaSteam(), "steam.exe"); var ja = new HashSet<IntPtr>(Janelas.DaSteam()); antesApp = ja; exeApp = "steamwebhelper"; noDiscord = false; nomeApp = "Steam"; outro = true; solta = true; daBib = true; Abrindo("Chamando a Steam", exe, "steam://install/" + z.Id, () => Janelas.DaSteam().FirstOrDefault(h => !ja.Contains(h)), 60);
+    var exe = IOPath.Combine(Programa.PastaSteam(), "steam.exe"); var ja = new HashSet<IntPtr>(Janelas.DaSteam()); antesApp = ja; exeApp = "steamwebhelper"; noDiscord = false; nomeApp = "Steam"; outro = true; solta = true; daBib = true; Abrindo("Chamando a Steam", exe, "steam://install/" + z.Id, () => Janelas.Pergunta(ja), 60);
   }
 }

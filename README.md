@@ -4,7 +4,7 @@
 
 **The universal game optimizer for Windows. It tunes each game for the hardware you have, and puts everything on one full-screen home for your controller.**
 
-[**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.md) · [Português](README.pt-BR.md)
+[**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](docs/TUTORIAL.md) · [Português](README.pt-BR.md)
 
 Free and open source · Windows 10 and 11 · PlayStation and Xbox controllers
 
@@ -114,7 +114,7 @@ Achievements come from Steam and from the accounts you linked in GOG Galaxy (GOG
 | Friends | Achievements |
 |---|---|
 | ![Friends list](docs/friends-en.jpg) | ![Achievement notice](docs/achievement-en.jpg) |
-| See who is playing, join, invite or write a message with the controller. | A notice with sound at the top of the screen when you unlock one on Steam. |
+| See who is playing, join, invite or write a message with the controller. | A notice with sound, in the color of the game, when you unlock one on Steam. |
 
 ## When you step away, and at the desk
 
@@ -125,11 +125,11 @@ Achievements come from Steam and from the accounts you linked in GOG Galaxy (GOG
 
 ## Start here
 
-1. [Download `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), or [build it from source](TUTORIAL.md#1-install) with one command.
+1. [Download `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), or [build it from source](docs/TUTORIAL.md#1-install) with one command.
 2. Put it in a folder of its own and open it. It offers to check your PC first.
 3. On the desktop, press the PS or Xbox button 3 times to open immersive mode.
 
-The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, displays, the in-game menu, common problems and how to remove the app.
+The **[full tutorial](docs/TUTORIAL.md)** covers the controller, optimizing games, displays, the in-game menu, common problems and how to remove the app.
 
 <details>
 <summary><b>See everything it does</b></summary>
@@ -145,7 +145,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows, separate from the game.
 - **Enter the app with the game open.** The TelaJogos button in that menu opens the home screen without closing the game. The PS button, or "Back to game", takes you right back.
 - **Games show up ready.** The loading screen covers everything until the game fills the screen; launchers and prompts that need an answer still come to the front.
-- **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
+- **Downloads.** Progress, speed and time left inside the app and in a small notice in the corner of the screen, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
 - **Starts with Windows.** Optional: the PC goes straight to immersive mode. Turn it on in Settings, or in Settings > System inside immersive mode. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
@@ -202,7 +202,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Report a problem.** Settings > Application gathers your Windows, hardware and the app's latest errors, with your name, folders and network removed. You see the whole text, copy it and decide whether to post it. If the app next to the clock crashes, it writes down why and comes back on its own.
 - **Find games on this PC.** One button scans your drives for games installed outside the stores, and you choose which ones go in. For Steam, Epic and GOG, keep the official app signed in: TelaJogos reads the list that app stores on your PC and never asks for a password.
 - **Saved games.** Copies your progress after each session into Documents\TelaJogos_saves and brings back any of the last 5 copies from More > Saved games. For games with very large save folders, it keeps the newest saves, up to 300 MB. Turn it off in Settings, Games and screens.
-- **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](idiomas.tsv); corrections are welcome.
+- **Languages.** English, Portuguese, Spanish, French and German. The app follows Windows, and you can change it in Settings. Translations live in [idiomas.tsv](codigo/idiomas.tsv); corrections are welcome.
 
 </details>
 
@@ -277,11 +277,11 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 
 Displays are detected automatically. Changed monitors? Use Settings and detect the displays again.
 
-`testar.ps1` runs the tests on copies of the game files, and needs the listed games installed. The code and its comments are in Portuguese.
+`ferramentas/testar.ps1` runs the tests on copies of the game files, and needs the listed games installed. The code and its comments are in Portuguese.
 
 ## Improve it
 
-The source code is all here, under the [MIT license](LICENSE): use it, change it and share it. Found a bug or have an idea? Open an [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). To send a change, read the short [contributing guide](CONTRIBUTING.md). Translations are in [idiomas.tsv](idiomas.tsv), one line per text.
+The source code is all here, under the [MIT license](LICENSE): use it, change it and share it. Found a bug or have an idea? Open an [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). To send a change, read the short [contributing guide](docs/CONTRIBUTING.md). Translations are in [idiomas.tsv](codigo/idiomas.tsv), one line per text.
 
 Game names, logos and artwork belong to their owners. TelaJogos is not affiliated with Sony, Microsoft, Valve or any game publisher.
 

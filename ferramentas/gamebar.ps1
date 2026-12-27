@@ -1,6 +1,6 @@
 ﻿# Botao PS so na Steam + gravacao da Game Bar sob demanda. Guarda o estado anterior.
 $ErrorActionPreference='Stop'
-$b="$(Split-Path $PSScriptRoot)\backup_gamebar_$(Get-Date -Format yyyyMMdd_HHmmss)"; New-Item -ItemType Directory $b | Out-Null
+$b="$(Split-Path (Split-Path $PSScriptRoot))\backup_gamebar_$(Get-Date -Format yyyyMMdd_HHmmss)"; New-Item -ItemType Directory $b | Out-Null
 reg export HKCU\Software\Microsoft\GameBar "$b\gamebar.reg" /y | Out-Null
 reg export HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR "$b\gamedvr.reg" /y | Out-Null
 reg export HKCU\System\GameConfigStore "$b\gameconfigstore.reg" /y | Out-Null

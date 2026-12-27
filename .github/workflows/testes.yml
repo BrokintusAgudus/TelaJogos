@@ -21,7 +21,7 @@ jobs:
         run: .\compilar.ps1 -Saida TelaJogos.exe
       - name: Testar
         shell: powershell
-        run: .\testar_nuvem.ps1
+        run: .\ferramentas\testar_nuvem.ps1
       - uses: actions/upload-artifact@v5
         if: always()
         with:

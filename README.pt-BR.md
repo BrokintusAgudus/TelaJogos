@@ -4,7 +4,7 @@
 
 **O otimizador universal de jogos para Windows. Ajusta cada jogo para as peças que você tem e junta tudo em uma tela cheia feita para o controle.**
 
-[**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](TUTORIAL.pt-BR.md) · [English](README.md)
+[**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](docs/TUTORIAL.pt-BR.md) · [English](README.md)
 
 Grátis e de código aberto · Windows 10 e 11 · Controles de PlayStation e Xbox
 
@@ -114,7 +114,7 @@ As conquistas vêm da Steam e das contas que você ligou no GOG Galaxy (GOG, Epi
 | Amigos | Conquistas |
 |---|---|
 | ![Lista de amigos](docs/friends-pt.jpg) | ![Aviso de conquista](docs/achievement-pt.jpg) |
-| Veja quem está jogando, entre, convide ou escreva uma mensagem com o controle. | Um aviso com som no alto da tela quando você ganha uma na Steam. |
+| Veja quem está jogando, entre, convide ou escreva uma mensagem com o controle. | Um aviso com som, na cor do jogo, quando você ganha uma na Steam. |
 
 ## Quando você sai de perto, e na mesa
 
@@ -125,11 +125,11 @@ As conquistas vêm da Steam e das contas que você ligou no GOG Galaxy (GOG, Epi
 
 ## Comece aqui
 
-1. [Baixe o `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), ou [compile pelo código](TUTORIAL.pt-BR.md#1-instalar) com um comando.
+1. [Baixe o `TelaJogos.exe`](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe), ou [compile pelo código](docs/TUTORIAL.pt-BR.md#1-instalar) com um comando.
 2. Ponha numa pasta só dele e abra. Ele oferece verificar o seu PC primeiro.
 3. Na área de trabalho, aperte o botão PS ou Xbox 3 vezes para abrir o modo imersão.
 
-O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, as telas, o menu no jogo, os problemas comuns e como remover o app.
+O **[tutorial completo](docs/TUTORIAL.pt-BR.md)** ensina o controle, a otimização, as telas, o menu no jogo, os problemas comuns e como remover o app.
 
 <details>
 <summary><b>Ver tudo o que ele faz</b></summary>
@@ -159,7 +159,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Cada ajuste é provado.** Com o FPS medido, a partida seguinte julga a mudança: subiu e pesou, ou baixou e não ajudou, o app desfaz e não repete. Vale para No Man's Sky, Cyberpunk 2077, Helldivers 2, Assassin's Creed Black Flag, Resident Evil Requiem (só o DLSS) e jogos feitos na Unreal.
 - **Só os jogos trazem cor.** A janela é preta, branca e cinza: menu lateral, o jogo escolhido em destaque e as capas embaixo. Ícones em traço e a marca das quatro barras, a mesma da abertura.
 - **FPS e travadas.** Se a pessoa ligar em Meu PC > FPS e partidas, o app mede FPS médio, 1% piores e travadas por minuto e compara com a primeira medição. Ele só escuta os avisos de quadro do Windows (ETW), sem tocar no jogo. Precisa entrar no grupo "Usuários de log de desempenho" e reiniciar o PC uma vez. Com o FPS medido, os gráficos só baixam se a placa for a culpada.
-- **Downloads no próprio app.** Mostra o jogo, a porcentagem, a velocidade e o tempo que falta, sem abrir a Steam. Ao terminar, o PC pode ficar ligado, suspender ou desligar, com 60 segundos para cancelar.
+- **Downloads no próprio app.** Mostra o jogo, a porcentagem, a velocidade e o tempo que falta, também em um aviso pequeno no canto da tela, sem abrir a Steam. Ao terminar, o PC pode ficar ligado, suspender ou desligar, com 60 segundos para cancelar.
 - **Standby que baixa.** A tela apaga, os downloads continuam e o PC dorme quando eles acabam.
 - **Timer para desligar.** Suspende ou desliga depois de 30 minutos a 3 horas, com aviso de 60 segundos para cancelar.
 - **Inicia com o Windows.** Opcional: o PC liga direto no modo imersão. Fica em Ajustes e, no modo imersão, em Configurações, Sistema. Com isso ligado, o app também tira a espera que o Windows faz antes de abrir os programas do início e cobre a tela assim que começa. Desligou, tudo volta como estava.
@@ -213,7 +213,7 @@ O **[tutorial completo](TUTORIAL.pt-BR.md)** ensina o controle, a otimização, 
 - **Tela de descanso com as horas.** Depois de 5 minutos parado, a arte dos jogos passa devagar com a hora grande, a data e a música que está tocando.
 - **Seus atalhos e seus botões.** Coloque programas e sites na tela inicial e escolha o que cada botão do controle faz. As setas pulam de botão em botão nos programas que permitem.
 - **Fechou, fechou junto.** Ao sair do modo imersão, fecha o que ele abriu. O que já estava aberto continua.
-- **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](idiomas.tsv).
+- **Idiomas.** Português, inglês, espanhol, francês e alemão. O app segue o Windows, e dá para mudar em Ajustes. As traduções ficam em [idiomas.tsv](codigo/idiomas.tsv).
 - **Capa em todos os jogos.** Jogos de outras lojas ganham capa, arte de fundo e logo. O app usa primeiro os endereços que os apps da Epic e do GOG guardam no PC e depois procura o nome do jogo na loja pública da Steam. Só o nome é enviado, e dá para desligar em Configurações > Sistema.
 - **Contar um problema.** Em Ajustes > Aplicativo, junta o seu Windows, as peças e os últimos erros do app, sem o seu nome, as suas pastas e a sua rede. Você vê o texto inteiro, copia e decide se publica. Se o programa ao lado do relógio cair, ele anota o motivo e volta sozinho.
 - **Procurar jogos neste PC.** Um botão varre os discos atrás de jogos instalados fora das lojas, e você escolhe quais entram. Na Steam, na Epic e no GOG, deixe a sua conta aberta no app oficial: o TelaJogos lê a lista que esse app guarda no PC e nunca pede senha.
@@ -293,11 +293,11 @@ O `instalar.ps1` liga o app, cria um atalho na área de trabalho e faz ele abrir
 
 As telas são reconhecidas sozinhas. Trocou de monitor? Use Ajustes > Reconhecer telas de novo.
 
-O `testar.ps1` confere tudo usando cópias dos arquivos dos jogos, e precisa que os jogos da lista estejam instalados.
+O `ferramentas/testar.ps1` confere tudo usando cópias dos arquivos dos jogos, e precisa que os jogos da lista estejam instalados.
 
 ## Quer melhorar?
 
-O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, leia o [guia curto](CONTRIBUTING.md). As traduções ficam em [idiomas.tsv](idiomas.tsv), uma linha por texto.
+O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, leia o [guia curto](docs/CONTRIBUTING.md). As traduções ficam em [idiomas.tsv](codigo/idiomas.tsv), uma linha por texto.
 
 Nomes, logos e artes dos jogos são dos seus donos. O TelaJogos não tem ligação com Sony, Microsoft, Valve ou qualquer editora de jogos.
 

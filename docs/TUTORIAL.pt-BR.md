@@ -1,6 +1,6 @@
 # Tutorial do TelaJogos
 
-[English](TUTORIAL.md) · **Português** · [Voltar ao início](README.pt-BR.md)
+[English](TUTORIAL.md) · **Português** · [Voltar ao início](../README.pt-BR.md)
 
 1. [Instalar](#1-instalar)
 2. [Primeira vez](#2-primeira-vez)
@@ -151,7 +151,7 @@ Para incluir jogos de outras lojas, instale o GOG Galaxy, ligue as suas contas n
 
 Ligue **Ajustes > Iniciar o modo imersão com o Windows**. Se algo der errado numa ligada, a seguinte volta a ser a normal do Windows.
 
-Para acordar o PC pelo controle ou ligar de longe, veja [Ligar o PC pelo controle](README.pt-BR.md#ligar-o-pc-pelo-controle).
+Para acordar o PC pelo controle ou ligar de longe, veja [Ligar o PC pelo controle](../README.pt-BR.md#ligar-o-pc-pelo-controle).
 
 ## 8. Medir o FPS
 

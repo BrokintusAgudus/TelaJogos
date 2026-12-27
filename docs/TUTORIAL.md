@@ -1,6 +1,6 @@
 # TelaJogos tutorial
 
-**English** · [Português](TUTORIAL.pt-BR.md) · [Back to the start](README.md)
+**English** · [Português](TUTORIAL.pt-BR.md) · [Back to the start](../README.md)
 
 1. [Install](#1-install)
 2. [First run](#2-first-run)
@@ -151,7 +151,7 @@ To include games from other stores, install GOG Galaxy, link your accounts there
 
 Turn on **Settings > Start immersive mode with Windows**. If something goes wrong on one start, the next one is the normal Windows start.
 
-To wake the PC with the controller or start it from afar, see [Turn on the PC with the controller](README.md#turn-on-the-pc-with-the-controller).
+To wake the PC with the controller or start it from afar, see [Turn on the PC with the controller](../README.md#turn-on-the-pc-with-the-controller).
 
 ## 8. Measure FPS
 

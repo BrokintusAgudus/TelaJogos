@@ -534,10 +534,12 @@ static class Programa {
     if (a.Length == 2 && a[0] == "--passeio") { string[] r; try { Telas.Reconhecer(a[1], x => { }); r = Inicio.Passear(dir, a[1]); } catch (Exception e) { r = new[] { "FALHOU  " + e }; } File.WriteAllLines(Path.Combine(a[1], "passeio.txt"), r); return 0; }
     if (a.Length == 2 && a[0] == "--martelar") return Controle.Martelar(int.Parse(a[1])) > 0 ? 0 : 1; // prova de que a leitura do controle nao derruba o app
     if (a.Length == 1 && a[0] == "--amigos") return Amigos.Guardar(dir); if (a.Length == 3 && a[0] == "--conquistas") return Trofeus.Guardar(dir, a[1], a[2]); if (a.Length == 3 && a[0] == "--amigo-mensagem") return Amigos.Enviar(a[1], a[2]);
+    if (a.Length == 2 && a[0] == "--fotos-avisos") { AvisoControle.Fotos(a[1]); foreach (var x in AvisoBaixar.Testar(a[1])) Console.WriteLine(x); Inicio.AvisoConquista.Fotos(dir, a[1]); return 0; }
+    if (a.Length == 2 && a[0] == "--ver-aviso") { Inicio.AvisoConquista.NaMesa(dir, a[1].Split(',')); return 0; } // mostra os avisos de conquista na area de trabalho, sem mudar a escolha da pessoa
     if (a.Length == 5 && a[0] == "--menu") { Lojas.Manual = Path.Combine(dir, "adicionados.txt"); Inicio.Menu(dir, a); return 0; } // menu por cima do jogo
     if ((a.Length == 3 || a.Length == 4) && a[0] == "--console-teste") {
       int pt = a.Length == 4 ? int.Parse(a[3]) : 0;
-      var o = new List<string>(); try { if (pt != 2) { o.AddRange(Controle.Testar()); AvisoControle.Fotos(a[1]); o.AddRange(Turbo.Testar()); } o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1], pt)); } catch (Exception e) { o.Add("FALHOU  " + e); }
+      var o = new List<string>(); try { if (pt != 2) { o.AddRange(Controle.Testar()); AvisoControle.Fotos(a[1]); o.AddRange(AvisoBaixar.Testar(a[1])); o.AddRange(Turbo.Testar()); } o.AddRange(Inicio.Imagens(a[2], new Motor(a[1], Lista()), a[1], pt)); } catch (Exception e) { o.Add("FALHOU  " + e); }
       File.WriteAllLines(Path.Combine(a[1], "console.txt"), o.ToArray()); return 0;
     }
     if (a.Length == 1 && a[0] == "--peso") { Turbo.Peso(); return 0; } // programa pesado de mentira

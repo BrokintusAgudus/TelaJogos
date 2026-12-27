@@ -1,6 +1,6 @@
 # Testes que nao dependem dos jogos nem das telas deste PC: rodam em qualquer Windows, inclusive no GitHub Actions.
 param([string]$Exe='TelaJogos.exe')
-$app=$PSScriptRoot; $r="$app\resultado"; New-Item -ItemType Directory -Force $r,"$r\geral","$r\passeio","$r\fluidez" | Out-Null; $falhas=0
+$app=Split-Path $PSScriptRoot; $r="$app\resultado"; New-Item -ItemType Directory -Force $r,"$r\geral","$r\passeio","$r\fluidez" | Out-Null; $falhas=0
 $so=Get-CimInstance Win32_OperatingSystem; "$($so.Caption) $($so.Version) $env:PROCESSOR_ARCHITECTURE"; (Get-CimInstance Win32_VideoController).Name
 function Roda($nome,$espera,$argumentos){ $h=Get-Date; $p=Start-Process "$app\$Exe" -ArgumentList $argumentos -PassThru; $null=$p.Handle; if(-not $p.WaitForExit($espera*1000)){ $p.Kill(); $script:falhas++; "FALHOU  $nome passou de $espera s"; return }; "$nome terminou em $([int]((Get-Date)-$h).TotalSeconds) s, codigo $($p.ExitCode)"; if($p.ExitCode){ $script:falhas++ } }
 # Estes leem a Steam, a placa de video e a rede de um PC de verdade: numa maquina virtual nao ha o que ler.

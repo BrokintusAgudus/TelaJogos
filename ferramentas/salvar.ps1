@@ -1,7 +1,7 @@
 ﻿# Guarda uma copia completa do app (programa, codigo, perfis e originais) em outro disco e confere.
 param([string]$Nome='TelaJogos')
 $ErrorActionPreference='Stop'
-$app=$PSScriptRoot; $dest="$([Environment]::GetFolderPath('MyDocuments'))\TelaJogos_backup"
+$app=Split-Path $PSScriptRoot; $dest="$([Environment]::GetFolderPath('MyDocuments'))\TelaJogos_backup"
 New-Item -ItemType Directory $dest -Force | Out-Null
 $zip="$dest\$($Nome)_$(Get-Date -Format yyyyMMdd_HHmmss).zip"; $tmp=Join-Path $env:TEMP "tj_$(Get-Random)"
 New-Item -ItemType Directory $tmp | Out-Null

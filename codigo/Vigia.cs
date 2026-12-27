@@ -19,6 +19,10 @@ static class Vigia {
   [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint a, bool i, uint p);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageNameW(IntPtr h, uint f, StringBuilder s, ref int n);
 
+  [StructLayout(LayoutKind.Sequential)] struct IOC { public ulong ro, wo, oo, r, w, o; }
+  [DllImport("kernel32.dll")] static extern bool GetProcessIoCounters(IntPtr h, out IOC c);
+  // Quanto um programa ja gravou no disco desde que abriu. -1 = nao deu para saber.
+  public static long Gravou(uint pid) { var h = OpenProcess(0x1000, false, pid); if (h == IntPtr.Zero) return -1; try { IOC c; return GetProcessIoCounters(h, out c) ? (long)c.w : -1; } finally { CloseHandle(h); } }
   [DllImport("kernel32.dll", EntryPoint = "K32EnumProcesses")] static extern bool EnumProcesses([Out] uint[] p, int bytes, out int usados);
   static uint[] numeros; static Dictionary<uint, string> ultima; static readonly object trava = new object();
   // Numero do processo -> nome sem .exe. So refaz a lista quando algum programa abriu ou fechou.
