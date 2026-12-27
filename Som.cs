@@ -1,6 +1,7 @@
 ﻿// O som acompanha a tela: TV em uso, som na TV; saiu da TV, volta para a saida de antes.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -72,6 +73,9 @@ static partial class Audio {
 class Som {
   readonly Func<Dictionary<string, string>> ativas; readonly Func<string> padrao; readonly Func<string, bool> usar; readonly Func<string, string> monitor; readonly Action<string> log;
   string tela, antes, tv, ultimo; int falta; public string Onde { get { return tela; } }
+  // A saida de antes tambem fica num arquivo: se o app ou o PC reiniciar com a TV ligada, o som ainda sabe para onde voltar.
+  public string Arq; string Lida() { try { var s = Arq != null && File.Exists(Arq) ? File.ReadAllText(Arq).Trim() : ""; return s == "" ? null : s; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+  void Lembrar(string s) { if (Arq == null) return; try { if (s == null) File.Delete(Arq); else File.WriteAllText(Arq, s); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   const int ESPERA = 30; // a saida de som da TV demora alguns segundos para aparecer
   public Som(Func<Dictionary<string, string>> a, Func<string> p, Func<string, bool> u, Func<string, string> m, Action<string> l) { ativas = a; padrao = p; usar = u; monitor = m; log = l; }
 
@@ -79,18 +83,18 @@ class Som {
   public string Passo(string agora, bool ligado) {
     if (agora == null) return null;
     if (agora != tela) {
-      if (tela == Tela.TV) { falta = 0; if (ligado && antes != null && ultimo == tv) falta = -ESPERA; else antes = null; } // se o usuario escolheu outra saida enquanto usava a TV, respeita
+      if (tela == Tela.TV) { falta = 0; if (ligado && antes != null && ultimo == tv) falta = -ESPERA; else { antes = null; Lembrar(null); } } else if (tela == null && agora != Tela.TV && ligado && (antes = Lida()) != null) falta = -ESPERA; // se o usuario escolheu outra saida enquanto usava a TV, respeita
       tela = agora; if (agora == Tela.TV) { falta = ligado ? ESPERA : 0; tv = ultimo = null; }
     }
-    if (!ligado) { falta = 0; antes = null; tv = null; return null; }
+    if (!ligado) { falta = 0; if (antes != null) Lembrar(null); antes = null; tv = null; return null; }
     if (falta > 0) { // indo para a TV
       falta--; var nome = monitor(Tela.TV); var a = ativas(); var id = string.IsNullOrEmpty(nome) ? null : a.Where(x => string.Equals(x.Value, nome.Trim(), StringComparison.OrdinalIgnoreCase)).Select(x => x.Key).FirstOrDefault();
       if (id == null) { if (falta > 0) return null; log("SOM: nao achei a saida de som da TV"); return "Não achei a saída de som d" + Tela.Frase(Tela.TV) + ". O som ficou onde estava."; }
-      falta = 0; tv = id; var p = padrao(); if (p != id && antes == null) antes = p;
+      falta = 0; tv = id; var p = padrao(); if (p != id && antes == null) Lembrar(antes = p); else if (p == id && antes == null) antes = Lida(); if (antes == id) antes = null;
       bool ok = p == id || usar(id); ultimo = padrao(); log("SOM: na TV: " + (ok ? "ok" : "FALHOU")); return ok ? null : "Não consegui passar o som para " + Tela.Frase(Tela.TV) + ".";
     }
     if (falta < 0) { // saindo da TV: a saida de antes pode demorar a responder
-      falta++; if (ativas().ContainsKey(antes)) { bool ok = padrao() == antes || usar(antes); log("SOM: de volta para " + Audio.Nome(antes) + ": " + (ok ? "ok" : "FALHOU")); falta = 0; antes = null; } else if (falta == 0) { log("SOM: a saida de antes nao esta ligada"); antes = null; }
+      falta++; if (ativas().ContainsKey(antes)) { bool ok = padrao() == antes || usar(antes); log("SOM: de volta para " + Audio.Nome(antes) + ": " + (ok ? "ok" : "FALHOU")); falta = 0; antes = null; Lembrar(null); } else if (falta == 0) { log("SOM: a saida de antes nao esta ligada"); antes = null; Lembrar(null); }
       return null;
     }
     if (tela == Tela.TV && tv != null) { var p = padrao(); if (p != null && ativas().ContainsKey(tv)) ultimo = p; }

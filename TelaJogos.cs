@@ -498,6 +498,10 @@ static class Programa {
       s = novo(); anda(s, Tela.LG, true, 1); string av = null; for (int i = 0; i < 40; i++) av = s.Passo(Tela.TV, true) ?? av; ok("TV sem som: avisa e deixa como esta", av != null && def == "fone");
       s = novo(); anda(s, Tela.LG, true, 1); chega(); da = false; ok("troca falhou: avisa", s.Passo(Tela.TV, true) != null);
       s = novo(); chega(); def = "tv"; anda(s, Tela.TV, true, 3); ok("app abriu ja na TV: fica na TV", def == "tv");
+      var gs = Path.Combine(Path.GetTempPath(), "tj_som_" + Guid.NewGuid().ToString("N")); Func<Som, Som> com = z => { z.Arq = gs; return z; };
+      s = com(novo()); anda(s, Tela.LG, true, 1); chega(); anda(s, Tela.TV, true, 3); bool gravou = File.Exists(gs); s = com(novo()); chega(); def = "tv"; anda(s, Tela.TV, true, 5); sai1(); anda(s, Tela.LG, true, 2); ok("app reiniciou na TV: o som ainda volta para o fone", gravou && def == "fone" && !File.Exists(gs));
+      File.WriteAllText(gs, "fone"); s = com(novo()); def = "caixa"; anda(s, Tela.LG, true, 2); ok("trocou de tela com o app fechado: o som volta ao abrir", def == "fone" && !File.Exists(gs));
+      s = com(novo()); anda(s, Tela.LG, true, 1); chega(); anda(s, Tela.TV, true, 3); def = "caixa"; anda(s, Tela.TV, true, 2); sai1(); anda(s, Tela.LG, true, 2); ok("escolheu outra saida na TV: esquece a antiga", def == "caixa" && !File.Exists(gs)); File.Delete(gs);
       var p0 = Audio.Padrao(); var lista = Audio.Ativas(); ok("le as saidas de verdade", p0 != null && lista.ContainsKey(p0)); ok("o Windows aceita a troca (a mesma saida)", Audio.Usar(p0) && Audio.Padrao() == p0);
       foreach (var x in lista) o.Add((x.Key == p0 ? "* " : "  ") + x.Value); o.Add("nome do monitor: LG=" + Troca.Monitor(Tela.LG) + " TV=" + Troca.Monitor(Tela.TV));
       File.WriteAllLines(a[1], o.ToArray()); return 0;
