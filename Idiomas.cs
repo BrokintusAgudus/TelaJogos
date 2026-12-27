@@ -16,6 +16,7 @@ static class Idioma {
   public static HashSet<string> Faltas; // so nos testes: textos que apareceram sem traducao
   static string Arq { get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "idioma.txt"); } }
   // Escolha da pessoa; sem escolha, o idioma do Windows; se ele nao existe aqui, ingles.
+  public static CultureInfo Cultura { get { return new CultureInfo(Qual == "pt" ? "pt-BR" : Qual); } }
   public static string Qual { get { if (qual == null) qual = Decidir(Environment.GetEnvironmentVariable("TELAJOGOS_IDIOMA") ?? Guardado(), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName); return qual; } }
   static string Guardado() { try { return File.Exists(Arq) ? File.ReadAllText(Arq).Trim() : null; } catch (IOException) { return null; } }
   public static string Decidir(string escolha, string windows) { return Todos.Any(x => x[0] == escolha) ? escolha : Todos.Any(x => x[0] == windows) ? windows : "en"; }

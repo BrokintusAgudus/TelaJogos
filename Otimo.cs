@@ -28,7 +28,7 @@ class Plano {
 }
 
 static class Otimo {
-  static readonly CultureInfo I = CultureInfo.InvariantCulture; static readonly CultureInfo B = new CultureInfo("pt-BR");
+  static readonly CultureInfo I = CultureInfo.InvariantCulture; static CultureInfo B { get { return Idioma.Cultura; } }
   static string Arq(string dir) { return Path.Combine(dir, "otimo.txt"); }
   static List<string[]> Linhas(string dir) { try { return File.Exists(Arq(dir)) ? File.ReadAllLines(Arq(dir), Encoding.UTF8).Select(x => x.Split('\t')).Where(x => x.Length == 4).ToList() : new List<string[]>(); } catch (IOException) { return new List<string[]>(); } }
   public static string Escolhido(string dir, string jogo, string tela) { var l = Linhas(dir).LastOrDefault(x => x[0] == jogo && x[1] == tela); return l == null ? "" : l[2]; }

@@ -102,6 +102,6 @@ partial class Inicio {
       Placa.Atualizar(); tFps.Text = TextoFps(FpsAgora.Ouvir(), Placa.Leitura > 0 ? Placa.Uso : -1, Placa.Temp); tFps.Measure(new Size(900, 60)); cFps.Width = Math.Ceiling(tFps.DesiredSize.Width) + 28; int w = GetSystemMetrics(0), a = GetSystemMetrics(1); double k = a / 1080.0; int l = (int)(cFps.Width * k), h = (int)(46 * k), m = (int)(18 * k); fFps.Em(bm.Canto % 2 == 0 ? m : w - l - m, bm.Canto < 2 ? m : a - h - m, l, h);
     }
     IntPtr jogoVisto;
-    public static string TextoFps(double f, int uso, int temp) { var p = new List<string>(); if (f > 0) { p.Add(Math.Round(f) + " FPS"); p.Add((1000 / f).ToString("0.0", CultureInfo.CurrentCulture) + " ms"); } if (uso >= 0) p.Add("GPU " + uso + "%"); if (temp > 0) p.Add(temp + " °C"); return string.Join("   ", p.ToArray()); }
+    public static string TextoFps(double f, int uso, int temp) { var p = new List<string>(); if (f > 0) { p.Add(Math.Round(f) + " FPS"); p.Add((1000 / f).ToString("0.0", Idioma.Cultura) + " ms"); } if (uso >= 0) p.Add("GPU " + uso + "%"); if (temp > 0) p.Add(temp + " °C"); return string.Join("   ", p.ToArray()); }
   }
 }
