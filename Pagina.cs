@@ -26,8 +26,11 @@ class Pagina {
     try { File.WriteAllLines(Arq(dir), l.ToArray(), Encoding.UTF8); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
   }
   // Junta a escolha guardada com os botoes que existem agora. Botao novo entra depois do vizinho dele.
+  // De fabrica, a barra fica com o essencial; estes moram no botao Mais.
+  public static readonly string[] GUARDADOS = { "Compartilhar", "Abertos", "Desempenho", "Sua semana", "Personalizar", "Energia" };
   public void Completar(List<string> agora) {
-    for (int i = 0; i < agora.Count; i++) { if (Barra.Any(x => x.Key == agora[i])) continue; int k = i == 0 ? -1 : Barra.FindIndex(x => x.Key == agora[i - 1]); Barra.Insert(k + 1, new KeyValuePair<string, bool>(agora[i], true)); }
+    bool nova = Barra.Count == 0;
+    for (int i = 0; i < agora.Count; i++) { if (Barra.Any(x => x.Key == agora[i])) continue; int k = i == 0 ? -1 : Barra.FindIndex(x => x.Key == agora[i - 1]); Barra.Insert(k + 1, new KeyValuePair<string, bool>(agora[i], !(nova && GUARDADOS.Contains(agora[i])))); }
   }
   // Troca de lugar com o proximo que existe neste PC. Devolve se andou.
   public bool Mover(string nome, int lado, List<string> agora) {
@@ -72,33 +75,40 @@ partial class Inicio {
   void Mudou(Action muda, Action ver) { muda(); if (!pg.Guardar(dir)) { Falhou("Não consegui guardar a escolha."); return; } ver(); }
   static readonly string[] NDESCANSO = { "Arte dos jogos", "Só escurecer", "Nunca" }; static readonly string[] NCAPAS = { "Pequenas", "Normais", "Grandes" }, NFUNDO = { "Arte do jogo", "Arte suave", "Escuro" }, NMOLDURA = { "Branca", "Cor do jogo" };
   List<Action<int>> gira = new List<Action<int>>(); // o que esquerda e direita fazem em cada linha
-  void Troca0(string nome, string valor, string des, Action<int> f) { while (gira.Count < opcoes.Count) gira.Add(null); gira.Add(f); Por(nome, () => f(1), des, "\u2039  " + Idioma.T(valor) + "  \u203A"); }
+  void Troca0(string nome, string valor, string des, Action<int> f) { while (gira.Count < opcoes.Count) gira.Add(null); gira.Add(f); Por(nome, () => f(1), des, null, null, "\u2039  " + Idioma.T(valor) + "  \u203A"); }
   void VerPersonalizar(int qual = 0) {
     if (modo != "personalizar") Toque.Tocar("abrir"); Painel("personalizar", "Personalizar", null); Aovivo(); gira.Clear(); Func<int, Action> eu = k => () => VerPersonalizar(k);
     Troca0("Estilo da página", NomeEstilo(estilo), "Tela", d => { PorEstilo(ESTILOS[Roda(Array.IndexOf(ESTILOS, estilo), d, 3)]); VerPersonalizar(0); });
     Troca0("Tamanho das capas", NCAPAS[pg.Capas], "Lupa", d => Mudou(() => { pg.Capas = Roda(pg.Capas, d, 3); RefazerCapas(); }, eu(1)));
     Troca0("Fundo", NFUNDO[pg.Fundo], "Captura", d => Mudou(() => { pg.Fundo = Roda(pg.Fundo, d, 3); if (fichas.Count > 0) Assentar(fichas[sel], 0, true); }, eu(2)));
     Troca0("Moldura do jogo", NMOLDURA[pg.Moldura], "Janela", d => Mudou(() => { pg.Moldura = Roda(pg.Moldura, d, 2); if (fichas.Count > 0) CorDaMoldura(fichas[sel]); }, eu(3)));
-    Por("O que aparece", () => VerAparece(), "Escondido", "Jogos, números, data e descanso"); Por("Música de abertura", () => VerAbertura(), "Som", NomeAbertura()); Por("Botões de baixo", () => { iBarra = 0; VerBarra(); }, "Ajustes", "Escolher e pôr em ordem"); Por("Programas e sites", () => VerAtalhos(), "Link", "Adicione os seus aos botões de baixo");
+    Por("O que aparece", () => VerAparece(), "Escondido", "Jogos, números, data e descanso"); Por("Música de abertura", () => VerAbertura(), "Som", null, null, NomeAbertura()); Por("Botões de baixo", () => { iBarra = 0; VerBarra(); }, "Ajustes", "Escolher e pôr em ordem"); Por("Programas e sites", () => VerAtalhos(), "Link", "Adicione os seus aos botões de baixo");
     Por("Voltar ao original", () => Mudou(() => { pg = new Pagina(); PorEstilo("fileira"); andar = 2; Mostrados(); PararMinha(); RefazerCapas(); MontarAtalhos(); Relogio(); }, () => VerPersonalizar(8)), "Desfazer"); opcao = Math.Min(qual, opcoes.Count - 1); PeDoPainel(); Marcar();
   }
   void VerAparece(int qual = 0) {
-    Painel("aparece", "O que aparece", null); Aovivo(); gira.Clear(); Action<int, string, string, bool, Action> l = (k, n, des, v, f) => Por(n, () => Mudou(() => { f(); Mostrados(); Relogio(); MontarAcoes(); }, () => VerAparece(k)), des, v ? "Aparece" : "Escondido");
+    Painel("aparece", "O que aparece", null); Aovivo(); gira.Clear(); Action<int, string, string, bool, Action> l = (k, n, des, v, f) => Por(n, () => Mudou(() => { f(); Mostrados(); Relogio(); MontarAcoes(); }, () => VerAparece(k)), des, null, null, v ? "Aparece" : "Escondido");
     Troca0("Jogos na tela inicial", NomeGrupo(), "Console", d => { var g = Grupos(); int k = g.FindIndex(x => string.Equals(x, pg.Grupo, StringComparison.CurrentCultureIgnoreCase)); PorGrupo(g[Roda(Math.Max(0, k), d, g.Count)]); VerAparece(0); if (GrupoVazio()) { var a = Texto("Nenhum jogo deste PC está neste grupo. Por enquanto, aparecem todos.", 19, FontWeights.Normal, CLARO); a.TextWrapping = TextWrapping.Wrap; a.Margin = new Thickness(0, 18, 0, 0); painel.Children.Add(a); } });
     l(1, "Horas, última vez e conquistas", "Trofeu", pg.Numeros, () => pg.Numeros = !pg.Numeros); l(2, "Música que está tocando", "Som", pg.Musica, () => pg.Musica = !pg.Musica); l(3, "Data ao lado da hora", "Relogio", pg.Data, () => pg.Data = !pg.Data); l(4, "Dicas dos botões", "Controle", pg.Dicas, () => pg.Dicas = !pg.Dicas);
     Troca0("Tela de descanso", NDESCANSO[pg.Descanso], "Lua", d => Mudou(() => pg.Descanso = Roda(pg.Descanso, d, 3), () => VerAparece(5))); if (pg.Descanso != 2) Troca0("Descansar depois de", pg.Espera + " minutos", "Relogio", d => Mudou(() => pg.Espera = Pagina.ESPERAS[Roda(Array.IndexOf(Pagina.ESPERAS, pg.Espera), d, 4)], () => VerAparece(6))); opcao = qual; PeDoPainel(); Marcar();
   }
 
   // ---- Botoes de baixo: aparecer, esconder e mudar de lugar.
-  int iBarra; const int PBARRA = 9; List<string> naBarra = new List<string>(); static bool Preso(string n) { return n == "Configurações"; } // sem ele a pessoa nao acharia o caminho de volta
+  int iBarra; const int PBARRA = 9; List<string> naBarra = new List<string>(); static bool Preso(string n) { return n == "Configurações" || n == "Mais"; } // sem ele a pessoa nao acharia o caminho de volta
   List<Alvo> Arrumar(List<Alvo> l) {
-    var fim = l[l.Count - 1]; l.RemoveAt(l.Count - 1); naBarra = l.Select(a => a.Nome).ToList(); if (pg.Barra.Count > 0) { pg.Completar(naBarra); l = pg.Barra.Where(x => x.Value || Preso(x.Key)).Select(x => l.FirstOrDefault(a => a.Nome == x.Key)).Where(a => a != null).ToList(); } l.Add(fim); return l;
+    var fim = l[l.Count - 1]; l.RemoveAt(l.Count - 1); naBarra = l.Select(a => a.Nome).ToList(); var tudo = l; if (pg.Barra.Count == 0) l = l.Where(a => !Pagina.GUARDADOS.Contains(a.Nome)).ToList(); else { pg.Completar(naBarra); l = pg.Barra.Where(x => x.Value || Preso(x.Key)).Select(x => l.FirstOrDefault(a => a.Nome == x.Key)).Where(a => a != null).ToList(); } guardados = tudo.Where(a => !l.Contains(a)).ToList(); l.Add(fim); return l;
   }
+  // O botao Mais: tudo o que nao esta na barra. Voltar de um painel aberto por ele cai nele de novo.
+  List<Alvo> guardados = new List<Alvo>(); bool daMais; int iMais; static readonly string[] PAINEIS = { "Amigos", "Downloads", "Abertos", "Desempenho", "Sua semana", "Som", "Personalizar", "Energia" };
+  void VerMais(int qual = 0) {
+    Toque.Tocar("abrir"); Painel("mais", "Mais", guardados.Count == 0 ? "Tudo já está na barra." : null); for (int i = 0; i < guardados.Count; i++) { int k = i; var a = guardados[i]; Por(a.Nome, () => { iMais = k; if (PAINEIS.Contains(a.Nome)) daMais = true; else Fechar(); a.F(); }, a.Figura == null ? a.Des : null, a.Nota, a.Figura); }
+    opcao = Math.Max(0, Math.Min(qual, opcoes.Count - 1)); PeDoPainel(); Marcar();
+  }
+  bool VoltarParaMais(Tecla t) { if (!daMais || t != Tecla.Voltar || !new[] { "abertos", "saude", "semana", "energia", "amigos", "standby", "volume", "personalizar" }.Contains(modo)) return false; daMais = false; if (modo == "saude") Anima(desliza, TranslateTransform.XProperty, 700, 0); Toque.Tocar("voltar"); VerMais(iMais); return true; }
   List<string> Ordem() { return pg.Barra.Select(x => x.Key).Where(naBarra.Contains).ToList(); }
   void VerBarra() {
     pg.Completar(naBarra); var o = Ordem(); iBarra = Math.Max(0, Math.Min(iBarra, o.Count - 1)); int pag = iBarra / PBARRA, pags = (o.Count + PBARRA - 1) / PBARRA; Painel("barra", Idioma.T("Botões de baixo") + (pags > 1 ? "   " + (pag + 1) + " / " + pags : ""), null); Aovivo();
-    foreach (var n in o.Skip(pag * PBARRA).Take(PBARRA)) { var x = n; bool sim = Preso(x) || pg.Barra.First(b => b.Key == x).Value; Por(x, () => { if (Preso(x)) { Toque.Tocar("limite"); return; } Mudou(() => { pg.Trocar(x); MontarAtalhos(); }, VerBarra); }, null, Preso(x) ? "Sempre aparece" : sim ? "Aparece" : "Escondido"); if (!sim) ((UIElement)painel.Children[painel.Children.Count - 1]).Opacity = 0.55; }
-    var p = Lado(); p.Margin = new Thickness(0, 18, 0, 0); Dica(p, Tecla.Ok, "Trocar"); Dica(p, Tecla.L1, "Antes"); Dica(p, Tecla.R1, "Depois"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p); opcao = iBarra % PBARRA; Marcar(); int k = atalhos.FindIndex(a => a.Nome == o[iBarra]); if (k >= 0) { andar = 2; iAtalho = k; Andares(); }
+    foreach (var n in o.Skip(pag * PBARRA).Take(PBARRA)) { var x = n; bool sim = Preso(x) || pg.Barra.First(b => b.Key == x).Value; Por(x, () => { if (Preso(x)) { Toque.Tocar("limite"); return; } Mudou(() => { pg.Trocar(x); MontarAtalhos(); }, VerBarra); }, null, null, null, Preso(x) ? "Sempre aparece" : sim ? "Aparece" : "Escondido"); if (!sim) ((UIElement)painel.Children[painel.Children.Count - 1]).Opacity = 0.55; }
+    var p = Lado(); p.Margin = new Thickness(0, 18, 0, 0); Dica(p, Tecla.Ok, "Trocar"); Dica(p, Tecla.L1, "Antes"); Dica(p, Tecla.R1, "Depois"); Dica(p, Tecla.Voltar, "Voltar", true); AoPe(p); opcao = iBarra % PBARRA; Marcar(); int k = atalhos.FindIndex(a => a.Nome == o[iBarra]); if (k >= 0) { andar = 2; iAtalho = k; Andares(); }
   }
   bool NaPagina(Tecla t) {
     if (NasColecoes(t)) return true; if ((modo == "personalizar" || modo == "aparece") && (t == Tecla.Esq || t == Tecla.Dir)) { var f = opcao < gira.Count ? gira[opcao] : null; if (f != null) { Toque.Tocar("trocar"); f(t == Tecla.Dir ? 1 : -1); } return true; }
@@ -113,14 +123,14 @@ partial class Inicio {
   static readonly string[] NMUSICA = { "Original", "Calma", "Uma música minha", "Sem música" }; List<string> minhas; int pagMinhas; const int PMIN = 8;
   string NomeAbertura() { return pg.Abertura == "minha" && pg.Arquivo != "" ? IOPath.GetFileNameWithoutExtension(pg.Arquivo) : NMUSICA[Array.IndexOf(Pagina.MUSICAS, pg.Abertura)]; }
   void VerAbertura(int qual = -1) {
-    Painel("abertura", "Música de abertura", "Toca quando o modo console abre. Segue o volume e o modo noturno dos sons do console."); Aovivo(); for (int i = 0; i < 4; i++) { int k = i; var m = Pagina.MUSICAS[i]; bool uso = pg.Abertura == m; Por(NMUSICA[i], () => { if (m == "minha") { EscolherMusica(0); return; } Mudou(() => { pg.Abertura = m; PararMinha(); Previa(); }, () => VerAbertura(k)); }, i == 3 ? "Mudo" : i == 2 ? "Janela" : "Som", i == 2 && uso ? Idioma.T("Em uso") + ": " + NomeAbertura() : uso ? "Em uso" : i == 2 ? "Da pasta Músicas ou Downloads" : null); }
+    Painel("abertura", "Música de abertura", "Toca quando o modo console abre. Segue o volume e o modo noturno dos sons do console."); Aovivo(); for (int i = 0; i < 4; i++) { int k = i; var m = Pagina.MUSICAS[i]; bool uso = pg.Abertura == m; Por(NMUSICA[i], () => { if (m == "minha") { EscolherMusica(0); return; } Mudou(() => { pg.Abertura = m; PararMinha(); Previa(); }, () => VerAbertura(k)); }, i == 3 ? "Mudo" : i == 2 ? "Janela" : "Som", i == 2 ? uso ? NomeAbertura() : "Da pasta Músicas ou Downloads" : null, null, uso ? "Em uso" : null); }
     if (pg.Abertura == "minha") Por("Continuar na tela inicial", () => Mudou(() => pg.Segue = !pg.Segue, () => VerAbertura(4)), "Repetir", pg.Segue ? "Ligado. Toca baixinho e para ao abrir um jogo" : "Desligado"); opcao = qual >= 0 ? Math.Min(qual, opcoes.Count - 1) : Array.IndexOf(Pagina.MUSICAS, pg.Abertura); PeDoPainel(); Marcar();
   }
   void EscolherMusica(int pag, int qual = 0) {
     if (minhas == null) { Painel("minhas", "Escolha a música", "Procurando nas pastas Músicas e Downloads."); Aovivo(); PeDoPainel(); ThreadPool.QueueUserWorkItem(_ => { var l = Pagina.DoPC(Pagina.Pastas()); Dispatcher.BeginInvoke((Action)(() => { minhas = l; if (modo == "minhas") EscolherMusica(0); })); }); return; }
     int pags = Math.Max(1, (minhas.Count + PMIN - 1) / PMIN); pagMinhas = Math.Max(0, Math.Min(pag, pags - 1)); Painel("minhas", "Escolha a música", minhas.Count == 0 ? "Nenhuma música nas pastas Músicas e Downloads. Ponha um arquivo MP3, M4A, WAV, WMA, AAC ou FLAC numa delas." : null); Aovivo();
-    int n = 0; foreach (var m in minhas.Skip(pagMinhas * PMIN).Take(PMIN)) { var x = m; int k = n++; Por(IOPath.GetFileNameWithoutExtension(x), () => Mudou(() => { pg.Abertura = "minha"; pg.Arquivo = x; Previa(); }, () => EscolherMusica(pagMinhas, k)), "Som", pg.Abertura == "minha" && pg.Arquivo == x ? "Em uso" : null); }
-    var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (pags > 1) { var t = Texto("\u2190  \u2192   " + (pagMinhas + 1) + " / " + pags, 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(0, 0, 30, 0); p.Children.Add(t); } if (n > 0) Dica(p, Tecla.Ok, "Usar e ouvir"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p); opcao = Math.Max(0, Math.Min(qual, opcoes.Count - 1)); Marcar(); minhas = modo == "minhas" && minhas.Count == 0 ? null : minhas;
+    int n = 0; foreach (var m in minhas.Skip(pagMinhas * PMIN).Take(PMIN)) { var x = m; int k = n++; Por(IOPath.GetFileNameWithoutExtension(x), () => Mudou(() => { pg.Abertura = "minha"; pg.Arquivo = x; Previa(); }, () => EscolherMusica(pagMinhas, k)), "Som", null, null, pg.Abertura == "minha" && pg.Arquivo == x ? "Em uso" : null); }
+    var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); if (pags > 1) { var t = Texto("\u2190  \u2192   " + (pagMinhas + 1) + " / " + pags, 20, FontWeights.Normal, Color.FromRgb(226, 226, 231)); t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(0, 0, 30, 0); p.Children.Add(t); } if (n > 0) Dica(p, Tecla.Ok, "Usar e ouvir"); Dica(p, Tecla.Voltar, "Voltar", true); AoPe(p); opcao = Math.Max(0, Math.Min(qual, opcoes.Count - 1)); Marcar(); minhas = modo == "minhas" && minhas.Count == 0 ? null : minhas;
   }
 
   // ---- Tocar a musica da pessoa: cheia na abertura, baixinha na tela inicial, e some aos poucos quando sai dela.
@@ -141,19 +151,19 @@ partial class Inicio {
   }
 
   // ---- Atualizar, no alto da tela
-  Alvo aNova; readonly List<Alvo> altos = new List<Alvo>();
+  Border falaNova; Alvo aNova; readonly List<Alvo> altos = new List<Alvo>();
   UIElement NoAlto() {
-    aNova = new Alvo { Nome = "atualizar", F = () => VerNova() }; aNova.I = Desenho("Reiniciar", 22); aNova.I.VerticalAlignment = VerticalAlignment.Center; aNova.T = Texto("Atualizar", 20, FontWeights.SemiBold, Colors.White); aNova.T.VerticalAlignment = VerticalAlignment.Center; aNova.T.Margin = new Thickness(10, 0, 4, 2); var g = Lado(); g.Children.Add(aNova.I); g.Children.Add(aNova.T); aNova.B = new Border { Height = 44, MinWidth = 44, CornerRadius = new CornerRadius(22), BorderThickness = new Thickness(1), Padding = new Thickness(10, 0, 10, 0), Margin = new Thickness(0, -3, 28, 0), VerticalAlignment = VerticalAlignment.Top, Child = g };
+    aNova = new Alvo { Nome = "atualizar", F = () => VerNova() }; aNova.I = Desenho("Reiniciar", 22); aNova.I.VerticalAlignment = VerticalAlignment.Center; aNova.T = Texto("Atualizar", 20, FontWeights.SemiBold, Colors.White); aNova.T.VerticalAlignment = VerticalAlignment.Center; aNova.T.Margin = new Thickness(10, 0, 4, 2); falaNova = new Border { Child = aNova.T, MaxWidth = 0, Opacity = 0, ClipToBounds = true }; var g = Lado(); g.Children.Add(aNova.I); g.Children.Add(falaNova); aNova.B = new Border { Height = 44, MinWidth = 44, CornerRadius = new CornerRadius(22), BorderThickness = new Thickness(1), Padding = new Thickness(10, 0, 10, 0), Margin = new Thickness(0, -3, 28, 0), VerticalAlignment = VerticalAlignment.Top, Child = g };
     aNova.B.MouseLeftButtonUp += (s, e) => { if (modo != "") return; e.Handled = true; andar = 3; Andares(); VerNova(); }; altos.Add(aNova); return aNova.B;
   }
-  void NotaNova() { if (aNova == null) return; bool tem = Atualiza.Fase == "nova" || Atualiza.Fase == "pronta" || Atualiza.Fase == "baixando"; aNova.Forte = tem; aNova.T.Text = Idioma.T("Atualizar") + (tem && Atualiza.Achada != null ? "  v" + Atualiza.Achada.Versao : ""); }
+  void NotaNova() { if (aNova == null) return; bool tem = Atualiza.Fase == "nova" || Atualiza.Fase == "pronta" || Atualiza.Fase == "baixando"; aNova.Forte = tem; aNova.T.Text = Idioma.T("Atualizar") + (tem && Atualiza.Achada != null ? "  " + Atualiza.Nome(Atualiza.Achada.Versao) : ""); bool abre = tem || andar == 3; Anima(falaNova, FrameworkElement.MaxWidthProperty, abre ? 320 : 0, 300); Anima(falaNova, OpacityProperty, abre ? 1 : 0, abre ? 320 : 120); }
   void VerNova(bool olha = true) {
     Action v = () => Dispatcher.BeginInvoke((Action)(() => { NotaNova(); if (modo == "nova") VerNova(false); })); if (olha) Toque.Tocar("abrir"); if (olha && Mapa.Teste == null && (Atualiza.Fase == "" || Atualiza.Fase == "igual" || Atualiza.Fase == "erro")) Atualiza.Olhar(v);
-    Painel("nova", "Atualizar o TelaJogos", string.Format(Idioma.T("Você está na versão {0}."), Atualiza.VERSAO)); var n = Atualiza.Achada; bool outra = n != null && n.Versao > Atualiza.VERSAO; Notas(outra ? n.Versao : Atualiza.VERSAO, outra ? n.Notas : Atualiza.DESTA);
+    Painel("nova", "Atualizar o TelaJogos", string.Format(Idioma.T("Você está na versão {0}."), Atualiza.Nome(Atualiza.VERSAO))); var n = Atualiza.Achada; bool outra = n != null && n.Versao > Atualiza.VERSAO; Notas(outra ? n.Versao : Atualiza.VERSAO, outra ? n.Notas : Atualiza.DESTA);
     if (Atualiza.Ocupada) { var a = Texto(Atualiza.Frase(), 25, FontWeights.SemiBold, Colors.White); a.Margin = new Thickness(0, 10, 0, 0); painel.Children.Add(a); } else Por(Atualiza.Frase(), () => { if (Mapa.Teste != null) return; if (Atualiza.Fase == "nova") Atualiza.Baixar(dir, v, () => { v(); if (Atualiza.Fase == "pronta") Mandar(v); }); else if (Atualiza.Fase == "pronta") Mandar(v); else Atualiza.Olhar(v); v(); }, "Reiniciar", Atualiza.Fase == "nova" ? "O console volta sozinho no fim" : null); PeDoPainel(); Marcar();
   }
   void Notas(int v, string[] l) {
-    var c = Texto(string.Format(Idioma.T("Novidades da versão {0}"), v), 24, FontWeights.SemiBold, Colors.White); c.Margin = new Thickness(0, 4, 0, 14); painel.Children.Add(c);
+    var c = Texto(string.Format(Idioma.T("Novidades da versão {0}"), Atualiza.Nome(v)), 24, FontWeights.SemiBold, Colors.White); c.Margin = new Thickness(0, 4, 0, 14); painel.Children.Add(c);
     foreach (var x in l.Take(8)) { var a = Texto("\u2022  " + Idioma.T(x), 21, FontWeights.Normal, CLARO); a.TextWrapping = TextWrapping.Wrap; a.LineHeight = 29; a.Margin = new Thickness(0, 0, 0, 12); painel.Children.Add(a); }
     painel.Children.Add(new Border { Height = 14 });
   }

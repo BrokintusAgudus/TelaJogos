@@ -79,7 +79,7 @@ partial class Inicio {
   void PorMusica(double fimX) {
     if (!pg.Musica) { telaToca.Children.Clear(); tocaAlvo = null; tocaTipo = null; tocaVez = Tocador.Vez; tocaTem = Tocador.Agora != null; return; }
     // O quadro fica parado ao trocar de jogo: so e refeito quando muda o que toca.
-    var m = Tocador.Agora; var sp = Musica.Spotify(); var tipo = m == null && sp == null ? null : m == null || m.App == "Spotify" ? "Spotify" : "Som"; double cx = 1920 - 2 * X0 - LTOCA, cy = fimX > cx - 20 ? 56 - ATOCA - 76 : 56 - ATOCA;
+    var m = Tocador.Agora; /* sem musica, nada: o Spotify ja tem botao na barra */ var tipo = m == null ? null : m.App == "Spotify" ? "Spotify" : "Som"; double cx = 1920 - 2 * X0 - LTOCA, cy = fimX > cx - 20 ? 56 - ATOCA - 76 : 56 - ATOCA;
     if (tipo != null && tocaAlvo != null && tocaTipo == tipo && tocaTem == (m != null)) { acoes.Add(tocaAlvo); if (tocaVez != Tocador.Vez) { tocaVez = Tocador.Vez; EscreverMusica(); } if (cy != tocaY) { tocaY = cy; tocaAlvo.B.BeginAnimation(Canvas.TopProperty, new System.Windows.Media.Animation.DoubleAnimation(cy, TimeSpan.FromMilliseconds(Calmo ? 1 : 420)) { EasingFunction = new System.Windows.Media.Animation.SineEase() }); } return; }
     telaToca.Children.Clear(); tocaVez = Tocador.Vez; tocaAlvo = null; tocaTipo = tipo; tocaTem = m != null; if (tipo == null) return;
     var a = new Alvo { Nome = "musica", Des = m == null || m.App == "Spotify" ? "Spotify" : "Som", F = () => { if (Tocador.Agora != null) VerMusica(0); else AbrirSpotify(); } }; a.I = new Border(); a.T = Texto("", 21, FontWeights.SemiBold, Colors.White); a.T.TextTrimming = TextTrimming.CharacterEllipsis; a.N = Texto("", 17, FontWeights.Normal, Colors.White); a.N.TextTrimming = TextTrimming.CharacterEllipsis;

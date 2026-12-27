@@ -13,11 +13,12 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 62;
+  public const int VERSAO = 64; // cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
+  public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64); }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Coleções: separe os jogos em grupos com o nome que você quiser", "As coleções viram filtros na Biblioteca, até para jogos que você ainda não baixou", "A tela inicial pode mostrar todos os jogos, só os favoritos ou uma coleção", "Tela de descanso: escolha a arte dos jogos, só escurecer ou nunca, e depois de quanto tempo" };
+  public static readonly string[] DESTA = { "Visual mais limpo: a barra de baixo ficou só com o essencial, e o botão Mais guarda o resto", "Nos painéis e nas configurações, a explicação aparece só na linha escolhida", "Na janela, os Ajustes foram separados em três abas", "Jogos recompilados: versões para PC feitas por fãs, instaladas da página oficial de cada projeto", "O jogo é seu: o app confere o seu arquivo original antes, e sem ele nada é baixado", "O app gasta menos do PC e não fica mais pesado com o tempo" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO.ToString()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.
@@ -43,10 +44,10 @@ static class Atualiza {
     var ls = corpo.Replace("\r", "").Split('\n').Select(x => x.Trim()).ToList(); int i = ls.FindIndex(x => x.StartsWith("**") && x.StartsWith("**Portug") == pt); if (i < 0) i = -1;
     return ls.Skip(i + 1).TakeWhile(x => !x.StartsWith("**") && !x.StartsWith("SHA")).Where(x => x.StartsWith("- ")).Select(x => x.Substring(2)).ToArray();
   }
-  static HttpWebRequest Pedir(string u) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; var p = (HttpWebRequest)WebRequest.Create(u); p.UserAgent = "TelaJogos"; p.Timeout = p.ReadWriteTimeout = 15000; return p; }
-  static string Texto(string u) { using (var r = Pedir(u).GetResponse()) using (var l = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return l.ReadToEnd(); }
+  public static HttpWebRequest Pedir(string u) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; var p = (HttpWebRequest)WebRequest.Create(u); p.UserAgent = "TelaJogos"; p.Timeout = p.ReadWriteTimeout = 15000; return p; }
+  public static string Texto(string u) { using (var r = Pedir(u).GetResponse()) using (var l = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return l.ReadToEnd(); }
   // Respondeu que nao, ou nem respondeu: so no segundo caso a internet e suspeita.
-  static string Porque(bool respondeu) { return respondeu ? "O GitHub está ocupado. Tente daqui a pouco." : "Sem resposta do GitHub. Confira a internet."; }
+  public static string Porque(bool respondeu) { return respondeu ? "O GitHub está ocupado. Tente daqui a pouco." : "Sem resposta do GitHub. Confira a internet."; }
   static readonly object trava = new object();
   static void Fazer(Action f, Action fim) { ThreadPool.QueueUserWorkItem(_ => { lock (trava) { try { f(); } catch (WebException e) { Fase = "erro"; Erro = Porque(e.Response != null); } catch (UnauthorizedAccessException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (IOException) { Fase = "erro"; Erro = "Não consegui gravar na pasta do app."; } catch (Exception) { Fase = "erro"; Erro = "Não consegui atualizar. Ficou como estava."; } } if (fim != null) fim(); }); }
   public static bool Ocupada { get { return Fase == "olhando" || Fase == "baixando" || Fase == "trocando"; } }
@@ -90,7 +91,7 @@ static class Atualiza {
   public static bool PrimeiraVez(string dir, int versao) { var p = Lido(dir); if (p[2] == versao.ToString()) return false; p[2] = versao.ToString(); Por(dir, p); return true; }
 
   public static string Frase() {
-    switch (Fase) { case "olhando": return Idioma.T("Procurando..."); case "igual": return Idioma.T("Você já tem a versão mais nova"); case "nova": return string.Format(Idioma.T("Atualizar para a versão {0}"), Achada.Versao); case "baixando": return string.Format(Idioma.T("Baixando: {0}%"), Pct); case "pronta": return Idioma.T("Pronta. Aperte para instalar"); case "trocando": return Idioma.T("Instalando..."); case "erro": return Idioma.T(Erro ?? ""); } return Idioma.T("Procurar atualização");
+    switch (Fase) { case "olhando": return Idioma.T("Procurando..."); case "igual": return Idioma.T("Você já tem a versão mais nova"); case "nova": return string.Format(Idioma.T("Atualizar para a versão {0}"), Nome(Achada.Versao)); case "baixando": return string.Format(Idioma.T("Baixando: {0}%"), Pct); case "pronta": return Idioma.T("Pronta. Aperte para instalar"); case "trocando": return Idioma.T("Instalando..."); case "erro": return Idioma.T(Erro ?? ""); } return Idioma.T("Procurar atualização");
   }
 
   public static IEnumerable<string> Testar(string pasta) {
@@ -99,6 +100,7 @@ static class Atualiza {
     yield return r("atualizar: recusa outro endereco, sem assinatura ou resposta estranha", Ler(js("v99", "https://github.com/outro/TelaJogos/releases/download/v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "../../x/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "v99/TelaJogos.exe", "")) == null && Ler(js("beta", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler("[]") == null);
     var c = "**Português**\r\n- Um\r\n- Dois\r\n\r\n**English**\r\n- One\r\n\r\nSHA-256: x"; yield return r("atualizar: novidades no idioma certo", string.Join("|", DasNotas(c, true)) == "Um|Dois" && string.Join("|", DasNotas(c, false)) == "One");
     var a = Path.Combine(pasta, "atualiza_teste.exe"); File.WriteAllBytes(a, Encoding.ASCII.GetBytes("MZabc")); string h; using (var s = SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(a))).Replace("-", "").ToLowerInvariant(); bool ok = Confere(a, new Nova { Tam = 5, Soma = h }), mal = Confere(a, new Nova { Tam = 5, Soma = soma }) || Confere(a, new Nova { Tam = 6, Soma = h }); File.Delete(a); yield return r("atualizar: arquivo trocado no caminho nao instala", ok && !mal);
+    yield return r("atualizar: a pessoa ve 1.0, 1.1 e 1.10", Nome(63) == "63" && Nome(64) == "1.0" && Nome(65) == "1.1" && Nome(74) == "1.10");
     yield return r("atualizar: GitHub ocupado nao culpa a internet", Porque(true).IndexOf("internet") < 0 && Porque(false).IndexOf("internet") > 0);
     var t = Mapa.Teste; Mapa.Teste = pasta; File.Delete(Arq(pasta)); var d = new DateTime(2026, 1, 2); bool v0 = Hora(pasta, d); Olhou(pasta, d); bool v1 = Hora(pasta, d), v2 = Hora(pasta, d.AddDays(1)), v3 = PrimeiraVez(pasta, 99), v4 = PrimeiraVez(pasta, 99); PorAvisa(pasta, false); bool v5 = Hora(pasta, d.AddDays(2)); File.Delete(Arq(pasta)); Mapa.Teste = t; yield return r("atualizar: olha uma vez por dia, avisa uma vez por versao e da para desligar", v0 && !v1 && v2 && v3 && !v4 && !v5);
   }
@@ -108,7 +110,7 @@ static class Atualiza {
 class JanelaNovas : Form {
   public JanelaNovas(int versao, string[] notas, bool pergunta) {
     Text = "TelaJogos"; BackColor = Janela.Fundo; ForeColor = System.Drawing.Color.White; Font = new System.Drawing.Font("Segoe UI", 10.5f); AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = FormStartPosition.CenterParent; int y = 66;
-    Controls.Add(new Label { Text = string.Format(Idioma.T("Novidades da versão {0}"), versao), Bounds = new System.Drawing.Rectangle(20, 18, 440, 36), Font = new System.Drawing.Font("Segoe UI Semibold", 15) });
+    Controls.Add(new Label { Text = string.Format(Idioma.T("Novidades da versão {0}"), Atualiza.Nome(versao)), Bounds = new System.Drawing.Rectangle(20, 18, 440, 36), Font = new System.Drawing.Font("Segoe UI Semibold", 15) });
     foreach (var n in notas.Take(10)) { var t = "\u2022  " + Idioma.T(n); int h = TextRenderer.MeasureText(t, Font, new System.Drawing.Size(415, 0), TextFormatFlags.WordBreak).Height + 4; Controls.Add(new Label { Text = t, Bounds = new System.Drawing.Rectangle(21, y, 440, h), ForeColor = System.Drawing.Color.FromArgb(214, 214, 218), UseMnemonic = false }); y += h + 7; }
     y += 10; var ok = Janela.Botao(pergunta ? "Atualizar agora" : "Continuar", new System.Drawing.Rectangle(20, y, 215, 40), Janela.Acento); ok.DialogResult = DialogResult.OK; Controls.Add(ok); AcceptButton = CancelButton = ok; if (pergunta) { var no = Janela.Botao("Agora não", new System.Drawing.Rectangle(245, y, 215, 40), Janela.Cinza); no.DialogResult = DialogResult.Cancel; Controls.Add(no); CancelButton = no; } ClientSize = new System.Drawing.Size(480, y + 60);
   }
@@ -143,7 +145,7 @@ partial class Janela {
 partial class Inicio {
   // ---- Configuracoes > Sistema
   Ajuste DaNova() {
-    Ajuste a; a = new Ajuste { Nome = "Atualizar o app", Sub = () => Atualiza.Fase == "" || Atualiza.Fase == "erro" ? string.Format(Idioma.T("Versão {0}. Aperte para procurar uma nova"), Atualiza.VERSAO) : Atualiza.Frase(), Abre = () => { SairApps(); VerNova(); } }; return a;
+    Ajuste a; a = new Ajuste { Nome = "Atualizar o app", Sub = () => Atualiza.Fase == "" || Atualiza.Fase == "erro" ? string.Format(Idioma.T("Versão {0}. Aperte para procurar uma nova"), Atualiza.Nome(Atualiza.VERSAO)) : Atualiza.Frase(), Abre = () => { SairApps(); VerNova(); } }; return a;
   }
   void Mandar(Action v) { Atualiza.Fase = "trocando"; if (!Pedido.Mandar(dir, "atualizar")) { Atualiza.Fase = "erro"; Atualiza.Erro = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; } v(); }
 }

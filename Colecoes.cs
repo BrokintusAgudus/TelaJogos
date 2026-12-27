@@ -40,7 +40,7 @@ partial class Inicio {
     if (modo != "colecoes") Toque.Tocar("abrir"); colJogo = jogo; colVolta = volta; Painel("colecoes", "Coleções", jogo);
     foreach (var c in colecoes) { var x = c; int k = opcoes.Count; bool tem = x.Jogos.Contains(jogo); Por(x.Nome, () => { if (!x.Jogos.Remove(jogo)) x.Jogos.Add(jogo); MudouColecao(); VerColecoes(jogo, volta, k); }, tem ? "Certo" : "Mais", tem ? "Este jogo está aqui" : x.Jogos.Count == 1 ? "1 jogo" : x.Jogos.Count + " jogos"); }
     if (colecoes.Count < Colecao.MAX) Por("Nova coleção", () => { falaTec = new[] { Idioma.T("Nova coleção"), "Escreva o nome da coleção", "Criar" }; AbrirTeclado("", s => { }); aoMandar = NovaColecao; }, "Estrela", colecoes.Count == 0 ? "Por exemplo: Com amigos, Zerar, Corrida" : null);
-    opcao = Math.Min(qual, opcoes.Count - 1); var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); Dica(p, Tecla.Ok, "Escolher"); if (colecoes.Count > 0) Dica(p, Tecla.Quadrado, "Apagar"); Dica(p, Tecla.Voltar, "Voltar", true); painel.Children.Add(p); Marcar();
+    opcao = Math.Min(qual, opcoes.Count - 1); var p = Lado(); p.Margin = new Thickness(0, 24, 0, 0); Dica(p, Tecla.Ok, "Escolher"); if (colecoes.Count > 0) Dica(p, Tecla.Quadrado, "Apagar"); Dica(p, Tecla.Voltar, "Voltar", true); AoPe(p); Marcar();
   }
   void NovaColecao(string s) {
     var n = Colecao.Limpo(s); if (n == "") { Toque.Tocar("erro"); return; } var c = Colecao.Achar(colecoes, n); if (c == null) { if (colecoes.Count >= Colecao.MAX) return; c = new Colecao { Nome = n }; colecoes.Add(c); } c.Jogos.Add(colJogo); Toque.Tocar("pronto"); MudouColecao(); VerColecoes(colJogo, colVolta, colecoes.IndexOf(c));

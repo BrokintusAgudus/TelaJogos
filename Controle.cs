@@ -42,7 +42,7 @@ class Controle {
   static bool Reler(Fonte f) { if (f.X) return Pegar(true, f.Id, out f.I); if (!System.Threading.Monitor.TryEnter(vez)) return true; try { return Pegar(false, f.Id, out f.I); } finally { System.Threading.Monitor.Exit(vez); } }
   // Varias linhas perguntando sem parar, como no pior caso de verdade. Se a memoria corromper, o processo cai e a prova nao termina.
   public static int Martelar(int seg) {
-    var fim = DateTime.Now.AddSeconds(seg); int n = 0; var ts = new List<System.Threading.Thread>(); for (int q = 0; q < 4; q++) { int qual = q; var t = new System.Threading.Thread(() => { var fs = new List<Fonte>(); while (DateTime.Now < fim) { if (qual < 2) fs = Achar(fs); else { INFO i; for (int k = 0; k < 16; k++) Pegar(false, k, out i); } System.Threading.Interlocked.Increment(ref n); } }); t.Start(); ts.Add(t); } foreach (var t in ts) t.Join(); return n;
+    var fim = DateTime.Now.AddSeconds(seg); int n = 0; var ts = new List<System.Threading.Thread>(); for (int q = 0; q < 4; q++) { int qual = q; var t = new System.Threading.Thread(() => { var fs = new List<Fonte>(); while (DateTime.Now < fim) { if (qual < 2) fs = Achar(fs, true); else { INFO i; for (int k = 0; k < 16; k++) Pegar(false, k, out i); } System.Threading.Interlocked.Increment(ref n); } }); t.Start(); ts.Add(t); } foreach (var t in ts) t.Join(); return n;
   }
   static bool Pegar(bool xbox, int k, out INFO i) {
     if (!xbox) { i = new INFO { tam = 52, flags = 255 }; lock (vez) return joyGetPosEx(k, ref i) == 0; }
@@ -52,16 +52,18 @@ class Controle {
   // Com um controle ja na mao, so procura de novo se algum aparelho foi ligado ou desligado (e, por garantia, a cada 30 segundos): a procura segura a leitura dos botoes.
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetRawInputDeviceList([Out] IntPtr[] l, ref uint n, uint tam);
   static long Aparelhos() { uint n = 0, t = (uint)(2 * IntPtr.Size); GetRawInputDeviceList(null, ref n, t); if (n == 0) return 0; var l = new IntPtr[n * 2]; int q = GetRawInputDeviceList(l, ref n, t); long s = q; for (int k = 0; k < q; k++) s = s * 31 + l[k * 2].ToInt64(); return s; }
-  static bool Vale(bool tem, bool mudou, double passou) { return !tem || mudou || passou >= 30; }
-  long aparelhos; int depois; DateTime ultima; List<Fonte> achadas; int procurando; bool procurou;
-  void TalvezProcurar(DateTime t) { long a = Aparelhos(); if (a != aparelhos) { aparelhos = a; depois = 3; } bool m = depois > 0; if (m) depois--; if (procurou && !Vale(fontes.Count > 0, m, (t - ultima).TotalSeconds)) return; if (!procurou) depois = 0; ultima = t; Procurar(); }
-  void Procurar() {
-    if (!procurou) { procurou = true; fontes = Achar(fontes); return; } if (System.Threading.Interlocked.Exchange(ref procurando, 1) == 1) return;
-    var antigas = new List<Fonte>(fontes); System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { System.Threading.Interlocked.Exchange(ref achadas, Achar(antigas)); } finally { System.Threading.Interlocked.Exchange(ref procurando, 0); } });
+  // Cada procura completa faz o Windows abrir e esquecer umas 20 chaves do registro. Por isso ela so acontece quando um aparelho entra ou sai (e, sem nenhum controle, a cada 10 minutos). A do Xbox nao tem esse problema e segue a cada 30 segundos.
+  static bool Completa(bool tem, bool mudou, double passou) { return mudou || !tem && passou >= 600; }
+  static bool Vale(bool mudou, double passou) { return mudou || passou >= 30; }
+  long aparelhos; int depois; DateTime ultima, ultimaToda; List<Fonte> achadas; int procurando; bool procurou;
+  void TalvezProcurar(DateTime t) { long a = Aparelhos(); if (a != aparelhos) { aparelhos = a; depois = 3; } bool m = depois > 0; if (m) depois--; if (procurou && !Vale(m, (t - ultima).TotalSeconds)) return; bool toda = !procurou || Completa(fontes.Count > 0, m, (t - ultimaToda).TotalSeconds); if (!procurou) depois = 0; ultima = t; if (toda) ultimaToda = t; Procurar(toda); }
+  void Procurar(bool toda) {
+    if (!procurou) { procurou = true; fontes = Achar(fontes, true); return; } if (System.Threading.Interlocked.Exchange(ref procurando, 1) == 1) return;
+    var antigas = new List<Fonte>(fontes); System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { System.Threading.Interlocked.Exchange(ref achadas, Achar(antigas, toda)); } finally { System.Threading.Interlocked.Exchange(ref procurando, 0); } });
   }
-  static List<Fonte> Achar(List<Fonte> fontes) {
+  static List<Fonte> Achar(List<Fonte> fontes, bool toda) {
     var n = new List<Fonte>(); INFO i = new INFO(); Action<bool, int, bool> por = (x, k, sony) => { var f = fontes.Find(q => q.X == x && q.Id == k && q.Sony == sony) ?? new Fonte { X = x, Id = k, Sony = sony, Usando = true, I = i }; n.Add(f); };
-    for (int k = 0; k < 4; k++) if (Pegar(true, k, out i)) por(true, k, false); bool tem = n.Count > 0;
+    for (int k = 0; k < 4; k++) if (Pegar(true, k, out i)) por(true, k, false); bool tem = n.Count > 0; if (!toda) { n.AddRange(fontes.FindAll(f => !f.X && (f.Sony || !tem))); return n; }
     for (int k = 0; k < 16; k++) { if (!Pegar(false, k, out i)) continue; var c = new CAPS(); int cr; lock (vez) cr = joyGetDevCapsW(new IntPtr(k), ref c, Marshal.SizeOf(typeof(CAPS))); if (cr != 0) continue; if (c.mid == 0x054C) por(false, k, true); else if (!tem) por(false, k, false); } // o do Xbox aparece nos dois caminhos: conta uma vez so
     return n;
   }
@@ -132,7 +134,8 @@ class Controle {
     ok("controle: setas", f(0, 9000, M, M, 400) == "Dir" && f(0, 27000, M, M, 450) == "Esq" && f(0, 0, M, M, 500) == "Cima" && f(0, 18000, M, M, 550) == "Baixo" && f(0, P, M, M, 600) == "");
     ok("controle: analogico, com folga no meio", f(0, P, 65000, M, 700) == "Dir" && f(0, P, 40000, M, 750) == "" && f(0, P, M, 500, 800) == "Cima" && f(0, P, M, M, 850) == "");
     ok("controle: segurar a direcao repete sem disparar", f(0, 9000, M, M, 1000) == "Dir" && f(0, 9000, M, M, 1200) == "" && f(0, 9000, M, M, 1430) == "Dir" && f(0, 9000, M, M, 1480) == "" && f(0, 9000, M, M, 1570) == "Dir");
-    ok("controle: so procura quando precisa", Vale(false, false, 3) && Vale(true, true, 3) && !Vale(true, false, 3) && Vale(true, false, 31) && Aparelhos() == Aparelhos());
+    ok("controle: so procura quando precisa", Vale(true, 3) && !Vale(false, 3) && Vale(false, 31) && Completa(true, true, 3) && !Completa(true, false, 99999) && !Completa(false, false, 59) && Completa(false, false, 601) && Aparelhos() == Aparelhos());
+    { var leve = new List<Fonte> { new Fonte { Id = 2, Sony = true } }; ok("controle: a procura leve nao perde o PlayStation", Achar(leve, false).Contains(leve[0])); }
     ok("controle: sabe quando esta em uso", Mexido(2, P, M, M) && Mexido(0, 0, M, M) && Mexido(0, P, 65000, M) && !Mexido(0, P, M + 900, M - 900));
     var e1 = Traduzir(true, 2 | 128, P, 65535, M, M, 0, M); var e2 = Traduzir(false, 1, P, M + 2000, M, 60000, M, 65535); ok("controle: vira mouse no PlayStation e no Xbox", e1.Ok && e1.R2 && !e1.L2 && e1.Lx > 0.99 && e1.Ry < -0.99 && e1.Rx == 0 && e2.Ok && e2.L2 && !e2.R2 && e2.Lx == 0 && e2.Rx > 0.99 && !Traduzir(true, 0, P, M, M, M, M, M).Mexeu);
     ok("controle: todos os botoes na mesma ordem", Traduzir(true, 2 | 1 | 1024 | 512, 4500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 12 | 1 << 15) && Traduzir(false, DoXbox(0x1000 | 0x4000 | 0x40 | 0x10 | 2 | 4, 0, 0, 0, 0, 0, 0).botoes, 22500, M, M, M, M, M).Bot == (1 | 4 | 256 | 2048 | 1 << 13 | 1 << 14));

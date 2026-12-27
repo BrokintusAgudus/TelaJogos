@@ -145,7 +145,7 @@ class JanelaLonge : JanelaLista {
   void Ler() { Fundo<Longe>(Longe.Ver, Encher); } protected override void OnShown(EventArgs e) { base.OnShown(e); if (Location.X > -4000) Ler(); }
   public void Encher(Longe r) {
     Limpar(); sub.Text = "O controle acorda o PC suspenso. Desligado de vez, só a rede liga."; Secao("PC suspenso: pelo controle"); foreach (var x in r.Controle()) Por(x);
-    Item("Testar", "O PC suspende agora. Depois aperte o botão PS ou Xbox", 2, "Suspender", () => { log("Ligar de longe: suspendeu para testar"); Application.SetSuspendState(PowerState.Suspend, false, false); });
+    Item("Testar", "O PC suspende agora. Depois aperte o botão PS ou Xbox", 2, "Suspender", () => { log("Ligar de longe: suspendeu para testar"); Forca.Suspender(); });
     Secao("PC desligado: pelo celular ou pela Alexa"); foreach (var x in r.Rede()) Por(x); lista.ResumeLayout();
   }
   void Por(Longe.Linha x) { Button b = null; b = Item(x.Nome, x.Texto, x.Estado, x.Botao, () => { if (x.Abrir == "copiar") { try { Clipboard.SetText(x.Texto); b.Text = "Copiado"; } catch (ExternalException) { } } else if (x.Abrir == "energia") Abrir("control.exe", "/name Microsoft.PowerOptions /page pageGlobalSettings"); else Abrir(x.Abrir); }); }

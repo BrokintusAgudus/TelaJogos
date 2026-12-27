@@ -47,7 +47,7 @@ partial class Inicio {
       var t = Texto(m == 0 ? "" : m < 60 ? m + " min" : (m / 60.0).ToString(m % 60 == 0 || m >= 600 ? "0" : "0.0", c) + " h", 17, FontWeights.SemiBold, hoje ? Colors.White : CLARO); t.TextAlignment = TextAlignment.Center; t.Margin = new Thickness(-6, 0, -6, 8); p.Children.Add(t);
       double alt = m == 0 ? 4 : Math.Max(8, 140.0 * m / maior); var b = new Border { Height = alt, CornerRadius = new CornerRadius(Math.Min(8, alt / 2)), Background = hoje ? Brushes.White : Branco(m == 0 ? 0.1 : 0.34), RenderTransformOrigin = new Point(0.5, 1) }; var e = new ScaleTransform(1, Calmo ? 1 : 0); b.RenderTransform = e; Anima(e, ScaleTransform.ScaleYProperty, 1, 380 + i * 50); p.Children.Add(b);
       var d = Texto(c.DateTimeFormat.GetAbbreviatedDayName(agora.AddDays(i - 6).DayOfWeek).TrimEnd('.'), 18, hoje ? FontWeights.SemiBold : FontWeights.Normal, hoje ? Colors.White : CLARO); d.TextAlignment = TextAlignment.Center; d.Margin = new Thickness(-6, 10, -6, 0); p.Children.Add(d); g.Children.Add(p); }
-    painel.Children.Add(g); foreach (var j in s.Jogos.Take(5)) { int k = fichas.FindIndex(f => f.G.Titulo == j.Key); var fi = k < 0 ? null : fichas[k]; Por(fi == null ? j.Key : NomeBonito(fi.G.Titulo), () => { Fechar(); if (k >= 0) { andar = 1; Ir(k); Andares(); } }, "Controle", Semana.Uteis0(j.Value)); }
+    painel.Children.Add(g); foreach (var j in s.Jogos.Take(5)) { int k = fichas.FindIndex(f => f.G.Titulo == j.Key); var fi = k < 0 ? null : fichas[k]; Por(fi == null ? j.Key : NomeBonito(fi.G.Titulo), () => { Fechar(); if (k >= 0) { andar = 1; Ir(k); Andares(); } }, "Controle", null, null, Semana.Uteis0(j.Value)); }
     PeDoPainel(null, "Ver o jogo");
   }
 }

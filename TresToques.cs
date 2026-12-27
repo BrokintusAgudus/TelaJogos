@@ -2,6 +2,7 @@
 // So le o controle, sem escutar teclado nem simular nada, e fica parado com jogo ou console aberto.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 class TresToques {
@@ -14,6 +15,8 @@ class TresToques {
     if (n < 3) return false; n = 0; return true;
   }
 
+  // Um toque dura uns 80 ms ou mais: 60 basta para ver o primeiro, e dali em diante olha mais de perto.
+  public static int Pausa(bool ligado, double desdeToque) { return !ligado ? 500 : desdeToque < 3 ? 30 : 60; }
   public static volatile bool Ouvir;
   // Linha propria: toque rapido nao se perde quando a janela esta ocupada.
   public static void Iniciar(Action abrir, Action<string> log) {
@@ -22,7 +25,7 @@ class TresToques {
       while (true) {
         try { if (!Ouvir) { q.Zerar(); Thread.Sleep(250); continue; } if (q.Passo(c.BotaoCasa(), DateTime.Now) && Ouvir) abrir(); }
         catch (Exception x) { if (!erro) { erro = true; log("ERRO nos toques do botao PS: " + x.Message); } Thread.Sleep(2000); }
-        Thread.Sleep(c.Ligado ? 30 : 500);
+        Thread.Sleep(Pausa(c.Ligado, (DateTime.Now - q.ultimo).TotalSeconds));
       }
     });
     th.IsBackground = true; th.Start();
@@ -36,6 +39,7 @@ class TresToques {
     ok("PS 1 ou 2 vezes: nada", vezes(new[] { 300 }) == 0 && vezes(new[] { 300, 600 }) == 0);
     ok("PS 3 vezes devagar: nada", vezes(new[] { 300, 1300, 2300 }) == 0 && vezes(new[] { 300, 600, 2600 }) == 0);
     ok("PS 4 ou 5 vezes: abre uma vez so", vezes(new[] { 300, 600, 900, 1200, 1500 }) == 1);
+    Func<int, bool> pega = c0 => { var q = new TresToques(); int m = 0; bool foi = false; var ds = new[] { 5000 + c0, 5300 + c0, 5600 + c0 }; while (m < 8000) { bool casa = ds.Any(i => m >= i && m < i + 80); if (q.Passo(casa, t.AddMilliseconds(m))) foi = true; m += Pausa(true, (t.AddMilliseconds(m) - q.ultimo).TotalSeconds); } return foi; }; ok("PS 3 vezes: com a leitura calma tambem pega, em qualquer instante", Enumerable.Range(0, 60).All(pega) && Pausa(false, 0) == 500);
     var s = new TresToques(); int k = 0; for (int m = 0; m < 5000; m += 30) if (s.Passo(true, t.AddMilliseconds(m))) k++; ok("PS segurado: nada", k == 0);
     s.Zerar(); s.Passo(true, t); s.Passo(false, t.AddMilliseconds(30)); s.Passo(true, t.AddMilliseconds(200)); s.Passo(false, t.AddMilliseconds(230)); ok("PS que ja estava apertado nao conta", !s.Passo(true, t.AddMilliseconds(400)) && !s.Passo(false, t.AddMilliseconds(430)) && s.Passo(true, t.AddMilliseconds(600)));
     return o;

@@ -68,10 +68,10 @@ static class Lojas {
   public static bool Igual(string a, string b) { return Simples(a) != "" && Simples(a) == Simples(b); }
   public static bool EhConhecido(string s) { return Conhecidos.Contains(Simples(s)); }
   public static string Manual; // arquivo com os jogos que a pessoa adicionou: nome, programa
-  static List<JogoLoja> lista = new List<JogoLoja>(); static DateTime quando; static readonly object trava = new object();
+  static List<JogoLoja> lista = new List<JogoLoja>(); static DateTime quando, viuManual; static DateTime DoManual() { try { return Manual != null && File.Exists(Manual) ? File.GetLastWriteTimeUtc(Manual) : DateTime.MinValue; } catch (IOException) { return viuManual; } } static readonly object trava = new object();
   public static List<JogoLoja> Listar() {
     lock (trava) {
-      if ((DateTime.Now - quando).TotalMinutes < 5) return lista; quando = DateTime.Now; var r = new List<JogoLoja>();
+      var dm = DoManual(); if ((DateTime.Now - quando).TotalMinutes < 5 && dm == viuManual) return lista; quando = DateTime.Now; viuManual = dm; /* o console tambem adiciona jogos */ var r = new List<JogoLoja>();
       Epic(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"), r); Gog(r); Xbox(r); Ubisoft(r); Ea(r); Rockstar(r); Blizzard(r); RiotGames(r); Manuais(r);
       return lista = r.Where(x => !string.IsNullOrEmpty(x.Nome) && !string.IsNullOrEmpty(x.Pasta) && !EhConhecido(x.Nome)).GroupBy(x => x.Nome).Select(x => x.First()).ToList();
     }
@@ -119,6 +119,7 @@ static class Lojas {
     var i = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe); var n = Limpo(string.IsNullOrWhiteSpace(i.ProductName) || Regex.IsMatch(i.ProductName, "unreal|unity|bootstrap", RegexOptions.IgnoreCase) ? Path.GetFileNameWithoutExtension(exe) : i.ProductName);
     File.AppendAllText(Manual, n + "\t" + exe + "\r\n", Encoding.UTF8); Reler();
   }
+  public static void Somar(string nome, string exe) { if (!File.Exists(Manual) || !File.ReadAllLines(Manual, Encoding.UTF8).Contains(nome + "\t" + exe)) File.AppendAllText(Manual, nome + "\t" + exe + "\r\n", Encoding.UTF8); Reler(); }
   static string Limpo(string s) { return Regex.Replace(s ?? "", "[®™\t\r\n]", "").Trim(); }
   // Jogo ao qual este programa pertence, pela pasta onde ele esta.
   public static string De(string caminho, List<JogoLoja> l) {

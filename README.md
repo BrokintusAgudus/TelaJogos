@@ -91,7 +91,7 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Downloads.** Progress, speed and time left inside the app, without opening Steam. When they finish, the PC can stay on, sleep or shut down, with 60 seconds to cancel.
 - **Standby that downloads.** The screen turns off, downloads continue, and the PC sleeps when they are done.
 - **Shutdown timer.** Sleep or shut down after 30 minutes to 3 hours, with a 60-second warning you can cancel.
-- **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings or in the console's Power menu. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
+- **Starts with Windows.** Optional: the PC goes straight to console mode. Turn it on in Settings, or in Settings > System inside console mode. It also removes the wait Windows adds before startup programs and covers the screen as soon as it runs. Turn it off and everything goes back.
 - **Loading screen.** When you open an app, a screen covers everything until its content is ready. Back in console mode, the app is tucked away and never shows behind.
 - **Full console mode.** With "Start console mode with Windows" on, TelaJogos opens before the Windows desktop, which loads hidden behind it. The desktop and taskbar stay hidden while games open, run and close. To go to Windows, choose Power > "Back to Windows", or press Ctrl+Shift+F12 with a game open. Each time the PC turns on, the app restores the normal Windows start first and only takes over again after console mode has opened correctly, so if something fails, the next start is the normal one.
 - **Launchers inside the console.** While a game opens, its artwork fills the screen and the launcher window sits alone in the middle. The controller works as a mouse there, except in games with anti-cheat protection, and stops as soon as the game appears.
@@ -124,8 +124,10 @@ The **[full tutorial](TUTORIAL.md)** covers the controller, optimizing games, di
 - **Break reminder.** If you want, a short note shows over the game every 1, 2 or 3 hours. Off by default.
 - **Your week.** See how much you played on each of the last 7 days and which games took your time. It stays on your PC.
 - **Updates inside the app.** Press Check for updates in Settings. The app downloads the new version from this page, checks that the file is the original and restarts. If the new one doesn't open, the old one comes back. It looks for a new version once a day and never installs by itself. You can turn that off.
+- **Recompiled games.** Fan-made PC versions of classics, such as Zelda 64 Recompiled and Unleashed Recompiled. TelaJogos downloads only the recompilation, from each project's official page. The game is yours: it asks for your original file, checks it, and downloads nothing without it. It never downloads games or tells you where to find them.
 - **Always see what's new.** An Update button sits at the top of the screen. The news shows before you update and once more when the new version opens.
-- **Light on your PC.** Animations stop when nobody sees them, and the app gives memory back while you play.
+- **Clean by default.** The bottom bar shows only the essentials, and More holds the rest. Explanations show only on the selected line.
+- **Light on your PC.** Animations stop when nobody sees them, the app checks less often while nobody is using the PC, and it gives memory back while you play.
 - **Turn off the controller.** Hold PS or the Xbox button for 3 seconds, on any screen. Your video or game stays on screen. Works over Bluetooth and with Xbox controllers. On a USB dongle or cable the PC cannot turn off a DualSense, so the app tells you to keep holding.
 - **Volume of each app.** Game, music, chat and browser, one by one, over the game or in Settings.
 - **Pauses music when a game opens.** Works for games started from the console or outside it. Turn it off in Settings, Sound.
