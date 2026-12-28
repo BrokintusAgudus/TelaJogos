@@ -13,14 +13,14 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 76, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
-  // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
-  public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64) + (v == VERSAO && PASSO > 0 ? ".0." + PASSO : ""); }
+  public const int VERSAO = 77, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
+  // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a 78 e a 1.13
+  public static string Nome(int v) { int p = v == VERSAO ? PASSO : 0; return v < 64 ? v.ToString() : v == 77 ? "1.12.1." + p : "1." + (v - (v > 77 ? 65 : 64)) + (p > 0 ? ".0." + p : ""); }
   static int Conta(string s) { int v, p = 0; var q = s.Trim().Split('.'); return int.TryParse(q[0], out v) && (q.Length < 2 || int.TryParse(q[1], out p)) ? v * 1000 + p : int.MaxValue; }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "YouTube e outros aplicativos mais leves, e o controle anda neles no ritmo da sua tela", "Avisos entram e saem deslizando, no ritmo da sua tela", "Botão para apoiar o projeto pelo Ko-fi, para quem quiser", "Em telas 4K, as capas, as capturas e os fundos ficam mais nítidos", "Biblioteca, Aplicativos e Troféus abrem mais lisos na primeira vez", "Com as duas telas ligadas, o som volta para a saída de antes ao sair da TV", "Ligar o PC de longe: teste pela rede, dica da BIOS para a marca da sua placa-mãe e aviso certo da Inicialização Rápida" };
+  public static readonly string[] DESTA = { "Gerador de quadros do TelaJogos: corrigida uma falha que às vezes fechava o jogo ao abrir", "YouTube e outros aplicativos mais leves, e o controle anda neles no ritmo da sua tela", "Avisos entram e saem deslizando, no ritmo da sua tela", "Botão para apoiar o projeto pelo Ko-fi, para quem quiser", "Em telas 4K, as capas, as capturas e os fundos ficam mais nítidos", "Biblioteca, Aplicativos e Troféus abrem mais lisos na primeira vez" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO + (PASSO > 0 ? "." + PASSO : "")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.
@@ -29,7 +29,7 @@ static class Atualiza {
     if (File.Exists(Path.Combine(Mapa.Teste ?? dir, "verificado.txt"))) return true; Viu(dir); return false;
   }
   public static bool Voltando(string dir) { return File.Exists(Path.Combine(dir, ANTIGO)) && TemNovidade(dir); }
-  public class Nova { public int Versao; public string Link, Soma; public long Tam; public string[] Notas = new string[0]; }
+  public class Nova { public int Versao; public string Link, Soma, Titulo; public long Tam; public string[] Notas = new string[0]; }
   // "" = ainda nao olhou; olhando, igual, nova, baixando, pronta, trocando, erro
   public static volatile string Fase = ""; public static volatile string Erro; public static volatile int Pct; public static volatile Nova Achada;
 
@@ -37,7 +37,7 @@ static class Atualiza {
     var o = new JavaScriptSerializer { MaxJsonLength = 4000000 }.DeserializeObject(json) as Dictionary<string, object>; if (o == null) return null; Func<Dictionary<string, object>, string, string> s = (d, k) => { object v; return d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; };
     int n; if (!int.TryParse(s(o, "tag_name").TrimStart('v', 'V'), out n)) return null; object l; if (!o.TryGetValue("assets", out l) || !(l is object[])) return null;
     var a = ((object[])l).OfType<Dictionary<string, object>>().FirstOrDefault(x => s(x, "name") == "TelaJogos.exe"); if (a == null) return null; var soma = s(a, "digest"); long t; long.TryParse(s(a, "size"), out t);
-    var r = new Nova { Versao = n, Link = s(a, "browser_download_url"), Soma = soma.StartsWith("sha256:") ? soma.Substring(7).ToLowerInvariant() : "", Tam = t, Notas = DasNotas(s(o, "body"), Idioma.Qual == "pt") }; return Serve(r) ? r : null;
+    var nome = s(o, "name").Replace("TelaJogos", "").Trim(); var r = new Nova { Versao = n, Titulo = nome.Length > 0 && nome.Length < 12 && nome.All(x => x == '.' || x >= '0' && x <= '9') ? nome : Nome(n), Link = s(a, "browser_download_url"), Soma = soma.StartsWith("sha256:") ? soma.Substring(7).ToLowerInvariant() : "", Tam = t, Notas = DasNotas(s(o, "body"), Idioma.Qual == "pt") }; return Serve(r) ? r : null;
   }
   // So o arquivo da pagina oficial, com assinatura e tamanho de programa.
   public static bool Serve(Nova n) { return n.Link.StartsWith(DAQUI, StringComparison.Ordinal) && n.Link.EndsWith("/TelaJogos.exe") && n.Link.IndexOf("..") < 0 && n.Soma.Length == 64 && n.Soma.All(c => Uri.IsHexDigit(c)) && n.Tam > 100000 && n.Tam < 80000000; }
@@ -93,7 +93,7 @@ static class Atualiza {
   public static bool PrimeiraVez(string dir, int versao) { var p = Lido(dir); if (p[2] == versao.ToString()) return false; p[2] = versao.ToString(); Por(dir, p); return true; }
 
   public static string Frase() {
-    switch (Fase) { case "olhando": return Idioma.T("Procurando..."); case "igual": return Idioma.T("Você já tem a versão mais nova"); case "nova": return string.Format(Idioma.T("Atualizar para a versão {0}"), Nome(Achada.Versao)); case "baixando": return string.Format(Idioma.T("Baixando: {0}%"), Pct); case "pronta": return Idioma.T("Pronta. Aperte para instalar"); case "trocando": return Idioma.T("Instalando..."); case "erro": return Idioma.T(Erro ?? ""); } return Idioma.T("Procurar atualização");
+    switch (Fase) { case "olhando": return Idioma.T("Procurando..."); case "igual": return Idioma.T("Você já tem a versão mais nova"); case "nova": return string.Format(Idioma.T("Atualizar para a versão {0}"), Achada.Titulo); case "baixando": return string.Format(Idioma.T("Baixando: {0}%"), Pct); case "pronta": return Idioma.T("Pronta. Aperte para instalar"); case "trocando": return Idioma.T("Instalando..."); case "erro": return Idioma.T(Erro ?? ""); } return Idioma.T("Procurar atualização");
   }
 
   public static IEnumerable<string> Testar(string pasta) {
@@ -102,7 +102,7 @@ static class Atualiza {
     yield return r("atualizar: recusa outro endereco, sem assinatura ou resposta estranha", Ler(js("v99", "https://github.com/outro/TelaJogos/releases/download/v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "../../x/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "v99/TelaJogos.exe", "")) == null && Ler(js("beta", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler("[]") == null);
     var c = "**Português**\r\n- Um\r\n- Dois\r\n\r\n**English**\r\n- One\r\n\r\nSHA-256: x"; yield return r("atualizar: novidades no idioma certo", string.Join("|", DasNotas(c, true)) == "Um|Dois" && string.Join("|", DasNotas(c, false)) == "One");
     var a = Path.Combine(pasta, "atualiza_teste.exe"); File.WriteAllBytes(a, Encoding.ASCII.GetBytes("MZabc")); string h; using (var s = SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(a))).Replace("-", "").ToLowerInvariant(); bool ok = Confere(a, new Nova { Tam = 5, Soma = h }), mal = Confere(a, new Nova { Tam = 5, Soma = soma }) || Confere(a, new Nova { Tam = 6, Soma = h }); File.Delete(a); yield return r("atualizar: arquivo trocado no caminho nao instala", ok && !mal);
-    yield return r("atualizar: a pessoa ve 1.0, 1.1 e 1.10", Nome(63) == "63" && Nome(64) == "1.0" && Nome(65) == "1.1" && Nome(76) == "1.12" && Nome(VERSAO).StartsWith("1." + (VERSAO - 64)));
+    yield return r("atualizar: a pessoa ve 1.0, 1.1 e 1.10", Nome(63) == "63" && Nome(64) == "1.0" && Nome(65) == "1.1" && Nome(74) == "1.10" && Nome(76) == "1.12" && Nome(77).StartsWith("1.12.1.") && Nome(78).StartsWith("1.13") && bom.Titulo == Nome(99) && Ler(js("v99\",\"name\":\"TelaJogos 1.40.2.0", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)).Titulo == "1.40.2.0");
     yield return r("atualizar: GitHub ocupado nao culpa a internet", Porque(true).IndexOf("internet") < 0 && Porque(false).IndexOf("internet") > 0);
     var t = Mapa.Teste; Mapa.Teste = pasta; File.Delete(Arq(pasta)); var d = new DateTime(2026, 1, 2); bool v0 = Hora(pasta, d); Olhou(pasta, d); bool v1 = Hora(pasta, d), v2 = Hora(pasta, d.AddDays(1)), v3 = PrimeiraVez(pasta, 99), v4 = PrimeiraVez(pasta, 99); PorAvisa(pasta, false); bool v5 = Hora(pasta, d.AddDays(2)); File.Delete(Arq(pasta)); Mapa.Teste = t; yield return r("atualizar: olha uma vez por dia, avisa uma vez por versao e da para desligar", v0 && !v1 && v2 && v3 && !v4 && !v5);
   }
