@@ -253,7 +253,7 @@ partial class Inicio {
   void VerApps() {
     Toque.Tocar("aba"); int antes = Onde; if (antes != 0 && antes != 2) Largar(antes < 2 ? -60 : 60, 0); MontarApps(); Chegar(2, antes); modo = "apps"; opcoes.Clear(); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220);
   }
-  void SairApps() { if (sobre != null) { Close(); return; } modo = ""; Sumir(telaApps, 260); if (telaApps.RenderTransform == vem) { Anima(vem, TranslateTransform.XProperty, 60, 340); Anima(contra, TranslateTransform.XProperty, -60, 340); } Anima(frente, OpacityProperty, 1, 340); }
+  void SairApps() { if (sobre != null) { Close(); return; } if (volta != null) { VerJogo(volta, false); return; } pagina = null; modo = ""; Sumir(telaApps, 260); if (telaApps.RenderTransform == vem) { Anima(vem, TranslateTransform.XProperty, 60, 340); Anima(contra, TranslateTransform.XProperty, -60, 340); } Anima(frente, OpacityProperty, 1, 340); }
   static Brush Branco(double a) { return B((byte)Math.Round(a * 255), 255); }
   // A arte em cinza do fundo fica pronta antes, fora da linha da tela; guarda so a ultima.
   string cinzaDe; System.Windows.Media.Imaging.BitmapSource cinza; readonly object cinzaTrava = new object();

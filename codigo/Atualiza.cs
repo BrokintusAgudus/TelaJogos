@@ -13,14 +13,14 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 74, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
+  public const int VERSAO = 75, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
   // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
   public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64) + (v == VERSAO && PASSO > 0 ? ".0." + PASSO : ""); }
   static int Conta(string s) { int v, p = 0; var q = s.Trim().Split('.'); return int.TryParse(q[0], out v) && (q.Length < 2 || int.TryParse(q[1], out p)) ? v * 1000 + p : int.MaxValue; }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Gerador de quadros do próprio TelaJogos, em teste: feito para qualquer placa, em jogos offline", "Otimização máxima em mais jogos: do Xbox, com outro mod e com partida online sem anti-trapaça", "Placas AMD criam quadros pelo próprio driver, sem mexer no jogo", "L2 e R2 passam os jogos na tela Jogos e trocam os filtros na Biblioteca, que não respondia", "Menos trabalho para a placa: o gerador sai de cena quando o jogo já dá conta sozinho" };
+  public static readonly string[] DESTA = { "Ver o jogo: a capa abre uma página com o FPS no seu PC, a próxima conquista, capturas e jogos salvos", "A capa não inicia mais o jogo sem querer: só o Jogar inicia", "Gerador de quadros do próprio TelaJogos, em teste: feito para qualquer placa, em jogos offline", "Otimização máxima em mais jogos: do Xbox, com outro mod e com partida online sem anti-trapaça", "Placas AMD criam quadros pelo próprio driver, sem mexer no jogo", "L2 e R2 passam os jogos na tela Jogos e trocam os filtros na Biblioteca, que não respondia", "Menos trabalho para a placa: o gerador sai de cena quando o jogo já dá conta sozinho" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO + (PASSO > 0 ? "." + PASSO : "")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.
@@ -102,7 +102,7 @@ static class Atualiza {
     yield return r("atualizar: recusa outro endereco, sem assinatura ou resposta estranha", Ler(js("v99", "https://github.com/outro/TelaJogos/releases/download/v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "../../x/TelaJogos.exe", "sha256:" + soma)) == null && Ler(js("v99", DAQUI + "v99/TelaJogos.exe", "")) == null && Ler(js("beta", DAQUI + "v99/TelaJogos.exe", "sha256:" + soma)) == null && Ler("[]") == null);
     var c = "**Português**\r\n- Um\r\n- Dois\r\n\r\n**English**\r\n- One\r\n\r\nSHA-256: x"; yield return r("atualizar: novidades no idioma certo", string.Join("|", DasNotas(c, true)) == "Um|Dois" && string.Join("|", DasNotas(c, false)) == "One");
     var a = Path.Combine(pasta, "atualiza_teste.exe"); File.WriteAllBytes(a, Encoding.ASCII.GetBytes("MZabc")); string h; using (var s = SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(a))).Replace("-", "").ToLowerInvariant(); bool ok = Confere(a, new Nova { Tam = 5, Soma = h }), mal = Confere(a, new Nova { Tam = 5, Soma = soma }) || Confere(a, new Nova { Tam = 6, Soma = h }); File.Delete(a); yield return r("atualizar: arquivo trocado no caminho nao instala", ok && !mal);
-    yield return r("atualizar: a pessoa ve 1.0, 1.1 e 1.10", Nome(63) == "63" && Nome(64) == "1.0" && Nome(65) == "1.1" && Nome(74) == "1.10");
+    yield return r("atualizar: a pessoa ve 1.0, 1.1 e 1.10", Nome(63) == "63" && Nome(64) == "1.0" && Nome(65) == "1.1" && Nome(76) == "1.12" && Nome(VERSAO).StartsWith("1." + (VERSAO - 64)));
     yield return r("atualizar: GitHub ocupado nao culpa a internet", Porque(true).IndexOf("internet") < 0 && Porque(false).IndexOf("internet") > 0);
     var t = Mapa.Teste; Mapa.Teste = pasta; File.Delete(Arq(pasta)); var d = new DateTime(2026, 1, 2); bool v0 = Hora(pasta, d); Olhou(pasta, d); bool v1 = Hora(pasta, d), v2 = Hora(pasta, d.AddDays(1)), v3 = PrimeiraVez(pasta, 99), v4 = PrimeiraVez(pasta, 99); PorAvisa(pasta, false); bool v5 = Hora(pasta, d.AddDays(2)); File.Delete(Arq(pasta)); Mapa.Teste = t; yield return r("atualizar: olha uma vez por dia, avisa uma vez por versao e da para desligar", v0 && !v1 && v2 && v3 && !v4 && !v5);
   }

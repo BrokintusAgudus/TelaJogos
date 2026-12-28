@@ -49,17 +49,18 @@ partial class Inicio {
   // ---- Numeros do jogo, grandes, so com o que existe de verdade.
   readonly StackPanel placar = Lado();
   static Grid Barra(double w, double h, double parte) { var g = new Grid { Width = w, Height = h, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(new Rectangle { Fill = Branco(0.24), RadiusX = h / 2, RadiusY = h / 2 }); g.Children.Add(new Rectangle { Fill = Calor.Creme, RadiusX = h / 2, RadiusY = h / 2, HorizontalAlignment = HorizontalAlignment.Left, Width = parte <= 0 ? 0 : Math.Max(h, w * Math.Min(1, parte)) }); return g; }
-  void Placar(Ficha f) {
+  void Placar(Ficha f) { Numeros(f, placar); info.Text = f.App != null ? f.Info : placar.Children.Count == 0 ? "Pronto para jogar" : ""; }
+  void Numeros(Ficha f, StackPanel placar, bool tudo = true) {
     placar.Children.Clear(); Action<string, string, double> col = (v, n, parte) => {
       if (placar.Children.Count > 0) placar.Children.Add(new Rectangle { Width = 1, Height = 44, Fill = Branco(0.22), Margin = new Thickness(30, 4, 30, 0), VerticalAlignment = VerticalAlignment.Top });
       var p = new StackPanel(); p.Children.Add(Texto(v, 29, FontWeights.SemiBold, Calor.CREME)); p.Children.Add(Texto(n, 18, FontWeights.Normal, Color.FromRgb(218, 204, 186))); if (parte >= 0) { var b = Barra(150, 4, parte); b.Margin = new Thickness(0, 8, 0, 0); p.Children.Add(b); } placar.Children.Add(p); };
     if (f.App == null) {
       if (f.Min > 0) col(Ficha.Tempo(f.Min), "Tempo de jogo", -1);
       if (f.Jogado > 0) { var d = Foto.Faz(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(f.Jogado).ToLocalTime(), DateTime.Now); col(char.ToUpper(d[0]) + d.Substring(1), "Última vez", -1); }
-      var me = medidas.LastOrDefault(x => x.Nome == f.G.Nome); if (me != null) col(me.Fps + " FPS", "Última medida", -1);
-      if (f.Total > 0) col(f.Feitas + " de " + f.Total, f.Total > 1 && f.Feitas >= f.Total ? "Platinado" : "Conquistas", (double)f.Feitas / f.Total);
+      var me = medidas.LastOrDefault(x => x.Nome == f.G.Nome); if (me != null && tudo) col(me.Fps + " FPS", "Última medida", -1);
+      if (f.Total > 0 && tudo) col(f.Feitas + " de " + f.Total, f.Total > 1 && f.Feitas >= f.Total ? "Platinado" : "Conquistas", (double)f.Feitas / f.Total);
     }
-    info.Text = f.App != null ? f.Info : placar.Children.Count == 0 ? "Pronto para jogar" : "";
+
   }
   // ---- A sombra da tela pega um pouco da cor do jogo.
   readonly List<GradientStop> tons = new List<GradientStop>(); readonly Dictionary<string, Color> cores = new Dictionary<string, Color>(); int corVez;

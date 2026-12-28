@@ -35,7 +35,7 @@ class Foto {
 }
 
 partial class Inicio {
-  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I; public FrameworkElement Fala; public Brush Fundo; public bool Forte, Aberto; public ImageSource Figura; }
+  class Alvo { public string Nome, Nota, Des; public Action F; public Border B; public TextBlock T, N; public FrameworkElement I, Aperte; public FrameworkElement Fala; public Brush Fundo; public bool Forte, Aberto; public ImageSource Figura; }
   readonly Canvas telaAcoes = new Canvas(), telaAtalhos = new Canvas(); readonly List<Alvo> acoes = new List<Alvo>(), atalhos = new List<Alvo>(); int andar = 1, iAcao, iAtalho; bool daCasa; List<Foto> fotos = new List<Foto>(); int volume = -1;
   const double YACOES = 520, YATALHOS = 948, BOLA = 60;
 
@@ -46,11 +46,11 @@ partial class Inicio {
     if (sobre == null) p.Children.Add(Lateral(Tecla.R1)); Por(p, X0 + 62, 68); onde.Children.Add(p);
   }
   FrameworkElement Lateral(Tecla t) { var b = Botao(t); b.LayoutTransform = new ScaleTransform(0.72, 0.72); b.Opacity = 0.7; b.VerticalAlignment = VerticalAlignment.Top; b.Margin = new Thickness(0, 1, 10, 0); return b; }
-  void Aba(int k) { k = (k + 5) % 5; if (k == 0) { Toque.Tocar("aba"); SairApps(); } else if (k == 1) VerBiblioteca(); else if (k == 2) VerApps(); else if (k == 3) VerFotos(); else VerTrofeus(); }
+  void Aba(int k) { pagina = volta = null; k = (k + 5) % 5; if (k == 0) { Toque.Tocar("aba"); SairApps(); } else if (k == 1) VerBiblioteca(); else if (k == 2) VerApps(); else if (k == 3) VerFotos(); else VerTrofeus(); }
   Canvas abasCasa; void AbasDaCasa() { if (abasCasa != null) frente.Children.Remove(abasCasa); abasCasa = new Canvas(); Abas(abasCasa, 0); frente.Children.Add(abasCasa); }
 
   Alvo Botao(Canvas onde, Alvo a, double x, double alt) {
-    a.I = Desenho(a.Des, 24); a.T = Texto(a.Nome, 21, FontWeights.SemiBold, Calor.CREME); a.T.VerticalAlignment = VerticalAlignment.Center; var g = Lado(); g.VerticalAlignment = VerticalAlignment.Center; a.I.Margin = new Thickness(0, 1, 12, 0); g.Children.Add(a.I); g.Children.Add(a.T);
+    a.I = Desenho(a.Des, 24); a.T = Texto(a.Nome, 21, FontWeights.SemiBold, Calor.CREME); a.T.VerticalAlignment = VerticalAlignment.Center; var g = Lado(); g.VerticalAlignment = VerticalAlignment.Center; if (a.Des == "Jogar") { a.I.HorizontalAlignment = HorizontalAlignment.Center; a.Aperte = Disco(); a.Aperte.Opacity = 0; var ds = new Grid { Margin = new Thickness(-6, 1, 10, 0) }; ds.Children.Add(a.I); ds.Children.Add(a.Aperte); g.Children.Add(ds); } else { a.I.Margin = new Thickness(0, 1, 12, 0); g.Children.Add(a.I); } g.Children.Add(a.T);
     a.B = new Border { Height = alt, CornerRadius = new CornerRadius(alt / 2), BorderThickness = new Thickness(1), Padding = new Thickness(24, 0, 26, 2), Child = g }; a.B.Measure(new Size(900, alt)); a.B.Width = Math.Ceiling(a.B.DesiredSize.Width);
     Por(a.B, x, 0); onde.Children.Add(a.B); Clicar(a, acoes); return a;
   }
@@ -161,7 +161,7 @@ partial class Inicio {
   void VerAbertos(List<ProgramaAberto> l = null) { central = false; Listar(l); }
   // O botao PS, em qualquer tela: voltar para onde a pessoa estava, trocar de programa, musica, som, controle e energia.
   bool central; string deOnde = ""; int iSom = -1; TextBlock valorPor;
-  void VerCentral() { deOnde = modo == "caminho" || modo == "foto" ? modo == "foto" ? "capturas" : "trofeus" : new[] { "config", "biblioteca", "apps", "trofeus", "capturas" }.Contains(modo) ? modo : ""; central = true; Listar(null); }
+  void VerCentral() { if (pagina != null) SairDaPagina(); volta = null; deOnde = modo == "caminho" || modo == "foto" ? modo == "foto" ? "capturas" : "trofeus" : new[] { "config", "biblioteca", "apps", "trofeus", "capturas" }.Contains(modo) ? modo : ""; central = true; Listar(null); }
   void SairCentral() { var d = deOnde; deOnde = ""; central = false; Fechar(); if (d == "config") VerConfig(cfgQual, cfgLinha); else if (d == "biblioteca") VerBiblioteca(); else if (d == "apps") VerApps(); else if (d == "trofeus") VerTrofeus(); else if (d == "capturas") VerFotos(soDele); }
   void Atalhinhos() {
     if (veio != IntPtr.Zero || deOnde != "") Por("Página inicial", () => { deOnde = ""; Fechar(); }, "Grade"); var exe = veio == IntPtr.Zero ? "" : Janelas.Dono(veio); bool nav = string.Equals(exe, IOPath.GetFileNameWithoutExtension(Web.Navegador() ?? "?"), StringComparison.OrdinalIgnoreCase);
@@ -195,19 +195,19 @@ partial class Inicio {
 
   // O andar escolhido fica claro; os outros descansam.
   void Andares() {
-    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && (andar == 1 || l == altos); Brush cor = cheio ? new SolidColorBrush(CHAO) : Calor.Creme; bool naDoca = l == atalhos; a.B.Background = cheio ? Calor.Aceso : naDoca ? Brushes.Transparent : a.Fundo ?? new SolidColorBrush(Color.FromArgb(150, 40, 28, 24)); a.B.BorderBrush = cheio ? Calor.Aceso : naDoca ? Brushes.Transparent : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); if (a.Fala == null) { Focar(a.B, s); continue; } Anima(a.B, FrameworkElement.WidthProperty, s || a.Aberto ? Aberta(a) : BOLA, 300); Anima(a.Fala, OpacityProperty, s || a.Aberto ? 1 : 0, s ? 320 : 120); } };
+    Action<List<Alvo>, int, bool> pinta = (l, i, sim) => { for (int k = 0; k < l.Count; k++) { var a = l[k]; bool s = sim && k == i, cheio = s || a.Forte && (andar == 1 && fichas.Count == 0 || l == altos); /* um aceso por vez: na fileira, quem acende e a capa */ Brush cor = cheio ? new SolidColorBrush(CHAO) : Calor.Creme; bool naDoca = l == atalhos; a.B.Background = cheio ? Calor.Aceso : naDoca ? Brushes.Transparent : a.Fundo ?? new SolidColorBrush(Color.FromArgb(150, 40, 28, 24)); a.B.BorderBrush = cheio ? Calor.Aceso : naDoca ? Brushes.Transparent : Branco(0.14); a.T.Foreground = cor; if (a.N != null) { a.N.Foreground = cor; a.N.Opacity = 0.65; } Pintar(a.I, cor); if (a.Aperte != null) { Anima(a.Aperte, OpacityProperty, s ? 1 : 0, 160); Anima(a.I, OpacityProperty, s ? 0 : 1, 160); } if (a.Fala == null) { Focar(a.B, s); continue; } Anima(a.B, FrameworkElement.WidthProperty, s || a.Aberto ? Aberta(a) : BOLA, 300); Anima(a.Fala, OpacityProperty, s || a.Aberto ? 1 : 0, s ? 320 : 120); } };
     pinta(acoes, iAcao, andar == 0); pinta(atalhos, iAtalho, andar == 2); pinta(altos, 0, andar == 3); NotaNova(); Anima(moldura, OpacityProperty, andar == 1 ? 1 : 0, 160); Puxar(); Dicas();
   }
   bool Mudar(int k) { if (k == -1 && altos.Count > 0) k = 3; else if (andar == 3) k = k == 4 ? acoes.Count > 0 ? 0 : 1 : -1; else if (k == 3) return false; if (k < 0 || k > 3 || k == 0 && acoes.Count == 0 || k == 2 && atalhos.Count == 0 || k == 1 && fichas.Count == 0) return false; if (k == 0) iAcao = 0; andar = k; Toque.Tocar("mover"); Andares(); return true; }
   // Devolve true quando a tecla era dos botoes de cima ou dos atalhos.
   bool NaCasa(Tecla t) {
     if (t == Tecla.Cima || t == Tecla.Baixo) { Mudar(andar + (t == Tecla.Baixo ? 1 : -1)); return true; } if (t == Tecla.Voltar && andar == 1 && estilo == "gaveta" && acoes.Count > 0) { Toque.Tocar("voltar"); Mudar(0); return true; } if (andar == 1 && fichas.Count > 0) return false; if (andar == 1) andar = 2; var l = andar == 0 ? acoes : andar == 3 ? altos : atalhos; int i = andar == 0 ? iAcao : andar == 3 ? 0 : iAtalho; if (l.Count == 0) return false;
-    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { Tocar(l[i].B); l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Toque.Tocar("mover"); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
+    if (t == Tecla.Voltar && fichas.Count > 0) { Mudar(1); return true; } if (t == Tecla.Ok) { if (andar == 0 && i == 0 && (DateTime.Now - escolheu).TotalMilliseconds < 350) return true; /* toque duplo na capa */ Tocar(l[i].B); l[i].F(); return true; } if (t != Tecla.Esq && t != Tecla.Dir) return false; int n = Math.Max(0, Math.Min(l.Count - 1, i + (t == Tecla.Dir ? 1 : -1))); if (n != i) { Toque.Tocar("mover"); if (andar == 0) iAcao = n; else iAtalho = n; Andares(); } return true;
   }
   void TrocarTela() { if (fichas.Count == 0 || Tela.Uma) return; var g = fichas[sel].G; if (Pedido.Mandar(dir, "casa", g.Nome)) { Toque.Tocar("abrir"); g.Casa = g.Casa == Tela.TV ? Tela.LG : Tela.TV; Detalhe(); } else SemApp(); }
   void LerFotos() { var nomes = fichas.Where(x => x.Id != "").GroupBy(x => x.Id).ToDictionary(x => x.Key, x => x.First().G.Titulo); ThreadPool.QueueUserWorkItem(_ => { var l = Foto.Todas(Foto.Pasta(), Programa.PastaSteam(), nomes); Dispatcher.BeginInvoke((Action)(() => { fotos = l; MontarAcoes(); Notas(); })); }); }
   // Fechou o que foi aberto pela tela inicial: volta para ela, e nao para a lista de aplicativos.
-  void VoltarDosApps() { if (daCam && sobre == null) { daCam = false; if (cam != null) { VerCaminho(cam, camCasa); if (!camCasa) { Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220); } return; } } if (daConfig && sobre == null) { daCasa = false; VerConfig(cfgQual, cfgLinha); return; } if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
+  void VoltarDosApps() { if (pagina != null && sobre == null) { daCasa = false; VerJogo(pagina, false); return; } if (daCam && sobre == null) { daCam = false; if (cam != null) { VerCaminho(cam, camCasa); if (!camCasa) { Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220); } return; } } if (daConfig && sobre == null) { daCasa = false; VerConfig(cfgQual, cfgLinha); return; } if (daBib && sobre == null) { daBib = false; VerBiblioteca(); return; } if (daCasa && sobre == null) { daCasa = false; SairApps(); } else VerApps(); }
 
   // ---- Volume
   Rectangle nivel; TextBlock nivelTexto; double nivelAntes;
@@ -223,6 +223,7 @@ partial class Inicio {
   List<Foto> vistas = new List<Foto>(); int foto; Ficha soDele; readonly List<Border> quadros = new List<Border>(); readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>(); Image inteira; TextBlock legenda; const int COL = 8, PAG = 8; Image galA, galB; TextBlock galConta, galNome, galQuando, galMais;
   static BitmapSource Abre(string f, int larg) { try { var b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = larg; b.UriSource = new Uri(f); b.EndInit(); b.Freeze(); return b; } catch (Exception) { return null; } }
   void VerFotos(Ficha f = null) {
+    if (f != null) Deixar(); else volta = null;
     Toque.Tocar("aba"); soDele = f; vistas = f == null ? fotos : fotos.Where(x => DoJogo(x, f)).ToList(); foto = 0; int antes = Onde; if (antes == 1 || antes == 2 || antes == 4) Largar(antes == 4 ? 60 : -60, 0); MontarFotos(); if (modo != "foto") Chegar(3, antes); modo = "capturas"; opcoes.Clear(); Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220);
   }
   void Carregar(Image im, string arq, int larg, Func<bool> vale) { ThreadPool.QueueUserWorkItem(_ => { BitmapSource b; lock (minis) minis.TryGetValue(arq + "|" + larg, out b); if (b == null) { b = Abre(arq, larg); if (b != null && larg < 1000) lock (minis) { if (minis.Count > 200) minis.Clear(); minis[arq + "|" + larg] = b; } } Dispatcher.BeginInvoke((Action)(() => { if (!vale()) return; im.Source = b; im.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))); })); }); }

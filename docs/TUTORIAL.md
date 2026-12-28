@@ -61,7 +61,7 @@ To open immersive mode, press the **PS or Xbox button 3 times** on the desktop, 
 | Button | What it does |
 |---|---|
 | D-pad or stick | Move through your games |
-| Cross (A on Xbox) | Open |
+| Cross (A on Xbox) | Select. On a cover it opens the game page; on **Play** it starts it |
 | Circle (B on Xbox) | Back |
 | L1 and R1 | Switch between Games, Library, Apps, Captures and Trophies |
 | L2 and R2 (LT and RT on Xbox) | Move through games in Games, switch filters in the Library and Trophies |

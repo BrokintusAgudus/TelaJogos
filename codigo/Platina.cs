@@ -166,7 +166,7 @@ partial class Inicio {
 
   // ---- Um jogo: o que falta e o que ja foi, uma por uma.
   const int CPAG = 7; Caminho cam; bool camCasa, camFeitas, daCam; int cSel; List<Feito> cLista = new List<Feito>(); readonly HashSet<string> reveladas = new HashSet<string>();
-  void VerCaminho(Caminho c, bool daInicial) { Toque.Tocar("abrir"); cam = c; camCasa = daInicial; camFeitas = c.Completo; cSel = 0; reveladas.Clear(); camNova = true; modo = "caminho"; VigiarPlat(); opcoes.Clear(); Largar(0, 0); MontarCaminho(); if (daInicial) { Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220); } }
+  void VerCaminho(Caminho c, bool daInicial) { Deixar(); Toque.Tocar("abrir"); cam = c; camCasa = daInicial; camFeitas = c.Completo; cSel = 0; reveladas.Clear(); camNova = true; modo = "caminho"; VigiarPlat(); opcoes.Clear(); Largar(0, 0); if (daInicial) telaApps.RenderTransform = Transform.Identity; MontarCaminho(); if (daInicial) { Surgir(telaApps, 380); Anima(frente, OpacityProperty, 0, 220); } }
   void MontarCaminho() {
     var c = cam; cLista = camFeitas ? c.AsFeitas() : c.AsQueFaltam(); cSel = Math.Max(0, Math.Min(cSel, cLista.Count - 1)); LimparTela(-1); int vez = montagem;
     var arte = new Image { Opacity = 0 }; telaApps.Children.Insert(2, arte); telaApps.Children.Insert(3, Sombra(new Point(0, 0), new Point(1, 0), new[] { 0, 0.32, 0.6 }, new byte[] { 150, 205, 238 })); Clima(null); ThreadPool.QueueUserWorkItem(_ => { var a = c.F != null && c.F.Fundo != null ? c.F.Fundo : c.Loja != "Steam" ? null : Ficha.FundoDe(c.Id); var b = a == null ? null : Abre(a, 1920); if (b != null) Dispatcher.BeginInvoke((Action)(() => { if (vez != montagem) return; arte.Source = b; Encaixar(arte); Anima(arte, OpacityProperty, 0.75, 300); })); });
@@ -198,7 +198,7 @@ partial class Inicio {
   public static string Procura(string jogo, string nome) { return "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(jogo + " " + nome); }
   void UsarConquista() {
     if (cSel >= cLista.Count) return; var f = cLista[cSel]; if (Secreta(f)) { Toque.Tocar("escolher"); reveladas.Add(f.Chave); MontarCaminho(); return; } if (f.Feita || Web.Navegador() == null || Mapa.Teste != null) { Toque.Tocar("limite"); return; }
-    Toque.Tocar("escolher"); daCam = true; SairApps(); AbrirSite(Procura(cam.Nome, f.Nome));
+    Toque.Tocar("escolher"); daCam = true; var v = volta; volta = null; SairApps(); volta = v; AbrirSite(Procura(cam.Nome, f.Nome));
   }
   // De um jogo para o seguinte sem voltar para a cidade.
   List<Caminho> JogosDaqui() { return camCasa ? new List<Caminho>() : naTela; }
@@ -210,6 +210,6 @@ partial class Inicio {
   }
   // Da pagina do jogo: le so este e abre.
   void VerConquistas(Ficha f) {
-    if (Mapa.Teste != null) { LerPlatina(); var e = caminhos[0]; Fechar(); VerCaminho(e, true); return; } var id = f.Id; ThreadPool.QueueUserWorkItem(_ => { Caminho c; try { var st = Programa.PastaSteam(); var p = Conquista.Pasta(st); c = Platina.Um(st, p, id, Conquista.Progresso(p)); } catch (Exception) { c = null; } Dispatcher.BeginInvoke((Action)(() => { if (modo != "mais" || c == null || c.Total == 0) return; c.Nome = f.G.Titulo; c.F = f; Fechar(); VerCaminho(c, true); })); });
+    if (Mapa.Teste != null) { LerPlatina(); var e = caminhos[0]; Fechar(); VerCaminho(e, true); return; } var id = f.Id; ThreadPool.QueueUserWorkItem(_ => { Caminho c; try { var st = Programa.PastaSteam(); var p = Conquista.Pasta(st); c = Platina.Um(st, p, id, Conquista.Progresso(p)); } catch (Exception) { c = null; } Dispatcher.BeginInvoke((Action)(() => { if (modo != "mais" && modo != "jogo" || c == null || c.Total == 0) return; c.Nome = f.G.Titulo; c.F = f; Fechar(); VerCaminho(c, true); })); });
   }
 }
