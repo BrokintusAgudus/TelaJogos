@@ -269,13 +269,13 @@ O controle não liga um PC desligado, mas a rede liga. Quem manda o sinal é o c
 | Desligado | Wake-on-LAN, pelo celular ou outro aparelho na mesma rede |
 
 1. **Ligue o PC na rede por cabo.** Pelo Wi-Fi, o PC desligado normalmente não recebe o sinal.
-2. **BIOS:** deixe a placa de rede ligar o PC e desligue o sono profundo. Nas placas ASRock, as opções são "PCIE Devices Power On" (ligada) e "Deep Sleep" (desligada). Outras marcas usam outros nomes.
+2. **BIOS:** deixe a placa de rede ligar o PC e desligue o sono profundo. Os nomes mudam com a marca, e o app mostra os da sua: ASRock, "PCIE Devices Power On" ligada e "Deep Sleep" desligada; ASUS, "Power On By PCI-E" ligada e "ErP Ready" desligada; MSI, "Resume By PCI-E Device" ligada e "ErP Ready" desligada; Gigabyte, "Wake on LAN" ligada e "ErP" desligada. Podem variar um pouco com o modelo.
 3. **Placa de rede**, em Gerenciador de Dispositivos > Propriedades > Avançado: ligue "Wake on Magic Packet" e, nas Realtek, "Shutdown Wake-On-Lan". Em Gerenciamento de Energia, deixe a placa acordar o computador.
 4. **Desligue a Inicialização Rápida**, em Painel de Controle > Opções de Energia > Escolher a função dos botões de energia. Ela costuma impedir o Wake-on-LAN depois de desligar. O PC pode demorar alguns segundos a mais para iniciar.
 5. **No celular**, na mesma rede, use qualquer app de Wake on LAN com o "Endereço físico" que o `ipconfig /all` mostra para a placa do cabo.
 6. Desligue o PC e mande o sinal.
 
-O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas (menos a BIOS) e mostra o endereço para copiar. Para cair direto no modo imersão, deixe ligado "Iniciar o modo imersão com o Windows"; o Windows ainda pode pedir o PIN antes.
+O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas (menos a BIOS) e mostra os endereços para copiar. Em "Testar pela rede", ele suspende o PC e depois confere no Windows se foi mesmo a rede que o acordou. Para cair direto no modo imersão, deixe ligado "Iniciar o modo imersão com o Windows"; o Windows ainda pode pedir o PIN antes.
 
 **Situação:** ainda não testado no PC onde o app foi feito.
 

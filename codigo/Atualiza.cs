@@ -13,14 +13,14 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 75, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
+  public const int VERSAO = 76, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
   // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1 e assim por diante
   public static string Nome(int v) { return v < 64 ? v.ToString() : "1." + (v - 64) + (v == VERSAO && PASSO > 0 ? ".0." + PASSO : ""); }
   static int Conta(string s) { int v, p = 0; var q = s.Trim().Split('.'); return int.TryParse(q[0], out v) && (q.Length < 2 || int.TryParse(q[1], out p)) ? v * 1000 + p : int.MaxValue; }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Ver o jogo: a capa abre uma página com o FPS no seu PC, a próxima conquista, capturas e jogos salvos", "A capa não inicia mais o jogo sem querer: só o Jogar inicia", "Gerador de quadros do próprio TelaJogos, em teste: feito para qualquer placa, em jogos offline", "Otimização máxima em mais jogos: do Xbox, com outro mod e com partida online sem anti-trapaça", "Placas AMD criam quadros pelo próprio driver, sem mexer no jogo", "L2 e R2 passam os jogos na tela Jogos e trocam os filtros na Biblioteca, que não respondia", "Menos trabalho para a placa: o gerador sai de cena quando o jogo já dá conta sozinho" };
+  public static readonly string[] DESTA = { "YouTube e outros aplicativos mais leves, e o controle anda neles no ritmo da sua tela", "Avisos entram e saem deslizando, no ritmo da sua tela", "Botão para apoiar o projeto pelo Ko-fi, para quem quiser", "Em telas 4K, as capas, as capturas e os fundos ficam mais nítidos", "Biblioteca, Aplicativos e Troféus abrem mais lisos na primeira vez", "Com as duas telas ligadas, o som volta para a saída de antes ao sair da TV", "Ligar o PC de longe: teste pela rede, dica da BIOS para a marca da sua placa-mãe e aviso certo da Inicialização Rápida" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO + (PASSO > 0 ? "." + PASSO : "")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.

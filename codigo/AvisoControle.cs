@@ -37,6 +37,42 @@ class Presenca {
 }
 
 // Janela transparente que so mostra um desenho. Medidas na tela de 1080 linhas; quem herda diz o tamanho e desenha.
+// Um passo por quadro da tela, no ritmo dela (60, 100, 144 Hz...). O relogio comum do Windows da 64 por segundo e treme numa tela de 100. Parado, a linha dorme.
+class Pulso : IDisposable {
+  [DllImport("dwmapi.dll")] static extern int DwmFlush();
+  readonly Action<Action> manda; readonly Action faz; readonly System.Threading.AutoResetEvent sinal = new System.Threading.AutoResetEvent(false); volatile bool ligado, fim; long acorda; int naFila; System.Threading.Thread linha;
+  public Pulso(Control c, Action f) : this(a => c.BeginInvoke(a), f) { }
+  public Pulso(Action<Action> m, Action f) { manda = m; faz = f; }
+  public bool Enabled { get { return ligado; } }
+  public void Start() { if (fim) return; System.Threading.Interlocked.Exchange(ref acorda, 0); ligado = true; if (linha == null) { linha = new System.Threading.Thread(Roda) { IsBackground = true, Name = "aviso" }; linha.Start(); } sinal.Set(); }
+  public void Stop() { ligado = false; }
+  public void Dormir(double s) { System.Threading.Interlocked.Exchange(ref acorda, Stopwatch.GetTimestamp() + (long)(s * Stopwatch.Frequency)); } // hora marcada, nao duracao: pedir duas vezes nao dobra o sono
+  public void Dispose() { fim = true; ligado = false; sinal.Set(); }
+  // Espera a tela mostrar o quadro; se ela responder na hora (tela apagada), segura um pouco para nao girar a toa.
+  public static void Quadro() { var r = Stopwatch.StartNew(); if (DwmFlush() != 0 || r.ElapsedMilliseconds < 3) System.Threading.Thread.Sleep(7); }
+  void Roda() {
+    while (!fim) {
+      if (!ligado) { sinal.WaitOne(); continue; } long d = (System.Threading.Interlocked.Read(ref acorda) - Stopwatch.GetTimestamp()) * 1000 / Stopwatch.Frequency; if (d > 0) { sinal.WaitOne((int)d); continue; } Quadro(); if (fim) return;
+      if (System.Threading.Interlocked.CompareExchange(ref naFila, 1, 0) == 0) try { manda(() => { naFila = 0; if (ligado && !fim) faz(); }); } catch (InvalidOperationException) { return; }
+    }
+  }
+}
+
+// O movimento de todos os avisos: chega deslizando e freando, sai mais curto. fora: 1 = longe, 0 = no lugar.
+static class Deslize {
+  public static List<string> Medida; // so no teste de ritmo: quem, quando, quanto falta e quanto aparece
+  public static void Anota(string quem, double anda, double alfa) { if (Medida != null) lock (Medida) Medida.Add(quem + "\t" + (Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "\t" + anda.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "\t" + alfa.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)); }
+  public const double ENTRA = 0.55, SAI = 0.38;
+  static double Lim(double p) { return Math.Max(0, Math.Min(1, p)); }
+  public static double Freia(double p) { p = Lim(p); return 1 - Math.Pow(1 - p, 4); }
+  public static double Macio(double p) { p = Lim(p); return p * p * p * (p * (p * 6 - 15) + 10); }
+  public static void Em(double t, double fim, out double fora, out double alfa) { double s = Macio((t - fim + SAI) / SAI); fora = Math.Min(1, 1 - Freia(t / ENTRA) + s * 0.6); alfa = Macio(t / 0.32) * (1 - s); }
+  public static IEnumerable<string> Testar() {
+    double f, a, f0 = 1, a0 = 0, salto = 0; Em(0, 4, out f, out a); bool nasce = a == 0 && f == 1; for (double t = 0; t <= 4.0001; t += 0.01) { Em(t, 4, out f, out a); salto = Math.Max(salto, Math.Abs(a - a0)); a0 = a; f0 = f; } bool some = a0 < 0.001; Em(2, 4, out f, out a);
+    yield return (nasce && some && f < 0.001 && a > 0.999 && salto < 0.08 ? "PASSOU  " : "FALHOU  ") + "avisos: entram e saem sem salto (maior passo " + (salto * 100).ToString("0.0") + "%)";
+  }
+}
+
 abstract class AvisoCanto : Form {
   [StructLayout(LayoutKind.Sequential)] struct PT { public int x, y; }
   [StructLayout(LayoutKind.Sequential, Pack = 1)] struct MISTURA { public byte op, flags, alfa, formato; }
@@ -51,18 +87,17 @@ abstract class AvisoCanto : Form {
   [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int e);
   protected const int FOLGA = 18, LADO = 28; // folga em volta do cartao, para a sombra
   protected static readonly Color CREME = Color.FromArgb(255, 243, 226), AMBAR = Color.FromArgb(255, 184, 107), AREIA = Color.FromArgb(203, 180, 156), BRASA = Color.FromArgb(240, 112, 78), CAFE = Color.FromArgb(246, 23, 16, 14);
-  protected bool Esquerda; protected float K = 1; protected readonly Stopwatch Rel = Stopwatch.StartNew(); protected readonly Timer Bate = new Timer { Interval = 15 };
+  protected bool Esquerda; protected float K = 1; protected readonly Stopwatch Rel = Stopwatch.StartNew(); protected readonly Pulso Bate;
   protected override bool ShowWithoutActivation { get { return true; } }
   protected override CreateParams CreateParams { get { var c = base.CreateParams; c.ExStyle |= 0x80000 | 0x8000000 | 0x80 | 0x8 | 0x20; return c; } }
-  protected AvisoCanto() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = new Rectangle(0, 0, 4, 4); Bate.Tick += (o, e) => Quadro(); Shown += (o, e) => { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); Quadro(); Bate.Start(); }; FormClosed += (o, e) => Bate.Dispose(); }
+  protected AvisoCanto() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Bounds = new Rectangle(0, 0, 4, 4); Bate = new Pulso(this, Quadro); Shown += (o, e) => { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); Quadro(); Bate.Start(); }; FormClosed += (o, e) => Bate.Dispose(); }
   protected abstract void Quadro();
   // b = desenho com a folga; larg = largura do cartao; anda = quanto ele esta deslocado para fora.
   protected void Por(Bitmap b, double larg, double topo, double anda, double alfa) {
-    var a = Screen.PrimaryScreen.Bounds; double x = Esquerda ? a.X + (LADO - FOLGA - anda) * K : a.Right - (LADO + larg + FOLGA - anda) * K; var tela = GetDC(IntPtr.Zero); var dc = CreateCompatibleDC(tela); IntPtr hb = b.GetHbitmap(Color.FromArgb(0)), velho = SelectObject(dc, hb);
+    Deslize.Anota(GetType().Name + GetHashCode(), anda, alfa); var a = Screen.PrimaryScreen.Bounds; double x = Esquerda ? a.X + (LADO - FOLGA - anda) * K : a.Right - (LADO + larg + FOLGA - anda) * K; var tela = GetDC(IntPtr.Zero); var dc = CreateCompatibleDC(tela); IntPtr hb = b.GetHbitmap(Color.FromArgb(0)), velho = SelectObject(dc, hb);
     try { var o = new PT { x = (int)Math.Round(x), y = a.Y + (int)Math.Round((topo - FOLGA) * K) }; var s = new PT { x = b.Width, y = b.Height }; var z = new PT(); var m = new MISTURA { alfa = (byte)(255 * Math.Max(0, Math.Min(1, alfa))), formato = 1 }; UpdateLayeredWindow(Handle, tela, ref o, ref s, dc, ref z, 0, ref m, 2); } finally { SelectObject(dc, velho); DeleteObject(hb); DeleteDC(dc); ReleaseDC(IntPtr.Zero, tela); }
   }
-  protected static double Macio(double p) { p = Math.Max(0, Math.Min(1, p)); return p * p * p * (p * (p * 6 - 15) + 10); }
-  protected static double Freia(double p) { p = Math.Max(0, Math.Min(1, p)); return 1 - Math.Pow(1 - p, 4); }
+  protected static double Macio(double p) { return Deslize.Macio(p); } protected static double Freia(double p) { return Deslize.Freia(p); }
   protected static Font Letra(float t, bool forte) { return new Font(forte ? "Segoe UI Semibold" : "Segoe UI", t, FontStyle.Regular, GraphicsUnit.Pixel); }
   protected static Color Entre(Color a, Color b, double q) { return Color.FromArgb((int)(a.A + (b.A - a.A) * q), (int)(a.R + (b.R - a.R) * q), (int)(a.G + (b.G - a.G) * q), (int)(a.B + (b.B - a.B) * q)); }
   protected static Color Alfa(Color c, double a) { return Color.FromArgb((int)(c.A * Math.Max(0, Math.Min(1, a))), c); }
@@ -85,15 +120,17 @@ abstract class AvisoCanto : Form {
 
 class AvisoControle : AvisoCanto {
   public enum Que { Entrou, Saiu, Fraca }
-  public const int ALT = 52; public const double DURA = 3.4; static AvisoControle atual; readonly Que que; readonly bool sony; readonly Carga carga; Bitmap foto; double luzFeita = -1;
+  public const int ALT = 52; public const double DURA = 3.4; static AvisoControle atual; readonly Que que; readonly bool sony; readonly Carga carga; Bitmap foto; double luzFeita = -1, fim = DURA, espera;
   AvisoControle(Que q, bool ps, Carga c, bool esq) { que = q; sony = ps; carga = c; Esquerda = esq; K = Screen.PrimaryScreen.Bounds.Height / 1080f; FormClosed += (o, e) => { if (foto != null) foto.Dispose(); if (atual == this) atual = null; }; }
   public static string Titulo(Que q) { return q == Que.Entrou ? "Controle conectado" : q == Que.Saiu ? "Controle desconectado" : "Bateria do controle fraca"; }
   static bool ComCarga(Que q, Carga c) { return c != null && c.Nivel >= 0 && q != Que.Saiu; }
   public static int Largura(Que q, Carga c) { using (var f = Letra(19, true)) using (var n = Letra(17, false)) return 18 + 32 + 13 + (int)Math.Ceiling(Mede(Idioma.T(Titulo(q)), f)) + (ComCarga(q, c) ? 18 + 27 + 8 + (int)Math.Ceiling(Mede(c.Nivel + "%", n)) : 0) + 22; }
   protected override void Quadro() {
-    double t = Rel.Elapsed.TotalSeconds; if (t >= DURA) { Close(); return; } double entra = Freia(t / 0.5), sai = Macio((t - DURA + 0.4) / 0.4), luz = que == Que.Saiu ? 1 - Macio((t - 0.3) / 0.6) : Macio((t - 0.2) / 0.5); luz = Math.Round(luz * 20) / 20;
-    if (luz != luzFeita) { luzFeita = luz; if (foto != null) foto.Dispose(); foto = Desenhar(que, sony, carga, K, luz); } Por(foto, Largura(que, carga), LADO, 26 * (1 - entra + sai * 0.6), Math.Min(1, t / 0.2) * (1 - sai));
+    double t = Rel.Elapsed.TotalSeconds - espera; if (t >= fim) { Close(); return; } double fora, alfa; Deslize.Em(t, fim, out fora, out alfa); double luz = que == Que.Saiu ? 1 - Macio((t - 0.3) / 0.6) : Macio((t - 0.2) / 0.5); luz = Math.Round(luz * 20) / 20;
+    if (luz != luzFeita) { luzFeita = luz; if (foto != null) foto.Dispose(); foto = Desenhar(que, sony, carga, K, luz); } Por(foto, Largura(que, carga), LADO, 44 * fora, alfa); if (t > 0.95 && t < fim - 0.5) Bate.Dormir(fim - 0.42 - t); // parado no lugar: nao gasta nada
   }
+  // Chegou outro aviso: este sai com calma e o novo espera um instante.
+  void Sair() { double t = Rel.Elapsed.TotalSeconds - espera; if (t < fim - Deslize.SAI) { fim = Math.Max(0, t) + Deslize.SAI; Bate.Start(); } }
   static GraphicsPath Corpo() {
     var p = new GraphicsPath(); p.AddBezier(19, 9, 24, 7, 40, 7, 45, 9); p.AddBezier(45, 9, 53, 10, 56, 17, 58, 26); p.AddBezier(58, 26, 60, 35, 62, 45, 57, 47); p.AddBezier(57, 47, 51, 49, 48, 38, 43, 35); p.AddLine(43, 35, 21, 35); p.AddBezier(21, 35, 16, 38, 13, 49, 7, 47); p.AddBezier(7, 47, 2, 45, 4, 35, 6, 26); p.AddBezier(6, 26, 8, 17, 11, 10, 19, 9); p.CloseFigure(); return p;
   }
@@ -106,7 +143,8 @@ class AvisoControle : AvisoCanto {
       using (var z = new SolidBrush(c.Baixa ? BRASA : AMBAR)) using (var p = Canto(new RectangleF(x + 2.6f, y + 2.6f, (float)Math.Max(4, 18.8 * c.Nivel / 100 * Math.Max(0.2, luz)), 7.8f), 4)) g.FillPath(z, p); using (var f = Letra(17, false)) Escreve(g, c.Nivel + "%", f, AREIA, x + 35, ALT / 2f);
     });
   }
-  public static void Mostrar(Que q, bool ps, Carga c, bool esquerda) { Toque.Tocar(q == Que.Entrou ? "controle" : q == Que.Saiu ? "controlesai" : "controlefraco"); if (Exclusiva()) return; if (atual != null) atual.Close(); atual = new AvisoControle(q, ps, c, esquerda); atual.Show(); }
+  public static bool Tem { get { return Application.OpenForms.OfType<AvisoCanto>().Any(); } }
+  public static void Mostrar(Que q, bool ps, Carga c, bool esquerda) { if (Deslize.Medida == null) Toque.Tocar(q == Que.Entrou ? "controle" : q == Que.Saiu ? "controlesai" : "controlefraco"); if (Exclusiva()) return; var antes = atual; if (antes != null) antes.Sair(); atual = new AvisoControle(q, ps, c, esquerda) { espera = antes != null ? 0.24 : 0 }; atual.Show(); }
   public static void Fotos(string pasta) { foreach (Que q in Enum.GetValues(typeof(Que))) using (var b = Desenhar(q, q != Que.Saiu, new Carga { Nivel = q == Que.Fraca ? 15 : 75 }, 2, q == Que.Saiu ? 0 : 1)) b.Save(System.IO.Path.Combine(pasta, "c_" + q.ToString().ToLower() + ".png"), ImageFormat.Png); }
 }
 
@@ -132,7 +170,7 @@ class AvisoBaixar : AvisoCanto {
   protected override void Quadro() {
     double t = Rel.Elapsed.TotalSeconds - mudou, p = Macio(t / 0.42); some = someDe + ((jeito == Jeito.Nada ? 0 : 1) - someDe) * (someDe == 0 ? Freia(t / 0.5) : p); if (jeito != Jeito.Nada) abre = Math.Abs(abreDe - (jeito == Jeito.Cartao ? 1 : 0)) < 0.001 ? abreDe : abreDe + ((jeito == Jeito.Cartao ? 1 : 0) - abreDe) * p;
     if (jeito == Jeito.Nada && t > 0.45) { Close(); return; } if (abre != feita || chave != chaveFeita || foto == null) { feita = abre; chaveFeita = chave; if (foto != null) foto.Dispose(); foto = Desenhar(d, pronto, abre, K); }
-    larg = LP + (L - LP) * abre; anda = 26 * (1 - some); Por(foto, larg, TOPO, anda, some); if (t > 0.55 && jeito != Jeito.Nada) Bate.Stop();
+    larg = LP + (L - LP) * abre; anda = 44 * (1 - some); Por(foto, larg, TOPO, anda, some); if (t > 0.55 && jeito != Jeito.Nada) Bate.Stop();
   }
   public static Bitmap Desenhar(Download d, bool pronto, double abre, float k) {
     double l = LP + (L - LP) * abre, a = AP + (A - AP) * abre; double grande = Macio((abre - 0.28) / 0.5), mini = 1 - Macio(abre / 0.42); int feito = pronto ? 100 : d.Feito;

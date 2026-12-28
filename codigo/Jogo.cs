@@ -71,7 +71,7 @@ partial class Inicio {
     // A captura mais nova, de corpo inteiro.
     var fs = fotos.Where(z => DoJogo(z, f)).ToList();
     if (fs.Count > 0) {
-      var im = new Image { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; Carregar(im, fs[0].Arq, 640, () => vez == montagem); var g = new Grid(); g.SizeChanged += (s, e) => g.Clip = new RectangleGeometry(new Rect(e.NewSize), 14, 14); g.Children.Add(im); g.Children.Add(new Rectangle { Fill = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(170, 15, 8, 7), 0), new GradientStop(Color.FromArgb(40, 15, 8, 7), 0.45), new GradientStop(Color.FromArgb(215, 15, 8, 7), 1) }, 90) });
+      var im = new Image { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 }; Carregar(im, fs[0].Arq, Pontos(fs[0].Arq, 640, 440), () => vez == montagem); var g = new Grid(); g.SizeChanged += (s, e) => g.Clip = new RectangleGeometry(new Rect(e.NewSize), 14, 14); g.Children.Add(im); g.Children.Add(new Rectangle { Fill = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(170, 15, 8, 7), 0), new GradientStop(Color.FromArgb(40, 15, 8, 7), 0.45), new GradientStop(Color.FromArgb(215, 15, 8, 7), 1) }, 90) });
       g.Children.Add(Miolo("Captura", "Capturas", null, "", null, (fs.Count == 1 ? Idioma.T("1 foto") : string.Format(Idioma.T("{0} fotos"), fs.Count)) + "  ·  " + Idioma.T(Foto.Faz(fs[0].Quando, DateTime.Now)), -1)); por("capturas", g, () => VerFotos(f));
     }
     // O progresso guardado.

@@ -54,6 +54,7 @@ static class Toque {
       foreach (var x in v) w.Write((short)(Math.Max(-1, Math.Min(1, x)) * 32000)); s.Position = 0; prontos[k] = p = new SoundPlayer(s); p.Load(); return p; }
   }
   public static void Aquecer() { try { foreach (var n in notas.Keys) Fazer(n, DeNoite); } catch (Exception) { } }
+  public static void Calar() { ligado = false; } // testes
   public static void Tocar(string nome) { if (!ligado) return; try { Fazer(nome, DeNoite).Play(); } catch (Exception) { } } // sem saida de som: segue mudo
   public static IEnumerable<string> Testar(string pasta) {
     Func<string, bool, string> ok = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; Func<float[], double> pico = v => v.Max(x => Math.Abs(x)); yield return ok("sons: todos tocam sem estourar", notas.Keys.All(n => { var v = Onda(n, false); return pico(v) > 0.03 && pico(v) < 0.7 && Math.Abs(v[v.Length - 1]) < 0.002; }));

@@ -49,7 +49,7 @@ partial class Inicio {
     var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) }; t.Tick += (s, e) => { t.Stop(); if (vez == fundoVez && modo == "apps") PorFundo(b, 620); }; t.Start(); // passando rapido pelos cartoes, so o ultimo troca o fundo
   }
   void PorFundo(Bloco b, int ms) {
-    var nova = fundoUsaA ? palcoB : palcoA; var velha = fundoUsaA ? palcoA : palcoB; fundoUsaA = !fundoUsaA; nova.Children.Clear(); var c = PintarFundo(b); c.CacheMode = new BitmapCache(); nova.Children.Add(c); Panel.SetZIndex(nova, 1); Panel.SetZIndex(velha, 0); nova.BeginAnimation(OpacityProperty, null); nova.Opacity = ms == 0 ? 1 : 0; velha.Opacity = 1; if (ms > 0) Anima(nova, OpacityProperty, 1, ms);
+    var nova = fundoUsaA ? palcoB : palcoA; var velha = fundoUsaA ? palcoA : palcoB; fundoUsaA = !fundoUsaA; nova.Children.Clear(); var c = PintarFundo(b); c.CacheMode = new BitmapCache(Vezes); nova.Children.Add(c); Panel.SetZIndex(nova, 1); Panel.SetZIndex(velha, 0); nova.BeginAnimation(OpacityProperty, null); nova.Opacity = ms == 0 ? 1 : 0; velha.Opacity = 1; if (ms > 0) Anima(nova, OpacityProperty, 1, ms);
     if (!Calmo) { var g = new TransformGroup(); var z = new ScaleTransform(1.035, 1.035, 960, 400); g.Children.Add(z); c.RenderTransform = g; foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty }) z.BeginAnimation(p, new DoubleAnimation(1.035, 1, TimeSpan.FromMilliseconds(1400)) { EasingFunction = freia }); }
   }
   void EscreverHeroi(Bloco b, bool ja) {

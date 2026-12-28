@@ -253,13 +253,13 @@ The controller can't start a PC that is shut down, but the network can. The sign
 | Shut down | Wake-on-LAN, from a phone or another device on the same network |
 
 1. **Connect the PC with a network cable.** Wi-Fi usually can't do this from a shut-down PC.
-2. **BIOS:** allow the network card to power on the PC and turn off deep sleep. On ASRock boards the options are "PCIE Devices Power On" (on) and "Deep Sleep" (off). Other brands use other names.
+2. **BIOS:** allow the network card to power on the PC and turn off deep sleep. Names change with the brand, and the app shows the ones for yours: ASRock, "PCIE Devices Power On" on and "Deep Sleep" off; ASUS, "Power On By PCI-E" on and "ErP Ready" off; MSI, "Resume By PCI-E Device" on and "ErP Ready" off; Gigabyte, "Wake on LAN" on and "ErP" off. They may vary slightly by model.
 3. **Network card**, in Device Manager > Properties > Advanced: enable "Wake on Magic Packet" and, on Realtek cards, "Shutdown Wake-On-Lan". Under Power Management, let it wake the computer.
 4. **Turn off Fast Startup**, in Control Panel > Power Options > Choose what the power buttons do. It often blocks Wake-on-LAN after a shutdown. Startup may take a few seconds longer.
 5. **On the phone**, on the same network, use any Wake-on-LAN app with the "Physical address" that `ipconfig /all` shows for the cabled card.
 6. Shut the PC down and send the signal.
 
-TelaJogos doesn't send the signal or change these settings, but it checks most of them for you (except the BIOS) and shows the address to copy. To land straight in immersive mode, keep "Start immersive mode with Windows" on; Windows may still ask for your PIN first.
+TelaJogos doesn't send the signal or change these settings, but it checks most of them for you (except the BIOS) and shows the addresses to copy. "Test over the network" puts the PC to sleep and then checks in Windows whether the network really woke it. To land straight in immersive mode, keep "Start immersive mode with Windows" on; Windows may still ask for your PIN first.
 
 **Status:** not tested yet on the PC this app was built on.
 

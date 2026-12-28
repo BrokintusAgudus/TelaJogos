@@ -88,7 +88,7 @@ partial class Inicio {
   void Vitrine() {
     if (vitrine == null) return; var agora = DateTime.Now; EscreverHoras(); if ((agora - vitDesde).TotalMinutes > 30) { Anima(descanso, OpacityProperty, 0.94, 3000); Tirar(3200); return; } if ((agora - vitTroca).TotalSeconds < TROCA) return; vitTroca = agora;
     var com = fichas.Where(x => x.Fundo != null).ToList(); vitJogo = (vitJogo + 1) % com.Count; var f = com[vitJogo]; int vez = ++vitVez; var dona = vitrine; var a = Melhor(f);
-    ThreadPool.QueueUserWorkItem(_ => { BitmapImage b = null; try { b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = 1920; b.UriSource = new Uri(a); b.EndInit(); b.Freeze(); } catch (Exception) { b = null; } var l = Logo(f.Logo); Dispatcher.BeginInvoke((Action)(() => { if (dona == vitrine && vez == vitVez && b != null) Passar(b, l, vez); })); });
+    ThreadPool.QueueUserWorkItem(_ => { BitmapImage b = null; try { b = new BitmapImage(); b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = Pontos(a, 1920, 1920); b.UriSource = new Uri(a); b.EndInit(); b.Freeze(); } catch (Exception) { b = null; } var l = Logo(f.Logo); Dispatcher.BeginInvoke((Action)(() => { if (dona == vitrine && vez == vitVez && b != null) Passar(b, l, vez); })); });
   }
   void Passar(BitmapSource b, BitmapSource l, int vez) {
     var nova = vitUsaA ? vitB : vitA; var velha = vitUsaA ? vitA : vitB; vitUsaA = !vitUsaA; nova.Source = b; Encaixar(nova); var z = new ScaleTransform(1.02, 1.02, nova.Width / 2, nova.Height / 2); var t = new TranslateTransform(); var g = new TransformGroup(); g.Children.Add(z); g.Children.Add(t); nova.RenderTransform = g; Panel.SetZIndex(nova, 1); Panel.SetZIndex(velha, 0); Panel.SetZIndex(vitTexto, 3);

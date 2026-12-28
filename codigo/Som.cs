@@ -72,7 +72,7 @@ static partial class Audio {
 
 class Som {
   readonly Func<Dictionary<string, string>> ativas; readonly Func<string> padrao; readonly Func<string, bool> usar; readonly Func<string, string> monitor; readonly Action<string> log;
-  string tela, antes, tv, ultimo; int falta; public string Onde { get { return tela; } }
+  string tela, antes, tv, ultimo, fora, fora2; int falta; public string Onde { get { return tela; } }
   // A saida de antes tambem fica num arquivo: se o app ou o PC reiniciar com a TV ligada, o som ainda sabe para onde voltar.
   public string Arq; string Lida() { try { var s = Arq != null && File.Exists(Arq) ? File.ReadAllText(Arq).Trim() : ""; return s == "" ? null : s; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
   void Lembrar(string s) { if (Arq == null) return; try { if (s == null) File.Delete(Arq); else File.WriteAllText(Arq, s); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
@@ -82,6 +82,8 @@ class Som {
   // Uma vez por segundo. Devolve um aviso para mostrar, ou null.
   public string Passo(string agora, bool ligado) {
     if (agora == null) return null;
+    // Ao ligar a TV, o Windows pode passar o som para ela antes do app perceber. Guarda as duas ultimas saidas de fora dela para saber para onde voltar.
+    if (ligado && agora != Tela.TV && (agora == tela || tela == null) && falta == 0) { var pf = padrao(); if (pf != null && pf != fora) { fora2 = fora; fora = pf; } }
     if (agora != tela) {
       if (tela == Tela.TV) { falta = 0; if (ligado && antes != null && ultimo == tv) falta = -ESPERA; else { antes = null; Lembrar(null); } } else if (tela == null && agora != Tela.TV && ligado && (antes = Lida()) != null) falta = -ESPERA; // se o usuario escolheu outra saida enquanto usava a TV, respeita
       tela = agora; if (agora == Tela.TV) { falta = ligado ? ESPERA : 0; tv = ultimo = null; }
@@ -90,7 +92,7 @@ class Som {
     if (falta > 0) { // indo para a TV
       falta--; var nome = monitor(Tela.TV); var a = ativas(); var id = string.IsNullOrEmpty(nome) ? null : a.Where(x => string.Equals(x.Value, nome.Trim(), StringComparison.OrdinalIgnoreCase)).Select(x => x.Key).FirstOrDefault();
       if (id == null) { if (falta > 0) return null; log("SOM: nao achei a saida de som da TV"); return "Não achei a saída de som d" + Tela.Frase(Tela.TV) + ". O som ficou onde estava."; }
-      falta = 0; tv = id; var p = padrao(); if (p != id && antes == null) Lembrar(antes = p); else if (p == id && antes == null) antes = Lida(); if (antes == id) antes = null;
+      falta = 0; tv = id; var p = padrao(); if (p != id && antes == null) Lembrar(antes = p); else if (p == id && antes == null) { antes = Lida(); if (antes == null) { antes = fora != id ? fora : fora2; if (antes != null) Lembrar(antes); } } if (antes == id) antes = null;
       bool ok = p == id || usar(id); ultimo = padrao(); log("SOM: na TV: " + (ok ? "ok" : "FALHOU")); return ok ? null : "Não consegui passar o som para " + Tela.Frase(Tela.TV) + ".";
     }
     if (falta < 0) { // saindo da TV: a saida de antes pode demorar a responder

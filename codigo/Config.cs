@@ -13,7 +13,7 @@ using IOPath = System.IO.Path;
 partial class Inicio {
   // Uma linha: chave liga/desliga, valor que se troca para os lados, ou algo que abre.
   class Ajuste { public string Nome; public Func<string> Sub, Valor; public Func<bool> Ligado; public Action<int> Muda; public Action Abre, Cala; public System.Windows.Media.Imaging.BitmapSource Figura; public Func<double> Barra; public Border B, Trilho, Bola; public TextBlock T, N, V; public Rectangle Cheio; public SolidColorBrush Chapa, Tinta; public TranslateTransform X; }
-  static readonly string[] ASSUNTOS = { "Som", "Desempenho", "Jogos e telas", "Controle", "Sistema" }, ASDES = { "Som", "Medidor", "Tela", "Controle", "Ajustes" };
+  static readonly string[] ASSUNTOS = { "Som", "Desempenho", "Jogos e telas", "Controle", "Sistema", "Sobre" }, ASDES = { "Som", "Medidor", "Tela", "Controle", "Ajustes", "Sobre" };
   readonly List<Ajuste> ajustes = new List<Ajuste>(); readonly List<Border> assuntos = new List<Border>(); readonly List<SolidColorBrush[]> assuntoCor = new List<SolidColorBrush[]>(); int cfgQual, cfgLinha = -1; bool daConfig; Canvas cfgLado; TextBlock cfgAviso; readonly Dictionary<string, bool> escolhi = new Dictionary<string, bool>();
   const double CX = X0 + 420, CL = 1920 - 2 * X0 - 420;
 
@@ -109,12 +109,15 @@ partial class Inicio {
       yield return ChaveApp("ps_desliga", "Segurar PS desliga o controle", "3 segundos, em qualquer tela. No Xbox, o botão Xbox");
       yield return ChaveApp("aviso_controle", "Aviso de controle conectado", "No canto, com som, em qualquer tela");
       yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo imersão", "Na área de trabalho, com PS ou com o botão Xbox");
+    } else if (q == 5) {
+      yield return DaNova(); yield return Chave("Avisar de versão nova", "Olha no GitHub uma vez por dia. Nunca instala sozinho", () => Atualiza.Avisa(dir), v => Atualiza.PorAvisa(dir, v));
+      yield return new Ajuste { Nome = "Apoiar o projeto", Sub = () => "O app é de graça. Quem quiser ajuda pelo Ko-fi", Abre = VerApoio };
     } else {
       yield return new Ajuste { Nome = "Procurar jogos neste PC", Sub = () => "Varre os discos e olha as contas da Steam, Epic e GOG", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerVarrer(); } };
       yield return Chave("Buscar capas na internet", "Para jogos de outras lojas. Só o nome do jogo é enviado à loja da Steam", () => Artista.Ligada(dir), v => { Artista.PorLigada(dir, v); if (v) BuscarCapas(); });
       yield return ChaveApp("aviso_baixar", "Aviso de download", "O progresso no canto da tela. Some durante o jogo");
       yield return Chave("Iniciar com o Windows", "O PC já liga nesta tela", () => Junto.Ligado(dir), v => { if (Mapa.Teste != null || Pedido.Mandar(dir, "direto", v ? "sim" : "nao")) Junto.Marca = v; else cfgAviso.Text = "O app ao lado do relógio não respondeu. Abra o TelaJogos e tente de novo."; });
-      yield return ChaveApp("completo", "Modo imersão completo", "Esconde a área de trabalho enquanto o modo está aberto"); if (!Tela.Uma) yield return new Ajuste { Nome = "Tela do modo imersão", Sub = () => "Vale na próxima vez que ele abrir. Ao sair, a imagem volta", Valor = () => TelaConsole.Nome(TelaConsole.Ler(dir)), Muda = d => TelaConsole.Gravar(dir, TelaConsole.Rodar(TelaConsole.Ler(dir), d, TelaConsole.Opcoes())) }; yield return new Ajuste { Nome = "Seus atalhos", Sub = () => "Programas e sites na tela inicial", Abre = () => VerAtalhos() }; yield return new Ajuste { Nome = "Aviso de pausa", Sub = () => "Um lembrete curto por cima do jogo", Valor = () => Pausa.Nome(Pausa.Ler(dir)), Muda = d => Pausa.Por(dir, Pausa.TEMPOS[Roda(Array.IndexOf(Pausa.TEMPOS, Pausa.Ler(dir)), d, 4)]) }; yield return DaNova(); yield return Chave("Avisar de versão nova", "Olha no GitHub uma vez por dia. Nunca instala sozinho", () => Atualiza.Avisa(dir), v => Atualiza.PorAvisa(dir, v));
+      yield return ChaveApp("completo", "Modo imersão completo", "Esconde a área de trabalho enquanto o modo está aberto"); if (!Tela.Uma) yield return new Ajuste { Nome = "Tela do modo imersão", Sub = () => "Vale na próxima vez que ele abrir. Ao sair, a imagem volta", Valor = () => TelaConsole.Nome(TelaConsole.Ler(dir)), Muda = d => TelaConsole.Gravar(dir, TelaConsole.Rodar(TelaConsole.Ler(dir), d, TelaConsole.Opcoes())) }; yield return new Ajuste { Nome = "Seus atalhos", Sub = () => "Programas e sites na tela inicial", Abre = () => VerAtalhos() }; yield return new Ajuste { Nome = "Aviso de pausa", Sub = () => "Um lembrete curto por cima do jogo", Valor = () => Pausa.Nome(Pausa.Ler(dir)), Muda = d => Pausa.Por(dir, Pausa.TEMPOS[Roda(Array.IndexOf(Pausa.TEMPOS, Pausa.Ler(dir)), d, 4)]) };
     }
   }
   string ModoAgora() { var e = Verifica.Energia(); bool t = Opc("turbo"), g = Opc("graficos"); return e == "silencioso" && t ? e : e == "equilibrado" && t ? e : e == "maximo" && t && g ? e : ""; }
@@ -123,7 +126,7 @@ partial class Inicio {
     var falta = new List<string>(); if (!Opc("turbo")) falta.Add("turbo"); if (m == "maximo" && !Opc("graficos")) falta.Add("graficos"); foreach (var x in falta) { PorOpc(x, true); if (falta.Count > 1 && Mapa.Teste == null) Thread.Sleep(120); } // um pedido por vez
   }
   // Voltar de um painel aberto pelas configuracoes cai nelas de novo.
-  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos", "varrer" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos", "varrer", "apoio" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
 
   // ---- Launcher de cada jogo
   void VerLauncher(Ficha f) {

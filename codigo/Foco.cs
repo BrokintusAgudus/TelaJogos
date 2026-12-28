@@ -87,34 +87,43 @@ class Foco {
   static readonly System.Windows.Automation.Condition foca = new AndCondition(new PropertyCondition(AutomationElement.IsKeyboardFocusableProperty, true), new PropertyCondition(AutomationElement.IsEnabledProperty, true)), rolavel = new AndCondition(new PropertyCondition(AutomationElement.IsScrollPatternAvailableProperty, true), new PropertyCondition(ScrollPattern.VerticallyScrollableProperty, true), new PropertyCondition(AutomationElement.IsOffscreenProperty, false));
   static readonly System.Windows.Automation.Condition grupo = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Group); public volatile bool Site;
   readonly Queue<Action> fila = new Queue<Action>(); readonly AutoResetEvent ja = new AutoResetEvent(false); Thread fio; volatile bool fim; IntPtr h; Rect area; List<Item> l = new List<Item>(); List<Rect> cx = new List<Rect>(); List<AutomationElement> cxE = new List<AutomationElement>(); readonly Dictionary<int, Rect> guardado = new Dictionary<int, Rect>();
-  Item eu; DateTime lido, lidoCx, segue, clicou, olhar, entrou; double porEntalhe = 100; int tentou, parado; double antesY; Tecla depois; volatile bool tem; Rect aqui = Rect.Empty; readonly object tranca = new object(); string titulo = ""; public int Quantos, Tempo; bool novoMenu; Point pMenu; HashSet<string> haviam;
+  Item eu; DateTime lido, lidoCx, segue, clicou, olhar, entrou; double porEntalhe = 100; int tentou, parado; double antesY; Tecla depois; volatile bool tem; Rect aqui = Rect.Empty; readonly object tranca = new object(); string titulo = ""; public int Quantos, Tempo, Vezes; bool novoMenu; Point pMenu; HashSet<string> haviam;
   public Action<Rect> Mudou; public bool Tem { get { return tem; } } public Rect Aqui { get { lock (tranca) return aqui; } }
-  public void Entrar(IntPtr janela, Rect a) { Pedir(() => { h = janela; area = a; try { porEntalhe = Math.Max(100, GetDpiForWindow(janela) * 100.0 / 96); } catch (EntryPointNotFoundException) { } eu = null; l.Clear(); presos.Clear(); cx.Clear(); cxE.Clear(); guardado.Clear(); tem = mexido = false; lidoCx = lido = DateTime.MinValue; entrou = DateTime.Now; Acordar(); }); if (fio == null) { fio = new Thread(Rodar) { IsBackground = true, Name = "foco" }; fio.SetApartmentState(ApartmentState.MTA); fio.Start(); } }
+  public void Entrar(IntPtr janela, Rect a) { Pedir(() => { h = janela; area = a; try { porEntalhe = Math.Max(100, GetDpiForWindow(janela) * 100.0 / 96); } catch (EntryPointNotFoundException) { } eu = null; l.Clear(); presos.Clear(); cx.Clear(); cxE.Clear(); guardado.Clear(); tem = mexido = dorme = false; ativo = DateTime.Now; lidoCx = lido = DateTime.MinValue; entrou = DateTime.Now; Acordar(); }); if (fio == null) { fio = new Thread(Rodar) { IsBackground = true, Name = "foco" }; fio.SetApartmentState(ApartmentState.MTA); fio.Start(); } }
   public void Area(Rect a) { Pedir(() => { if (area != a) { area = a; lidoCx = lido = DateTime.MinValue; } }); }
   public void Parar() { Pedir(() => { h = IntPtr.Zero; eu = null; tem = false; l.Clear(); }); }
-  bool mexido; public void Mover(Tecla t) { Pedir(() => { mexido = true; Andar(t, true); }); }
-  public void Trocar(int d) { Pedir(() => { mexido = true; TrocarArea(d); }); }
-  public void Clicou(bool menu, Point p) { Pedir(() => { mexido = true; clicou = DateTime.Now; novoMenu = menu; pMenu = p; if (menu) haviam = new HashSet<string>(l.Select(i => Nome(i.R))); }); }
+  // Ler a pagina custa caro ao navegador, que para um instante para responder. Quem esta so assistindo nao precisa disso: em tela cheia a leitura para, e depois de 12 segundos sem mexer a moldura descansa.
+  volatile bool dorme, cheia; DateTime ativo; const double DESCANSA = 12; public bool Dorme { get { return dorme; } }
+  public void Cheia(bool c) { if (c == cheia) return; cheia = c; if (!c) Pedir(() => { ativo = DateTime.Now; dorme = false; lidoCx = lido = DateTime.MinValue; }); }
+  public void Chamar() { Pedir(() => { Mexeu(); if (eu != null) Por(eu); }); }
+  void Mexeu() { ativo = DateTime.Now; mexido = true; if (dorme) { dorme = false; Conferir(); } }
+  // Milissegundos ate a proxima leitura. Pagina pesada e lida com menos frequencia.
+  public static int Espera(bool nada, bool anda, bool clicou, bool procura, int tempo) { return nada ? 60000 : anda ? 25 : clicou || procura ? Math.Max(250, tempo * 3) : Math.Max(1200, tempo * 15); }
+  bool mexido; public void Mover(Tecla t) { Pedir(() => { Mexeu(); Andar(t, true); }); }
+  public void Trocar(int d) { Pedir(() => { Mexeu(); TrocarArea(d); }); }
+  public void Clicou(bool menu, Point p) { Pedir(() => { mexido = true; dorme = false; ativo = clicou = DateTime.Now; novoMenu = menu; pMenu = p; if (menu) haviam = new HashSet<string>(l.Select(i => Nome(i.R))); }); }
   // A pessoa rolou com a alavanca: se o item saiu da tela, a moldura fica com o mais perto do meio.
-  public void Rolou() { Pedir(() => { mexido = true; segue = DateTime.Now.AddMilliseconds(700); solta = true; }); } bool solta;
+  public void Rolou() { Pedir(() => { mexido = true; dorme = false; ativo = DateTime.Now; segue = DateTime.Now.AddMilliseconds(700); solta = true; }); } bool solta;
   static string Nome(Rect r) { return (int)(r.X / 4) + "," + (int)(r.Y / 4) + "," + (int)(r.Width / 4); }
   [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
   void Pedir(Action a) { lock (fila) { if (fila.Count < 6) fila.Enqueue(a); } ja.Set(); }
   void Acordar() { var g = new Guid("618736E0-3C3D-11CF-810C-00AA00389B71"); object o; foreach (var x in Janelas.Filhas(h)) try { AccessibleObjectFromWindow(x, 0xFFFFFFFC, ref g, out o); AccessibleObjectFromWindow(x, 1, ref g, out o); } catch (Exception) { } } // sem este pedido, alguns programas so mostram a moldura da janela
   void Rodar() {
     while (!fim) {
-      bool anda = DateTime.Now < segue; ja.WaitOne(h == IntPtr.Zero ? 60000 : anda ? 25 : (DateTime.Now - clicou).TotalSeconds < 2 || !tem ? 250 : 1200);
-      try { Action a; while (true) { lock (fila) a = fila.Count > 0 ? fila.Dequeue() : null; if (a == null) break; a(); } if (h == IntPtr.Zero) continue; if (DateTime.Now < segue) Seguir(); else Conferir(); } catch (ElementNotAvailableException) { lido = DateTime.MinValue; } catch (COMException) { lido = DateTime.MinValue; } catch (InvalidOperationException) { lido = DateTime.MinValue; } catch (Exception) { Thread.Sleep(200); }
+      bool anda = DateTime.Now < segue; ja.WaitOne(Espera(h == IntPtr.Zero || dorme || cheia, anda, (DateTime.Now - clicou).TotalSeconds < 2, !tem && (DateTime.Now - entrou).TotalSeconds < 15, Tempo));
+      try { Action a; while (true) { lock (fila) a = fila.Count > 0 ? fila.Dequeue() : null; if (a == null) break; a(); } if (h == IntPtr.Zero || dorme || cheia) continue; if (DateTime.Now >= segue && (DateTime.Now - ativo).TotalSeconds > DESCANSA) { dorme = true; if (Mudou != null) Mudou(Rect.Empty); continue; } if (DateTime.Now < segue) Seguir(); else Conferir(); } catch (ElementNotAvailableException) { lido = DateTime.MinValue; } catch (COMException) { lido = DateTime.MinValue; } catch (InvalidOperationException) { lido = DateTime.MinValue; } catch (Exception) { Thread.Sleep(200); }
     }
   }
   void Ler() {
-    var re = System.Diagnostics.Stopwatch.StartNew(); var raiz = AutomationElement.FromHandle(h); var c = new CacheRequest { TreeFilter = Automation.RawViewCondition }; c.Add(AutomationElement.BoundingRectangleProperty); c.Add(AutomationElement.IsOffscreenProperty);
+    var re = System.Diagnostics.Stopwatch.StartNew(); var raiz = AutomationElement.FromHandle(h); var c = new CacheRequest { TreeFilter = Automation.RawViewCondition }; c.Add(AutomationElement.BoundingRectangleProperty); c.Add(AutomationElement.IsOffscreenProperty); c.Add(AutomationElement.IsKeyboardFocusableProperty); c.Add(AutomationElement.IsEnabledProperty); c.Add(AutomationElement.IsScrollPatternAvailableProperty); c.Add(ScrollPattern.VerticallyScrollableProperty); c.Add(AutomationElement.ControlTypeProperty);
     using (c.Activate()) {
-      if ((DateTime.Now - lidoCx).TotalSeconds > 4 || (DateTime.Now - clicou).TotalSeconds < 2) { cx.Clear(); cxE.Clear(); foreach (AutomationElement e in raiz.FindAll(TreeScope.Descendants, rolavel)) { var r = e.Cached.BoundingRectangle; if (r.IsEmpty || r.Width < area.Width * 0.09 || r.Height < area.Height * 0.18) continue; r.Intersect(area); if (r.IsEmpty || r.Height < area.Height * 0.15 || cx.Any(z => Igual(z, r, 12))) continue; cx.Add(r); cxE.Add(e); } lidoCx = DateTime.Now; }
-      var n = new List<Item>(); foreach (AutomationElement e in raiz.FindAll(TreeScope.Descendants, foca)) { var r = e.Cached.BoundingRectangle; if (r.IsEmpty) continue; n.Add(new Item { R = r, E = e, Fora = e.Cached.IsOffscreen || !area.Contains(new Point(r.X + r.Width / 2, r.Y + r.Height / 2)) }); }
-      var perto = area; perto.Inflate(area.Width, area.Height * 1.5); n = Limpar(n.Where(i => perto.Contains(i.M)).ToList(), area); if (Site) { var gs = new List<Rect>(); foreach (AutomationElement e in raiz.FindAll(TreeScope.Descendants, grupo)) { var r = e.Cached.BoundingRectangle; if (!r.IsEmpty) gs.Add(r); } Cartoes(n, gs, area, presos); } Separar(n, cx, area); l = n;
+      // Uma pergunta so para botoes, areas que rolam e cartoes: o navegador percorre a pagina uma vez, nao tres.
+      bool areas = (DateTime.Now - lidoCx).TotalSeconds > 4 || (DateTime.Now - clicou).TotalSeconds < 2; var pede = new List<System.Windows.Automation.Condition> { foca }; if (areas) pede.Add(rolavel); if (Site) pede.Add(grupo); var tudo = raiz.FindAll(TreeScope.Descendants, pede.Count == 1 ? foca : new OrCondition(pede.ToArray())).Cast<AutomationElement>().ToList();
+      if (areas) { cx.Clear(); cxE.Clear(); foreach (var e in tudo.Where(x => true.Equals(x.GetCachedPropertyValue(AutomationElement.IsScrollPatternAvailableProperty)) && true.Equals(x.GetCachedPropertyValue(ScrollPattern.VerticallyScrollableProperty)) && !x.Cached.IsOffscreen)) { var r = e.Cached.BoundingRectangle; if (r.IsEmpty || r.Width < area.Width * 0.09 || r.Height < area.Height * 0.18) continue; r.Intersect(area); if (r.IsEmpty || r.Height < area.Height * 0.15 || cx.Any(z => Igual(z, r, 12))) continue; cx.Add(r); cxE.Add(e); } lidoCx = DateTime.Now; }
+      var n = new List<Item>(); foreach (var e in tudo.Where(x => x.Cached.IsKeyboardFocusable && x.Cached.IsEnabled)) { var r = e.Cached.BoundingRectangle; if (r.IsEmpty) continue; n.Add(new Item { R = r, E = e, Fora = e.Cached.IsOffscreen || !area.Contains(new Point(r.X + r.Width / 2, r.Y + r.Height / 2)) }); }
+      var perto = area; perto.Inflate(area.Width, area.Height * 1.5); n = Limpar(n.Where(i => perto.Contains(i.M)).ToList(), area); if (Site) { var gs = new List<Rect>(); foreach (var e in tudo.Where(x => x.Cached.ControlType == ControlType.Group)) { var r = e.Cached.BoundingRectangle; if (!r.IsEmpty) gs.Add(r); } Cartoes(n, gs, area, presos); } Separar(n, cx, area); l = n;
     }
-    lido = DateTime.Now; Quantos = l.Count(i => !i.Fora); Tempo = (int)re.ElapsedMilliseconds;
+    Vezes++; lido = DateTime.Now; Quantos = l.Count(i => !i.Fora); Tempo = (int)re.ElapsedMilliseconds;
   }
   public Rect Moldura { get { lock (tranca) return quadro; } } Rect quadro = Rect.Empty;
   void Por(Item i) { eu = i; lock (tranca) { aqui = i == null ? Rect.Empty : i.R; quadro = i == null ? Rect.Empty : i.Q; } if (i != null && !i.Fora) guardado[i.S] = i.R; tem = i != null && Quantos >= 3; if (i != null && Mudou != null) { var v = i.Q; v.Intersect(Caixa(i.S)); Mudou(v.IsEmpty ? i.Q : v); } }
@@ -161,6 +170,7 @@ class Foco {
   }
 
   public static IEnumerable<string> Testar() {
+    yield return (Espera(true, true, true, true, 0) == 60000 && Espera(false, true, false, false, 90) == 25 && Espera(false, false, false, false, 20) == 1200 && Espera(false, false, false, false, 200) == 3000 && Espera(false, false, true, false, 20) == 250 ? "PASSOU  " : "FALHOU  ") + "moldura: descansa com quem so assiste e le menos a pagina pesada";
     Func<string, bool, string> r = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var a = new Rect(0, 64, 1920, 1016); var l = new List<Item>(); Action<double, double, double, double> p = (x, y, w, h) => l.Add(new Item { R = new Rect(x, y, w, h), Fora = y > 960 }); var cx = new List<Rect> { new Rect(10, 150, 300, 800), new Rect(330, 150, 1100, 800) };
     p(20, 80, 60, 44); p(500, 76, 500, 52); for (int i = 0; i < 8; i++) p(20, 160 + i * 70, 280, 64); for (int k = 0; k < 4; k++) { p(350 + k * 260, 200, 240, 300); p(370 + k * 260, 460, 100, 24); } for (int i = 0; i < 8; i++) { p(350, 560 + i * 60, 1060, 56); p(1300, 570 + i * 60, 36, 36); p(1350, 570 + i * 60, 36, 36); } p(900, 1000, 60, 60); l.Last().Fora = false; p(330, 150, 1100, 800);
     var v = Limpar(l, a); Separar(v, cx, a); Func<double, double, Item> em = (x, y) => v.First(i => i.R.X == x && i.R.Y == y); bool rl; Func<Item, Tecla, bool, Item> ir = (i, t, rola) => Ir(v, i, t, rola, out rl);
@@ -187,7 +197,7 @@ partial class Inicio {
   bool esperaCortina; void DepoisDaCortina() { if (esperaCortina) return; esperaCortina = true; var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; t.Tick += (o, e) => { if (dentro && Coberto) return; t.Stop(); esperaCortina = false; if (dentro && ComFoco && foco != null && foco.Tem) foco.Mudou(foco.Moldura); }; t.Start(); }
   void LigarFoco() {
     if (!bots.Moldura || solta || !dentro || proprio) { PararFoco(); return; }
-    if (foco == null) { foco = new Foco(); foco.Mudou = r => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)(() => { if (!ComFoco || ratoNaMao) return; Despertar(); if (Coberto) { DepoisDaCortina(); return; } if (contorno == null) contorno = new Contorno(); contorno.Guiar(r); if (!contouFoco) { contouFoco = true; Estacionar(); DicasDaBarra(); } })); }
+    if (foco == null) { foco = new Foco(); foco.Mudou = r => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, (Action)(() => { if (r.IsEmpty) { if (contorno != null) contorno.Apagar(); return; } if (!ComFoco || ratoNaMao) return; Despertar(); if (Coberto) { DepoisDaCortina(); return; } if (contorno == null) contorno = new Contorno(); contorno.Guiar(r); if (!contouFoco) { contouFoco = true; Estacionar(); DicasDaBarra(); } })); }
     contouFoco = false; foco.Site = !noDiscord && !outro; foco.Entrar(daFrente, AreaDoApp);
   }
   void PararFoco() { if (foco != null) foco.Parar(); if (contorno != null) contorno.Apagar(); contouFoco = false; }
@@ -199,6 +209,7 @@ partial class Inicio {
   // Um passo por quadro no modo moldura.
   void NoFoco(double dt, bool clique, bool outroClique, bool volta, int novo, List<Tecla> novas, DateTime agora) {
     if (contorno != null) contorno.Passo(dt); if (guardaMouse != DateTime.MinValue && agora > guardaMouse && !clique && !outroClique) Estacionar(); var r = foco.Aqui; int mx = (int)(r.X + r.Width / 2), my = (int)(r.Y + r.Height / 2);
+    if (foco.Dorme && (clique || outroClique)) { foco.Chamar(); soltar = direito = true; } // a moldura estava descansando: o primeiro toque so a traz de volta
     if (soltar) { if (!clique && !volta) soltar = false; }
     else {
       if (clique != clicando && !r.IsEmpty) { clicando = clique; if (clique) { Rato.SetCursorPos(mx, my); if (contorno != null) contorno.Apertar(); Rato.Botao(true); } else { bool texto = Rato.EmTexto(); Rato.Botao(false); if (NoSpotify && r.Width > LA * 0.3 && r.Width > r.Height * 4) { Rato.Botao(true); Rato.Botao(false); } guardaMouse = agora.AddMilliseconds(260); foco.Clicou(false, new Point(mx, my)); if (texto) { AbrirTeclado(null); return; } } }
