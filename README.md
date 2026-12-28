@@ -58,18 +58,30 @@ Measured in Resident Evil Requiem on an RTX 4060, in the same spot of the game:
 | Graphics card | Status |
 |---|---|
 | RTX 20, 30, 40 and 50 | Supported. Tested on an RTX 4060 |
-| AMD, Intel Arc and GTX | Experimental, through Intel XeSS, in games that already include DLSS frame generation. Not tested on those cards yet |
+| AMD | Experimental: through the driver itself (AMD Fluid Motion Frames), the TelaJogos generator or Intel XeSS. Not tested on an AMD card yet |
+| Intel Arc and GTX | Experimental: through the TelaJogos generator or Intel XeSS. Not tested on those cards yet |
+
+### The TelaJogos frame generator (in testing)
+
+A generator written from scratch, open source and not tied to a graphics card brand. It uses the game's image and depth to create the frames your display is missing, from 2x to 4x. Nothing is downloaded: it comes with the app.
+
+- **Where it works:** offline 64-bit games on DirectX 11 or 12. Not yet on Vulkan, OpenGL or 32-bit games.
+- **How to turn it on:** in **Optimize > Max Optimization**, choose the TelaJogos generator. It is per game and off by default.
+- **Measured on an RTX 4060, 1080p, 100 Hz display:** 50 frames became about 100 in Cyberpunk 2077 (the game's benchmark) and in the Resident Evil Requiem menu.
+- **Still to do:** test on AMD and Intel cards, in 4K and in more games. It uses part of the graphics card: if the card is already at its limit, it doesn't help.
+
+Tried it on another card? Tell us in an [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). The code is in [codigo/gerador](codigo/gerador).
 
 **Good to know**
 
 - It is off until you turn it on. Choose one game, or press **Turn on for all games** once: the app then handles every offline game you have and the ones you install later.
 - If a game crashes right after the change, the app undoes it by itself. It also removes frame generation from games that already run faster than your display.
-- It is only for offline games. The app checks for anti-cheat and the game's Steam page, and leaves online games alone.
+- It is only for offline games. The app checks for anti-cheat and the game's Steam page, and puts nothing in online games. If a game has single-player and unprotected online modes, only the graphics card's driver can create frames.
 - Older games (32-bit or without DirectX 11/12) can't use it. They keep the regular Optimize.
 - It can cause visual glitches or crashes in some games. Turning it off puts the files back.
 - Created frames make motion look smoother. They don't make the controls respond faster, and rendering fewer real frames can make them a little slower. On a 60 Hz TV, 2x is usually enough.
 
-Frame generation uses [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker) by dashdogy, with official NVIDIA DLSS and Intel XeSS files. The app downloads them from their GitHub pages when you turn it on and checks that each file is the original.
+Apart from its own generator and the card's driver, frame generation uses [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker) by dashdogy, with official NVIDIA DLSS and Intel XeSS files. The app downloads them from their GitHub pages when you turn it on and checks that each file is the original.
 
 ## Everything over the game
 

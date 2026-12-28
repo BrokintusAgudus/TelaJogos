@@ -58,18 +58,30 @@ Medido no Resident Evil Requiem com uma RTX 4060, no mesmo ponto do jogo:
 | Placa de vídeo | Situação |
 |---|---|
 | RTX 20, 30, 40 e 50 | Funciona. Testado em uma RTX 4060 |
-| AMD, Intel Arc e GTX | Experimental, pelo Intel XeSS, em jogos que já trazem a geração de quadros do DLSS. Ainda não testado nessas placas |
+| AMD | Experimental: pelo próprio driver (AMD Fluid Motion Frames), pelo gerador do TelaJogos ou pelo Intel XeSS. Ainda não testado em uma placa AMD |
+| Intel Arc e GTX | Experimental: pelo gerador do TelaJogos ou pelo Intel XeSS. Ainda não testado nessas placas |
+
+### O gerador de quadros do TelaJogos (em teste)
+
+Um gerador feito do zero, de código aberto, que não depende da marca da placa. Ele usa a imagem e a profundidade do jogo para criar os quadros que faltam até a sua tela, de 2x a 4x. Nada é baixado: ele já vem no app.
+
+- **Onde serve:** jogos offline de 64 bits em DirectX 11 ou 12. Vulkan, OpenGL e jogos de 32 bits ainda não.
+- **Como ligar:** em **Otimizar > Otimização máxima**, escolha **Usar o gerador do TelaJogos**. É por jogo e vem desligado.
+- **Medido em uma RTX 4060, 1080p, tela de 100 Hz:** 50 quadros viraram cerca de 100 no Cyberpunk 2077 (teste de desempenho do jogo) e no menu do Resident Evil Requiem.
+- **O que falta:** testar em placas AMD e Intel, em 4K e em mais jogos. Ele usa parte da placa de vídeo: com ela já no limite, não ajuda.
+
+Testou em outra placa? Conte em uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). O código está em [codigo/gerador](codigo/gerador).
 
 **Bom saber**
 
 - Vem desligado. Você escolhe um jogo, ou aperta **Ligar em todos os jogos** uma vez: o app cuida de todos os jogos offline que você tem e dos que instalar depois.
 - Se um jogo fechar logo depois do ajuste, o app desfaz sozinho. Ele também tira a criação de quadros dos jogos que já passam do que a sua tela mostra.
-- É só para jogos offline. O app procura proteção contra trapaça, confere a página do jogo na Steam e não mexe nos online.
+- É só para jogos offline. O app procura proteção contra trapaça, confere a página do jogo na Steam e não coloca nada nos online. Se o jogo tem modo para um jogador e online sem proteção, só o driver da placa pode criar quadros.
 - Jogos antigos (32 bits ou sem DirectX 11/12) não aceitam. Eles continuam com o Otimizar normal.
 - Pode dar falha na imagem ou fechar alguns jogos. Desligar devolve os arquivos.
 - Quadros criados deixam o movimento mais liso. Eles não fazem o controle responder mais rápido, e calcular menos quadros reais pode atrasar um pouco. Em TV de 60 Hz, 2x costuma bastar.
 
-A criação de quadros usa o [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker), de dashdogy, com arquivos oficiais do NVIDIA DLSS e do Intel XeSS. O app baixa tudo das páginas deles no GitHub quando você liga e confere se cada arquivo é o original.
+Fora do gerador próprio e do driver da placa, a criação de quadros usa o [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker), de dashdogy, com arquivos oficiais do NVIDIA DLSS e do Intel XeSS. O app baixa tudo das páginas deles no GitHub quando você liga e confere se cada arquivo é o original.
 
 ## Tudo por cima do jogo
 

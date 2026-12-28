@@ -23,7 +23,8 @@ static class Todos {
   public static void Largar(string dir, string jogo) { if (Ligado(dir) || Estado(dir, jogo) != "") Marcar(dir, jogo, "nao"); }
   public static int[] Contar(string dir) { var l = Ler(dir); return new[] { l.Count(x => x[1] == "feito" || x[1] == "certo"), l.Count(x => x[1] == "graficos"), l.Count(x => x[1] == "online") }; }
 
-  static string Marca(string pasta, Jogo g) { try { var p = pasta ?? g.Arquivo; return string.IsNullOrEmpty(p) ? "-" : Directory.Exists(p) ? Directory.GetLastWriteTimeUtc(p).Ticks.ToString() : "-"; } catch (IOException) { return "-"; } catch (UnauthorizedAccessException) { return "-"; } }
+  // O "b" muda quando o app aprende um caminho novo: os jogos que ficaram sem quadros criados sao olhados de novo.
+  static string Marca(string pasta, Jogo g) { try { var p = pasta ?? g.Arquivo; return string.IsNullOrEmpty(p) ? "-" : Directory.Exists(p) ? Directory.GetLastWriteTimeUtc(p).Ticks + "b" : "-"; } catch (IOException) { return "-"; } catch (UnauthorizedAccessException) { return "-"; } }
   public static string TelaDo(Jogo g) { return Troca.Conectadas().Contains(g.Casa) ? g.Casa : Tela.Atual() ?? g.Casa; }
   static JogoUnreal Un(Jogo g, string pasta) { return string.IsNullOrEmpty(g.Arquivo) ? Otimo.DaUnreal(pasta) : null; }
   // So olha de novo se o jogo mudou de versao, ou se da outra vez faltou internet.

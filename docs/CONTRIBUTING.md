@@ -43,6 +43,8 @@ O código fica em `codigo/`, os testes e outros scripts em `ferramentas/`.
 | `Menu.cs` | O menu por cima do jogo |
 | `Otimo.cs`, `Maquina.cs` (Unreal), `Unity.cs` | Ajuste de gráficos |
 | `Nivel.cs`, `Todos.cs` | Otimização máxima |
+| `NaPlaca.cs` | Quadros criados pelo driver da AMD ou da NVIDIA |
+| `gerador/` | O gerador de quadros próprio, em C++. `montar.py` monta a `gerador.dll` com o Build Tools 2022 |
 | `Controle.cs`, `Ouvido.cs` | Controles |
 | `Varrer.cs`, `Lojas.cs`, `Contas.cs` | Achar jogos |
 
@@ -77,5 +79,5 @@ Don't create releases: everyone's app updates from them. The project owner publi
 - **Light.** Disk, network and graphics card reads stay off the main thread, and big libraries must not slow it down.
 - **Real data only.** No made-up numbers on screen.
 - **C# 5.** It is the compiler that comes with Windows: no `$"..."`, `?.` or `nameof`.
-- **Where things are.** The code is in `codigo/`, tests and other scripts in `ferramentas/`.
+- **Where things are.** The code is in `codigo/`, tests and other scripts in `ferramentas/`. The frame generator is in `codigo/gerador/` (C++; `montar.py` builds `gerador.dll` with Build Tools 2022).
 - **Text.** Write it in Portuguese in the code and add translations to `codigo/idiomas.tsv` (pt, en, es, fr, de, separated by tabs).

@@ -321,6 +321,7 @@ partial class Janela : Form {
     foreach (var g in ab) if (!partidas.ContainsKey(g)) partidas[g] = new Partida(g.Titulo, DateTime.Now);
     Medir(ab);
     if (ab.Count > 0 && atual != null) { var tn = Tela.De(atual); if (tn != null) foreach (var g in ab) { var s = NivelConsole.Passo(dir, g.Nome, tn.Hz); if (s != null) motor.Log("Quadros criados em " + g.Nome + ": " + s); } }
+    LigarAmd(ab);
     if (n % 15 == 0) foreach (var g in ab) if (g.Arquivo == "" && !unreal.ContainsKey(g)) { var u = Unreal.Aberto(Vigia.NomesDosOutros()); if (u != null) unreal[g] = u; }
     if (leitura != Placa.Leitura) { leitura = Placa.Leitura; foreach (var p in partidas.Values) p.Ler(Placa.Temp, Placa.Uso, Placa.Mem, Placa.MemTotal, Placa.Larg);
       quente = ab.Count > 0 && (Placa.Termico || Placa.Temp >= 87) ? quente + 1 : 0;
@@ -343,6 +344,12 @@ partial class Janela : Form {
   void PassoTodos(bool livre) {
     livreTodos = livre; if (n % 10 != 0) return; bool lig = Todos.Ligado(dir); if (lig && !todosAntes) voltaTodos = DateTime.MinValue; todosAntes = lig; if (!lig || !livre || DateTime.Now < voltaTodos || Interlocked.Exchange(ref fazendoTodos, 1) == 1) return; voltaTodos = DateTime.Now.AddMinutes(30);
     var th = new Thread(() => { try { var js = motor.Jogos.Concat(Programa.Instalados().Select(j => new Jogo(j.Nome, "") { Titulo = j.Titulo ?? j.Nome, Abrir = j.Abrir })).GroupBy(x => x.Nome).Select(x => x.First()).ToList(); Todos.Passar(dir, js, () => livreTodos, NivelConsole.Olhar, motor.Log); } catch (Exception x) { motor.Log("ERRO nivel console em todos: " + x.Message); } finally { fazendoTodos = 0; } }) { IsBackground = true, Priority = ThreadPriority.Lowest }; th.Start();
+  }
+  // O gerador da AMD vale para o PC inteiro: so fica ligado com o jogo certo aberto e nenhum outro junto.
+  int amdQuer = -1, amdVez;
+  void LigarAmd(HashSet<Jogo> ab) {
+    int q = ab.Count > 0 && ab.All(g => NivelConsole.TipoDe(dir, g.Nome) == "video") ? 1 : 0; if (q == amdQuer || Maquina.Atual.Placa.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) < 0 && !System.Text.RegularExpressions.Regex.IsMatch(Maquina.Atual.Placa, @"\bRX *\d") || Interlocked.Exchange(ref amdVez, 1) == 1) return; amdQuer = q;
+    ThreadPool.QueueUserWorkItem(_ => { try { if (!(q == 1 ? NaPlaca.Amd.Comecou(dir) : NaPlaca.Amd.Acabou(dir))) motor.Log("AVISO: a placa AMD nao aceitou " + (q == 1 ? "ligar" : "desligar") + " os quadros criados"); else if (q == 1) motor.Log("Quadros criados pela placa AMD: ligados"); } catch (Exception x) { motor.Log("ERRO na placa AMD: " + x.Message); } finally { amdVez = 0; } });
   }
   void DepoisDoNivel(Jogo g, DateTime de, int hz) {
     if (!NivelConsole.Ligado(dir, g.Nome)) return; double reais = NivelConsole.Meio(g.Nome); var ate = DateTime.Now; ThreadPool.QueueUserWorkItem(_ => { Thread.Sleep(20000); try { if (Programa.Aberto(g, Programa.Processos())) return; var a = Todos.Fim(dir, g, de, ate, reais, hz); if (a == null) return; motor.Log("Otimizacao maxima em " + g.Nome + ": " + Todos.Estado(dir, g.Nome)); BeginInvoke((Action)(() => Avisar(a[0], a[1], ToolTipIcon.Info))); } catch (Exception x) { motor.Log("ERRO ao desfazer o nivel console: " + x.Message); } });

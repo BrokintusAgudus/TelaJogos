@@ -9,6 +9,12 @@
 !codigo/
 !codigo/*.cs
 !codigo/idiomas.tsv
+!codigo/gerador/
+!codigo/gerador/*.cpp
+!codigo/gerador/*.h
+!codigo/gerador/*.hlsl
+!codigo/gerador/montar.py
+!codigo/gerador/gerador.dll
 !ferramentas/
 !ferramentas/*.ps1
 !.github/
