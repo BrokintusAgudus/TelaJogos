@@ -63,7 +63,8 @@ Para abrir o modo imersão, aperte o **botão PS ou Xbox 3 vezes** na área de t
 | Setas ou alavanca | Andar pelos jogos |
 | X (A no Xbox) | Abrir |
 | Círculo (B no Xbox) | Voltar |
-| L1 e R1 | Trocar entre Jogos, Biblioteca, Aplicativos e Capturas |
+| L1 e R1 | Trocar entre Jogos, Biblioteca, Aplicativos, Capturas e Troféus |
+| L2 e R2 (LT e RT no Xbox) | Passar os jogos em Jogos, trocar os filtros na Biblioteca e em Troféus |
 | Options (Menu no Xbox) | Energia |
 | L3 (LS no Xbox), dentro dos aplicativos | Troca entre a moldura e o ponteiro de mouse |
 | Mouse | A roda passa os jogos e as listas, o botão direito volta |

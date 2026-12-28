@@ -92,7 +92,7 @@ partial class Inicio {
 
   void NosLivros(Tecla t) {
     if (t == Tecla.Voltar) { Toque.Tocar("voltar"); if (procura != "") { procura = ""; livro = 0; Arrumar(); } else SairApps(); return; } if (t == Tecla.L1 || t == Tecla.R1) { Aba(t == Tecla.L1 ? 0 : 2); return; }
-    if (t == Tecla.Quadrado) { Filtrar(filtro + 1); return; } if (t == Tecla.Triangulo) { AbrirTeclado(procura, s => { procura = s.Trim(); livro = 0; Arrumar(); }); return; } if (estante.Count == 0) return;
+    if (t == Tecla.Quadrado || t == Tecla.R2 || t == Tecla.L2) { Filtrar(filtro + (t == Tecla.L2 ? Filtros - 1 : 1)); return; } if (t == Tecla.Triangulo) { AbrirTeclado(procura, s => { procura = s.Trim(); livro = 0; Arrumar(); }); return; } if (estante.Count == 0) return;
     if (t == Tecla.Ok) { Toque.Tocar("escolher"); AbrirLivro(); return; } int n = livro;
     if (t == Tecla.Opcoes) { if (estante.Count > 1) while (n == livro) n = dado.Next(estante.Count); Toque.Tocar("sortear"); } else { n = Passo(livro, t, estante.Count); if (n == livro) return; Toque.Tocar("mover"); }
     int vira = n / BPAG - livro / BPAG; livro = n; if (vira != 0) { Largar(0, vira > 0 ? -70 : 70); MontarLivros(); Virar(vira); } else MarcarLivros();
