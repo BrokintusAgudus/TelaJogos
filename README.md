@@ -295,6 +295,8 @@ Displays are detected automatically. Changed monitors? Use Settings and detect t
 
 The source code is all here, under the [MIT license](LICENSE): use it, change it and share it. Found a bug or have an idea? Open an [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). To send a change, read the short [contributing guide](docs/CONTRIBUTING.md). Translations are in [idiomas.tsv](codigo/idiomas.tsv), one line per text.
 
+TelaJogos is free and stays that way. If it helped you, you can [support it on Ko-fi](https://ko-fi.com/bronkitusagudus).
+
 Game names, logos and artwork belong to their owners. TelaJogos is not affiliated with Sony, Microsoft, Valve or any game publisher.
 
 <sub>Friends, songs and achievement numbers in the pictures are examples. The in-game menu and achievement pictures show the app's real panels placed over game artwork.</sub>

@@ -311,6 +311,8 @@ O `ferramentas/testar.ps1` confere tudo usando cópias dos arquivos dos jogos, e
 
 O código está todo aqui, com a [licença MIT](LICENSE): pode usar, mudar e compartilhar. Achou um erro ou teve uma ideia? Abra uma [issue](https://github.com/BrokintusAgudus/TelaJogos/issues). Para mandar uma mudança, leia o [guia curto](docs/CONTRIBUTING.md). As traduções ficam em [idiomas.tsv](codigo/idiomas.tsv), uma linha por texto.
 
+O TelaJogos é de graça e continua assim. Se ele ajudou você, dá para [apoiar pelo Ko-fi](https://ko-fi.com/bronkitusagudus).
+
 Nomes, logos e artes dos jogos são dos seus donos. O TelaJogos não tem ligação com Sony, Microsoft, Valve ou qualquer editora de jogos.
 
 <sub>Os amigos, as músicas e os números de conquistas das imagens são exemplos. As imagens do menu no jogo e da conquista mostram os painéis reais do app sobre a arte de um jogo.</sub>
