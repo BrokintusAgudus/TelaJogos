@@ -793,6 +793,7 @@ partial class Janela : Form
                using (var f = new JanelaAlexa(alexa != null && alexa.Ativo, alexa == null ? 0 : alexa.Porta))
                    f.ShowDialog(this);
            });
+        bt(2, 1, y2 + 52, "Abrir logs", () => { var arq = Path.Combine(dir, "registro.txt"); try { Process.Start(new ProcessStartInfo(File.Exists(arq) ? arq : "explorer.exe", File.Exists(arq) ? "" : dir) { UseShellExecute = true }); } catch (Exception) { } });
         int y3 = onde[3] + 16;
         if (!Tela.Uma)
         {

@@ -19,6 +19,7 @@ class Foto
 {
     public string Arq, Jogo, Id = "";
     public DateTime Quando;
+    public bool Video;
     static readonly Regex nossa = new Regex(@"^(.+) (\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2})$"),
                           dela = new Regex(@"^(\d{14})_\d+$");
     public static string Pasta()
@@ -59,12 +60,20 @@ class Foto
             var vc =
                 IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Captures");
             if (Directory.Exists(vc))
+            {
                 foreach (var f in Directory.GetFiles(vc, "*.png").Concat(Directory.GetFiles(vc, "*.jpg")))
                 {
                     var x = Ler(f, null);
                     if (x != null && r.All(q => Math.Abs((q.Quando - x.Quando).TotalSeconds) > 2))
                         r.Add(x);
                 }
+                foreach (var f in Directory.GetFiles(vc, "*.mp4"))
+                {
+                    var nm = IOPath.GetFileNameWithoutExtension(f);
+                    var limpo = Regex.Replace(nm, @"\s+\d{4}-\d{2}-\d{2}.*$", "").Trim();
+                    r.Add(new Foto { Arq = f, Jogo = (limpo == "" ? nm : limpo) + " (Clipe)", Quando = File.GetLastWriteTime(f), Video = true });
+                }
+            }
         }
         catch (IOException)
         {
@@ -1426,6 +1435,17 @@ partial class Inicio
     // Devolve true quando a tecla era dos botoes de cima ou dos atalhos.
     bool NaCasa(Tecla t)
     {
+        if (t == Tecla.Triangulo && andar == 1)
+        {
+            var gs = Grupos();
+            if (gs.Count > 1)
+            {
+                Toque.Tocar("aba");
+                int k = (gs.FindIndex(g => string.Equals(g, pg.Grupo, StringComparison.OrdinalIgnoreCase)) + 1) % gs.Count;
+                PorGrupo(gs[k]);
+                return true;
+            }
+        }
         if (t == Tecla.Cima || t == Tecla.Baixo)
         {
             Mudar(andar + (t == Tecla.Baixo ? 1 : -1));
@@ -1881,6 +1901,17 @@ partial class Inicio
     }
     void AbrirFoto()
     {
+        if (foto >= 0 && foto < vistas.Count && vistas[foto].Video)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(vistas[foto].Arq) { UseShellExecute = true });
+            }
+            catch (Exception)
+            {
+            }
+            return;
+        }
         modo = "foto";
         montagem++;
         Largar(0, 0);

@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 static class Atualiza
 {
-    public const int VERSAO = 81, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
+    public const int VERSAO = 82, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
                                              // publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
     // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a
     // 78 e a 1.13
@@ -425,7 +425,7 @@ static class Atualiza
             {
             } // o console e o menu usam o arquivo de antes
         var arg = "--minimizado" + (a.Length > 3 && a[3] == "console" ? " --volta-console" : "");
-        if (Abriu(exe, arg))
+        if (Abriu(exe, arg) || Vivo())
         {
             log("App atualizado");
             return 0;
@@ -456,7 +456,7 @@ static class Atualiza
                 for (int i = 0; i < 60; i++)
                 {
                     if (p.WaitForExit(250))
-                        return false;
+                        return Vivo();
                     if (i >= 16 && Vivo())
                         return true;
                 }
