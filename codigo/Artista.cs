@@ -1,5 +1,6 @@
-// Capa, arte de fundo e logo dos jogos que nao vieram da Steam. Procura pelo nome na loja publica da Steam e guarda no PC.
-// So sai o nome do jogo, sem conta nem senha. A pessoa pode desligar em Configuracoes > Sistema.
+// Capa, arte de fundo e logo dos jogos que nao vieram da Steam. Procura pelo nome na loja publica da Steam e
+// guarda no PC. So sai o nome do jogo, sem conta nem senha. A pessoa pode desligar em Configuracoes >
+// Sistema.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,103 +14,477 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 
-static class Artista {
-  public static string Pasta; // a do app; vazia nos testes que nao pedem
-  static string Opcao(string dir) { return Path.Combine(dir, "capas_internet.txt"); }
-  public static bool Ligada(string dir) { try { return !File.Exists(Opcao(dir)) || File.ReadAllText(Opcao(dir)).Trim() != "nao"; } catch (IOException) { return false; } }
-  public static void PorLigada(string dir, bool v) { try { File.WriteAllText(Opcao(dir), v ? "sim" : "nao"); } catch (IOException) { } }
+static class Artista
+{
+    public static string Pasta; // a do app; vazia nos testes que nao pedem
+    static string Opcao(string dir)
+    {
+        return Path.Combine(dir, "capas_internet.txt");
+    }
+    public static bool Ligada(string dir)
+    {
+        try
+        {
+            return !File.Exists(Opcao(dir)) || File.ReadAllText(Opcao(dir)).Trim() != "nao";
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
+    public static void PorLigada(string dir, bool v)
+    {
+        try
+        {
+            File.WriteAllText(Opcao(dir), v ? "sim" : "nao");
+        }
+        catch (IOException)
+        {
+        }
+    }
 
-  static string Lugar(string titulo) { var s = Lojas.Simples(titulo); return Pasta == null || s == "" ? null : Path.Combine(Pasta, "artes", "loja", s.Length > 60 ? s.Substring(0, 60) : s); }
-  // qual: "capa", "fundo", "logo" ou "deitada"
-  public static string Arquivo(string titulo, string qual) { var p = Lugar(titulo); if (p == null) return null; p = Path.Combine(p, qual + (qual == "logo" ? ".png" : ".jpg")); return File.Exists(p) ? p : null; }
-  static bool JaOlhou(string titulo) { var p = Lugar(titulo); if (p == null) return true; var f = Path.Combine(p, "id.txt"); try { return File.Exists(f) && (File.ReadAllText(f).Trim() != "" || (DateTime.Now - File.GetLastWriteTime(f)).TotalDays < 30); } catch (IOException) { return true; } }
+    static string Lugar(string titulo)
+    {
+        var s = Lojas.Simples(titulo);
+        return Pasta == null || s == ""
+                   ? null
+                   : Path.Combine(Pasta, "artes", "loja", s.Length > 60 ? s.Substring(0, 60) : s);
+    }
+    // qual: "capa", "fundo", "logo" ou "deitada"
+    public static string Arquivo(string titulo, string qual)
+    {
+        var p = Lugar(titulo);
+        if (p == null)
+            return null;
+        p = Path.Combine(p, qual + (qual == "logo" ? ".png" : ".jpg"));
+        return File.Exists(p) ? p : null;
+    }
+    static bool JaOlhou(string titulo)
+    {
+        var p = Lugar(titulo);
+        if (p == null)
+            return true;
+        var f = Path.Combine(p, "id.txt");
+        try
+        {
+            return File.Exists(f) && (File.ReadAllText(f).Trim() != "" ||
+                                      (DateTime.Now - File.GetLastWriteTime(f)).TotalDays < 30);
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+    }
 
-  // Palavras de edicao que nao mudam o jogo: "Remastered" ainda serve de capa, "Vice City" nao.
-  static readonly Regex edicao = new Regex(@"^(\W|the|of|year|game|remaster(ed)?|remake|enhanced|definitive|complete|deluxe|ultimate|gold|goty|standard|special|legendary|director'?s|cut|edition|pc|windows|version|and|hd)*$", RegexOptions.IgnoreCase);
-  static readonly Regex anexo = new Regex(@"soundtrack|\bost\b|artbook|\bdlc\b|\bpack\b|season pass|\bdemo\b|wallpaper|playtest", RegexOptions.IgnoreCase);
-  // Escolhe o jogo de mesmo nome. Na duvida, nenhum: capa errada e pior que sem capa.
-  public static string Escolher(string titulo, List<KeyValuePair<string, string>> achados) {
-    var s = Lojas.Simples(titulo); if (s == "") return ""; var bons = achados.Where(x => !anexo.IsMatch(x.Value) || anexo.IsMatch(titulo)).ToList();
-    var igual = bons.FirstOrDefault(x => Lojas.Simples(x.Value) == s); if (igual.Key != null) return igual.Key;
-    var t = Limpo(titulo); foreach (var x in bons) { var n = Limpo(x.Value); if (n.StartsWith(t + " ", StringComparison.OrdinalIgnoreCase) && edicao.IsMatch(n.Substring(t.Length)) || t.StartsWith(n + " ", StringComparison.OrdinalIgnoreCase) && edicao.IsMatch(t.Substring(n.Length))) return x.Key; }
-    return "";
-  }
-  static string Limpo(string s) { return Regex.Replace(Regex.Replace(s ?? "", "[®™©]", ""), @"[\s:\-–—_]+", " ").Trim(); }
+    // Palavras de edicao que nao mudam o jogo: "Remastered" ainda serve de capa, "Vice City" nao.
+    static readonly Regex edicao = new Regex(
+        @"^(\W|the|of|year|game|remaster(ed)?|remake|enhanced|definitive|complete|deluxe|ultimate|gold|" +
+        @"goty|standard|special|legendary|director'?s|cut|edition|pc|windows|version|and|hd)*$",
+        RegexOptions.IgnoreCase);
+    static readonly Regex anexo =
+        new Regex(@"soundtrack|\bost\b|artbook|\bdlc\b|\bpack\b|season pass|\bdemo\b|wallpaper|playtest",
+                  RegexOptions.IgnoreCase);
+    // Escolhe o jogo de mesmo nome. Na duvida, nenhum: capa errada e pior que sem capa.
+    public static string Escolher(string titulo, List<KeyValuePair<string, string>> achados)
+    {
+        var s = Lojas.Simples(titulo);
+        if (s == "")
+            return "";
+        var bons = achados.Where(x => !anexo.IsMatch(x.Value) || anexo.IsMatch(titulo)).ToList();
+        var igual = bons.FirstOrDefault(x => Lojas.Simples(x.Value) == s);
+        if (igual.Key != null)
+            return igual.Key;
+        var t = Limpo(titulo);
+        foreach (var x in bons)
+        {
+            var n = Limpo(x.Value);
+            if (n.StartsWith(t + " ", StringComparison.OrdinalIgnoreCase) &&
+                    edicao.IsMatch(n.Substring(t.Length)) ||
+                t.StartsWith(n + " ", StringComparison.OrdinalIgnoreCase) &&
+                    edicao.IsMatch(t.Substring(n.Length)))
+                return x.Key;
+        }
+        return "";
+    }
+    static string Limpo(string s)
+    {
+        return Regex.Replace(Regex.Replace(s ?? "", "[®™©]", ""), @"[\s:\-–—_]+", " ").Trim();
+    }
 
-  public static List<KeyValuePair<string, string>> LerBusca(string json) {
-    var r = new List<KeyValuePair<string, string>>(); var o = Ler(json); object l; if (o == null || !o.TryGetValue("items", out l) || !(l is object[])) return r;
-    foreach (var i in ((object[])l).OfType<Dictionary<string, object>>()) { object t, n, d; if (i.TryGetValue("type", out t) && t as string == "app" && i.TryGetValue("id", out d) && Regex.IsMatch(d + "", @"^\d{1,10}$") && i.TryGetValue("name", out n)) r.Add(new KeyValuePair<string, string>(d + "", n + "")); } return r;
-  }
-  // Os enderecos das artes: capa, fundo e deitada. So nomes simples entram no endereco.
-  public static Dictionary<string, string> LerArtes(string json, string id) {
-    var r = new Dictionary<string, string>(); var o = Ler(json); try {
-      var a = (Dictionary<string, object>)((Dictionary<string, object>)((object[])((Dictionary<string, object>)o["response"])["store_items"])[0])["assets"]; var molde = a["asset_url_format"] + "";
-      if (!Regex.IsMatch(molde, @"^steam/apps/" + id + @"/[\w/]*\$\{FILENAME\}(\?t=\d+)?$")) return r;
-      Action<string, string[]> por = (q, ns) => { foreach (var n in ns) { object v; if (a.TryGetValue(n, out v) && Regex.IsMatch(v + "", @"^[\w/\-]+\.(jpg|png)$")) { r[q] = "https://shared.steamstatic.com/store_item_assets/" + molde.Replace("${FILENAME}", v + ""); return; } } };
-      por("capa", new[] { "library_capsule_2x", "library_capsule" }); por("fundo", new[] { "library_hero_2x", "library_hero" }); por("deitada", new[] { "header", "main_capsule" });
-    } catch (NullReferenceException) { } catch (KeyNotFoundException) { } catch (InvalidCastException) { } catch (IndexOutOfRangeException) { } return r;
-  }
-  static Dictionary<string, object> Ler(string json) { try { return new JavaScriptSerializer { MaxJsonLength = 4000000 }.DeserializeObject(json ?? "") as Dictionary<string, object>; } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
+    public static List<KeyValuePair<string, string>> LerBusca(string json)
+    {
+        var r = new List<KeyValuePair<string, string>>();
+        var o = Ler(json);
+        object l;
+        if (o == null || !o.TryGetValue("items", out l) || !(l is object[]))
+            return r;
+        foreach (var i in ((object[])l).OfType<Dictionary<string, object>>())
+        {
+            object t, n, d;
+            if (i.TryGetValue("type", out t) && t as string == "app" && i.TryGetValue("id", out d) &&
+                Regex.IsMatch(d + "", @"^\d{1,10}$") && i.TryGetValue("name", out n))
+                r.Add(new KeyValuePair<string, string>(d + "", n + ""));
+        }
+        return r;
+    }
+    // Os enderecos das artes: capa, fundo e deitada. So nomes simples entram no endereco.
+    public static Dictionary<string, string> LerArtes(string json, string id)
+    {
+        var r = new Dictionary<string, string>();
+        var o = Ler(json);
+        try
+        {
+            var a = (Dictionary<string, object>)((Dictionary<string, object>)((object[])(
+                (Dictionary<string, object>)o["response"])["store_items"])[0])["assets"];
+            var molde = a["asset_url_format"] + "";
+            if (!Regex.IsMatch(molde, @"^steam/apps/" + id + @"/[\w/]*\$\{FILENAME\}(\?t=\d+)?$"))
+                return r;
+            Action<string, string[]> por = (q, ns) =>
+            {
+                foreach (var n in ns)
+                {
+                    object v;
+                    if (a.TryGetValue(n, out v) && Regex.IsMatch(v + "", @"^[\w/\-]+\.(jpg|png)$"))
+                    {
+                        r[q] = "https://shared.steamstatic.com/store_item_assets/" +
+                               molde.Replace("${FILENAME}", v + "");
+                        return;
+                    }
+                }
+            };
+            por("capa", new[] { "library_capsule_2x", "library_capsule" });
+            por("fundo", new[] { "library_hero_2x", "library_hero" });
+            por("deitada", new[] { "header", "main_capsule" });
+        }
+        catch (NullReferenceException)
+        {
+        }
+        catch (KeyNotFoundException)
+        {
+        }
+        catch (InvalidCastException)
+        {
+        }
+        catch (IndexOutOfRangeException)
+        {
+        }
+        return r;
+    }
+    static Dictionary<string, object> Ler(string json)
+    {
+        try
+        {
+            return new JavaScriptSerializer { MaxJsonLength = 4000000 }.DeserializeObject(json ?? "")
+                as Dictionary<string, object>;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
 
-  static byte[] Pedir(string url, int max) {
-    ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; var p = (HttpWebRequest)WebRequest.Create(url); p.Timeout = p.ReadWriteTimeout = 8000; p.AllowAutoRedirect = false; var m = new MemoryStream();
-    using (var r = (HttpWebResponse)p.GetResponse()) { if (r.StatusCode != HttpStatusCode.OK) return null; using (var s = r.GetResponseStream()) { var b = new byte[65536]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { m.Write(b, 0, n); if (m.Length > max) return null; } } } return m.ToArray();
-  }
-  // Endereco que veio do app de outra loja: so os servidores de imagem delas, e em jpg, que todo Windows abre.
-  public static string DaLoja(string u) { u = (u ?? "").Trim(); if (u.StartsWith("//")) u = "https:" + u; Uri e; if (!Uri.TryCreate(u, UriKind.Absolute, out e) || e.Scheme != "https" || !Regex.IsMatch(e.Host, @"(^|\.)(epicgames\.com|unrealengine\.com|gog\.com|gog-statics\.com)$")) return null; return Regex.Replace(e.AbsoluteUri, @"\.webp(?=\?|$)", ".jpg"); }
-  static bool Baixar(string url, string arq) {
-    try { var b = Pedir(url, 12000000); if (b == null || b.Length == 0) return false; var q = BitmapDecoder.Create(new MemoryStream(b), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0]; if (q.PixelWidth < 32 || q.PixelWidth > 8000 || q.PixelHeight > 8000) return false;
-      var parte = arq + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".parte"; File.WriteAllBytes(parte, b); if (File.Exists(arq)) File.Delete(arq); File.Move(parte, arq); return true;
-    } catch (Exception) { return false; } // sem internet, disco cheio ou imagem ruim: fica como estava
-  }
-  // Diz se chegou arte nova. Sem internet nao marca nada, e tenta de novo na proxima vez.
-  static readonly object vez = new object();
-  public static bool Buscar(string titulo) {
-    lock (vez) { if (JaOlhou(titulo)) return false; var p = Lugar(titulo); try {
-      var dono = Contas.Epic(Contas.ArqEpic()).Concat(Galaxy.Conta(Galaxy.Arq())).FirstOrDefault(x => DaLoja(x.Capa) != null && Lojas.Igual(x.Nome, titulo));
-      if (dono != null) { Directory.CreateDirectory(p); if (Baixar(DaLoja(dono.Capa), Path.Combine(p, "capa.jpg"))) { var fu = DaLoja(dono.Fundo); if (fu != null) { Baixar(fu, Path.Combine(p, "fundo.jpg")); } File.WriteAllText(Path.Combine(p, "id.txt"), "loja"); return true; } }
-      var ach = Pedir("https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=" + Uri.EscapeDataString(titulo), 2000000); if (ach == null) return false; var id = Escolher(titulo, LerBusca(Encoding.UTF8.GetString(ach))); Directory.CreateDirectory(p); if (id == "") { File.WriteAllText(Path.Combine(p, "id.txt"), ""); return false; }
-      var js = Pedir("https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + Uri.EscapeDataString("{\"ids\":[{\"appid\":" + id + "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},\"data_request\":{\"include_assets\":true}}"), 2000000); if (js == null) return false;
-      int n = 0; foreach (var a in LerArtes(Encoding.UTF8.GetString(js), id)) if (Baixar(a.Value, Path.Combine(p, a.Key + ".jpg"))) n++; if (n > 0) Baixar("https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/logo.png", Path.Combine(p, "logo.png"));
-      if (n > 0) File.WriteAllText(Path.Combine(p, "id.txt"), id); return n > 0;
-    } catch (Exception) { return false; } }
-  }
-  // Os jogos sem capa, um de cada vez e com calma.
-  public static void Faltando(string dir, IEnumerable<string> titulos, Action<string> chegou) {
-    if (Mapa.Teste != null || Pasta == null || !Ligada(dir)) return;
-    ThreadPool.QueueUserWorkItem(_ => { try { foreach (var t in titulos.Distinct()) { if (!Ligada(dir)) return; if (JaOlhou(t)) continue; if (Buscar(t)) chegou(t); Thread.Sleep(400); } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (InvalidOperationException) { } }); // janela fechada no meio: para
-  }
+    static byte[] Pedir(string url, int max)
+    {
+        ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+        var p = (HttpWebRequest)WebRequest.Create(url);
+        p.Timeout = p.ReadWriteTimeout = 8000;
+        p.AllowAutoRedirect = false;
+        var m = new MemoryStream();
+        using (var r = (HttpWebResponse)p.GetResponse())
+        {
+            if (r.StatusCode != HttpStatusCode.OK)
+                return null;
+            using (var s = r.GetResponseStream())
+            {
+                var b = new byte[65536];
+                int n;
+                while ((n = s.Read(b, 0, b.Length)) > 0)
+                {
+                    m.Write(b, 0, n);
+                    if (m.Length > max)
+                        return null;
+                }
+            }
+        }
+        return m.ToArray();
+    }
+    // Endereco que veio do app de outra loja: so os servidores de imagem delas, e em jpg, que todo Windows
+    // abre.
+    public static string DaLoja(string u)
+    {
+        u = (u ?? "").Trim();
+        if (u.StartsWith("//"))
+            u = "https:" + u;
+        Uri e;
+        if (!Uri.TryCreate(u, UriKind.Absolute, out e) || e.Scheme != "https" ||
+            !Regex.IsMatch(e.Host, @"(^|\.)(epicgames\.com|unrealengine\.com|gog\.com|gog-statics\.com)$"))
+            return null;
+        return Regex.Replace(e.AbsoluteUri, @"\.webp(?=\?|$)", ".jpg");
+    }
+    static bool Baixar(string url, string arq)
+    {
+        try
+        {
+            var b = Pedir(url, 12000000);
+            if (b == null || b.Length == 0)
+                return false;
+            var q =
+                BitmapDecoder
+                    .Create(new MemoryStream(b), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None)
+                    .Frames[0];
+            if (q.PixelWidth < 32 || q.PixelWidth > 8000 || q.PixelHeight > 8000)
+                return false;
+            var parte = arq + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".parte";
+            File.WriteAllBytes(parte, b);
+            if (File.Exists(arq))
+                File.Delete(arq);
+            File.Move(parte, arq);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        } // sem internet, disco cheio ou imagem ruim: fica como estava
+    }
+    // Diz se chegou arte nova. Sem internet nao marca nada, e tenta de novo na proxima vez.
+    static readonly object vez = new object();
+    public static bool Buscar(string titulo)
+    {
+        lock (vez)
+        {
+            if (JaOlhou(titulo))
+                return false;
+            var p = Lugar(titulo);
+            try
+            {
+                var dono = Contas.Epic(Contas.ArqEpic())
+                               .Concat(Galaxy.Conta(Galaxy.Arq()))
+                               .FirstOrDefault(x => DaLoja(x.Capa) != null && Lojas.Igual(x.Nome, titulo));
+                if (dono != null)
+                {
+                    Directory.CreateDirectory(p);
+                    if (Baixar(DaLoja(dono.Capa), Path.Combine(p, "capa.jpg")))
+                    {
+                        var fu = DaLoja(dono.Fundo);
+                        if (fu != null)
+                        {
+                            Baixar(fu, Path.Combine(p, "fundo.jpg"));
+                        }
+                        File.WriteAllText(Path.Combine(p, "id.txt"), "loja");
+                        return true;
+                    }
+                }
+                var ach = Pedir("https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=" +
+                                    Uri.EscapeDataString(titulo),
+                                2000000);
+                if (ach == null)
+                    return false;
+                var id = Escolher(titulo, LerBusca(Encoding.UTF8.GetString(ach)));
+                Directory.CreateDirectory(p);
+                if (id == "")
+                {
+                    File.WriteAllText(Path.Combine(p, "id.txt"), "");
+                    return false;
+                }
+                var js = Pedir(
+                    "https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" +
+                        Uri.EscapeDataString("{\"ids\":[{\"appid\":" + id +
+                                             ("}],\"context\":{\"language\":\"english\",\"country_code\":" +
+                                              "\"US\"},\"data_request\":{\"include_assets\":true}}")),
+                    2000000);
+                if (js == null)
+                    return false;
+                int n = 0;
+                foreach (var a in LerArtes(Encoding.UTF8.GetString(js), id))
+                    if (Baixar(a.Value, Path.Combine(p, a.Key + ".jpg")))
+                        n++;
+                if (n > 0)
+                    Baixar("https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/logo.png",
+                           Path.Combine(p, "logo.png"));
+                if (n > 0)
+                    File.WriteAllText(Path.Combine(p, "id.txt"), id);
+                return n > 0;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+    }
+    // Os jogos sem capa, um de cada vez e com calma.
+    public static void Faltando(string dir, IEnumerable<string> titulos, Action<string> chegou)
+    {
+        if (Mapa.Teste != null || Pasta == null || !Ligada(dir))
+            return;
+        ThreadPool.QueueUserWorkItem(
+            _ =>
+            {
+                try
+                {
+                    foreach (var t in titulos.Distinct())
+                    {
+                        if (!Ligada(dir))
+                            return;
+                        if (JaOlhou(t))
+                            continue;
+                        if (Buscar(t))
+                            chegou(t);
+                        Thread.Sleep(400);
+                    }
+                }
+                catch (IOException)
+                {
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }); // janela fechada no meio: para
+    }
 
-  // Pedidos da biblioteca: o que apareceu por ultimo na tela vem primeiro, um por vez, numa linha so.
-  static readonly List<KeyValuePair<string, Action>> fila = new List<KeyValuePair<string, Action>>(); static bool andando;
-  public static void Querer(string dir, string titulo, Action pronto) {
-    if (Mapa.Teste != null || Pasta == null || !Ligada(dir) || JaOlhou(titulo)) return;
-    lock (fila) { fila.RemoveAll(x => x.Key == titulo); fila.Add(new KeyValuePair<string, Action>(titulo, pronto)); if (fila.Count > 40) fila.RemoveAt(0); if (andando) return; andando = true; }
-    var l = new Thread(() => { while (true) { KeyValuePair<string, Action> x; lock (fila) { if (fila.Count == 0) { andando = false; return; } x = fila[fila.Count - 1]; fila.RemoveAt(fila.Count - 1); } if (Buscar(x.Key)) x.Value(); } }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }; l.Start();
-  }
+    // Pedidos da biblioteca: o que apareceu por ultimo na tela vem primeiro, um por vez, numa linha so.
+    static readonly List<KeyValuePair<string, Action>> fila = new List<KeyValuePair<string, Action>>();
+    static bool andando;
+    public static void Querer(string dir, string titulo, Action pronto)
+    {
+        if (Mapa.Teste != null || Pasta == null || !Ligada(dir) || JaOlhou(titulo))
+            return;
+        lock (fila)
+        {
+            fila.RemoveAll(x => x.Key == titulo);
+            fila.Add(new KeyValuePair<string, Action>(titulo, pronto));
+            if (fila.Count > 40)
+                fila.RemoveAt(0);
+            if (andando)
+                return;
+            andando = true;
+        }
+        var l = new Thread(() =>
+                           {
+                               while (true)
+                               {
+                                   KeyValuePair<string, Action> x;
+                                   lock (fila)
+                                   {
+                                       if (fila.Count == 0)
+                                       {
+                                           andando = false;
+                                           return;
+                                       }
+                                       x = fila[fila.Count - 1];
+                                       fila.RemoveAt(fila.Count - 1);
+                                   }
+                                   if (Buscar(x.Key))
+                                       x.Value();
+                               }
+                           }) { IsBackground = true, Priority = ThreadPriority.BelowNormal };
+        l.Start();
+    }
 
-  public static List<string> Testar(Func<string, bool, string> ok, string pasta) {
-    var r = new List<string>(); Func<string[], List<KeyValuePair<string, string>>> l = ns => ns.Select((n, i) => new KeyValuePair<string, string>((i + 1).ToString(), n)).ToList();
-    r.Add(ok("arte: o nome igual vence", Escolher("Hades", l(new[] { "Hades II", "Hades", "Hades Original Soundtrack" })) == "2"));
-    r.Add(ok("arte: edicao do mesmo jogo serve", Escolher("The Witcher 3 Wild Hunt", l(new[] { "The Witcher 3: Wild Hunt — Remastered" })) == "1" && Escolher("Skyrim Special Edition", l(new[] { "Skyrim" })) == "1"));
-    r.Add(ok("arte: na duvida, nenhuma", Escolher("Minecraft", l(new[] { "Minecraft Dungeons II", "Minecraft Legends" })) == "" && Escolher("Portal", l(new[] { "Portal 2", "Portal Soundtrack" })) == "" && Escolher("", l(new[] { "X" })) == ""));
-    var b = LerBusca("{\"items\":[{\"type\":\"app\",\"name\":\"A\",\"id\":5},{\"type\":\"sub\",\"name\":\"B\",\"id\":6},{\"type\":\"app\",\"name\":\"C\",\"id\":\"../x\"}]}"); r.Add(ok("arte: le a busca", b.Count == 1 && b[0].Key == "5" && LerBusca("<html>").Count == 0 && LerBusca("").Count == 0));
-    Func<string, string, string> js = (m, c) => "{\"response\":{\"store_items\":[{\"assets\":{\"asset_url_format\":\"" + m + "\",\"library_capsule\":\"" + c + "\",\"library_hero\":\"abc/library_hero.jpg\"}}]}}"; var a = LerArtes(js("steam/apps/5/${FILENAME}?t=1", "portrait.png"), "5");
-    r.Add(ok("arte: monta o endereco", a.Count == 2 && a["capa"] == "https://shared.steamstatic.com/store_item_assets/steam/apps/5/portrait.png?t=1")); r.Add(ok("arte: endereco estranho nao passa", LerArtes(js("steam/apps/9/${FILENAME}", "a.jpg"), "5").Count == 0 && !LerArtes(js("steam/apps/5/${FILENAME}", "../../a.jpg"), "5").ContainsKey("capa") && LerArtes("{}", "5").Count == 0));
-    r.Add(ok("arte: so aceita imagem dos servidores das lojas", DaLoja("https://images.gog.com/a.webp?x=1") == "https://images.gog.com/a.jpg?x=1" && DaLoja("https://cdn1.epicgames.com/a.jpg") != null && DaLoja("http://cdn1.epicgames.com/a.jpg") == null && DaLoja("https://epicgames.com.mau.net/a.jpg") == null && DaLoja("file:///c:/a.jpg") == null && DaLoja(null) == null));
-    var antes = Pasta; Pasta = pasta; try { var p = Lugar("Jogo: Um"); Directory.CreateDirectory(p); File.WriteAllText(Path.Combine(p, "capa.jpg"), "x"); r.Add(ok("arte: acha a guardada", Arquivo("JOGO UM", "capa") != null && Arquivo("Jogo Dois", "capa") == null)); File.WriteAllText(Path.Combine(p, "id.txt"), ""); bool um = JaOlhou("Jogo Um"); File.SetLastWriteTime(Path.Combine(p, "id.txt"), DateTime.Now.AddDays(-31)); r.Add(ok("arte: quem nao tem e olhado de novo em 30 dias", um && !JaOlhou("Jogo Um")));
-      PorLigada(pasta, false); bool des = !Ligada(pasta); PorLigada(pasta, true); r.Add(ok("arte: da para desligar", des && Ligada(pasta))); File.Delete(Opcao(pasta)); } finally { Pasta = antes; }
-    return r;
-  }
+    public static List<string> Testar(Func<string, bool, string> ok, string pasta)
+    {
+        var r = new List<string>();
+        Func<string[], List<KeyValuePair<string, string>>> l = ns =>
+            ns.Select((n, i) => new KeyValuePair<string, string>((i + 1).ToString(), n)).ToList();
+        r.Add(ok("arte: o nome igual vence",
+                 Escolher("Hades", l(new[] { "Hades II", "Hades", "Hades Original Soundtrack" })) == "2"));
+        r.Add(ok("arte: edicao do mesmo jogo serve",
+                 Escolher("The Witcher 3 Wild Hunt", l(new[] { "The Witcher 3: Wild Hunt — Remastered" })) ==
+                         "1" &&
+                     Escolher("Skyrim Special Edition", l(new[] { "Skyrim" })) == "1"));
+        r.Add(ok("arte: na duvida, nenhuma",
+                 Escolher("Minecraft", l(new[] { "Minecraft Dungeons II", "Minecraft Legends" })) == "" &&
+                     Escolher("Portal", l(new[] { "Portal 2", "Portal Soundtrack" })) == "" &&
+                     Escolher("", l(new[] { "X" })) == ""));
+        var b = LerBusca("{\"items\":[{\"type\":\"app\",\"name\":\"A\",\"id\":5},{\"type\":\"sub\"," +
+                         "\"name\":\"B\",\"id\":6},{\"type\":\"app\",\"name\":\"C\",\"id\":\"../x\"}]}");
+        r.Add(ok("arte: le a busca", b.Count == 1 && b[0].Key == "5" && LerBusca("<html>").Count == 0 &&
+                                         LerBusca("").Count == 0));
+        Func<string, string, string> js = (m, c) =>
+            "{\"response\":{\"store_items\":[{\"assets\":{\"asset_url_format\":\"" + m +
+            "\",\"library_capsule\":\"" + c + "\",\"library_hero\":\"abc/library_hero.jpg\"}}]}}";
+        var a = LerArtes(js("steam/apps/5/${FILENAME}?t=1", "portrait.png"), "5");
+        r.Add(ok("arte: monta o endereco",
+                 a.Count == 2 &&
+                     a["capa"] ==
+                         "https://shared.steamstatic.com/store_item_assets/steam/apps/5/portrait.png?t=1"));
+        r.Add(ok("arte: endereco estranho nao passa",
+                 LerArtes(js("steam/apps/9/${FILENAME}", "a.jpg"), "5").Count == 0 &&
+                     !LerArtes(js("steam/apps/5/${FILENAME}", "../../a.jpg"), "5").ContainsKey("capa") &&
+                     LerArtes("{}", "5").Count == 0));
+        r.Add(ok("arte: so aceita imagem dos servidores das lojas",
+                 DaLoja("https://images.gog.com/a.webp?x=1") == "https://images.gog.com/a.jpg?x=1" &&
+                     DaLoja("https://cdn1.epicgames.com/a.jpg") != null &&
+                     DaLoja("http://cdn1.epicgames.com/a.jpg") == null &&
+                     DaLoja("https://epicgames.com.mau.net/a.jpg") == null &&
+                     DaLoja("file:///c:/a.jpg") == null && DaLoja(null) == null));
+        var antes = Pasta;
+        Pasta = pasta;
+        try
+        {
+            var p = Lugar("Jogo: Um");
+            Directory.CreateDirectory(p);
+            File.WriteAllText(Path.Combine(p, "capa.jpg"), "x");
+            r.Add(ok("arte: acha a guardada",
+                     Arquivo("JOGO UM", "capa") != null && Arquivo("Jogo Dois", "capa") == null));
+            File.WriteAllText(Path.Combine(p, "id.txt"), "");
+            bool um = JaOlhou("Jogo Um");
+            File.SetLastWriteTime(Path.Combine(p, "id.txt"), DateTime.Now.AddDays(-31));
+            r.Add(ok("arte: quem nao tem e olhado de novo em 30 dias", um && !JaOlhou("Jogo Um")));
+            PorLigada(pasta, false);
+            bool des = !Ligada(pasta);
+            PorLigada(pasta, true);
+            r.Add(ok("arte: da para desligar", des && Ligada(pasta)));
+            File.Delete(Opcao(pasta));
+        }
+        finally
+        {
+            Pasta = antes;
+        }
+        return r;
+    }
 }
 
-partial class Inicio {
-  void BuscarCapas() {
-    if (sobre != null) return; Artista.Faltando(dir, fichas.Where(f => f.App == null && f.Capa == null).Select(f => f.G.Titulo).ToList(), t => Dispatcher.BeginInvoke((Action)(() => ChegouCapa(t))));
-  }
-  // Poe a capa no lugar sem remontar a fila: quem esta escolhendo nao perde o ponto.
-  void ChegouCapa(string t) {
-    for (int i = 0; i < fichas.Count && i < capas.Count; i++) { var f = fichas[i]; if (f.G.Titulo != t || f.Capa != null) continue; f.Capa = Artista.Arquivo(t, "capa"); f.Fundo = f.Fundo ?? Artista.Arquivo(t, "fundo"); f.Logo = f.Logo ?? Artista.Arquivo(t, "logo");
-      var g = capas[i].G; var n = NovaCapa(f); var l = n.G.Children.Cast<UIElement>().ToList(); n.G.Children.Clear(); g.Children.Clear(); foreach (var x in l) g.Children.Add(x); if (f.Fav) g.Children.Add(Selo("Estrela", 32)); if (!Calmo) Anima(g, OpacityProperty, i == sel ? 1 : 0.75, 400); if (i == sel && modo == "") Assentar(f, 0, false); }
-  }
+partial class Inicio
+{
+    void BuscarCapas()
+    {
+        if (sobre != null)
+            return;
+        Artista.Faltando(dir,
+                         fichas.Where(f => f.App == null && f.Capa == null).Select(f => f.G.Titulo).ToList(),
+                         t => Dispatcher.BeginInvoke((Action)(() => ChegouCapa(t))));
+    }
+    // Poe a capa no lugar sem remontar a fila: quem esta escolhendo nao perde o ponto.
+    void ChegouCapa(string t)
+    {
+        for (int i = 0; i < fichas.Count && i < capas.Count; i++)
+        {
+            var f = fichas[i];
+            if (f.G.Titulo != t || f.Capa != null)
+                continue;
+            f.Capa = Artista.Arquivo(t, "capa");
+            f.Fundo = f.Fundo ?? Artista.Arquivo(t, "fundo");
+            f.Logo = f.Logo ?? Artista.Arquivo(t, "logo");
+            var g = capas[i].G;
+            var n = NovaCapa(f);
+            var l = n.G.Children.Cast<UIElement>().ToList();
+            n.G.Children.Clear();
+            g.Children.Clear();
+            foreach (var x in l)
+                g.Children.Add(x);
+            if (f.Fav)
+                g.Children.Add(Selo("Estrela", 32));
+            if (!Calmo)
+                Anima(g, OpacityProperty, i == sel ? 1 : 0.75, 400);
+            if (i == sel && modo == "")
+                Assentar(f, 0, false);
+        }
+    }
 }
