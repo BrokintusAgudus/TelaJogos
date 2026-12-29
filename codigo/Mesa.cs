@@ -38,6 +38,8 @@ static partial class Audio {
   public static void Por(Canal c, int v) { c.Volume = Math.Max(0, Math.Min(100, v)); if (c.Volume > 0) c.Mudo = false; Canal1(c.Exe, c.Volume, c.Mudo); }
   public static void Calar(Canal c) { c.Mudo = !c.Mudo; Canal1(c.Exe, c.Volume, c.Mudo); }
   public static void Canal1(string exe, int vol, bool mudo) { Sessoes((pid, win, est, v) => { if (!string.Equals(ExeDe(pid, win), exe, StringComparison.OrdinalIgnoreCase)) return; var g = Guid.Empty; v.Por(Math.Max(0, Math.Min(100, vol)) / 100f, ref g); v.PorMudo(mudo, ref g); }); }
+  public static Canal CanalDe(string exe) { return Canais().FirstOrDefault(c => string.Equals(c.Exe, exe, StringComparison.OrdinalIgnoreCase)); }
+  public static int AjustarApp(string exe, int delta) { var c = CanalDe(exe); if (c == null) return -1; Por(c, c.Volume + delta); return c.Volume; }
 
   // ---- Saidas (0) e microfones (1)
   public class Ponto { public string Id, Nome, Nota; }

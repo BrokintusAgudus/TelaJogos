@@ -68,7 +68,7 @@ partial class Inicio {
       for (int i = 0; i < tocaBot.Count; i++) { var b = tocaBot[i]; bool s = i == tocaSel, claro = s; b.B.Background = claro ? ACESO : Branco(b.Aceso || b.Grande ? 0.2 : 0.1); Inicio.Pintar(b.I, claro ? Brushes.Black : Calor.Creme); b.B.RenderTransform = new ScaleTransform(s ? 1.1 : 1, s ? 1.1 : 1); b.B.Effect = s ? new System.Windows.Media.Effects.DropShadowEffect { Color = Calor.AMBAR, BlurRadius = 24, ShadowDepth = 0, Opacity = 0.45 } : null; }
       Dicas();
     }
-    void DicasToca() { if (tocaSel >= tocaBot.Count) return; Atalho0(pe, tocaBot[tocaSel].Nome, () => FazToca(tocaSel), Tecla.Ok); if (DaVez != null) Atalho0(pe, "Trocar", () => Tocador.Mandar("proxima"), Tecla.L1, Tecla.R1); Atalho0(pe, "Voltar", () => LargarToca(), Tecla.Voltar); }
+    void DicasToca() { if (tocaSel >= tocaBot.Count) return; Atalho0(pe, tocaBot[tocaSel].Nome, () => FazToca(tocaSel), Tecla.Ok); if (DaVez != null) { Atalho0(pe, "Trocar", () => Tocador.Mandar("proxima"), Tecla.L1, Tecla.R1); Atalho0(pe, "Volume", () => AjustarSpotify(-10), Tecla.L2, Tecla.R2); } Atalho0(pe, "Voltar", () => LargarToca(), Tecla.Voltar); }
     void FazToca(int i) { if (i < 0 || i >= tocaBot.Count) return; Toque.Tocar("escolher"); var f = tocaBot[i].Faz; if (f == "abrir") { tocaSel = -1; Programa("spotify"); } else if (f == "ligar") { if (!teste) SpotifyAtras.Tocar(Musica.Spotify(), EscalaSpotify(Musica.Spotify()), jogo); MontarToca(); } else Tocador.Mandar(f); }
     void EntrarToca() { Toque.Tocar("mover"); tocaSel = Math.Max(0, tocaBot.FindIndex(b => b.Grande)); Marcar(180); PintarToca(); }
     void LargarToca() { if (tocaSel < 0) return; tocaSel = -1; Marcar(180); PintarToca(); }
