@@ -8,6 +8,6 @@ Commands:
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/BrokintusAgudus/TelaJogos/releases/download/v82/TelaJogos.exe
-    InstallerSha256: REPLACE_WITH_GITHUB_RELEASE_SHA256
+    InstallerSha256: 34A3F4DC99C2A9AC029CE40DDC3E1639BD0F4EDC38875C6EE387BFAF4BC2F2D8
 ManifestType: installer
 ManifestVersion: 1.6.0
