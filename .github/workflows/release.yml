@@ -25,22 +25,22 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $body = @"
           **Português**
-          - Volume separado do Spotify na sobreposição (aba Música), com atalhos L2/R2 no controle, Ctrl + Shift + F7/F8 no teclado e dispositivo Volume Spotify na Alexa
-          - Nova abertura 3D nas cores da logo e menu escuro na bandeja do Windows
-          - Controle local gratuito pela Alexa (rede local, sem nuvem) com tutorial no app
-          - Frame Generation ampliado para jogos antigos DirectX 10, DirectX dinâmico e HDR
-          - Jogos do Xbox Game Pass abrindo via AppsFolder sem erro de código
-          - Downloads e Energia sempre visíveis, opção de fechar jogo antes de baixar e correções na Steam
-          - Atalho do Discord + microfone na sobreposição e proteção da vibração do DualSense
+          - Código-fonte 100% formatado no padrão C# legível + documentação de transparência (SECURITY.md)
+          - Correção de travamento com launchers (Rockstar/GTA V, EA, Ubisoft, Battle.net, Riot) e downloads da Steam
+          - Captura de tela global em qualquer jogo (Ctrl + Shift + F5) compartilhada com Vídeos/Capturas + copiar para Discord na galeria Capturas
+          - Gravar últimos 30 segundos do jogo (Ctrl + Shift + F6 e no menu sobreposto)
+          - Alexa local com reconexão automática, tutorial no Modo Imersão e nomes sem conflito com a TV (Tela do Jogo, Som do PC, Som do Spotify)
+          - Volume separado do Spotify na sobreposição (aba Música) com atalhos L2/R2 no controle e Ctrl + Shift + F7/F8 no teclado
+          - Contagem regressiva segura ao segurar PS para desligar DualSense no adaptador LCT616-DS5
 
           **English**
-          - Independent Spotify volume slider in the in-game overlay (Music tab), L2/R2 controller shortcuts, Ctrl + Shift + F7/F8 global hotkeys, and Alexa Volume Spotify device
-          - New 3D intro matching the app logo and dark espresso Windows tray menu
-          - Free local Alexa smart-home control (LAN, no cloud) with in-app tutorial
-          - Frame Generation expanded to older DirectX 10, dynamic DirectX, and HDR games
-          - Xbox Game Pass games launched cleanly via AppsFolder
-          - Always-visible Downloads and Power buttons, close-game prompt before downloading, and Steam fixes
-          - Discord shortcut + quick mic in the overlay and DualSense haptics safeguard
+          - All 103 C# source files formatted to standard readable Microsoft/Allman style + SECURITY.md transparency guide
+          - Fixed launcher freeze (Rockstar/GTA V, EA, Ubisoft, Battle.net, Riot) and background Steam download handling
+          - Global screenshot shortcut for any game (Ctrl + Shift + F5) synced to Videos/Captures + 1-button copy to Discord in Capturas
+          - Record last 30 seconds instant replay (Ctrl + Shift + F6 and in-game overlay)
+          - Local Alexa auto-retry, in-console tutorial, and non-conflicting device names (Tela do Jogo, Som do PC, Som do Spotify)
+          - Independent Spotify volume slider in the in-game overlay with L2/R2 controller shortcuts and Ctrl + Shift + F7/F8 hotkeys
+          - Safe PS-hold countdown for powering off DualSense on LCT616-DS5 dongles
 
           SHA-256 (`TelaJogos.exe`): ``$hash``
           "@

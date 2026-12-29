@@ -884,6 +884,13 @@ partial class Inicio
                     () => Fechar(Foto)),
                   L("Gravar", "Gravar últimos 30s", "Salva os últimos 30 segundos do jogo (Ctrl+Shift+F6)",
                     () => Fechar(GravarUltimos)),
+                  L("Pasta", "Abrir pasta de capturas", "Fotos e clipes de 30s salvos",
+                    () => Fechar(() => {
+                        var vc = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Captures");
+                        var p = Directory.Exists(vc) ? vc : IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "TelaJogos");
+                        Directory.CreateDirectory(p);
+                        Process.Start(new ProcessStartInfo("explorer.exe", p) { UseShellExecute = true });
+                    })),
                   L("Gravar", "Abrir Game Bar", "Para gravação contínua ou ajustes de captura",
                     () => Fechar(() => Process.Start(
                                      new ProcessStartInfo("ms-gamebar:") { UseShellExecute = true }))));

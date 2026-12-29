@@ -4,7 +4,7 @@
 
 **O otimizador universal de jogos para Windows. Ajusta cada jogo para as peças que você tem e junta tudo em uma tela cheia feita para o controle.**
 
-[**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](docs/TUTORIAL.pt-BR.md) · [English](README.md)
+[**Baixar**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](docs/TUTORIAL.pt-BR.md) · [Segurança e Transparência](SECURITY.md) · [English](README.md)
 
 Grátis e de código aberto · Windows 10 e 11 · Controles de PlayStation e Xbox
 

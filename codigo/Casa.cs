@@ -1896,6 +1896,8 @@ partial class Inicio
         g.Children.Add(legenda);
         var d = Lado();
         d.HorizontalAlignment = HorizontalAlignment.Right;
+        Dica(d, Tecla.Quadrado, "Copiar");
+        Dica(d, Tecla.Triangulo, "Pasta");
         Dica(d, Tecla.Voltar, "Capturas", true);
         g.Children.Add(d);
         Por(g, X0, 996);
@@ -1920,6 +1922,33 @@ partial class Inicio
                 modo = "capturas";
                 Largar(0, 0);
                 MontarFotos();
+            }
+            else if (t == Tecla.Quadrado && foto >= 0 && foto < vistas.Count)
+            {
+                try
+                {
+                    using (var bm = new System.Drawing.Bitmap(vistas[foto].Arq))
+                        System.Windows.Forms.Clipboard.SetImage(bm);
+                    Toque.Tocar("pronto");
+                    if (legenda != null)
+                        legenda.Text = Idioma.T("Captura copiada! Cole no Discord com Ctrl+V");
+                }
+                catch (Exception)
+                {
+                    Toque.Tocar("erro");
+                }
+            }
+            else if (t == Tecla.Triangulo && foto >= 0 && foto < vistas.Count)
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + vistas[foto].Arq + "\"");
+                    Toque.Tocar("escolher");
+                }
+                catch (Exception)
+                {
+                    Toque.Tocar("erro");
+                }
             }
             else if (t == Tecla.Esq && foto > 0 || t == Tecla.Dir && foto < vistas.Count - 1)
             {

@@ -4,7 +4,7 @@
 
 **The universal game optimizer for Windows. It tunes each game for the hardware you have, and puts everything on one full-screen home for your controller.**
 
-[**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](docs/TUTORIAL.md) · [Português](README.pt-BR.md)
+[**Download**](https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/TelaJogos.exe) · [Tutorial](docs/TUTORIAL.md) · [Security & Transparency](SECURITY.md) · [Português](README.pt-BR.md)
 
 Free and open source · Windows 10 and 11 · PlayStation and Xbox controllers
 
