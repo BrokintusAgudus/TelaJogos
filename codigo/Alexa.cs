@@ -162,9 +162,10 @@ class AlexaLocal : IDisposable {
 }
 
 class JanelaAlexa : System.Windows.Forms.Form {
-  public JanelaAlexa() {
-    Text = Idioma.T("Como conectar a Alexa"); BackColor = Janela.Fundo; ForeColor = System.Drawing.Color.FromArgb(255, 243, 226); Font = new System.Drawing.Font("Segoe UI", 10); AutoScaleMode = System.Windows.Forms.AutoScaleMode.None; FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = System.Windows.Forms.FormStartPosition.CenterParent; ClientSize = new System.Drawing.Size(540, 405);
+  public JanelaAlexa(bool ativa, int porta) {
+    Text = Idioma.T("Como conectar a Alexa"); BackColor = Janela.Fundo; ForeColor = System.Drawing.Color.FromArgb(255, 243, 226); Font = new System.Drawing.Font("Segoe UI", 10); AutoScaleMode = System.Windows.Forms.AutoScaleMode.None; FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = ShowIcon = false; StartPosition = System.Windows.Forms.FormStartPosition.CenterParent; ClientSize = new System.Drawing.Size(540, 430);
     Controls.Add(new System.Windows.Forms.Label { Text = Idioma.T("Controle pela Alexa (100% local e grátis)"), Bounds = new System.Drawing.Rectangle(24, 18, 492, 28), Font = new System.Drawing.Font("Segoe UI Semibold", 13), ForeColor = ForeColor });
+    Controls.Add(new System.Windows.Forms.Label { Text = ativa ? string.Format(Idioma.T("Ativa na rede local (porta {0})"), porta) : Idioma.T("Desligada em Ajustes"), Bounds = new System.Drawing.Rectangle(24, 48, 492, 22), Font = new System.Drawing.Font("Segoe UI Semibold", 9.5f), ForeColor = ativa ? System.Drawing.Color.FromArgb(116, 206, 152) : System.Drawing.Color.FromArgb(232, 162, 66) });
     var texto =
       "1. " + Idioma.T("Deixe o PC e a Echo na mesma rede Wi-Fi e mantenha a opção \"Controle pela Alexa\" ligada.") + "\r\n\r\n" +
       "2. " + Idioma.T("Diga na sua Echo: \"Alexa, descubra dispositivos\" e aguarde cerca de 20 segundos.") + "\r\n\r\n" +
@@ -175,8 +176,8 @@ class JanelaAlexa : System.Windows.Forms.Form {
       "   • Suspender PC  —  " + Idioma.T("suspende o computador") + "\r\n" +
       "   • Desligar PC  —  " + Idioma.T("desliga com aviso cancelável de 60 segundos") + "\r\n\r\n" +
       "4. " + Idioma.T("Dica: no app da Alexa no celular, crie uma Rotina (ex.: \"Alexa, hora de jogar\") para ligar \"TV do PC\" e \"Modo Imersao\" juntos.");
-    Controls.Add(new System.Windows.Forms.Label { Text = texto, Bounds = new System.Drawing.Rectangle(24, 54, 492, 284), Font = new System.Drawing.Font("Segoe UI", 9.75f), ForeColor = Janela.Claro });
-    var ok = Janela.Botao("Entendi", new System.Drawing.Rectangle(376, 348, 140, 38), Janela.Acento); ok.DialogResult = System.Windows.Forms.DialogResult.OK; Controls.Add(ok); AcceptButton = CancelButton = ok;
+    Controls.Add(new System.Windows.Forms.Label { Text = texto, Bounds = new System.Drawing.Rectangle(24, 78, 492, 284), Font = new System.Drawing.Font("Segoe UI", 9.75f), ForeColor = Janela.Claro });
+    var ok = Janela.Botao("Entendi", new System.Drawing.Rectangle(376, 374, 140, 38), Janela.Acento); ok.DialogResult = System.Windows.Forms.DialogResult.OK; Controls.Add(ok); AcceptButton = CancelButton = ok;
   }
   protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Janela.BarraEscura(Handle); }
 }

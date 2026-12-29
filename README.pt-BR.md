@@ -293,6 +293,10 @@ O TelaJogos emula uma ponte local na sua rede Wi-Fi, sem nuvem, sem conta de des
    - **Desligar PC** — inicia o desligamento com aviso cancelável de 60 segundos.
 4. **Dica de Rotina:** no app da Alexa no celular, crie uma rotina (por exemplo, *"Alexa, hora de jogar"*) para ligar **TV do PC** e **Modo Imersao** de uma vez.
 
+### Aceitar avisos de permissão do Windows (UAC) pelo sofá
+
+Por segurança, quando o Windows escurece a tela para pedir permissão de administrador (UAC / *Área de Trabalho Segura*), ele bloqueia cliques de qualquer controle (PlayStation ou Xbox). O TelaJogos derruba a cortina preta e pausa o tempo limite automaticamente para o aviso nunca ficar escondido. Se você quiser clicar em **Sim** usando o próprio controle sem levantar do sofá, abra no Windows **Alterar configurações de Controle de Conta de Usuário** e desça a barra apenas um nível (*"Notificar-me somente quando aplicativos tentarem fazer alterações no meu computador — não esmaecer a área de trabalho"*), mantendo o aviso ativo; ou confirme pelo celular com um app remoto como o KDE Connect.
+
 ## Atalhos
 
 | Atalho | Ação |

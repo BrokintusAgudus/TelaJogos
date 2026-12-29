@@ -174,4 +174,5 @@ Windows only shows game FPS to users with that permission. Under **Optimize > Me
 | The controller doesn't respond | Turn it off and on; the app finds it within seconds |
 | A game is missing from the list | Use **Find games on this PC** (section 2) |
 | The screen stutters | In immersive mode, **Settings > Performance > Visual effects > Light** |
+| Controller can't click "Yes" on Windows permission prompts (UAC) | By design, Windows blocks controller/virtual mouse input on the dimmed Secure Desktop. To allow clicking with your controller from the couch while keeping UAC notifications on, open Windows **Change User Account Control settings** and move the slider one notch down (*"Notify me only when apps try to make changes to my computer (do not dim my desktop)"*), or confirm via a phone remote app such as KDE Connect |
 | Something else went wrong | In the window, **Settings > Application > Report a problem** copies the technical details, with your name and folders removed, and opens [Issues](https://github.com/BrokintusAgudus/TelaJogos/issues) |

@@ -277,6 +277,10 @@ TelaJogos emulates a local smart-home bridge on your Wi-Fi network — no cloud,
    - **Desligar PC** — starts a 60-second cancellable shutdown countdown.
 4. **Routine tip:** in the Alexa phone app, create a routine (e.g. *"Alexa, gaming time"*) that turns on **TV do PC** and **Modo Imersao** together.
 
+### Accepting Windows permission prompts (UAC) from the couch
+
+For security, when Windows dims the screen for an administrator prompt (UAC / *Secure Desktop*), it blocks simulated clicks from any controller (PlayStation or Xbox). TelaJogos automatically drops its loading curtain and pauses timeouts so the prompt is never hidden. If you want to click **Yes** with your controller from the couch while keeping UAC prompts on, open Windows **Change User Account Control settings** and lower the slider by one step (*"Notify me only when apps try to make changes to my computer — do not dim my desktop"*), or tap confirm from a phone remote app such as KDE Connect.
+
 ## Shortcuts
 
 | Shortcut | Action |
