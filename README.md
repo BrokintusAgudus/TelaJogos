@@ -12,6 +12,10 @@ Free and open source · Windows 10 and 11 · PlayStation and Xbox controllers
 
 ![TelaJogos opening and browsing games with a controller](docs/tour.gif)
 
+![Current Immersive Mode home screen with Downloads, Power and new logo](docs/home-pt.jpg)
+
+![New 3D intro matching the app logo](docs/intro-pt.jpg)
+
 </div>
 
 TelaJogos finds the games you already have, reads your graphics card, processor and display, and gives you one full-screen home to play from the couch. No keyboard, no desktop, no launcher windows in the way.

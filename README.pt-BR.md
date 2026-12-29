@@ -12,6 +12,10 @@ Grátis e de código aberto · Windows 10 e 11 · Controles de PlayStation e Xbo
 
 ![TelaJogos abrindo e passando pelos jogos com o controle](docs/tour.gif)
 
+![Tela inicial atual do Modo Imersão com Downloads, Energia e nova logo](docs/home-pt.jpg)
+
+![Nova abertura 3D nas cores da logo](docs/intro-pt.jpg)
+
 </div>
 
 O TelaJogos acha os jogos que você já tem, lê a sua placa de vídeo, o processador e a tela, e entrega uma tela inicial cheia para jogar do sofá. Sem teclado, sem área de trabalho e sem janela de launcher atrapalhando.
