@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 77, PASSO = 9; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
+  public const int VERSAO = 78, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
   // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a 78 e a 1.13
   public static string Nome(int v) { int p = v == VERSAO ? PASSO : 0; return v < 64 ? v.ToString() : v == 77 ? "1.12.1." + p : "1." + (v - (v > 77 ? 65 : 64)) + (p > 0 ? ".0." + p : ""); }
   static int Conta(string s) { int v, p = 0; var q = s.Trim().Split('.'); return int.TryParse(q[0], out v) && (q.Length < 2 || int.TryParse(q[1], out p)) ? v * 1000 + p : int.MaxValue; }

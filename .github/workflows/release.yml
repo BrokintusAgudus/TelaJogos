@@ -1,0 +1,68 @@
+name: Publicar Release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compilar TelaJogos.exe
+        shell: powershell
+        run: .\compilar.ps1 -Saida TelaJogos.exe
+      - name: Gerar versao.json e notas
+        shell: powershell
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          $exe = Get-Item .\TelaJogos.exe
+          $hash = (Get-FileHash .\TelaJogos.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $num = [int]($env:TAG.TrimStart('v', 'V'))
+          $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
+          $body = @"
+          **Português**
+          - Nova abertura 3D nas cores da logo e menu escuro na bandeja do Windows
+          - Controle local gratuito pela Alexa (rede local, sem nuvem) com tutorial no app
+          - Frame Generation ampliado para jogos antigos DirectX 10, DirectX dinâmico e HDR
+          - Jogos do Xbox Game Pass abrindo via AppsFolder sem erro de código
+          - Downloads e Energia sempre visíveis, opção de fechar jogo antes de baixar e correções na Steam
+          - Atalho do Discord + microfone na sobreposição e proteção da vibração do DualSense
+
+          **English**
+          - New 3D intro matching the app logo and dark espresso Windows tray menu
+          - Free local Alexa smart-home control (LAN, no cloud) with in-app tutorial
+          - Frame Generation expanded to older DirectX 10, dynamic DirectX, and HDR games
+          - Xbox Game Pass games launched cleanly via AppsFolder
+          - Always-visible Downloads and Power buttons, close-game prompt before downloading, and Steam fixes
+          - Discord shortcut + quick mic in the overlay and DualSense haptics safeguard
+
+          SHA-256 (`TelaJogos.exe`): ``$hash``
+          "@
+          $body | Set-Content -LiteralPath .\notas.md -Encoding UTF8
+          $json = @{
+            tag_name = $env:TAG
+            name = "TelaJogos $ver"
+            body = $body
+            assets = @(
+              @{
+                name = "TelaJogos.exe"
+                browser_download_url = "https://github.com/$($env:REPO)/releases/download/$($env:TAG)/TelaJogos.exe"
+                size = [int64]$exe.Length
+                digest = "sha256:$hash"
+              }
+            )
+          } | ConvertTo-Json -Depth 5
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'versao.json'), $json, (New-Object Text.UTF8Encoding $false))
+      - name: Criar GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $num = [int]($env:TAG.TrimStart('v', 'V'))
+          $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
+          gh release create $env:TAG .\TelaJogos.exe .\versao.json --title "TelaJogos $ver" --notes-file .\notas.md --latest

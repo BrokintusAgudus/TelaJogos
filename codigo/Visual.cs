@@ -63,8 +63,8 @@ static class Traco {
     }
     g.Restore(velho);
   }
-  // A marca: quatro barras de alturas diferentes.
-  public static void Marca(Graphics g, float x, float y, float tam) { var velho = g.Save(); g.SmoothingMode = SmoothingMode.AntiAlias; g.TranslateTransform(x, y); g.ScaleTransform(tam / 120f, tam / 120f); foreach (var r in new[] { new RectangleF(6, 62, 18, 52), new RectangleF(35, 34, 18, 80), new RectangleF(64, 10, 18, 104), new RectangleF(93, 46, 18, 68) }) using (var p = Forma.Redondo(r, 3)) g.FillPath(Brushes.White, p); g.Restore(velho); }
+  // A marca: quatro barras de alturas diferentes (creme com a mais alta em ambar, igual ao icone).
+  public static void Marca(Graphics g, float x, float y, float tam) { var velho = g.Save(); g.SmoothingMode = SmoothingMode.AntiAlias; g.TranslateTransform(x, y); g.ScaleTransform(tam / 120f, tam / 120f); var rs = new[] { new RectangleF(6, 62, 18, 52), new RectangleF(35, 34, 18, 80), new RectangleF(64, 10, 18, 104), new RectangleF(93, 46, 18, 68) }; using (var creme = new SolidBrush(Color.FromArgb(255, 243, 226))) using (var ambar = new SolidBrush(Color.FromArgb(255, 178, 84))) for (int i = 0; i < rs.Length; i++) using (var p = Forma.Redondo(rs[i], 3)) g.FillPath(i == 2 ? ambar : creme, p); g.Restore(velho); }
 }
 class Marca : Control { public Marca() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); SetStyle(ControlStyles.Selectable, false); } protected override void OnPaint(PaintEventArgs e) { Forma.Fundo(this, e.Graphics); Traco.Marca(e.Graphics, 0, 0, Width); } }
 // Botao: branco com letra escura quando e a acao principal; Leve = sem caixa ate passar o mouse; Sel = lado escolhido de um seletor.
@@ -212,5 +212,50 @@ class Medidor : Control {
   protected override void OnPaint(PaintEventArgs e) {
     Forma.Fundo(this, e.Graphics); TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(0, 0, Width, 20), Janela.Claro, TextFormatFlags.Left | TextFormatFlags.NoPadding); TextRenderer.DrawText(e.Graphics, valor, Font, new Rectangle(0, 0, Width, 20), Color.FromArgb(255, 243, 226), TextFormatFlags.Right | TextFormatFlags.NoPadding);
     using (var p = Forma.Redondo(new RectangleF(0, 23, Width - 1, 5), 2.4f)) using (var b = new SolidBrush(Janela.Cinza)) e.Graphics.FillPath(b, p); float w = (float)((Width - 1) * parte); if (w >= 5) using (var p = Forma.Redondo(new RectangleF(0, 23, w, 5), 2.4f)) using (var b = new SolidBrush(parte > 0.92 ? Color.FromArgb(255, 178, 84) : Janela.Realce)) e.Graphics.FillPath(b, p);
+  }
+}
+// Menu escuro nas cores do app (bandeja do Windows, Energia, Downloads e Idioma), sem o branco padrao do Windows.
+class MenuEscuro : ContextMenuStrip {
+  static readonly Color FUNDO = Color.FromArgb(30, 19, 16), BORDA = Color.FromArgb(72, 50, 42), FOCO = Color.FromArgb(54, 36, 30), CREME = Color.FromArgb(255, 243, 226), APAGADO = Color.FromArgb(138, 121, 107), AMBAR = Color.FromArgb(255, 178, 84);
+  class Cores : ProfessionalColorTable {
+    public override Color ToolStripDropDownBackground { get { return FUNDO; } }
+    public override Color MenuBorder { get { return BORDA; } }
+    public override Color MenuItemBorder { get { return Color.Transparent; } }
+    public override Color MenuItemSelected { get { return FOCO; } }
+    public override Color ImageMarginGradientBegin { get { return FUNDO; } }
+    public override Color ImageMarginGradientMiddle { get { return FUNDO; } }
+    public override Color ImageMarginGradientEnd { get { return FUNDO; } }
+    public override Color SeparatorDark { get { return Color.FromArgb(58, 41, 35); } }
+    public override Color SeparatorLight { get { return Color.Transparent; } }
+  }
+  class Pinta : ToolStripProfessionalRenderer {
+    public Pinta() : base(new Cores()) { RoundedEdges = false; }
+    protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e) {
+      if (!e.Item.Selected || !e.Item.Enabled) return;
+      e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+      var r = new RectangleF(5, 2, e.Item.Width - 10, e.Item.Height - 4);
+      using (var p = Forma.Redondo(r, 6)) using (var b = new SolidBrush(FOCO)) e.Graphics.FillPath(b, p);
+    }
+    protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+      e.TextColor = e.Item.Enabled ? CREME : APAGADO;
+      base.OnRenderItemText(e);
+    }
+    protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) { e.ArrowColor = e.Item.Enabled ? CREME : APAGADO; base.OnRenderArrow(e); }
+    protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) {
+      e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+      var r = e.ImageRectangle;
+      using (var pen = new Pen(AMBAR, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        e.Graphics.DrawLines(pen, new[] { new PointF(r.X + 4, r.Y + r.Height * 0.52f), new PointF(r.X + r.Width * 0.44f, r.Y + r.Height * 0.74f), new PointF(r.X + r.Width - 3, r.Y + r.Height * 0.28f) });
+    }
+    protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e) {
+      using (var p = new Pen(Color.FromArgb(60, 42, 36))) e.Graphics.DrawLine(p, 12, e.Item.Height / 2, e.Item.Width - 12, e.Item.Height / 2);
+    }
+  }
+  static readonly Pinta R = new Pinta();
+  public MenuEscuro() { Renderer = R; BackColor = FUNDO; ForeColor = CREME; Font = new Font("Segoe UI", 9.5f); Padding = new Padding(0, 4, 0, 4); ShowImageMargin = true; }
+  protected override void OnItemAdded(ToolStripItemEventArgs e) {
+    base.OnItemAdded(e);
+    var m = e.Item as ToolStripMenuItem;
+    if (m != null) { m.ForeColor = CREME; m.Padding = new Padding(2, 3, 8, 3); var d = m.DropDown as ToolStripDropDownMenu; if (d != null) { d.Renderer = R; d.BackColor = FUNDO; d.ForeColor = CREME; d.Font = Font; d.Padding = Padding; } }
   }
 }
