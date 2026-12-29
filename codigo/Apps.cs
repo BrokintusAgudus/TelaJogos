@@ -142,12 +142,13 @@ static class Janelas {
   public static bool TelaTomada() { var h = GetForegroundWindow(); if (h == IntPtr.Zero) return false; var b = System.Windows.Forms.Screen.PrimaryScreen.Bounds; if (!Cheia(h, b.Width, b.Height)) return false; var c = Classe(h); return c != "Progman" && c != "WorkerW" && !string.Equals(Dono(h), "TelaJogos", StringComparison.OrdinalIgnoreCase); }
   // A janelinha "Instalar" da Steam. A principal, grande, nunca serve: prender ela era o vai e volta ao baixar um jogo.
   public static bool Miuda(int l, int a, int tl, int ta, string titulo) { return titulo != "Steam" && l <= tl * 0.65 && a <= ta * 0.85; }
-  public static IntPtr Pergunta(ICollection<IntPtr> antes) {
+  public static IntPtr Pergunta(ICollection<IntPtr> antes, bool aceitaPrincipal = false) {
     int tl = System.Windows.Forms.Screen.PrimaryScreen.Bounds.Width, ta = System.Windows.Forms.Screen.PrimaryScreen.Bounds.Height;
     var ds = DaSteam();
-    foreach (var h in ds) { RET r; if (!antes.Contains(h) && GetWindowRect(h, out r) && (IsIconic(h) && Titulo(h) != "Steam" || Miuda(r.r - r.l, r.b - r.t, tl, ta, Titulo(h)))) return h; }
+    foreach (var h in ds) { RET r; if (!antes.Contains(h) && GetWindowRect(h, out r) && (IsIconic(h) || r.r - r.l <= tl * 0.65 && r.b - r.t <= ta * 0.85)) return h; }
     var fr = GetForegroundWindow();
     foreach (var h in ds) { RET r; var ti = Titulo(h); if ((h == fr || ti.StartsWith("Instalar", StringComparison.OrdinalIgnoreCase) || ti.StartsWith("Install", StringComparison.OrdinalIgnoreCase)) && GetWindowRect(h, out r) && ti != "Steam" && (IsIconic(h) || Miuda(r.r - r.l, r.b - r.t, tl, ta, ti))) return h; }
+    if (aceitaPrincipal) { var p = ds.FirstOrDefault(h => Titulo(h) == "Steam"); if (p != IntPtr.Zero) return p; }
     return IntPtr.Zero;
   }
   public static bool Grande(IntPtr h) { RET r; return GetWindowRect(h, out r) && (IsIconic(h) || r.r - r.l >= 360 && r.b - r.t >= 260); }
@@ -341,7 +342,7 @@ partial class Inicio {
     Pedido.Mandar(dir, "app", "1"); try { if (concha || solta) Topmost = false; quieto = false; Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = concha }); } catch (Exception x) { Falhou(x.Message); return; }
     achar = f; limite = DateTime.Now.AddSeconds(seg); if (!dentro && !Coberto) { Painel("abrindoapp", s, null); PeDoPainel(); AbrirCortina(s, exe); }
   }
-  bool quieto; DateTime entrou; string instalandoId; // quieto: a janela trocou de lugar sozinha; se nao voltar, so sai do programa
+  bool quieto; DateTime entrou, instalandoDesde; string instalandoId; // quieto: a janela trocou de lugar sozinha; se nao voltar, so sai do programa
   void Falhou(string s) { Toque.Tocar("erro"); achar = null; instalandoId = null; solta = daBib = daCam = false; TirarCortina(300); Pedido.Mandar(dir, "app", "0"); if (dentro) SairDoApp(); Painel("aviso", "Não consegui abrir", s); PeDoPainel(); }
   void Procurar() {
     if (Janelas.NaSegura()) { Topmost = false; if (Coberto) TirarCortina(120); limite = DateTime.Now.AddSeconds(20); return; }
@@ -416,7 +417,10 @@ partial class Inicio {
     var agora = DateTime.Now;
     if (agora >= olhar) { olhar = agora.AddMilliseconds(250); if (!Vigiar()) return; }
     var x = ctl.Olhar(); var novas = ctl.Novas(); if (AvisoFone.Aberto) { botAntes = x.Bot; soltar = true; return; } if (sonyAntes != ctl.Sony) TrocouControle(); if (!x.Tem && prova0 == null) return; if (x.Mexeu) { mexeu = tocou = agora; SetThreadExecutionState(1 | 2); } if (Coberto) { if (novas.Contains(Tecla.Voltar) || novas.Contains(Tecla.Criar)) SairDoApp(); botAntes = x.Bot; soltar = true; return; } var fr = Janelas.GetForegroundWindow();
-    if (proprio) { botAntes = x.Bot; soltar = true; if (novas.Contains(Tecla.PS)) Apertar(Tecla.PS); return; } // o controle e do programa; o PS continua daqui
+    if (proprio) {
+      if (exeApp != null && exeApp.IndexOf("Xbox", StringComparison.OrdinalIgnoreCase) >= 0 && (agora - entrou).TotalSeconds < 10 && fr != daFrente && string.Equals(Janelas.Dono(fr), "GameBar", StringComparison.OrdinalIgnoreCase)) { Janelas.Fechar(fr); Focar(daFrente); }
+      botAntes = x.Bot; soltar = true; if (novas.Contains(Tecla.PS)) Apertar(Tecla.PS); return;
+    } // o controle e do programa; o PS continua daqui
     if (fr != daFrente && fr != Alca0 && !string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase)) { if (novas.Contains(Tecla.PS)) Apertar(Tecla.PS); else if (novas.Contains(Tecla.Criar)) SairDoApp(); return; } // outro programa na frente, como a sobreposicao da Steam: o controle e dele
     int novo = x.Bot & ~botAntes; botAntes = x.Bot; bool clique = solta ? x.Ok : bots.Ap(x.Bot, "Clicar"), outroClique = bots.Ap(x.Bot, "Clique direito"), volta = solta ? x.Voltar : bots.Ap(x.Bot, "Voltar"); double rx = x.Rx, ry = x.Ry; if (ry != 0 && !ComFoco) Largou(); vr = Embalo(vr, ry * Math.Abs(ry) * 2600, dt, ry == 0 ? 7 : 14); roda -= vr * dt; if (Math.Abs(roda) >= 8) { int r = (int)roda; roda -= r; if (ComFoco) { var fo = foco.Aqui; Janelas.Rolar(daFrente, (int)(fo.X + fo.Width / 2), (int)Math.Max(AltBarra + 40, Math.Min(H0 - 40, fo.Y + fo.Height / 2)), r); foco.Rolou(); } else Rato.Roda(r); }
     if (tecAberto) { foreach (var t in novas) { NoTeclado(t); if (!dentro) return; } soltar = true; return; }

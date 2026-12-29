@@ -13,14 +13,14 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 static class Atualiza {
-  public const int VERSAO = 77, PASSO = 8; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
+  public const int VERSAO = 77, PASSO = 9; // PASSO: melhorias em cima da VERSAO antes de publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
   // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a 78 e a 1.13
   public static string Nome(int v) { int p = v == VERSAO ? PASSO : 0; return v < 64 ? v.ToString() : v == 77 ? "1.12.1." + p : "1." + (v - (v > 77 ? 65 : 64)) + (p > 0 ? ".0." + p : ""); }
   static int Conta(string s) { int v, p = 0; var q = s.Trim().Split('.'); return int.TryParse(q[0], out v) && (q.Length < 2 || int.TryParse(q[1], out p)) ? v * 1000 + p : int.MaxValue; }
   // O resumo vai junto com cada versao e nao tem limite de consultas. A outra pagina aceita so 60 por hora em cada internet: fica de reserva.
   const string RESUMO = "https://github.com/BrokintusAgudus/TelaJogos/releases/latest/download/versao.json", ONDE = "https://api.github.com/repos/BrokintusAgudus/TelaJogos/releases/latest", DAQUI = "https://github.com/BrokintusAgudus/TelaJogos/releases/download/", ANTIGO = "TelaJogos_antigo.exe";
   // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
-  public static readonly string[] DESTA = { "Controle local gratuito pela Alexa com tutorial, Frame Generation em mais jogos antigos e HDR, avisos de apps em espera e melhorias nos downloads da Steam", "Ao conectar um headset no controle, pergunta se quer passar o som e o microfone para ele", "Escolha em qual tela o modo imersão e a janela do app abrem, em Ajustes, Telas", "Segure L3 + R3 no controle para passar a imagem para a outra tela", "Ícone novo, nas cores do app", "Gerador de quadros do TelaJogos: corrigida uma falha que às vezes fechava o jogo ao abrir", "YouTube e outros aplicativos mais leves, e o controle anda neles no ritmo da sua tela", "Avisos entram e saem deslizando, no ritmo da sua tela", "Botão para apoiar o projeto pelo Ko-fi, para quem quiser" };
+  public static readonly string[] DESTA = { "Nova abertura nas cores da logo, jogos do Xbox Game Pass abrindo sem erro, opção de fechar o jogo antes de baixar, correção da Steam aberta e Alexa local grátis", "Ao conectar um headset no controle, pergunta se quer passar o som e o microfone para ele", "Escolha em qual tela o modo imersão e a janela do app abrem, em Ajustes, Telas", "Segure L3 + R3 no controle para passar a imagem para a outra tela", "Ícone novo, nas cores do app", "Gerador de quadros do TelaJogos: corrigida uma falha que às vezes fechava o jogo ao abrir", "YouTube e outros aplicativos mais leves, e o controle anda neles no ritmo da sua tela", "Avisos entram e saem deslizando, no ritmo da sua tela", "Botão para apoiar o projeto pelo Ko-fi, para quem quiser" };
   static string Visto(string dir) { return Path.Combine(Mapa.Teste ?? dir, "visto.txt"); }
   public static void Viu(string dir) { try { File.WriteAllText(Visto(dir), VERSAO + (PASSO > 0 ? "." + PASSO : "")); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
   // Quem acabou de instalar nao tem novidade: tudo e novo. So vale para quem ja usava o app.

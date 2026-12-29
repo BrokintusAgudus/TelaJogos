@@ -86,8 +86,25 @@ static class Lojas {
   static void Gog(List<JogoLoja> r) {
     try { using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (var s in k.GetSubKeyNames()) using (var g = k.OpenSubKey(s)) { var exe = g.GetValue("exe") as string; if (exe != null && File.Exists(exe)) r.Add(new JogoLoja { Nome = Limpo(g.GetValue("gameName") as string), Pasta = g.GetValue("path") as string, Abrir = exe, Loja = "GOG" }); } } catch (System.Security.SecurityException) { }
   }
+  // Jogos do Xbox Game Pass: abrir pelo shell:AppsFolder ativa o Gaming Services e evita erro de codigo ao iniciar.
+  public static string AbrirXbox(string pasta) {
+    try {
+      var man = Path.Combine(pasta, @"Content\appxmanifest.xml"); if (!File.Exists(man)) return null;
+      var t = File.ReadAllText(man);
+      var id = Regex.Match(t, "<Identity[^>]*\\sName=\"([^\"]+)\"").Groups[1].Value;
+      var ap = Regex.Match(t, "<Application[^>]*\\sId=\"([^\"]+)\"").Groups[1].Value;
+      if (id == "" || ap == "") return null;
+      using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages")) {
+        if (k == null) return null;
+        var pkg = k.GetSubKeyNames().FirstOrDefault(n => n.StartsWith(id + "_", StringComparison.OrdinalIgnoreCase));
+        if (pkg == null) return null;
+        int u = pkg.LastIndexOf('_'); if (u <= 0) return null;
+        return @"shell:AppsFolder\" + id + "_" + pkg.Substring(u + 1) + "!" + ap;
+      }
+    } catch (Exception) { return null; }
+  }
   static void Xbox(List<JogoLoja> r) {
-    foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)) try { var p = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(p)) foreach (var j in Directory.GetDirectories(p)) { var exe = Path.Combine(j, @"Content\gamelaunchhelper.exe"); if (File.Exists(exe)) r.Add(new JogoLoja { Nome = Limpo(Path.GetFileName(j)), Pasta = j, Abrir = exe, Loja = "Xbox" }); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)) try { var p = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(p)) foreach (var j in Directory.GetDirectories(p)) { var exe = Path.Combine(j, @"Content\gamelaunchhelper.exe"); if (File.Exists(exe)) r.Add(new JogoLoja { Nome = Limpo(Path.GetFileName(j)), Pasta = j, Abrir = AbrirXbox(j) ?? exe, Loja = "Xbox" }); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
   }
   // Cada loja anota no Windows, ou numa pasta comum, onde o jogo esta. Nada de senha nem de conta.
   static void Cada(string chave, Action<string, RegistryKey> f) { foreach (var raiz in new[] { @"SOFTWARE\WOW6432Node\", @"SOFTWARE\" }) try { using (var k = Registry.LocalMachine.OpenSubKey(raiz + chave)) if (k != null) foreach (var s in k.GetSubKeyNames()) using (var g = k.OpenSubKey(s)) if (g != null) f(s, g); } catch (System.Security.SecurityException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }

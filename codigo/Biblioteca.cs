@@ -107,8 +107,24 @@ partial class Inicio {
     if (z.Loja == "Steam" && Web.Navegador() != null) Por("Ver na loja", () => { daBib = true; AbrirSite("https://store.steampowered.com/app/" + z.Id + "/"); }, "Loja", "Vídeos, nota e tamanho do jogo"); Por("Coleções", () => VerColecoes(z.Nome, () => { Largar(0, 0); Fechar(); modo = "biblioteca"; VerBiblioteca(); }), "Estrela"); PeDoPainel();
   }
   void Instalar(Livro z) {
+    if (vivo != IntPtr.Zero && Janelas.IsWindow(vivo)) {
+      Painel("livro", "Fechar o jogo antes de baixar?", "Fechar " + VivoTitulo + " libera a internet e o disco para o download ir mais rápido.");
+      Por("Fechar " + VivoTitulo + " e baixar", () => { var h = vivo; Fechar(); if (Janelas.IsWindow(h)) Janelas.Fechar(h); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) }; t.Tick += (o, e) => { t.Stop(); IniciarInstalacao(z); }; t.Start(); }, "Sair");
+      Por("Baixar sem fechar", () => { Fechar(); IniciarInstalacao(z); }, "Baixar");
+      Por("Voltar", AbrirLivro, "Desfazer"); PeDoPainel(); return;
+    }
+    IniciarInstalacao(z);
+  }
+  void IniciarInstalacao(Livro z) {
     if (z.Loja != "Steam") { try { Process.Start(z.Instalar); } catch (Exception x) { Falhou(x.Message); return; } Close(); return; }
-    var exe = IOPath.Combine(Programa.PastaSteam(), "steam.exe"); bool tem = File.Exists(exe), viva = Process.GetProcessesByName("steam").Length > 0; var ja = new HashSet<IntPtr>(Janelas.DaSteam()); antesApp = ja; exeApp = "steamwebhelper"; noDiscord = false; nomeApp = "Steam"; outro = true; solta = true; daBib = true; instalandoId = z.Id;
-    bool concha = viva || !tem; Abrindo("Chamando a Steam", concha ? "steam://install/" + z.Id : exe, concha ? "" : "steam://install/" + z.Id, () => Janelas.Pergunta(ja), 60, concha);
+    var exe = IOPath.Combine(Programa.PastaSteam(), "steam.exe"); bool tem = File.Exists(exe), viva = Process.GetProcessesByName("steam").Length > 0; var ja = new HashSet<IntPtr>(Janelas.DaSteam()); antesApp = ja; exeApp = "steamwebhelper"; noDiscord = false; nomeApp = "Steam"; outro = true; solta = true; daBib = true; instalandoId = z.Id; instalandoDesde = DateTime.Now;
+    bool concha = viva || !tem;
+    if (viva) {
+      // Steam ja esta aberta: nao tampa a tela com cortina preta antes; solta Topmost e chama o protocolo direto.
+      Topmost = false; Pedido.Mandar(dir, "app", "1");
+      try { Process.Start(new ProcessStartInfo("steam://install/" + z.Id) { UseShellExecute = true }); } catch (Exception x) { Falhou(x.Message); return; }
+      achar = () => Janelas.Pergunta(ja, (DateTime.Now - instalandoDesde).TotalSeconds > 2.2); limite = DateTime.Now.AddSeconds(45); Painel("abrindoapp", "Abrindo download na Steam", null); PeDoPainel(); return;
+    }
+    Abrindo("Chamando a Steam", concha ? "steam://install/" + z.Id : exe, concha ? "" : "steam://install/" + z.Id, () => Janelas.Pergunta(ja, (DateTime.Now - instalandoDesde).TotalSeconds > 4), 60, concha);
   }
 }
