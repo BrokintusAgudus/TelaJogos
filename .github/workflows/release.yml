@@ -25,6 +25,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $body = @"
           **Português**
+          - Volume separado do Spotify na sobreposição (aba Música), com atalhos L2/R2 no controle, Ctrl + Shift + F7/F8 no teclado e dispositivo Volume Spotify na Alexa
           - Nova abertura 3D nas cores da logo e menu escuro na bandeja do Windows
           - Controle local gratuito pela Alexa (rede local, sem nuvem) com tutorial no app
           - Frame Generation ampliado para jogos antigos DirectX 10, DirectX dinâmico e HDR
@@ -33,6 +34,7 @@ jobs:
           - Atalho do Discord + microfone na sobreposição e proteção da vibração do DualSense
 
           **English**
+          - Independent Spotify volume slider in the in-game overlay (Music tab), L2/R2 controller shortcuts, Ctrl + Shift + F7/F8 global hotkeys, and Alexa Volume Spotify device
           - New 3D intro matching the app logo and dark espresso Windows tray menu
           - Free local Alexa smart-home control (LAN, no cloud) with in-app tutorial
           - Frame Generation expanded to older DirectX 10, dynamic DirectX, and HDR games
