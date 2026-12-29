@@ -113,8 +113,8 @@ partial class Janela : Form {
     var onde = new[] { 0, 0, 0, 0 }; foreach (var o in opcoes) { var x = o; int q = x.Id == "windows" || x.Id == "alexa" ? 2 : x.Id == "auto" || x.Id == "uma" || x.Id == "som" || x.Id == "aviso_fone" || x.Id == "troca_ctl" ? 3 : x.Id == null || x.Id == "completo" || x.Id == "ps3" || x.Id == "aviso_controle" || x.Id == "aviso_baixar" || x.Id == "ps_desliga" ? 1 : 0; int ya = onde[q]; if (ya > 0) folhas[q].Controls.Add(Forma.Fio(X0, ya, Palco.LARG)); x.C = new Chavinha { Text = x.Texto, Sub = x.Sub, Bounds = new Rectangle(X0 - 3, ya + 5, Palco.LARG + 3, 52), Font = new Font("Segoe UI Semibold", 11), ForeColor = Color.FromArgb(255, 243, 226) }; x.C.Click += (s, e) => { x.Muda(); Mostra(); }; folhas[q].Controls.Add(x.C); onde[q] = ya + 62; }
     var letra = new Font("Segoe UI", 9.75f); Func<int, int, int, string, Action, Button> bt = (q, i, y, s0, f) => { var b = Botao(s0, new Rectangle(X0 + i * 221, y, 209, 40), Cinza); b.Font = letra; b.Click += (s, e) => f(); folhas[q].Controls.Add(b); return b; };
     int y1 = onde[1] + 10; bt(1, 0, y1, "Botões do controle", () => { using (var f = new JanelaBotoes(dir, motor.Jogos)) f.ShowDialog(this); }); bPS = bt(1, 1, y1, "", TrocarPS); bt(1, 2, y1, "Abrir Game Bar", GameBar);
-    int yc = y1 + 56; folhas[1].Controls.Add(Forma.Secao("Atalhos", X0 - 3, yc)); var at = new[] { "Trocar de tela\tCtrl + Shift + F9", "Abrir esta janela\tCtrl + Shift + F10", "Modo imersão ou menu do jogo\tCtrl + Shift + F11", "O mesmo, no controle\tCreate + Options", "Entrar e sair do modo imersão\tCtrl + Shift + F12", "Programas abertos, no modo imersão\tBotão PS ou Xbox", "Abaixar volume do Spotify\tCtrl + Shift + F7", "Aumentar volume do Spotify\tCtrl + Shift + F8" };
-    for (int i = 0; i < at.Length; i++) { var p = at[i].Split('\t'); int x = X0 + i % 2 * 450, y = yc + 28 + i / 2 * 38; folhas[1].Controls.Add(Forma.Texto(p[0], new Rectangle(x - 3, y + 4, 250, 22), Font, Color.FromArgb(233, 219, 201))); var k = new Cartao { Bounds = new Rectangle(x + 292, y, 130, 30), BackColor = Cinza }; var kl = Forma.Texto(p[1], new Rectangle(2, 1, 126, 28), peq, Color.FromArgb(255, 243, 226)); kl.TextAlign = ContentAlignment.MiddleCenter; k.Controls.Add(kl); folhas[1].Controls.Add(k); }
+    int yc = y1 + 48; folhas[1].Controls.Add(Forma.Secao("Atalhos", X0 - 3, yc)); var at = new[] { "Trocar de tela\tCtrl + Shift + F9", "Abrir esta janela\tCtrl + Shift + F10", "Modo imersão ou menu do jogo\tCtrl + Shift + F11", "O mesmo, no controle\tCreate + Options", "Entrar e sair do modo imersão\tCtrl + Shift + F12", "Programas abertos, no modo imersão\tBotão PS ou Xbox", "Abaixar volume do Spotify\tCtrl + Shift + F7", "Aumentar volume do Spotify\tCtrl + Shift + F8", "Captura de tela (qualquer jogo)\tCtrl + Shift + F5", "Gravar últimos 30 segundos\tCtrl + Shift + F6" };
+    for (int i = 0; i < at.Length; i++) { var p = at[i].Split('\t'); int x = X0 + i % 2 * 450, y = yc + 24 + i / 2 * 33; folhas[1].Controls.Add(Forma.Texto(p[0], new Rectangle(x - 3, y + 3, 270, 22), Font, Color.FromArgb(233, 219, 201))); var k = new Cartao { Bounds = new Rectangle(x + 292, y, 130, 28), BackColor = Cinza }; var kl = Forma.Texto(p[1], new Rectangle(2, 0, 126, 26), peq, Color.FromArgb(255, 243, 226)); kl.TextAlign = ContentAlignment.MiddleCenter; k.Controls.Add(kl); folhas[1].Controls.Add(k); }
     var mi0 = new MenuEscuro(); foreach (var x in Idioma.Todos) { var y = x; mi0.Items.Add(new ToolStripMenuItem(y[1], null, (s, e) => TrocarIdioma(y)) { Checked = y[0] == Idioma.Qual }); }
     int y2 = onde[2] + 16; bNova = bt(2, 0, y2, Atualiza.Frase(), Atualizar); Button bi = null; bi = bt(2, 1, y2, Idioma.T("Idioma") + ": " + Idioma.Nome, () => mi0.Show(bi, 0, bi.Height + 4)); bt(2, 2, y2, "Contar um problema", () => { using (var f = new JanelaProblema(dir)) f.ShowDialog(this); }); bt(2, 3, y2, "Apoiar no Ko-fi", Apoio.Abrir); bt(2, 0, y2 + 52, "Como conectar a Alexa", () => { using (var f = new JanelaAlexa(alexa != null && alexa.Ativo, alexa == null ? 0 : alexa.Porta)) f.ShowDialog(this); });
     int y3 = onde[3] + 16; if (!Tela.Uma) { folhas[3].Controls.Add(Forma.Secao("Onde abrir", X0 - 3, y3)); Onde(folhas[3], "Modo imersão", "Ao sair dele, a imagem volta para onde estava.", y3 + 30, false); Onde(folhas[3], "Janela do TelaJogos", "Ao fechar a janela, a imagem volta para onde estava.", y3 + 92, true); y3 += 172; } bt(3, 0, y3, "Mudar nomes das telas", Nomes); bt(3, 1, y3, "Reconhecer telas de novo", Reconhecer);
@@ -240,6 +240,8 @@ partial class Janela : Form {
   protected override void WndProc(ref Message m) {
     if (m.Msg == 0x312 && m.WParam.ToInt32() == 2) Alternar();
     else if (m.Msg == 0x312 && (m.WParam.ToInt32() == 5 || m.WParam.ToInt32() == 6)) { int v = Audio.AjustarApp("Spotify", m.WParam.ToInt32() == 6 ? 10 : -10); if (v >= 0) AvisoRecado.Mostrar("Spotify", Idioma.T("Volume") + " " + v + "%", NoOutroCanto()); }
+    else if (m.Msg == 0x312 && m.WParam.ToInt32() == 7) TirarCapturaGlobal();
+    else if (m.Msg == 0x312 && m.WParam.ToInt32() == 8) { Rato.Tecla(0x47, 0x5B, 0x12); AvisoRecado.Mostrar("TelaJogos", Idioma.T("Salvando os últimos 30 segundos..."), NoOutroCanto()); }
     else if (m.Msg == 0x312 && m.WParam.ToInt32() == 3) { if (abertosAntes != null && abertosAntes.Count > 0) Inicio.Chamar(false); else AbrirConsole(); }
     else if (m.Msg == 0x312 && m.WParam.ToInt32() == 4) { if (NoConsole()) { try { if (!console.CloseMainWindow()) motor.Log("AVISO: o modo console nao fechou pelo atalho"); } catch (InvalidOperationException) { } } else if (sessao) IrAoWindows(); else AbrirConsole(); }
     else if (m.Msg == 0x312) { if (Visible) Hide(); else { Mostrar(); TopMost = true; } }
@@ -251,8 +253,8 @@ partial class Janela : Form {
     var h = Handle; // cria a janela sem mostrar
     if (!RegisterHotKey(h, 1, 0x4000 | 2 | 4, 0x79)) motor.Log("AVISO: atalho Ctrl+Shift+F10 ja usado por outro programa");
     if (!RegisterHotKey(h, 2, 0x4000 | 2 | 4, 0x78)) motor.Log("AVISO: atalho Ctrl+Shift+F9 ja usado por outro programa");
-    Application.ApplicationExit += (s, e) => { UnregisterHotKey(h, 1); UnregisterHotKey(h, 2); UnregisterHotKey(h, 3); UnregisterHotKey(h, 4); UnregisterHotKey(h, 5); UnregisterHotKey(h, 6); mapeador.Parar(); cortina.Passo(false); };
-    RegisterHotKey(h, 5, 0x4000 | 2 | 4, 0x76); RegisterHotKey(h, 6, 0x4000 | 2 | 4, 0x77);
+    Application.ApplicationExit += (s, e) => { UnregisterHotKey(h, 1); UnregisterHotKey(h, 2); UnregisterHotKey(h, 3); UnregisterHotKey(h, 4); UnregisterHotKey(h, 5); UnregisterHotKey(h, 6); UnregisterHotKey(h, 7); UnregisterHotKey(h, 8); mapeador.Parar(); cortina.Passo(false); };
+    RegisterHotKey(h, 5, 0x4000 | 2 | 4, 0x76); RegisterHotKey(h, 6, 0x4000 | 2 | 4, 0x77); RegisterHotKey(h, 7, 0x4000 | 2 | 4, 0x74); RegisterHotKey(h, 8, 0x4000 | 2 | 4, 0x75);
     if (!RegisterHotKey(h, 4, 0x4000 | 2 | 4, 0x7B)) motor.Log("AVISO: atalho Ctrl+Shift+F12 ja usado por outro programa");
     Cortina.Socorro(dir); cortina = new Cortina(dir, motor.Log); mapeador = new Mapeador(motor.Log);
     if (!RegisterHotKey(h, 3, 0x4000 | 2 | 4, 0x7A)) motor.Log("AVISO: atalho Ctrl+Shift+F11 ja usado por outro programa");
@@ -534,7 +536,24 @@ partial class Janela : Form {
       new AlexaLocal.Item { Id = "6", Nome = "Volume Spotify", Ligado = () => { var c = Audio.CanalDe("Spotify"); return c != null && !c.Mudo; }, Nivel = () => { var c = Audio.CanalDe("Spotify"); return c == null ? 0 : c.Volume; }, Mudar = (on, n) => faz(n.HasValue ? "Spotify em " + n.Value + "%" : on ? "Spotify ligado" : "Spotify silenciado", () => { var c = Audio.CanalDe("Spotify"); if (c == null) return; if (n.HasValue) Audio.Por(c, n.Value); else Audio.Canal1("Spotify", c.Volume, !on); }) }
     };
     alexa = new AlexaLocal(itens, motor.Log);
-    alexa.Iniciar();
+    alexa.Iniciar(dir);
+  }
+  void TirarCapturaGlobal() {
+    try {
+      var antes = SetThreadDpiAwarenessContext(new IntPtr(-4)); int w = GetSystemMetrics(0), a = GetSystemMetrics(1);
+      var p1 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "TelaJogos");
+      var p2 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Captures");
+      var j = daVez != null ? daVez.Titulo : "TelaJogos";
+      foreach (var c in Path.GetInvalidFileNameChars()) j = j.Replace(c.ToString(), "");
+      var arq = j.Trim() + " " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".png";
+      using (var b = FotoDaTela.Tirar(0, 0, w, a)) {
+        SetThreadDpiAwarenessContext(antes);
+        Directory.CreateDirectory(p1); var f1 = Path.Combine(p1, arq); b.Save(f1, System.Drawing.Imaging.ImageFormat.Png);
+        try { Directory.CreateDirectory(p2); File.Copy(f1, Path.Combine(p2, arq), true); } catch (IOException) { }
+        try { Clipboard.SetImage(b); } catch (Exception) { }
+      }
+      AvisoRecado.Mostrar("Captura", Idioma.T("Captura salva e copiada!"), NoOutroCanto());
+    } catch (Exception x) { motor.Log("AVISO captura global: " + x.Message); }
   }
   // Controle que entrou ou saiu. Espera um instante pela carga, para o cartao ja sair com ela.
   readonly Presenca presenca = new Presenca(); bool avisaCtl = true, chegouSony; DateTime chegou, desligando; bool NoOutroCanto() { return Trofeus.Ligado(dir) && LugarAviso.Ler(dir) == "cd"; }

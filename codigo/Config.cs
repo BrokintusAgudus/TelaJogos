@@ -113,6 +113,8 @@ partial class Inicio {
     } else if (ASSUNTOS[q] == "Sobre") {
       yield return DaNova(); yield return Chave("Avisar de versão nova", "Olha no GitHub uma vez por dia. Nunca instala sozinho", () => Atualiza.Avisa(dir), v => Atualiza.PorAvisa(dir, v));
       yield return new Ajuste { Nome = "Apoiar o projeto", Sub = () => "O app é de graça. Quem quiser ajuda pelo Ko-fi", Abre = VerApoio };
+      yield return ChaveApp("alexa", "Controle pela Alexa (rede local)", "Grátis e sem nuvem. Veja o passo a passo abaixo");
+      yield return new Ajuste { Nome = "Como conectar a Alexa", Sub = () => { var st = AlexaLocal.LerEstado(dir); return st.StartsWith("ativo|") ? "Ativa em http://" + st.Split('|')[1] + ":" + st.Split('|')[2] : "Veja o passo a passo e os comandos de voz"; }, Abre = VerAlexa };
     } else {
       yield return new Ajuste { Nome = "Procurar jogos neste PC", Sub = () => "Varre os discos e olha as contas da Steam, Epic e GOG", Abre = () => { Sumir(telaApps, 260); Anima(frente, OpacityProperty, 1, 260); VerVarrer(); } };
       yield return Chave("Buscar capas na internet", "Para jogos de outras lojas. Só o nome do jogo é enviado à loja da Steam", () => Artista.Ligada(dir), v => { Artista.PorLigada(dir, v); if (v) BuscarCapas(); });
@@ -128,7 +130,12 @@ partial class Inicio {
     var falta = new List<string>(); if (!Opc("turbo")) falta.Add("turbo"); if (m == "maximo" && !Opc("graficos")) falta.Add("graficos"); foreach (var x in falta) { PorOpc(x, true); if (falta.Count > 1 && Mapa.Teste == null) Thread.Sleep(120); } // um pedido por vez
   }
   // Voltar de um painel aberto pelas configuracoes cai nelas de novo.
-  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos", "varrer", "apoio" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+  bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos", "varrer", "apoio", "alexa" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
+  void VerAlexa() {
+    Toque.Tocar("abrir"); var st = AlexaLocal.LerEstado(dir); string status = st.StartsWith("ativo|") ? "Status: ATIVA na rede local (http://" + st.Split('|')[1] + ":" + st.Split('|')[2] + ")" : "Status: desligada. Ligue 'Controle pela Alexa' acima e deixe o PC no mesmo Wi-Fi do Echo.";
+    Painel("alexa", "Como conectar a Alexa", status + "\n\n1. Deixe o PC e a Alexa na mesma rede Wi-Fi (perfil de rede Privada no Windows).\n2. Diga para a Alexa: \"Alexa, descubra dispositivos\" (ou pelo app Alexa: Dispositivos -> + -> Adicionar dispositivo -> Philips Hue -> V1).\n3. Comandos prontos: \"Alexa, ligar Modo Imersão\", \"TV do PC\", \"Volume do PC em 40%\", \"Volume Spotify em 30%\", \"Suspender PC\" e \"Desligar PC\".");
+    Por("Voltar", () => { Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); }, "Desfazer"); PeDoPainel(); Marcar();
+  }
 
   // ---- Launcher de cada jogo
   void VerLauncher(Ficha f) {

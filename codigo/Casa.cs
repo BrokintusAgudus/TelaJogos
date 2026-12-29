@@ -27,6 +27,7 @@ class Foto {
   public static List<Foto> Todas(string pasta, string steam, Dictionary<string, string> nomes) {
     var r = new List<Foto>();
     try { if (Directory.Exists(pasta)) r.AddRange(Directory.GetFiles(pasta, "*.png").Select(f => Ler(f, null)).Where(x => x != null)); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    try { var vc = IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Captures"); if (Directory.Exists(vc)) foreach (var f in Directory.GetFiles(vc, "*.png").Concat(Directory.GetFiles(vc, "*.jpg"))) { var x = Ler(f, null); if (x != null && r.All(q => Math.Abs((q.Quando - x.Quando).TotalSeconds) > 2)) r.Add(x); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
     try { var u = IOPath.Combine(steam, "userdata"); if (Directory.Exists(u)) foreach (var c in Directory.GetDirectories(u)) { var o = IOPath.Combine(c, @"760\remote"); if (!Directory.Exists(o)) continue; foreach (var j in Directory.GetDirectories(o)) { var p = IOPath.Combine(j, "screenshots"); if (!Directory.Exists(p)) continue; var id = IOPath.GetFileName(j); string n; if (!nomes.TryGetValue(id, out n)) n = "Captura da Steam"; foreach (var f in Directory.GetFiles(p, "*.jpg")) { var x = Ler(f, n); if (x != null) { x.Id = id; r.Add(x); } } } } } catch (IOException) { } catch (UnauthorizedAccessException) { }
     return r.OrderByDescending(x => x.Quando).ToList();
   }

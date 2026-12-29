@@ -18,7 +18,8 @@ static class Cena {
   public static bool Mostra(bool dono, bool pergunta, double cobrindo, double visto, double parado, bool moldura) { return dono || pergunta && visto >= 0.8 || cobrindo >= 1.2 || cobrindo < 0 && (moldura && parado >= JANELA || visto >= LIMITE); }
   // O "abrindo" da Steam some sozinho: ela so passa na frente se a janela ficar, porque ai e uma pergunta.
   public static bool Passageiro(string dono, double seg) { return dono != null && dono.StartsWith("steam", StringComparison.OrdinalIgnoreCase) && seg < 10; }
-  public static bool EhLauncher(string dono) { return dono != null && dono.IndexOf("launcher", StringComparison.OrdinalIgnoreCase) >= 0; }
+  static readonly string[] LANCS = { "launcher", "rockstar", "socialclub", "playgtav", "eadesktop", "ubisoft", "upc", "battle.net", "riotclient", "origin", "bootstrapper" };
+  public static bool EhLauncher(string dono) { return dono != null && LANCS.Any(k => dono.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0); }
   // A janela grande da Steam nao faz falta para abrir um jogo. Recolhida antes, os avisos dela nascem separados; se ela voltar sozinha, e porque precisa de uma resposta.
   public static bool Sobra(string dono, string titulo) { return string.Equals(dono, "steamwebhelper", StringComparison.OrdinalIgnoreCase) && titulo == "Steam"; }
   public static IEnumerable<string> Testar() {
@@ -53,6 +54,7 @@ partial class Inicio {
   void VerCancelar(bool sim) { var v = sim ? Visibility.Visible : Visibility.Collapsed; if (palcoCancela != null && palcoCancela.Visibility != v) palcoCancela.Visibility = v; }
   // Duas vezes por segundo, enquanto o jogo abre. Devolve true quando o jogo ja ocupou a tela e o console pode sair.
   bool OlharPalco(bool aberto) {
+    if (Janelas.NaSegura()) { Tapar(false); return false; } // UAC aberto: nunca prende a permissao atras do console
     int w = GetSystemMetrics(0), a = GetSystemMetrics(1); var agora = DateTime.Now; var soltas = Janelas.Soltas().Where(x => x != Alca0).Select(x => new KeyValuePair<IntPtr, string>(x, Janelas.Dono(x))).ToList(); Func<string, bool> nosso = d => d.StartsWith("TelaJogos", StringComparison.OrdinalIgnoreCase);
     if (soltas.Any(x => nosso(x.Value) && Janelas.Classe(x.Key) == "#32770")) { Tapar(false); return false; } // aviso do proprio TelaJogos
     var js = soltas.Where(x => !nosso(x.Value)).ToList(); IntPtr jogo = IntPtr.Zero; bool cobre = false, pergunta = false; int jw = 0, jh = 0;
@@ -62,7 +64,7 @@ partial class Inicio {
       if (Janelas.GetForegroundWindow() == Alca0) Janelas.SetForegroundWindow(jogo); if (!cobre) cobriu = DateTime.MinValue; else if (cobriu == DateTime.MinValue) cobriu = agora; // o jogo recebe a vez mesmo coberto: muitos so enchem a tela assim
       return Cena.Mostra(DonoDaTela(), pergunta, cobriu == DateTime.MinValue ? -1 : (agora - cobriu).TotalSeconds, (agora - nasceu).TotalSeconds, (agora - parou).TotalSeconds, (Janelas.GetWindowLong(jogo, -16) & 0xC00000) == 0xC00000);
     }
-    nasceu = cobriu = DateTime.MinValue; palcoJan = IntPtr.Zero; if (aberto) js = js.Where(x => Cena.EhLauncher(x.Value)).ToList(); // o jogo ja nasceu: so o launcher ainda pode precisar da pessoa
+    nasceu = cobriu = DateTime.MinValue; palcoJan = IntPtr.Zero; if (aberto) js = js.Where(x => Cena.EhLauncher(x.Value) || x.Value.StartsWith("steam", StringComparison.OrdinalIgnoreCase) && !Cena.Sobra(x.Value, Janelas.Titulo(x.Key))).ToList(); // o jogo ja nasceu: launcher ou aviso/download da Steam ainda podem precisar da pessoa
     if (recolhi == 0 && !aberto) { int r0 = recolhi; RecolherSteam(); if (recolhi != r0) return false; }
     var fr = Janelas.GetForegroundWindow(); var ls = js.Select(x => x.Key).ToList(); var lan = ls.FirstOrDefault(x => x == fr); if (lan == IntPtr.Zero) lan = ls.FirstOrDefault(x => !antesLanc.Contains(x));
     if (lan == IntPtr.Zero) { LargarLancador(); VerCancelar(true); Tapar(true); if (!aberto && fr != Alca0) Frente(); return false; } // ninguem na tela: o botao Voltar precisa funcionar

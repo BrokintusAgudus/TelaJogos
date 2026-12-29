@@ -38,24 +38,45 @@ class AlexaLocal : IDisposable {
     return "127.0.0.1";
   }
 
-  public bool Iniciar() {
+  public bool Iniciar(string dirEstado = null) {
     if (vivo) return true;
     ipLocal = IpLocal();
-    // Tenta porta 80 (padrao de Echo mais novos); se ocupada ou bloqueada, usa 47315 sem precisar de admin.
-    foreach (int p in new[] { 80, 47315 }) {
+    if (TentarAbrir()) { GravarEstado(dirEstado, true); return true; }
+    // Apos atualizacao/reinicio, a instancia anterior pode levar 1-2s para soltar a porta. Tenta de novo em segundo plano.
+    ThreadPool.QueueUserWorkItem(_ => {
+      for (int i = 0; i < 4 && !vivo; i++) {
+        Thread.Sleep(2000);
+        if (TentarAbrir()) { GravarEstado(dirEstado, true); return; }
+      }
+      if (!vivo) { log("Alexa local: nao consegui abrir porta HTTP"); GravarEstado(dirEstado, false); }
+    });
+    return false;
+  }
+  bool TentarAbrir() {
+    foreach (int p in new[] { 80, 47315, 47316, 47317 }) {
       try { http = new TcpListener(IPAddress.Any, p); http.Start(); porta = p; break; }
       catch (Exception) { http = null; }
     }
-    if (http == null) { log("Alexa local: nao consegui abrir porta HTTP"); return false; }
+    if (http == null) return false;
     vivo = true;
     new Thread(LoopHttp) { IsBackground = true, Name = "alexa_http" }.Start();
     new Thread(LoopSsdp) { IsBackground = true, Name = "alexa_ssdp" }.Start();
     log("Alexa local ligada em http://" + ipLocal + ":" + porta + " (" + itens.Count + " dispositivos)");
     return true;
   }
+  string arqEstado;
+  void GravarEstado(string d, bool ok) {
+    if (string.IsNullOrEmpty(d)) return;
+    arqEstado = Path.Combine(d, "alexa_estado.txt");
+    try { File.WriteAllText(arqEstado, ok ? "ativo|" + ipLocal + "|" + porta : "desligada"); } catch (IOException) { }
+  }
+  public static string LerEstado(string d) {
+    try { var f = Path.Combine(d, "alexa_estado.txt"); return File.Exists(f) ? File.ReadAllText(f).Trim() : ""; } catch (IOException) { return ""; }
+  }
 
   public void Parar() {
     if (!vivo) return; vivo = false;
+    try { if (!string.IsNullOrEmpty(arqEstado)) File.WriteAllText(arqEstado, "desligada"); } catch (IOException) { }
     try { if (http != null) http.Stop(); } catch (Exception) { }
     try { if (ssdp != null) ssdp.Close(); } catch (Exception) { }
     http = null; ssdp = null;
