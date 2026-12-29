@@ -10,7 +10,7 @@ using System.Windows.Controls;
 
 class Colecao
 {
-    public const int MAX = 8, LETRAS = 24;
+    public const int MAX = 16, LETRAS = 24;
     public string Nome;
     public HashSet<string> Jogos =
         new HashSet<string>(); // pelo titulo: vale tambem para jogo que ainda nao foi baixado
@@ -80,6 +80,79 @@ class Colecao
             todas.Where(f => !f.Fora && (grupo == "*" ? f.Fav : c != null && c.Jogos.Contains(f.G.Titulo)))
                 .ToList();
         return v.Count == 0 ? todas : v;
+    }
+
+    // Importa grupos criados pela pessoa na Steam (cloud-storage-namespace-1.json).
+    public static int ImportarSteam(string steam, IEnumerable<Livro> livros, List<Colecao> l)
+    {
+        var porId = new Dictionary<string, string>();
+        foreach (var z in livros)
+            if (!string.IsNullOrEmpty(z.Id) && !porId.ContainsKey(z.Id))
+                porId[z.Id] = z.Nome;
+        int n = 0;
+        foreach (var par in Contas.ColecoesSteam(steam))
+        {
+            var nome = Limpo(par.Key);
+            if (nome == "")
+                continue;
+            var c = Achar(l, nome);
+            if (c == null)
+            {
+                if (l.Count >= MAX)
+                    break;
+                c = new Colecao { Nome = nome };
+                l.Add(c);
+            }
+            int antes = c.Jogos.Count;
+            foreach (var id in par.Value)
+            {
+                string titulo;
+                if (porId.TryGetValue(id.ToString(), out titulo))
+                    c.Jogos.Add(titulo);
+            }
+            if (c.Jogos.Count == 0 && antes == 0)
+                l.Remove(c);
+            else if (c.Jogos.Count > antes)
+                n++;
+        }
+        return n;
+    }
+    // Cria colecoes automaticas pelos generos oficiais da Steam (RPG, Acao, Aventura, Estrategia...).
+    public static int OrganizarPorGenero(IEnumerable<Livro> livros, List<Colecao> l)
+    {
+        var mapa = new Dictionary<string, List<string>>();
+        foreach (var z in livros)
+        {
+            if (string.IsNullOrEmpty(z.Id))
+                continue;
+            foreach (var g in Contas.Generos(z.Id))
+            {
+                List<string> lista;
+                if (!mapa.TryGetValue(g, out lista))
+                    mapa[g] = lista = new List<string>();
+                if (!lista.Contains(z.Nome))
+                    lista.Add(z.Nome);
+            }
+        }
+        int n = 0;
+        foreach (var par in mapa.OrderByDescending(x => x.Value.Count))
+        {
+            var nome = Limpo(par.Key);
+            var c = Achar(l, nome);
+            if (c == null)
+            {
+                if (l.Count >= MAX)
+                    break;
+                c = new Colecao { Nome = nome };
+                l.Add(c);
+            }
+            int antes = c.Jogos.Count;
+            foreach (var t in par.Value)
+                c.Jogos.Add(t);
+            if (c.Jogos.Count > antes)
+                n++;
+        }
+        return n;
     }
 
     public static IEnumerable<string> Testar(string pasta)
@@ -174,6 +247,7 @@ partial class Inicio
                                      : x.Jogos.Count + " jogos");
         }
         if (colecoes.Count < Colecao.MAX)
+        {
             Por("Nova coleção",
                 () =>
                 {
@@ -183,6 +257,29 @@ partial class Inicio
                     aoMandar = NovaColecao;
                 },
                 "Estrela", colecoes.Count == 0 ? "Por exemplo: Com amigos, Zerar, Corrida" : null);
+            Por("Importar grupos da Steam",
+                () =>
+                {
+                    var ls = livros ?? Livro.Juntar(todas.Concat(programasTV), Contas.ParaBaixar());
+                    int n = Colecao.ImportarSteam(Programa.PastaSteam(), ls, colecoes);
+                    Toque.Tocar(n > 0 ? "pronto" : "limite");
+                    if (n > 0)
+                        MudouColecao();
+                    VerColecoes(jogo, volta, 0);
+                },
+                "Baixar", "Copia automaticamente as coleções que você já criou na Steam");
+            Por("Organizar por gênero",
+                () =>
+                {
+                    var ls = livros ?? Livro.Juntar(todas.Concat(programasTV), Contas.ParaBaixar());
+                    int n = Colecao.OrganizarPorGenero(ls, colecoes);
+                    Toque.Tocar(n > 0 ? "pronto" : "limite");
+                    if (n > 0)
+                        MudouColecao();
+                    VerColecoes(jogo, volta, 0);
+                },
+                "Grade", "Agrupa seus jogos por RPG, Ação, Aventura, Estratégia e mais");
+        }
         opcao = Math.Min(qual, opcoes.Count - 1);
         var p = Lado();
         p.Margin = new Thickness(0, 24, 0, 0);

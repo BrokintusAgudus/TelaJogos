@@ -25,6 +25,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $body = @"
           **Português**
+          - Coleções automáticas: importe seus grupos da Steam em 1 clique ou organize seus jogos por gênero (RPG, Ação, Aventura, Estratégia, Corrida, Indie...)
           - Código-fonte 100% formatado no padrão C# legível + documentação de transparência (SECURITY.md)
           - Correção de travamento com launchers (Rockstar/GTA V, EA, Ubisoft, Battle.net, Riot) e downloads da Steam
           - Captura de tela global em qualquer jogo (Ctrl + Shift + F5) compartilhada com Vídeos/Capturas + copiar para Discord na galeria Capturas
@@ -34,6 +35,7 @@ jobs:
           - Contagem regressiva segura ao segurar PS para desligar DualSense no adaptador LCT616-DS5
 
           **English**
+          - Automatic collections: 1-click import of your Steam collections or auto-organize games by genre (RPG, Action, Adventure, Strategy, Racing, Indie...)
           - All 103 C# source files formatted to standard readable Microsoft/Allman style + SECURITY.md transparency guide
           - Fixed launcher freeze (Rockstar/GTA V, EA, Ubisoft, Battle.net, Riot) and background Steam download handling
           - Global screenshot shortcut for any game (Ctrl + Shift + F5) synced to Videos/Captures + 1-button copy to Discord in Capturas

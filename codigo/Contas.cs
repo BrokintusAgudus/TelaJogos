@@ -118,8 +118,98 @@ static class Contas
             r[id] = Regex.Replace(n as string ?? "", "[®™]", "").Trim();
         object cs;
         if (r.ContainsKey(id))
+        {
             lock (suporte) suporte[id] =
                 c.TryGetValue("controller_support", out cs) ? (cs as string ?? "").ToLowerInvariant() : "";
+            var gs = Sub(c, "genres");
+            if (gs != null)
+            {
+                var gl = new List<string>();
+                foreach (var gv in gs.Values)
+                {
+                    string gn;
+                    if (NOMES_GENERO.TryGetValue(Convert.ToString(gv), out gn) && !gl.Contains(gn))
+                        gl.Add(gn);
+                }
+                if (gl.Count > 0)
+                    lock (generos) generos[id] = gl;
+            }
+        }
+    }
+    static readonly Dictionary<string, string> NOMES_GENERO = new Dictionary<string, string> {
+        { "1", "Ação" },       { "2", "Estratégia" }, { "3", "RPG" },      { "4", "Casual" },
+        { "9", "Corrida" },    { "18", "Esportes" },  { "23", "Indie" },   { "25", "Aventura" },
+        { "28", "Simulação" }, { "29", "MMO" }
+    };
+    static readonly Dictionary<uint, List<string>> generos = new Dictionary<uint, List<string>>();
+    public static List<string> Generos(string id)
+    {
+        uint n;
+        NumeroDe("x");
+        List<string> g;
+        lock (generos) return uint.TryParse(id, out n) && generos.TryGetValue(n, out g) ? g : new List<string>();
+    }
+    // Le as colecoes criadas pela pessoa na propria Steam (arquivo local, sem senha).
+    public static List<KeyValuePair<string, List<uint>>> ColecoesSteam(string raiz)
+    {
+        var r = new List<KeyValuePair<string, List<uint>>>();
+        if (string.IsNullOrEmpty(raiz))
+            return r;
+        try
+        {
+            var ud = Path.Combine(raiz, "userdata");
+            if (!Directory.Exists(ud))
+                return r;
+            var arqs = Directory.GetDirectories(ud)
+                           .Select(d => Path.Combine(d, @"config\cloudstorage\cloud-storage-namespace-1.json"))
+                           .Where(File.Exists)
+                           .OrderByDescending(f => new FileInfo(f).Length)
+                           .ToList();
+            if (arqs.Count == 0)
+                return r;
+            var js = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = 8000000 };
+            var root = js.DeserializeObject(File.ReadAllText(arqs[0], Encoding.UTF8)) as object[];
+            if (root == null)
+                return r;
+            foreach (var par in root.OfType<object[]>())
+            {
+                if (par.Length < 2)
+                    continue;
+                var k = par[0] as string ?? "";
+                if (!k.StartsWith("user-collections.", StringComparison.OrdinalIgnoreCase) ||
+                    k == "user-collections.favorite" || k == "user-collections.hidden")
+                    continue;
+                var meta = par[1] as Dictionary<string, object>;
+                if (meta == null)
+                    continue;
+                object del, val;
+                if (meta.TryGetValue("is_deleted", out del) && del is bool && (bool)del)
+                    continue;
+                if (!meta.TryGetValue("value", out val) || !(val is string))
+                    continue;
+                var obj = js.DeserializeObject((string)val) as Dictionary<string, object>;
+                if (obj == null)
+                    continue;
+                object nm, add;
+                if (!obj.TryGetValue("name", out nm) || !(nm is string) || !obj.TryGetValue("added", out add))
+                    continue;
+                var ids = new List<uint>();
+                var arr = add as object[];
+                if (arr != null)
+                    foreach (var x in arr)
+                    {
+                        uint u;
+                        if (uint.TryParse(Convert.ToString(x), out u) && u > 0)
+                            ids.Add(u);
+                    }
+                if (ids.Count > 0)
+                    r.Add(new KeyValuePair<string, List<uint>>((string)nm, ids));
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return r.OrderByDescending(x => x.Value.Count).ToList();
     }
     static readonly Dictionary<uint, string> suporte = new Dictionary<uint, string>();
     // O que a loja diz do jogo: "full", "partial", "" (nada) ou null (jogo que a Steam deste PC nao conhece).
