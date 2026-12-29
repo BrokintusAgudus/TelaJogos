@@ -583,10 +583,13 @@ partial class Janela : Form {
     });
   }
   // Segurar o botao do meio desliga o controle, em qualquer lugar: no console, no jogo e na area de trabalho.
+  DateTime contandoDesliga = DateTime.MinValue; int ultimoFalta = -1;
   void Segurou() {
     if (seguraTela.Passo(atalhoTela && !Tela.Uma && ctl.Analogicos(), DateTime.Now)) { motor.Log("Segurou L3 + R3: trocar de tela"); Alternar(); }
-    if (!segLigado || !segura.Passo(ctl.BotaoCasa(), DateTime.Now)) return; desligando = DateTime.Now; bool sony; int id; ctl.QuemCasa(out sony, out id);
-    ThreadPool.QueueUserWorkItem(_ => { DesligaControle.Fim f; try { f = DesligaControle.Agora(true, sony, id); } catch (Exception x) { motor.Log("ERRO ao desligar o controle: " + x.Message); return; } motor.Log("Segurou o botao do meio: " + DesligaControle.Frase(f, true)); try { BeginInvoke((Action)(() => RecadoTela.Mostrar(DesligaControle.Frase(f, true)))); } catch (InvalidOperationException) { } });
+    if (!segLigado) return;
+    if (contandoDesliga != DateTime.MinValue) { if (!ctl.Ligado) { contandoDesliga = DateTime.MinValue; RecadoTela.Mostrar("Controle desligado"); } else if (!ctl.BotaoCasa()) contandoDesliga = DateTime.MinValue; else { int falta = Math.Max(1, 10 - (int)(DateTime.Now - contandoDesliga).TotalSeconds); if (falta != ultimoFalta) { ultimoFalta = falta; RecadoTela.Mostrar(string.Format(Idioma.T("Continue segurando PS ({0}s)..."), falta)); } } }
+    if (!segura.Passo(ctl.BotaoCasa(), DateTime.Now)) return; desligando = DateTime.Now; bool sony; int id; ctl.QuemCasa(out sony, out id);
+    ThreadPool.QueueUserWorkItem(_ => { DesligaControle.Fim f; try { f = DesligaControle.Agora(true, sony, id); } catch (Exception x) { motor.Log("ERRO ao desligar o controle: " + x.Message); return; } motor.Log("Segurou o botao do meio: " + DesligaControle.Frase(f, true)); try { BeginInvoke((Action)(() => { if (f == DesligaControle.Fim.SoSegurando) { contandoDesliga = desligando.AddSeconds(-3); ultimoFalta = -1; } RecadoTela.Mostrar(DesligaControle.Frase(f, true)); })); } catch (InvalidOperationException) { } });
   }
   DateTime enxugar = DateTime.Now.AddSeconds(30); // memoria que so serviu para abrir volta para o PC, e de novo quando um jogo comeca
   bool PodeTres() { return tresLigado && abertosAntes != null && abertosAntes.Count == 0 && !NoConsole() && !(standby != null && standby.Ativo); }

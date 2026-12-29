@@ -13,6 +13,7 @@ using Microsoft.Win32.SafeHandles;
 static class DesligaControle {
   public enum Fim { Foi, SoSegurando, Recusou, Nenhum }
   [DllImport("hid.dll")] static extern bool HidD_GetSerialNumberString(SafeFileHandle h, byte[] b, int n);
+  [DllImport("hid.dll")] static extern bool HidD_GetFeature(SafeFileHandle h, byte[] b, int n);
   [DllImport("hid.dll")] static extern bool HidD_GetPreparsedData(SafeFileHandle h, out IntPtr d);
   [DllImport("hid.dll")] static extern bool HidD_FreePreparsedData(IntPtr d);
   [DllImport("hid.dll")] static extern int HidP_GetCaps(IntPtr d, byte[] c);
@@ -50,7 +51,21 @@ static class DesligaControle {
       if (numero >= 0 && numero < 4 && Ligado(numero)) { XInputPowerOffController(numero); for (int k = 0; k < 15; k++) { Thread.Sleep(100); if (!Ligado(numero)) return Fim.Foi; } } return PeloBluetooth(false) > 0 ? Fim.Foi : Fim.Recusou;
     } catch (DllNotFoundException) { return Fim.Recusou; } catch (EntryPointNotFoundException) { return Fim.Recusou; }
   }
-  public static string Frase(Fim f, bool segurando) { return f == Fim.Foi ? "Controle desligado" : f == Fim.Nenhum ? "Nenhum controle ligado" : f == Fim.SoSegurando ? segurando ? "Continue segurando até a luz do controle apagar" : "Segure o botão PS por 10 segundos para desligar" : segurando ? "Continue segurando até o controle apagar" : "Este controle só desliga pelo botão dele"; }
+  // Leitura 100% segura (somente-leitura, nunca grava): identifica adaptador LCT616-DS5.
+  public static bool EhDongleLct() {
+    try {
+      foreach (var c in Bateria.Caminhos()) {
+        if (!DaSony(c) || PorBluetooth(c) || c.IndexOf("mi_03", StringComparison.OrdinalIgnoreCase) < 0) continue;
+        using (var h = CreateFileW(c, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero)) {
+          if (h.IsInvalid) continue;
+          var b = new byte[64]; b[0] = 0xF8;
+          if (HidD_GetFeature(h, b, b.Length) && Encoding.UTF8.GetString(b, 1, 63).IndexOf("LCT616-DS5", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        }
+      }
+    } catch (Exception) { }
+    return false;
+  }
+  public static string Frase(Fim f, bool segurando) { return f == Fim.Foi ? "Controle desligado" : f == Fim.Nenhum ? "Nenhum controle ligado" : f == Fim.SoSegurando ? segurando ? (EhDongleLct() ? "DS5Dongle: continue segurando PS até a luz apagar" : "Continue segurando até a luz do controle apagar") : "Segure o botão PS por 10 segundos para desligar" : segurando ? "Continue segurando até o controle apagar" : "Este controle só desliga pelo botão dele"; }
 
   // Segurou o botao do meio por 3 segundos? Conta uma vez por aperto.
   public class Segura { readonly double quanto; public Segura(double s = 3) { quanto = s; } DateTime desde; bool feito; public bool Passo(bool casa, DateTime t) { if (!casa) { desde = DateTime.MinValue; feito = false; return false; } if (desde == DateTime.MinValue) desde = t; if (feito || (t - desde).TotalSeconds < quanto) return false; feito = true; return true; } }
