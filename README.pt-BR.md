@@ -279,6 +279,20 @@ O TelaJogos não manda o sinal nem muda essas opções, mas confere quase todas 
 
 **Situação:** ainda não testado no PC onde o app foi feito.
 
+## Controle pela Alexa (100% local e grátis)
+
+O TelaJogos emula uma ponte local na sua rede Wi-Fi, sem nuvem, sem conta de desenvolvedor e sem assinatura:
+
+1. Deixe o PC e a Echo na mesma rede e mantenha **Ajustes > Aplicativo > Controle pela Alexa (rede local)** ligado.
+2. Diga na sua Echo: **"Alexa, descubra dispositivos"** e aguarde cerca de 20 segundos.
+3. Cinco dispositivos virtuais aparecem na Alexa:
+   - **Modo Imersao** — abre ou fecha o Modo Imersão.
+   - **TV do PC** — alterna entre a TV e o Monitor.
+   - **Volume do PC** — ajusta o volume de 0% a 100% ou silencia.
+   - **Suspender PC** — coloca o PC para dormir.
+   - **Desligar PC** — inicia o desligamento com aviso cancelável de 60 segundos.
+4. **Dica de Rotina:** no app da Alexa no celular, crie uma rotina (por exemplo, *"Alexa, hora de jogar"*) para ligar **TV do PC** e **Modo Imersao** de uma vez.
+
 ## Atalhos
 
 | Atalho | Ação |

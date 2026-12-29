@@ -44,23 +44,23 @@ partial class Inicio {
     }
 
     void MontarFormato() {
-      comToca = TemToca; if (Gav) { corpoW = LC; corpoH = 1080; tocaX = 0; Por(Topo, 0, 0); Por(horaCaixa, LC - MB - 120, 31); return; }
+      comToca = TemToca; if (Gav) { corpoW = LC; corpoH = 1080; tocaX = 0; Por(Topo, 0, 0); Por(horaCaixa, LC - MB - 220, 31); return; }
       if (Fmt == "barra") MontarDeitada(); else MontarPainel(); coluna = itens[0].X + itens[0].W / 2;
     }
     // Barra embaixo: duas fileiras de botoes, com o desenho em cima do nome, e a musica no fim da mesma peca.
     void MontarDeitada() {
       const double M = 48, V = 8; double y = FAIXA + (comToca ? 20 : 16), h = comToca ? 112 : 92; corpoW = Tela0(); corpoH = y + 2 * h + V + 16 + PE; tocaX = corpoW - LTC - 20; tocaY = FAIXA;
-      Chao(); Por(Topo, M - MB, -5); Por(horaCaixa, corpoW - M - 120 - (M - MB), 31); PorNums(M + 560, 25, Math.Min(760, corpoW - 2 * M - 560 - 160), false); Risco(M, FAIXA, corpoW - 2 * M, 1); Risco(M, corpoH - PE - 4, corpoW - 2 * M, 1); if (comToca) Risco(tocaX + 8, FAIXA + 20, 1, corpoH - PE - FAIXA - 40);
+      Chao(); Por(Topo, M - MB, -5); Por(horaCaixa, corpoW - M - 220 - (M - MB), 31); PorNums(M + 560, 25, Math.Min(760, corpoW - 2 * M - 560 - 240), false); Risco(M, FAIXA, corpoW - 2 * M, 1); Risco(M, corpoH - PE - 4, corpoW - 2 * M, 1); if (comToca) Risco(tocaX + 8, FAIXA + 20, 1, corpoH - PE - FAIXA - 40);
       int n = itens.Count, cols = (n + 1) / 2; double w = (comToca ? tocaX - 12 : corpoW - M) - M, l = (w - V * (cols - 1)) / cols;
       for (int k = 0; k < n; k++) { var z = itens[k]; int c = k % cols; z.X = M + c * (l + V); z.Y = y + (k / cols) * (h + V); z.W = k == n - 1 && n % 2 == 1 ? 2 * l + V : l; z.H = h; DePe(z); } PorItens(); PorPe(M, corpoH - PE + 9, corpoW - 2 * M);
     }
-    void DePe(Item z) { var p = (StackPanel)z.B.Child; p.Orientation = Orientation.Vertical; p.Margin = new Thickness(18, 0, 12, 0); z.D.HorizontalAlignment = z.T.HorizontalAlignment = HorizontalAlignment.Left; z.T.Margin = new Thickness(0, 9, 0, 0); z.T.FontSize = 19; z.T.TextWrapping = TextWrapping.Wrap; z.T.LineHeight = 22; z.T.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; z.T.MaxHeight = 44; z.T.MaxWidth = z.W - 30; }
+    void DePe(Item z) { var p = (StackPanel)((Grid)z.B.Child).Children[0]; p.Orientation = Orientation.Vertical; p.Margin = new Thickness(18, 0, 12, 0); z.D.HorizontalAlignment = z.T.HorizontalAlignment = HorizontalAlignment.Left; z.T.Margin = new Thickness(0, 9, 0, 0); z.T.FontSize = 19; z.T.TextWrapping = TextWrapping.Wrap; z.T.LineHeight = 22; z.T.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; z.T.MaxHeight = 44; z.T.MaxWidth = z.W - 30; if (z.Vivo != null) { z.Vivo.VerticalAlignment = VerticalAlignment.Top; z.Vivo.Margin = new Thickness(0, 15, 15, 0); } }
     // Painel: nome em cima, botoes em quatro colunas, musica e numeros lado a lado embaixo.
     void MontarPainel() {
-      const double M = 36, V = 8; corpoW = 1120; double w = corpoW - 2 * M, l = (w - 3 * V) / 4, y = FAIXA + 20; int n = itens.Count, peq = n - 3, lins = (peq + 1 + 3) / 4; const double H0 = 74, H = 64;
-      for (int k = 0; k < n; k++) { var z = itens[k]; if (k < 2) { z.X = M + k * 2 * (l + V); z.Y = y; z.W = 2 * l + V; z.H = H0; continue; } int c = (k - 2) % 4; z.X = M + c * (l + V); z.Y = y + H0 + V + (k - 2) / 4 * (H + V); z.H = H; z.W = k == n - 1 ? M + w - z.X : l; }
-      double fim = y + H0 + V + lins * (H + V) - V + 20; tocaX = M - MB; tocaY = fim; corpoH = fim + (comToca ? 262 : 0) + PE; Chao(); Por(Topo, M - MB, -5); Por(horaCaixa, corpoW - M - 120 - (M - MB), 31); Risco(M, FAIXA, w, 1); Risco(M, corpoH - PE - 2, w, 1);
-      if (comToca) { Risco(M, fim, w, 1); Risco(M + 548, fim + 24, 1, 214); PorNums(M + 588, fim + 36, w - 588, true); } else PorNums(M + 500, 25, w - 500 - 130, false);
+      const double M = 36, V = 8; corpoW = 1120; double w = corpoW - 2 * M, l = (w - 3 * V) / 4, y = FAIXA + (comToca ? 20 : 14); int n = itens.Count, peq = n - 3, lins = (peq + 1 + 3) / 4; double h0 = comToca ? 74 : 60, h = comToca ? 64 : 50;
+      for (int k = 0; k < n; k++) { var z = itens[k]; if (k < 2) { z.X = M + k * 2 * (l + V); z.Y = y; z.W = 2 * l + V; z.H = h0; continue; } int c = (k - 2) % 4; z.X = M + c * (l + V); z.Y = y + h0 + V + (k - 2) / 4 * (h + V); z.H = h; z.W = k == n - 1 ? M + w - z.X : l; }
+      double fim = y + h0 + V + lins * (h + V) - V + (comToca ? 20 : 12); tocaX = M - MB; tocaY = fim; corpoH = fim + (comToca ? 262 : 0) + PE; Chao(); Por(Topo, M - MB, -5); Por(horaCaixa, corpoW - M - 220 - (M - MB), 31); Risco(M, FAIXA, w, 1); Risco(M, corpoH - PE - 2, w, 1);
+      if (comToca) { Risco(M, fim, w, 1); Risco(M + 548, fim + 24, 1, 214); PorNums(M + 588, fim + 36, w - 588, true); } else PorNums(M + 500, 25, w - 500 - 220, false);
       foreach (var z in itens.Where(x => x.Largo)) z.T.FontSize = z == itens[0] ? 24 : 20; PorItens(); PorPe(M, corpoH - PE + 10, w);
     }
     void PorItens() { foreach (var z in itens) { z.G.Width = z.W; z.G.Height = z.H; if (Fmt != "barra") z.T.MaxWidth = z.W - (z.Largo ? 100 : 68); Por(z.G, z.X, z.Y); Baixo.Children.Add(z.G); } }

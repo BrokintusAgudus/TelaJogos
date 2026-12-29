@@ -77,7 +77,7 @@ partial class Inicio {
   // O controle vale como mouse so no launcher. Assim que o jogo aparece, para.
   void NoLancador(object s, EventArgs e) {
     var rt = ((RenderingEventArgs)e).RenderingTime; if (rt == passoR) return; double dt = passoR == TimeSpan.Zero ? 1 / 60.0 : Math.Min(0.05, (rt - passoR).TotalSeconds); passoR = rt;
-    var x = ctl.Olhar(); var novas = ctl.Novas(); if (!x.Tem || !lancMouse) return; if (x.Mexeu) { mexeu = DateTime.Now; SetThreadExecutionState(1 | 2); }
+    var x = ctl.Olhar(); var novas = ctl.Novas(); if (AvisoFone.Aberto) { soltar = true; return; } if (!x.Tem || !lancMouse) return; if (x.Mexeu) { mexeu = DateTime.Now; SetThreadExecutionState(1 | 2); }
     if (novas.Contains(Tecla.Criar)) { var l = lancador; LargarLancador(); Janelas.Fechar(l); Frente(); NoPainel(Tecla.Voltar); return; }
     var fr = Janelas.GetForegroundWindow(); if (fr != lancador && fr != Alca0 && Janelas.Dono(fr) != Janelas.Dono(lancador)) return;
     double ry = x.Ry; vr = Embalo(vr, ry * Math.Abs(ry) * 2600, dt, ry == 0 ? 7 : 14); roda -= vr * dt; if (Math.Abs(roda) >= 8) { int r = (int)roda; roda -= r; Rato.Roda(r); }

@@ -53,7 +53,7 @@ static class Traco {
     { "ajustes", "L4.5 7 7 7;L11 7 19.5 7;C9 7 2;L4.5 12 13.5 12;L17.5 12 19.5 12;C15.5 12 2;L4.5 17 8.5 17;L12.5 17 19.5 17;C10.5 17 2" }, { "console", "R3 5 18 12 2;L8.5 20 15.5 20" }, { "buscar", "C11 11 6.8;L16.2 16.2 20 20" },
     { "jogar", "P7.5 5.5 18.5 12 7.5 18.5" }, { "rapida", "R3.5 5 17 11.5 1.8;L9 19.5 15 19.5" }, { "grande", "R2.5 4.5 19 13 2;L7.5 20 16.5 20" }, { "desfazer", "L6.5 9.5 14.5 9.5;A10 9.5 9 9 270 180;L14.5 18.5 9.5 18.5;L9.5 6.5 6.5 9.5 9.5 12.5" },
     { "certo", "L5.5 12.5 10 17 18.5 7.5" }, { "espaco", "R3.5 6 17 12 2;L7 14.5 12 14.5;L16.5 14.5 17 14.5" }, { "fps", "A4 5.5 16 16 160 220;L12 13.5 15.5 9.5" }, { "verificar", "L3.5 12 8 12 10.5 6 14 18 16 12 20.5 12" },
-    { "torrent", "L6 3.5 14 3.5 18.5 8 18.5 20.5 5.5 20.5 5.5 3.5 6 3.5;L12 10 12 16;L9.6 13.8 12 16.2 14.4 13.8" }, { "mais", "L12 5 12 19;L5 12 19 12" } };
+    { "torrent", "L6 3.5 14 3.5 18.5 8 18.5 20.5 5.5 20.5 5.5 3.5 6 3.5;L12 10 12 16;L9.6 13.8 12 16.2 14.4 13.8" }, { "mais", "L12 5 12 19;L5 12 19 12" }, { "sair", "A5.5 6 13 13 -50 280;L12 3.5 12 11.5" } };
   public static void Desenhar(Graphics g, string nome, float x, float y, float tam, Color cor) {
     var velho = g.Save(); g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.TranslateTransform(x, y); g.ScaleTransform(tam / 24f, tam / 24f);
     using (var p = new Pen(cor, 1.75f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round }) using (var b = new SolidBrush(cor)) foreach (var s in D[nome].Split(';')) {

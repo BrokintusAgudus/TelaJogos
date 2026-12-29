@@ -19,7 +19,7 @@ class Controle {
   [DllImport("xinput1_4.dll", EntryPoint = "#100")] static extern int XInputGetState(int i, out XBOX s); // a mesma leitura, com o botao do meio
 
   // Todos os controles ligados ficam de ouvido aberto; vale o ultimo que a pessoa usou.
-  class Fonte { public int Id; public Ouvido E; public bool X, Sony, Usando; public INFO I; public DateTime Usado; }
+  class Fonte { public int Id; public Ouvido E; public bool X, Sony, Usando, Fone; public INFO I; public DateTime Usado; }
   List<Fonte> fontes = new List<Fonte>(); Fonte atual; DateTime procurar; Tecla presa; DateTime repetir; int antes; bool primeira = true; readonly ToqueCurto casa = new ToqueCurto();
   public int Espera = 3; public bool Sony = true; public bool Ligado { get { return atual != null; } } public int Numero { get { return atual == null ? 0 : atual.Id; } }
   public string Nome { get { return atual == null ? "Nenhum controle" : Sony ? "Controle PlayStation" : "Controle Xbox"; } }
@@ -32,7 +32,7 @@ class Controle {
     return new INFO { botoes = b, pov = pov, x = lx + 32768, y = 32767 - ly, z = 32768 + (lt - rt) * 128, u = rx + 32768, r = 32767 - ry, v = lt | rt << 8 };
   }
   static bool Reler(Fonte f) { if (f.X) return Pegar(f.Id, out f.I); Ouvido.Estado e; bool vivo = f.E == null || f.E.Ler(out e) && Passar(f, e); return vivo; }
-  static bool Passar(Fonte f, Ouvido.Estado e) { f.I = new INFO { botoes = e.Bot, pov = e.Pov, x = e.X, y = e.Y, z = e.Z, r = e.R, u = e.U, v = f.Sony ? e.V : -1 }; return true; }
+  static bool Passar(Fonte f, Ouvido.Estado e) { f.Fone = f.Sony && e.Fone; f.I = new INFO { botoes = e.Bot, pov = e.Pov, x = e.X, y = e.Y, z = e.Z, r = e.R, u = e.U, v = f.Sony ? e.V : -1 }; return true; }
   // Abre, le e fecha o controle sem parar em varias linhas, como no pior caso de verdade. Se a memoria corromper, o processo cai e a prova nao termina.
   public static int Martelar(int seg) {
     var fim = DateTime.Now.AddSeconds(seg); int n = 0; var ts = new List<System.Threading.Thread>(); for (int q = 0; q < 4; q++) { var t = new System.Threading.Thread(() => { while (DateTime.Now < fim) { var fs = Achar(new List<Fonte>(), true); for (int k = 0; k < 20; k++) foreach (var f in fs) Reler(f); foreach (var f in fs) Soltar(f); System.Threading.Interlocked.Increment(ref n); } }); t.Start(); ts.Add(t); } foreach (var t in ts) t.Join(); return n;
@@ -78,8 +78,10 @@ class Controle {
   DateTime usado;
   public bool EmUso() { INFO i; if (Ler(out i) && Mexido(i.botoes, i.pov, i.x, i.y)) usado = DateTime.Now; return (DateTime.Now - usado).TotalMilliseconds < 300; }
   static bool Mexido(int b, int pov, int x, int y) { return b != 0 || pov >= 0 && pov < 36000 || Math.Max(Math.Abs(x - 32768), Math.Abs(y - 32768)) > 12000; }
+  // Os dois analogicos apertados ao mesmo tempo: segurar passa a imagem para a outra tela.
+  public bool Analogicos() { INFO i; bool leu = Ler(out i); if (finge != null) return leu && (i.botoes & 0xC00) == 0xC00; foreach (var f in fontes) { int m = f.Sony ? 0xC00 : 0x300; if ((f.I.botoes & m) == m) return true; } return false; }
   // Create + Options juntos (View + Menu no Xbox).
-  public bool Combo() { INFO i; Ler(out i); foreach (var f in fontes) { int m = f.Sony ? 0x300 : 0xC0; if ((f.I.botoes & m) == m) return true; } return false; }
+  public bool Combo() { INFO i; bool leu = Ler(out i); if (finge != null) return leu && (i.botoes & 0x300) == 0x300; foreach (var f in fontes) { int m = f.Sony ? 0x300 : 0xC0; if ((f.I.botoes & m) == m) return true; } return false; }
 
   // Botao PS ou Xbox apertado agora, em qualquer controle ligado.
   public bool BotaoCasa() { INFO i; bool leu = Ler(out i); if (finge != null) return leu && (i.botoes & 0x1000) != 0; foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) return true; return false; }
@@ -87,6 +89,8 @@ class Controle {
   public bool ComboECasa(out bool casa) { bool c = Combo(); casa = finge != null ? atual != null && (atual.I.botoes & 0x1000) != 0 : false; if (finge == null) foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) casa = true; return c; }
   // Os controles ligados de verdade neste instante.
   public List<Presenca.Visto> Presentes() { INFO i; Ler(out i); var l = new List<Presenca.Visto>(); if (finge == null) foreach (var f in fontes) if (f.X || f.E != null && f.E.Vivo) l.Add(new Presenca.Visto { Chave = f.X ? "x" + f.Id : f.E.Nome, Sony = f.Sony }); return l; }
+  public bool FoneSony(out bool vivo) { INFO i; Ler(out i); vivo = false; bool fone = false; if (finge == null) foreach (var f in fontes) if (f.Sony && f.E != null && f.E.Vivo) { vivo = true; if (f.Fone) fone = true; } return fone; }
+  public List<int> SlotsXbox() { var l = new List<int>(); if (finge == null) foreach (var f in fontes) if (f.X) l.Add(f.Id); return l; }
   // De quem e o botao do meio apertado agora: PlayStation ou nao, e o numero no Windows.
   public bool QuemCasa(out bool sony, out int id) { sony = Sony; id = Numero; foreach (var f in fontes) if ((f.I.botoes & (f.Sony ? 0x1000 : 0x400)) != 0) { sony = f.Sony; id = f.Id; return true; } return false; }
   // Controle como mouse: alavancas de -1 a 1, com folga no meio, e botoes segurados.

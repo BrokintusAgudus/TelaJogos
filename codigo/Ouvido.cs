@@ -24,8 +24,8 @@ class Ouvido {
   [DllImport("hid.dll")] static extern int HidP_GetUsages(int tipo, ushort pag, ushort col, ushort[] l, ref uint n, IntPtr d, byte[] b, int t);
   const int CERTO = 0x110000, PENDENTE = 0x103;
 
-  // Botoes, setas (em centesimos de grau; 65535 = soltas) e eixos de 0 a 65535.
-  public struct Estado { public int Bot, Pov, X, Y, Z, R, U, V; }
+  // Botoes, setas (em centesimos de grau; 65535 = soltas), eixos de 0 a 65535 e conector P2 do headset.
+  public struct Estado { public int Bot, Pov, X, Y, Z, R, U, V; public bool Fone; }
   public static Estado Parado { get { return new Estado { Pov = 65535, X = 32768, Y = 32768, Z = 32768, R = 32768, U = 32768, V = 32768 }; } }
   class Faixa { public ushort Uso; public int Min, Max; }
 
@@ -67,7 +67,10 @@ class Ouvido {
   // DualSense e DualShock 4: por cabo, por adaptador e por Bluetooth. A ordem dos botoes e a mesma que o Windows usa.
   public static bool DaSony(string pid, bool bt, byte[] b, int n, out Estado e) {
     e = Parado; bool ds5 = pid == "0CE6" || pid == "0DF2"; int s, q; if (b[0] == 1 && ds5 && !bt) { s = 1; q = 8; } else if (b[0] == 1) { s = 1; q = 5; } else if (b[0] == 0x31 && ds5) { s = 2; q = 9; } else if (b[0] == 0x11 && !ds5) { s = 3; q = 7; } else return false;
-    if (n < q + 5 || b.Length < q + 5) return false; e.X = b[s] * 257; e.Y = b[s + 1] * 257; e.Z = b[s + 2] * 257; e.R = b[s + 3] * 257; int g = ds5 && q >= 8 ? s + 4 : q + 3; e.U = b[g] * 257; e.V = b[g + 1] * 257; e.Pov = Seta(b[q] & 15); e.Bot = b[q] >> 4 | b[q + 1] << 4 | (b[q + 2] & 3) << 12; return true;
+    if (n < q + 5 || b.Length < q + 5) return false; e.X = b[s] * 257; e.Y = b[s + 1] * 257; e.Z = b[s + 2] * 257; e.R = b[s + 3] * 257; int g = ds5 && q >= 8 ? s + 4 : q + 3; e.U = b[g] * 257; e.V = b[g + 1] * 257; e.Pov = Seta(b[q] & 15); e.Bot = b[q] >> 4 | b[q + 1] << 4 | (b[q + 2] & 3) << 12;
+    int st = ds5 ? (b[0] == 1 && !bt ? 54 : b[0] == 0x31 ? 55 : -1) : (b[0] == 1 ? 30 : b[0] == 0x11 ? 32 : -1);
+    if (st > 0 && n > st && b.Length > st && b[st] != 0xFF && (!ds5 || (b[st - 1] >> 4) <= 8)) e.Fone = (b[st] & (ds5 ? 3 : 0x60)) != 0;
+    return true;
   }
   public static int Escala(long v, int min, int max) { return (int)Math.Max(0, Math.Min(65535, (v - min) * 65535 / Math.Max(1, (long)max - min))); }
   bool Geral(int n, out Estado e) {
@@ -88,7 +91,8 @@ class Ouvido {
 
   public static IEnumerable<string> Testar() {
     Func<string, bool, string> r = (n, x) => (x ? "PASSOU  " : "FALHOU  ") + n; Estado e; var b = new byte[78]; b[0] = 1; b[1] = 255; b[2] = 128; b[3] = 0; b[4] = 128; b[8] = 0x20 | 2; b[9] = 0x20; b[10] = 1; bool usb = DaSony("0CE6", false, b, 64, out e) && e.Bot == (2 | 512 | 4096) && e.Pov == 9000 && e.X == 65535 && e.Z == 0;
-    b = new byte[78]; b[0] = 0x31; b[9] = 0x18; b[11] = 2; bool ar = DaSony("0CE6", true, b, 78, out e) && e.Bot == (1 | 8192) && e.Pov == 65535; b = new byte[78]; b[0] = 1; b[5] = 0x40; b[6] = 1; bool simples = DaSony("0CE6", true, b, 78, out e) && e.Bot == (4 | 16) && e.Pov == 0; bool ds4 = DaSony("09CC", false, b, 64, out e) && e.Bot == (4 | 16);
-    yield return r("escuta: DualSense e DualShock 4 no cabo e no Bluetooth", usb && ar && simples && ds4 && !DaSony("0CE6", false, new byte[78], 64, out e) && !DaSony("0CE6", false, b, 5, out e)); yield return r("escuta: eixos de qualquer controle na mesma medida", Escala(0, 0, 255) == 0 && Escala(255, 0, 255) == 65535 && Escala(-32768, -32768, 32767) == 0 && Escala(99, 0, 10) == 65535);
+    b = new byte[78]; b[0] = 0x31; b[9] = 0x18; b[11] = 2; b[55] = 3; bool ar = DaSony("0CE6", true, b, 78, out e) && e.Bot == (1 | 8192) && e.Pov == 65535 && e.Fone; b = new byte[78]; b[0] = 1; b[5] = 0x40; b[6] = 1; bool simples = DaSony("0CE6", true, b, 78, out e) && e.Bot == (4 | 16) && e.Pov == 0 && !e.Fone; b[30] = 0x20; bool ds4 = DaSony("09CC", false, b, 64, out e) && e.Bot == (4 | 16) && e.Fone;
+    var bu = new byte[64]; bu[0] = 1; bu[54] = 1; Estado eu; bool foneUsb = DaSony("0CE6", false, bu, 64, out eu) && eu.Fone; bu[54] = 0; foneUsb &= DaSony("0CE6", false, bu, 64, out eu) && !eu.Fone;
+    yield return r("escuta: DualSense e DualShock 4 no cabo e no Bluetooth", usb && ar && simples && ds4 && foneUsb && !DaSony("0CE6", false, new byte[78], 64, out e) && !DaSony("0CE6", false, b, 5, out e)); yield return r("escuta: eixos de qualquer controle na mesma medida", Escala(0, 0, 255) == 0 && Escala(255, 0, 255) == 65535 && Escala(-32768, -32768, 32767) == 0 && Escala(99, 0, 10) == 65535);
   }
 }

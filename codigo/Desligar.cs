@@ -53,7 +53,7 @@ static class DesligaControle {
   public static string Frase(Fim f, bool segurando) { return f == Fim.Foi ? "Controle desligado" : f == Fim.Nenhum ? "Nenhum controle ligado" : f == Fim.SoSegurando ? segurando ? "Continue segurando até a luz do controle apagar" : "Segure o botão PS por 10 segundos para desligar" : segurando ? "Continue segurando até o controle apagar" : "Este controle só desliga pelo botão dele"; }
 
   // Segurou o botao do meio por 3 segundos? Conta uma vez por aperto.
-  public class Segura { DateTime desde; bool feito; public bool Passo(bool casa, DateTime t) { if (!casa) { desde = DateTime.MinValue; feito = false; return false; } if (desde == DateTime.MinValue) desde = t; if (feito || (t - desde).TotalSeconds < 3) return false; feito = true; return true; } }
+  public class Segura { readonly double quanto; public Segura(double s = 3) { quanto = s; } DateTime desde; bool feito; public bool Passo(bool casa, DateTime t) { if (!casa) { desde = DateTime.MinValue; feito = false; return false; } if (desde == DateTime.MinValue) desde = t; if (feito || (t - desde).TotalSeconds < quanto) return false; feito = true; return true; } }
 
   public static IEnumerable<string> Testar() {
     Func<string, bool, string> r = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n; var t = new DateTime(2026, 1, 1); var s = new Segura();

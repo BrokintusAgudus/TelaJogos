@@ -93,10 +93,10 @@ static class NivelConsole {
     var sab = sabidas.FirstOrDefault(x => Regex.IsMatch(g.Titulo ?? "", x.Key, RegexOptions.IgnoreCase)).Value; c.Dll = sab ?? portas.FirstOrDefault(x => pede.Contains(x) && !File.Exists(Path.Combine(c.Pasta, x))); if (c.Dll == null) { c.Tipo = "velho"; return c; }
     c.Tipo = fam != "rtx" ? "xe" : dlssg ? "dlss" : driver >= 621.24 ? "entrada" : "driver"; if (c.Tipo == "dlss") c.Gerador = ger.FirstOrDefault(Antigo); return c;
   }
-  // O gerador do TelaJogos: qualquer placa, DirectX 11 e 12 de 64 bits. Atende por estes quatro nomes e repassa tudo ao Windows. Nao entra onde ja ha outro mod.
+  // O gerador do TelaJogos: qualquer placa, DirectX 10, 11 e 12 de 64 bits (inclusive HDR). Atende por estes quatro nomes e repassa tudo ao Windows. Nao entra onde ja ha outro mod.
   static readonly string[] minhas = { "version.dll", "winmm.dll", "winhttp.dll", "dinput8.dll" };
   static void PelaMinha(Caso c, HashSet<string> pede) {
-    c.Meu = false; bool unity = File.Exists(Path.Combine(c.Pasta, "UnityPlayer.dll")) /* pede OpenGL ao abrir, mas desenha com DirectX */, dx = unity || pede.Contains("d3d11.dll") || pede.Contains("d3d12.dll") || pede.Contains("dxgi.dll"), so9 = pede.Contains("d3d9.dll") && !dx; if (c.Bits != 64 || c.So9 || c.Gl && !unity || so9 || pede.Contains("vulkan-1.dll") && !dx) return;
+    c.Meu = false; bool unity = File.Exists(Path.Combine(c.Pasta, "UnityPlayer.dll")) /* pede OpenGL ao abrir, mas desenha com DirectX */, dx = unity || pede.Contains("d3d11.dll") || pede.Contains("d3d12.dll") || pede.Contains("dxgi.dll") || pede.Contains("d3d10.dll") || pede.Contains("d3d10_1.dll") || pede.Contains("d3dcompiler_47.dll") || pede.Contains("d3dcompiler_43.dll"), so9 = pede.Contains("d3d9.dll") && !dx; if (c.Bits != 64 || c.So9 || c.Gl && !unity || so9 || pede.Contains("vulkan-1.dll") && !dx) return;
     if (!string.Equals(Environment.GetFolderPath(Environment.SpecialFolder.System), @"C:\Windows\System32", StringComparison.OrdinalIgnoreCase)) return; // a peca repassa para esta pasta
     if (dono.Any(x => File.Exists(Path.Combine(c.Pasta, x))) || Directory.Exists(Path.Combine(c.Pasta, "OptiScaler")) || File.Exists(Path.Combine(c.Pasta, "dlss-enabler.ini"))) return; c.MinhaDll = minhas.FirstOrDefault(pede.Contains); c.Meu = c.MinhaDll != null;
   }

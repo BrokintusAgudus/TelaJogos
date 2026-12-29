@@ -263,6 +263,20 @@ TelaJogos doesn't send the signal or change these settings, but it checks most o
 
 **Status:** not tested yet on the PC this app was built on.
 
+## Alexa control (100% local and free)
+
+TelaJogos emulates a local smart-home bridge on your Wi-Fi network — no cloud, no developer account, and no subscription:
+
+1. Keep your PC and Echo on the same network with **Settings > App > Alexa control (local network)** turned on.
+2. Say to your Echo: **"Alexa, discover devices"** and wait about 20 seconds.
+3. Five virtual devices appear in Alexa:
+   - **Modo Imersao** — opens or closes Immersive Mode.
+   - **TV do PC** — switches between your TV and Monitor.
+   - **Volume do PC** — sets Windows volume from 0% to 100% or mutes.
+   - **Suspender PC** — puts the PC to sleep.
+   - **Desligar PC** — starts a 60-second cancellable shutdown countdown.
+4. **Routine tip:** in the Alexa phone app, create a routine (e.g. *"Alexa, gaming time"*) that turns on **TV do PC** and **Modo Imersao** together.
+
 ## Shortcuts
 
 | Shortcut | Action |

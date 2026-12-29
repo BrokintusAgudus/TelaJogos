@@ -49,6 +49,7 @@ static class Arranque {
     if (!Ligado(dir)) return; using (var ok = Registry.CurrentUser.CreateSubKey(raiz + OK)) foreach (var x in Lidos(dir)) if (x[2] != "livre" && !Aberto(ok.GetValue(x[0]) as byte[])) { if (x[1] == "-") ok.DeleteValue(x[0], false); else ok.SetValue(x[0], Convert.FromBase64String(x[1]), RegistryValueKind.Binary); } File.Delete(Arq(dir));
   }
   public static List<string> Comandos(string dir, string raiz = "", string fila = "espera") { using (var run = Registry.CurrentUser.OpenSubKey(raiz + RUN)) return run == null ? new List<string>() : Lidos(dir).Where(x => x[2] == fila).Select(x => run.GetValue(x[0]) as string).Where(x => x != null).ToList(); }
+  public static List<string> Nomes(string dir, string raiz = "", string fila = "espera") { using (var run = Registry.CurrentUser.OpenSubKey(raiz + RUN)) return run == null ? new List<string>() : Lidos(dir).Where(x => x[2] == fila && run.GetValue(x[0]) is string).Select(x => x[0]).ToList(); }
   // "C:\a b\c.exe" -x  ou  C:\a b\c.exe -x
   public static string[] Partir(string s) {
     s = Environment.ExpandEnvironmentVariables(s.Trim()); if (s.StartsWith("\"")) { int f = s.IndexOf('"', 1); return f < 0 ? null : new[] { s.Substring(1, f - 1), s.Substring(f + 1).Trim() }; }

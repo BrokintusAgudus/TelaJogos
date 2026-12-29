@@ -27,7 +27,7 @@ class Pagina {
   }
   // Junta a escolha guardada com os botoes que existem agora. Botao novo entra depois do vizinho dele.
   // De fabrica, a barra fica com o essencial; estes moram no botao Mais.
-  public static readonly string[] GUARDADOS = { "Compartilhar", "Abertos", "Desempenho", "Sua semana", "Personalizar", "Energia" };
+  public static readonly string[] GUARDADOS = { "Compartilhar", "Abertos", "Desempenho", "Sua semana", "Personalizar" };
   public void Completar(List<string> agora) {
     bool nova = Barra.Count == 0;
     for (int i = 0; i < agora.Count; i++) { if (Barra.Any(x => x.Key == agora[i])) continue; int k = i == 0 ? -1 : Barra.FindIndex(x => x.Key == agora[i - 1]); Barra.Insert(k + 1, new KeyValuePair<string, bool>(agora[i], !(nova && GUARDADOS.Contains(agora[i])))); }

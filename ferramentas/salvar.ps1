@@ -5,7 +5,7 @@ $app=Split-Path $PSScriptRoot; $dest="$([Environment]::GetFolderPath('MyDocument
 New-Item -ItemType Directory $dest -Force | Out-Null
 $zip="$dest\$($Nome)_$(Get-Date -Format yyyyMMdd_HHmmss).zip"; $tmp=Join-Path $env:TEMP "tj_$(Get-Random)"
 New-Item -ItemType Directory $tmp | Out-Null
-Get-ChildItem $app -Exclude cortina.txt | Copy-Item -Destination $tmp -Recurse # cortina.txt some e volta sozinho
+Get-ChildItem $app -Exclude cortina.txt,turbo_aberto.txt | Copy-Item -Destination $tmp -Recurse # estes dois somem e voltam sozinhos
 Compress-Archive "$tmp\*" $zip
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $z=[IO.Compression.ZipFile]::OpenRead($zip); $n=@($z.Entries|Where-Object{$_.Name}).Count; $z.Dispose()
