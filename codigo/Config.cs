@@ -133,7 +133,7 @@ partial class Inicio {
   bool VoltarParaConfig(Tecla t) { if (!daConfig || t != Tecla.Voltar || !new[] { "botoesapp", "jogosctl", "atalhos", "energia", "saude", "nova", "todos", "varrer", "apoio", "alexa" }.Contains(modo)) return false; Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); return true; }
   void VerAlexa() {
     Toque.Tocar("abrir"); var st = AlexaLocal.LerEstado(dir); string status = st.StartsWith("ativo|") ? "Status: ATIVA na rede local (http://" + st.Split('|')[1] + ":" + st.Split('|')[2] + ")" : "Status: desligada. Ligue 'Controle pela Alexa' acima e deixe o PC no mesmo Wi-Fi do Echo.";
-    Painel("alexa", "Como conectar a Alexa", status + "\n\n1. Deixe o PC e a Alexa na mesma rede Wi-Fi (perfil de rede Privada no Windows).\n2. Diga para a Alexa: \"Alexa, descubra dispositivos\" (ou pelo app Alexa: Dispositivos -> + -> Adicionar dispositivo -> Philips Hue -> V1).\n3. Comandos prontos: \"Alexa, ligar Modo Imersão\", \"TV do PC\", \"Volume do PC em 40%\", \"Volume Spotify em 30%\", \"Suspender PC\" e \"Desligar PC\".");
+    Painel("alexa", "Como conectar a Alexa", status + "\n\n1. Deixe o PC e a Alexa na mesma rede Wi-Fi (rede Privada no Windows).\n2. Diga: \"Alexa, descubra dispositivos\" (só precisa fazer uma vez; ao reiniciar o PC, reconecta sozinho).\n3. Comandos prontos (sem confundir com a sua TV): \"Alexa, ligar Modo Imersão\", \"Tela do Jogo\", \"Som do PC em 40%\", \"Som do Spotify em 30%\", \"Suspender PC\" e \"Desligar PC\".");
     Por("Voltar", () => { Toque.Tocar("voltar"); int q = cfgQual, l = cfgLinha; Fechar(); VerConfig(q, l); }, "Desfazer"); PeDoPainel(); Marcar();
   }
 

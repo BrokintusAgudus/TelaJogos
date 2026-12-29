@@ -192,11 +192,12 @@ class JanelaAlexa : System.Windows.Forms.Form {
       "2. " + Idioma.T("Diga na sua Echo: \"Alexa, descubra dispositivos\" e aguarde cerca de 20 segundos.") + "\r\n\r\n" +
       "3. " + Idioma.T("5 dispositivos virtuais vão aparecer na Alexa:") + "\r\n" +
       "   • Modo Imersao  —  " + Idioma.T("abre ou fecha o Modo Imersão") + "\r\n" +
-      "   • TV do PC  —  " + Idioma.T("alterna entre a TV e o Monitor") + "\r\n" +
-      "   • Volume do PC  —  " + Idioma.T("ajusta o volume (0 a 100%) ou silencia") + "\r\n" +
+      "   • Tela do Jogo  —  " + Idioma.T("alterna entre a TV e o Monitor (sem confundir com a sua TV)") + "\r\n" +
+      "   • Som do PC  —  " + Idioma.T("ajusta o volume do PC (0 a 100%) ou silencia") + "\r\n" +
+      "   • Som do Spotify  —  " + Idioma.T("ajusta só o volume do Spotify (0 a 100%)") + "\r\n" +
       "   • Suspender PC  —  " + Idioma.T("suspende o computador") + "\r\n" +
       "   • Desligar PC  —  " + Idioma.T("desliga com aviso cancelável de 60 segundos") + "\r\n\r\n" +
-      "4. " + Idioma.T("Dica: no app da Alexa no celular, crie uma Rotina (ex.: \"Alexa, hora de jogar\") para ligar \"TV do PC\" e \"Modo Imersao\" juntos.");
+      "4. " + Idioma.T("Só precisa parear uma vez: ao reiniciar o PC, o TelaJogos reconecta sozinho. No app da Alexa, você também pode criar uma Rotina (ex.: \"Alexa, hora de jogar\") para ligar \"Tela do Jogo\" e \"Modo Imersao\" juntos.");
     Controls.Add(new System.Windows.Forms.Label { Text = texto, Bounds = new System.Drawing.Rectangle(24, 78, 492, 284), Font = new System.Drawing.Font("Segoe UI", 9.75f), ForeColor = Janela.Claro });
     var ok = Janela.Botao("Entendi", new System.Drawing.Rectangle(376, 374, 140, 38), Janela.Acento); ok.DialogResult = System.Windows.Forms.DialogResult.OK; Controls.Add(ok); AcceptButton = CancelButton = ok;
   }
