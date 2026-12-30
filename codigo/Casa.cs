@@ -677,8 +677,8 @@ partial class Inicio
         painel.Children.Add(par);
         DoisJeitos(par, "Medidor", "Resposta rápida", r, esc == "rapido", () => usar("rapido"));
         DoisJeitos(par, "Tela", "Imagem bonita", b, esc == "imagem", () => usar("imagem"));
-        Por("Modo Series X (Fidelidade Console · " + sx.Fps + " FPS)", () => usar("console"), "Console",
-            sx.Meta + " · Texturas e distância no alto + reconstrução (DLSS/FSR/XeSS) e sombras calibradas",
+        Por("Fidelidade Inteligente (" + sx.Fps + " FPS cravados)", () => usar("console"), "Estrela",
+            sx.Meta + " · Nitidez e texturas no alto + reconstrução (DLSS/FSR/XeSS) e frametime sem engasgos",
             null, esc == "console" ? "Em uso" : null);
         PorNivel(f);
         if (esc != "")

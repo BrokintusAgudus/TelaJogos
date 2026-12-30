@@ -135,7 +135,7 @@ static class Otimo
     public static int FpsDo(string modo, int hz)
     {
         if (modo == "console")
-            return hz >= 120 ? 40 : 60; // 40 FPS em 120Hz+ (25 ms exatos, estilo PS5/Series X) ou 60 FPS
+            return hz >= 120 ? hz / 2 : Math.Min(60, hz); // metade exata em 120Hz+ (60/72/90/120 FPS) ou 60 FPS cravados
         return modo == "rapido" ? Math.Max(100, Math.Min(240, hz)) : hz;
     }
     // Resolucao para a meta: 4K a 100 quadros so com placa topo de linha.
@@ -458,7 +458,7 @@ static class Otimo
         {
             int tex = maq.VideoGB >= 10 ? 3 : maq.VideoGB >= 7 ? 2 : 1;
             if (Unreal.OtimizarConsole(dir, u, tex, p.Fps, res[0], res[1]))
-                fez.Add("gráficos (Modo Series X)");
+                fez.Add("gráficos (Fidelidade Inteligente)");
         }
         else if (u != null)
         {
@@ -673,8 +673,9 @@ static class Otimo
         ok("otimizar: teto VRR (Hz - 3) em telas de 100 Hz+",
            RitmoConsole.FpsVrr(100, 100) == 97 && RitmoConsole.FpsVrr(180, 180) == 177 &&
                RitmoConsole.FpsVrr(60, 60) == 60);
-        ok("otimizar: Modo Series X (40 FPS em 120Hz+ e 60 FPS em 60Hz)",
-           FpsDo("console", 120) == 40 && FpsDo("console", 180) == 40 && FpsDo("console", 60) == 60);
+        ok("otimizar: Fidelidade Inteligente (metade exata em 120Hz+ e 60 FPS em 60Hz)",
+           FpsDo("console", 120) == 60 && FpsDo("console", 144) == 72 && FpsDo("console", 180) == 90 &&
+               FpsDo("console", 60) == 60);
         return o.ToArray();
     }
 }
