@@ -931,10 +931,10 @@ partial class Inicio
                 return p;
         return "";
     }
-    static readonly string[] DS5_CORES_NOME = { "Âmbar", "Azul PS", "Vermelho", "Verde", "Roxo", "Branco", "Apagado" };
-    static readonly string[] DS5_CORES_HEX = { "#FFB254", "#0070FF", "#F03232", "#32DC6E", "#AA46FF", "#F0F0F0", "#000000" };
-    static readonly string[] DS5_GAT_NOME = { "Normal", "Resistência", "Arma (Clique)", "Arco & Flecha" };
-    static readonly string[] DS5_GAT_ID = { "normal", "resistencia", "arma", "arco" };
+    static readonly string[] DS5_CORES_NOME = { "Deixar o jogo escolher", "Âmbar", "Azul PS", "Vermelho", "Verde", "Roxo", "Branco", "Apagado" };
+    static readonly string[] DS5_CORES_HEX = { "jogo", "#FFB254", "#0070FF", "#F03232", "#32DC6E", "#AA46FF", "#F0F0F0", "#000000" };
+    static readonly string[] DS5_GAT_NOME = { "Deixar o jogo escolher", "Normal", "Resistência", "Arma (Clique)", "Arco & Flecha" };
+    static readonly string[] DS5_GAT_ID = { "jogo", "normal", "resistencia", "arma", "arco" };
     int ds5CorIdx, ds5GatIdx;
     void RodarDS5Hub(string args)
     {

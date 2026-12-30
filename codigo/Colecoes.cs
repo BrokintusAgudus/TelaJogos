@@ -317,6 +317,7 @@ partial class Inicio
             Falhou("Não consegui guardar a escolha.");
         if (pg.Grupo != "" && pg.Grupo != "*" && fichas.Count > 0)
             Rearrumar(fichas[sel]);
+        MontarGruposCasa();
     }
     bool autoClassificou;
     void AutoClassificar(IEnumerable<Livro> ls)
@@ -332,7 +333,10 @@ partial class Inicio
         int n = Colecao.ImportarSteam(Programa.PastaSteam(), lista, colecoes) +
                 Colecao.OrganizarPorGenero(lista, colecoes);
         if (n > 0)
+        {
             Colecao.Guardar(dir, colecoes);
+            MontarGruposCasa();
+        }
     }
     void ApagarColecao(Colecao c)
     {
@@ -407,6 +411,7 @@ partial class Inicio
             Falhou("Não consegui guardar a escolha.");
         if (fichas.Count > 0)
             Rearrumar(fichas[sel]);
+        MontarGruposCasa();
     }
     bool GrupoVazio()
     {

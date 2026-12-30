@@ -221,6 +221,65 @@ partial class Inicio
         abasCasa = new Canvas();
         Abas(abasCasa, 0);
         frente.Children.Add(abasCasa);
+        MontarGruposCasa();
+    }
+    StackPanel barraGrupos;
+    void MontarGruposCasa()
+    {
+        if (abasCasa == null)
+            return;
+        if (barraGrupos != null)
+        {
+            abasCasa.Children.Remove(barraGrupos);
+            barraGrupos = null;
+        }
+        if (Mapa.Teste != null || sobre != null || colecoes.Count == 0)
+            return;
+        var gs = Grupos();
+        var mostrar = new List<string>();
+        foreach (var g in gs)
+        {
+            if (mostrar.Count < 7 || string.Equals(g, pg.Grupo, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!mostrar.Contains(g))
+                    mostrar.Add(g);
+            }
+        }
+        if (mostrar.Count > 7)
+            mostrar = mostrar.Take(6).Concat(new[] { pg.Grupo }).Distinct().ToList();
+        var p = Lado();
+        foreach (var g in mostrar)
+        {
+            var x = g;
+            bool ativo = string.Equals(x, pg.Grupo, StringComparison.OrdinalIgnoreCase);
+            var tx = Texto(16, ativo ? FontWeights.SemiBold : FontWeights.Normal);
+            tx.Text = x == "" ? "Todos" : x == "*" ? "Favoritos" : x;
+            tx.Foreground = new SolidColorBrush(ativo ? CHAO : Calor.CREME);
+            tx.Opacity = ativo ? 1 : 0.78;
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            var b = new Border { Height = 32,
+                                 CornerRadius = new CornerRadius(16),
+                                 Padding = new Thickness(14, 0, 14, 1),
+                                 Margin = new Thickness(0, 0, 8, 0),
+                                 Background = ativo ? Calor.Aceso : Branco(0.08),
+                                 Child = tx };
+            b.MouseLeftButtonUp += (o, e) =>
+            {
+                e.Handled = true;
+                Toque.Tocar("aba");
+                PorGrupo(x);
+            };
+            p.Children.Add(b);
+        }
+        var d = Texto(14, FontWeights.Normal);
+        d.Text = ctl.Sony ? "△ categoria" : "Y categoria";
+        d.Foreground = Branco(0.45);
+        d.VerticalAlignment = VerticalAlignment.Center;
+        d.Margin = new Thickness(6, 0, 0, 0);
+        p.Children.Add(d);
+        Por(p, X0, 122);
+        abasCasa.Children.Add(p);
+        barraGrupos = p;
     }
 
     Alvo Botao(Canvas onde, Alvo a, double x, double alt)
