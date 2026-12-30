@@ -274,8 +274,7 @@ static class PonteXbox
             w |= 0x0100; // LB (L1)
         if ((e.Bot & 0x0020) != 0)
             w |= 0x0200; // RB (R1)
-        if ((e.Bot & 0x1000) != 0)
-            w |= 0x0400; // Guide (PS)
+        // Nao repassa o botao PS como Guide (0x0400) para evitar abrir a Xbox Game Bar do Windows.
         if ((e.Bot & 0x0002) != 0)
             w |= 0x1000; // A (Cross)
         if ((e.Bot & 0x0004) != 0)

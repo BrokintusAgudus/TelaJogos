@@ -2954,8 +2954,7 @@ partial class Inicio
         var fr = Janelas.GetForegroundWindow();
         if (proprio)
         {
-            if (exeApp != null && exeApp.IndexOf("Xbox", StringComparison.OrdinalIgnoreCase) >= 0 &&
-                (agora - entrou).TotalSeconds < 10 && fr != daFrente &&
+            if (fr != daFrente &&
                 string.Equals(Janelas.Dono(fr), "GameBar", StringComparison.OrdinalIgnoreCase))
             {
                 Janelas.Fechar(fr);
