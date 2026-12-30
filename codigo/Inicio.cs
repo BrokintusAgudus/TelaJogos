@@ -3025,6 +3025,15 @@ partial class Inicio : Window
                 AbrirPrograma(f.G.Titulo, f.App, f.G.Titulo == "Stremio" ? "stremio-shell-ng" : null);
             return;
         }
+        // Com o controle PS5 em jogo antigo sem suporte nativo, avisa e liga modo Xbox 360 ANTES de abrir o jogo.
+        if (Mapa.Teste == null && ctl.Ligado && ctl.Sony && PonteXbox.LigadoConfig(dir) &&
+            !PonteXbox.SuportaPS5Nativo(f.G.Titulo ?? f.G.Nome, PastaDe(f)))
+        {
+            bool drv = PonteXbox.DriverInstalado();
+            PonteXbox.AvisarTrocaXbox(f.G.Titulo ?? f.G.Nome, drv);
+            if (drv)
+                Pedido.Mandar(dir, "xbox", "1");
+        }
         // Com o controle na mao e um jogo que nao aceita controle, pergunta uma vez.
         if (ctl.Ligado && !EhLol(f) && Contas.Suporte(Ficha.Numero(f.G)) == "" &&
             !Mapa.Todos(dir).ContainsKey(f.G.Nome) && !Mapa.Protegido(f.G.Titulo, null) &&

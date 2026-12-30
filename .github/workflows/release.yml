@@ -26,6 +26,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Detecção universal ANTES de abrir qualquer jogo (Steam, Epic, GOG, Xbox, EA, Ubisoft ou avulso, em qualquer PC): se o jogo não suporta controle de PS5, o TelaJogos avisa na tela e liga o modo Xbox 360 (XInput) antes mesmo de o jogo iniciar.'
             '- Correção de jogos recém-instalados não aparecerem na Tela Inicial e Biblioteca: o TelaJogos agora recarrega automaticamente novos jogos da Steam, Epic, GOG, EA, Ubisoft e Xbox sem precisar reiniciar o app.'
             '- Otimização agora ajusta também a resolução do jogo para a tela em uso no momento (incluindo jogos com formato WxH como Cyberpunk 2077 e Resident Evil).'
             '- Detecção automática de jogos antigos sem suporte a controle de PS5: ao abrir um jogo antigo com DualSense, o TelaJogos avisa na tela e troca automaticamente para modo Xbox 360 (XInput) via PonteXbox nativa.'
@@ -61,6 +62,7 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Universal pre-launch detection for ANY game on any PC (Steam, Epic, GOG, Xbox, EA, Ubisoft, or standalone): if a game lacks native PS5 DualSense support, TelaJogos notifies you on screen and activates Xbox 360 (XInput) mode BEFORE the game starts.'
             '- Fixed newly installed games not appearing in Home & Library: TelaJogos now automatically reloads newly installed Steam, Epic, GOG, EA, Ubisoft, and Xbox games without restarting the app.'
             '- Optimization now also updates the game resolution to match the currently active display (including WxH format games like Cyberpunk 2077 and Resident Evil).'
             '- Automatic legacy game detection for PS5 DualSense: when launching an older game without native PS5 support, TelaJogos notifies you on screen and automatically switches to Xbox 360 (XInput) mode via built-in PonteXbox.'

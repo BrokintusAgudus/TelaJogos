@@ -2620,7 +2620,7 @@ partial class Janela : Form
             if (querTurbo)
                 turboFica = DateTime.Now.AddSeconds(4);
             turbo.Passo(querTurbo || (turboLigado && !pausa.Checked && DateTime.Now < turboFica), ab, foto);
-            AtualizarPonteXbox(ab);
+            AtualizarPonteXbox(ab, foto);
             VoltarAoConsole(ab);
             VoltarAJanela(ab);
             Pilha(ab);
@@ -2985,13 +2985,19 @@ partial class Janela : Form
         alexa.Iniciar(dir);
     }
     string ultimoJogoXbox = "";
-    void AtualizarPonteXbox(HashSet<Jogo> ab)
+    DateTime xboxAte = DateTime.MinValue;
+    void AtualizarPonteXbox(HashSet<Jogo> ab, Dictionary<uint, string> foto)
     {
-        if (ab == null || ab.Count == 0)
+        var outros = foto != null ? Vigia.Outros(foto) : new HashSet<string>();
+        bool temJogo = (ab != null && ab.Count > 0) || outros.Count > 0;
+        if (!temJogo)
         {
-            ultimoJogoXbox = "";
-            if (PonteXbox.Ativo)
-                PonteXbox.Desligar(motor.Log);
+            if (DateTime.Now > xboxAte)
+            {
+                ultimoJogoXbox = "";
+                if (PonteXbox.Ativo)
+                    PonteXbox.Desligar(motor.Log);
+            }
             return;
         }
         if (!ctl.Ligado || !ctl.Sony || !PonteXbox.LigadoConfig(dir))
@@ -3000,22 +3006,33 @@ partial class Janela : Form
                 PonteXbox.Desligar(motor.Log);
             return;
         }
-        var gj = ab.First();
-        var titulo = string.IsNullOrEmpty(gj.Titulo) ? gj.Nome : gj.Titulo;
-        var pastaJogo = gj.Onde != null ? gj.Onde() : null;
+        string nomeJogo, titulo, pastaJogo = null;
+        if (ab != null && ab.Count > 0)
+        {
+            var gj = ab.First();
+            nomeJogo = gj.Nome;
+            titulo = string.IsNullOrEmpty(gj.Titulo) ? gj.Nome : gj.Titulo;
+            pastaJogo = gj.Onde != null ? gj.Onde() : null;
+        }
+        else
+        {
+            nomeJogo = outros.First();
+            titulo = nomeJogo;
+        }
         if (PonteXbox.SuportaPS5Nativo(titulo, pastaJogo))
         {
-            if (PonteXbox.Ativo)
+            if (PonteXbox.Ativo && DateTime.Now > xboxAte)
                 PonteXbox.Desligar(motor.Log);
             return;
         }
         bool drv = PonteXbox.DriverInstalado();
-        if (ultimoJogoXbox != gj.Nome)
+        if (ultimoJogoXbox != nomeJogo)
         {
-            ultimoJogoXbox = gj.Nome;
+            ultimoJogoXbox = nomeJogo;
             motor.Log("Jogo sem suporte nativo a PS5 (" + titulo + "): " +
                       (drv ? "trocando para modo Xbox 360" : "driver ViGEmBus nao instalado"));
-            PonteXbox.AvisarTrocaXbox(titulo, drv);
+            if (DateTime.Now > xboxAte)
+                PonteXbox.AvisarTrocaXbox(titulo, drv);
         }
         if (drv)
             PonteXbox.Ligar(motor.Log);
@@ -3764,6 +3781,19 @@ partial class Janela : Form
         else if (p[0] == "app")
             usandoApp = p.Length > 1 &&
                         p[1] == "1"; // navegador ou Discord na tela: nada deles pode ficar lento ou fechar
+        else if (p[0] == "xbox")
+        {
+            if (p.Length > 1 && p[1] == "1")
+            {
+                xboxAte = DateTime.Now.AddSeconds(45);
+                PonteXbox.Ligar(motor.Log);
+            }
+            else
+            {
+                xboxAte = DateTime.MinValue;
+                PonteXbox.Desligar(motor.Log);
+            }
+        }
         else if (p[0] == "standby")
             standby.Comecar(Handle, p.Length > 1 && p[1] == "desligar" ? "desligar" : "suspender", true);
         else if (p[0] == "opcao")
@@ -4298,6 +4328,18 @@ partial class Janela : Form
     string modoDe; // depois do botao Jogar, a tela espera o jogo aparecer
     void Jogar(Jogo g)
     {
+        if (ctl.Ligado && ctl.Sony && PonteXbox.LigadoConfig(dir) &&
+            !PonteXbox.SuportaPS5Nativo(string.IsNullOrEmpty(g.Titulo) ? g.Nome : g.Titulo,
+                                        g.Onde != null ? g.Onde() : null))
+        {
+            bool drv = PonteXbox.DriverInstalado();
+            PonteXbox.AvisarTrocaXbox(string.IsNullOrEmpty(g.Titulo) ? g.Nome : g.Titulo, drv);
+            if (drv)
+            {
+                xboxAte = DateTime.Now.AddSeconds(45);
+                PonteXbox.Ligar(motor.Log);
+            }
+        }
         var t = Tela.Atual();
         procs = Programa.Processos();
         if (t != null && !pausa.Checked)
