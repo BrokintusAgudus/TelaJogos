@@ -523,6 +523,22 @@ partial class Inicio : Window
         Gosto.Marcar(f, Gosto.Ler(d));
         pg = Pagina.Ler(d);
         colecoes = Colecao.Ler(d);
+        if (Mapa.Teste == null && colecoes.Count == 0 && !File.Exists(IOPath.Combine(d, "colecoes.txt")))
+        {
+            var basePC = f.ToList();
+            ThreadPool.QueueUserWorkItem(
+                _ =>
+                {
+                    try
+                    {
+                        var ls = Livro.Juntar(basePC, Contas.ParaBaixar());
+                        Dispatcher.BeginInvoke((Action)(() => AutoClassificar(ls)));
+                    }
+                    catch (Exception)
+                    {
+                    }
+                });
+        }
         f = Gosto.Ordenar(Colecao.Do(f, pg.Grupo, colecoes));
         fichas = f;
         Medir();

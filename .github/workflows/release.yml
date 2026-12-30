@@ -26,6 +26,8 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- DLSS 5 (Neural Rendering) opcional no painel Otimização máxima e na sobreposição dentro do jogo (desligado por padrão, com escala automática e atalho para a pasta nivel).'
+            '- Páginas separadas de classificação automática na Biblioteca e na Tela Inicial: importa seus grupos da Steam e cria abas por gênero (RPG, Ação, Aventura, Estratégia, Corrida, Indie etc.) automaticamente.'
             '- Se o TelaJogos.exe for aberto direto da Área de Trabalho ou Downloads, todos os arquivos de dados/logs agora ficam organizados em AppData\Local\TelaJogos (zero bagunça no Desktop).'
             '- Detecção aprimorada de jogos da Epic Games (via Registro + LauncherInstalled.dat + Manifests).'
             '- Capas automáticas para jogos fora da Steam (Riot Games: Valorant, League of Legends, TFT; e Epic: Rocket League, Fall Guys e catálogo da loja).'
@@ -42,6 +44,8 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Optional DLSS 5 (Neural Rendering) toggle in Max Optimization and the in-game overlay (off by default, with automatic resolution scaling and quick nivel folder shortcut).'
+            '- Automatic game classification pages in Library and Home: automatically imports Steam collections and creates separate tabs by genre (RPG, Action, Adventure, Strategy, Racing, Indie, etc.).'
             '- Running TelaJogos.exe directly from Desktop or Downloads now stores all app data/logs cleanly in AppData\Local\TelaJogos (zero Desktop clutter).'
             '- Improved Epic Games detection (Registry AppDataPath + LauncherInstalled.dat + Manifests).'
             '- Automatic cover art for non-Steam titles (Riot Games: Valorant, League of Legends, TFT; Epic: Rocket League, Fall Guys, and store catalog).'

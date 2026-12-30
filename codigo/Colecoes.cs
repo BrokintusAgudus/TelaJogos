@@ -318,6 +318,22 @@ partial class Inicio
         if (pg.Grupo != "" && pg.Grupo != "*" && fichas.Count > 0)
             Rearrumar(fichas[sel]);
     }
+    bool autoClassificou;
+    void AutoClassificar(IEnumerable<Livro> ls)
+    {
+        if (autoClassificou || Mapa.Teste != null || colecoes.Count > 0)
+            return;
+        autoClassificou = true;
+        if (File.Exists(Path.Combine(dir, "colecoes.txt")))
+            return;
+        var lista = ls == null ? new List<Livro>() : ls.ToList();
+        if (lista.Count == 0)
+            return;
+        int n = Colecao.ImportarSteam(Programa.PastaSteam(), lista, colecoes) +
+                Colecao.OrganizarPorGenero(lista, colecoes);
+        if (n > 0)
+            Colecao.Guardar(dir, colecoes);
+    }
     void ApagarColecao(Colecao c)
     {
         Painel("colapagar", string.Format(Idioma.T("Apagar a coleção {0}?"), c.Nome),

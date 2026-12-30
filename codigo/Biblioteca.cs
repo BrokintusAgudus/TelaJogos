@@ -143,6 +143,7 @@ partial class Inicio
                                  if (igual)
                                      return;
                                  livros = Livro.Juntar(todas.Concat(programasTV), t);
+                                 AutoClassificar(livros);
                                  if (modo == "biblioteca")
                                  {
                                      Arrumar();
