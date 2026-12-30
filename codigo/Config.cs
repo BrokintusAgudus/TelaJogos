@@ -915,6 +915,20 @@ partial class Inicio
                                   "Esconde a área de trabalho enquanto o modo está aberto");
             yield return new Ajuste { Nome = "Seus atalhos", Sub = () => "Programas e sites na tela inicial",
                                       Abre = () => VerAtalhos() };
+            if (Mapa.Teste == null)
+                yield return new Ajuste {
+                    Nome = "Papel de parede (Wallpaper Engine)",
+                    Sub = () =>
+                    {
+                        var esc = WallpaperEngine.LerEscolha(dir);
+                        return esc != null
+                                   ? "Em uso: " + esc.Titulo
+                                   : WallpaperEngine.Instalado()
+                                         ? "Use seus wallpapers animados do Wallpaper Engine no fundo do app"
+                                         : "Personalize o fundo com vídeo, imagem ou Wallpaper Engine";
+                    },
+                    Abre = () => VerWallpaper(0, null)
+                };
             yield return new Ajuste {
                 Nome = "Aviso de pausa", Sub = () => "Um lembrete curto por cima do jogo",
                 Valor = () => Pausa.Nome(Pausa.Ler(dir)),
@@ -1046,6 +1060,158 @@ partial class Inicio
                     VerConfig(cfgQual, cfgLinha);
             },
             "Desfazer");
+        opcao = Math.Min(qual, opcoes.Count - 1);
+        PeDoPainel();
+        Marcar();
+    }
+    MediaElement fundoVideo;
+    void PararWallpaper()
+    {
+        try
+        {
+            if (fundoVideo != null)
+            {
+                fundoVideo.Stop();
+                fundoVideo.Source = null;
+                fundoVideo.Visibility = Visibility.Collapsed;
+            }
+            fundoWeImg.Source = null;
+            fundoWeImg.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception)
+        {
+        }
+    }
+    void AplicarWallpaper()
+    {
+        if (Mapa.Teste != null)
+            return;
+        var p = WallpaperEngine.LerEscolha(dir);
+        PararWallpaper();
+        if (p == null || string.IsNullOrEmpty(p.Midia) || !File.Exists(p.Midia))
+            return;
+        try
+        {
+            if (p.EhVideo && fundoVideo != null)
+            {
+                fundoVideo.Source = new Uri(p.Midia);
+                fundoVideo.Visibility = Visibility.Visible;
+                fundoVideo.Play();
+            }
+            else
+            {
+                fundoWeImg.Source = Img(p.Midia, 1920);
+                fundoWeImg.Visibility = Visibility.Visible;
+            }
+        }
+        catch (Exception)
+        {
+        }
+    }
+    void VerWallpaper(int qual, string aviso)
+    {
+        bool en = Idioma.Qual == "en";
+        bool temWE = WallpaperEngine.Instalado();
+        var atual = WallpaperEngine.LerEscolha(dir);
+        string sub = (aviso != null ? aviso + "\n" : "") +
+                     (atual != null
+                          ? (en ? "Active: " + atual.Titulo : "Em uso: " + atual.Titulo)
+                          : (en ? "Using default game artwork" : "Usando a arte de cada jogo (padrão)")) +
+                     " · " + (temWE ? "Wallpaper Engine OK" : (en ? "Wallpaper Engine not installed" : "Wallpaper Engine não instalado"));
+        Painel("wallpaper", en ? "Wallpaper Engine & Background" : "Papel de parede (Wallpaper Engine)", sub);
+        Por(en ? "Default (game artwork)" : "Padrão (arte dos jogos)",
+            () =>
+            {
+                WallpaperEngine.GuardarEscolha(dir, null);
+                AplicarWallpaper();
+                VerWallpaper(0, en ? "Back to default game artwork." : "Voltou para a arte dos jogos.");
+            },
+            "Tela", en ? "Changes background automatically for each selected game"
+                       : "Muda o fundo automaticamente conforme o jogo escolhido",
+            null, atual == null ? (en ? "Active" : "Em uso") : null);
+        Por(en ? "Pick video or image from PC" : "Escolher vídeo ou imagem do PC",
+            () =>
+            {
+                try
+                {
+                    using (var dlg = new System.Windows.Forms.OpenFileDialog {
+                               Title = en ? "Choose background video or image" : "Escolha um vídeo ou imagem para o fundo",
+                               Filter = "Mídia (*.mp4;*.webm;*.wmv;*.jpg;*.jpeg;*.png)|*.mp4;*.webm;*.wmv;*.jpg;*.jpeg;*.png"
+                           })
+                    {
+                        Topmost = false;
+                        var ok = dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK;
+                        Topmost = true;
+                        Activate();
+                        if (ok && File.Exists(dlg.FileName))
+                        {
+                            var p = new WallpaperEngine.Papel {
+                                Titulo = System.IO.Path.GetFileNameWithoutExtension(dlg.FileName),
+                                Midia = dlg.FileName
+                            };
+                            WallpaperEngine.GuardarEscolha(dir, p);
+                            AplicarWallpaper();
+                            VerWallpaper(1, (en ? "Applied: " : "Aplicado: ") + p.Titulo);
+                            return;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                }
+                VerWallpaper(1, null);
+            },
+            "Captura", en ? "Supports looping .mp4/.webm videos or .jpg/.png images"
+                          : "Aceita vídeos em loop (.mp4/.webm) ou imagens (.jpg/.png)");
+        if (temWE)
+        {
+            Por(en ? "Next Wallpaper Engine wallpaper" : "Próximo wallpaper no Wallpaper Engine",
+                () =>
+                {
+                    WallpaperEngine.Proximo();
+                    VerWallpaper(2, en ? "Switched desktop wallpaper!" : "Trocado para o próximo wallpaper!");
+                },
+                "Turbo", en ? "Randomizes your active Wallpaper Engine desktop"
+                            : "Avança para o próximo papel de parede no Wallpaper Engine");
+            Por(en ? "Pause / Resume Wallpaper Engine" : "Pausar Wallpaper Engine",
+                () =>
+                {
+                    WallpaperEngine.Pausar();
+                    VerWallpaper(3, en ? "Wallpaper Engine paused." : "Wallpaper Engine pausado.");
+                },
+                "Som", en ? "Frees GPU/VRAM when you want maximum performance"
+                          : "Libera GPU/VRAM quando quiser desempenho máximo");
+            var lista = WallpaperEngine.Listar(18);
+            foreach (var item in lista)
+            {
+                var wp = item;
+                int k = opcoes.Count;
+                bool emUso = atual != null && string.Equals(atual.Midia, wp.Midia, StringComparison.OrdinalIgnoreCase);
+                Por(wp.Titulo,
+                    () =>
+                    {
+                        WallpaperEngine.GuardarEscolha(dir, wp);
+                        WallpaperEngine.AbrirNoWE(wp.Projeto);
+                        AplicarWallpaper();
+                        VerWallpaper(k, (en ? "Wallpaper applied: " : "Wallpaper aplicado: ") + wp.Titulo);
+                    },
+                    wp.EhVideo ? "Gravar" : "Tela",
+                    "Wallpaper Engine · " + (wp.EhVideo ? (en ? "Animated video" : "Vídeo animado") : wp.Tipo),
+                    null, emUso ? (en ? "Active" : "Em uso") : null);
+            }
+        }
+        else
+        {
+            Por(en ? "Get Wallpaper Engine on Steam" : "Abrir Wallpaper Engine na Steam",
+                () =>
+                {
+                    WallpaperEngine.AbrirNavegadorWE();
+                    VerWallpaper(2, en ? "Opened Steam page." : "Página aberta no navegador.");
+                },
+                "Loja", en ? "Install Wallpaper Engine to browse your Workshop wallpapers here"
+                           : "Instale para listar seus wallpapers da Steam Workshop aqui");
+        }
+        Por(en ? "Back" : "Voltar", () => VerConfig(cfgQual, cfgLinha), "Desfazer");
         opcao = Math.Min(qual, opcoes.Count - 1);
         PeDoPainel();
         Marcar();

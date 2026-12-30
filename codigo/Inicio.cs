@@ -408,6 +408,8 @@ partial class Inicio : Window
                     casa = new Canvas { Width = 1920, Height = 1080 },
                     frente = new Canvas { Width = 1920, Height = 1080 };
     readonly Image fundoA = Arte(), fundoB = Arte(),
+                   fundoWeImg = new Image { Width = 1920, Height = 1080, Stretch = Stretch.UniformToFill,
+                                            Visibility = Visibility.Collapsed },
                    grande = new Image { Width = 300, Height = 300, Opacity = 0 },
                    logo = new Image { Width = 460, Height = 150, Stretch = Stretch.Uniform,
                                       HorizontalAlignment = HorizontalAlignment.Left,
@@ -563,6 +565,27 @@ partial class Inicio : Window
                                                      // qualidade ela era refeita a cada quadro
         casa.Children.Add(fundoA);
         casa.Children.Add(fundoB);
+        casa.Children.Add(fundoWeImg);
+        fundoVideo = new MediaElement { Width = 1920,
+                                        Height = 1080,
+                                        Stretch = Stretch.UniformToFill,
+                                        LoadedBehavior = MediaState.Manual,
+                                        UnloadedBehavior = MediaState.Manual,
+                                        IsMuted = true,
+                                        Visibility = Visibility.Collapsed };
+        fundoVideo.MediaEnded += (s, e) =>
+        {
+            try
+            {
+                fundoVideo.Position = TimeSpan.Zero;
+                fundoVideo.Play();
+            }
+            catch (Exception)
+            {
+            }
+        };
+        casa.Children.Add(fundoVideo);
+        AplicarWallpaper();
         Por(inicial, 900, -60);
         casa.Children.Add(inicial);
         Por(grande, 1160, 150);
@@ -858,6 +881,7 @@ partial class Inicio : Window
             Tocador.Desligar();
             if (foraRel != null)
                 foraRel.Stop();
+            PararWallpaper();
             CompositionTarget.Rendering -= Filme;
             fundoSom.Parar();
             lock (acordeSom) acordeSom.Parar();
