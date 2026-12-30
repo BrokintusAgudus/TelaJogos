@@ -859,6 +859,47 @@ partial class Inicio
                                             (int)Math.Ceiling(d.Hz / (double)m)),
                         null, uso == m ? "Em uso" : null);
                 }
+            if (NivelConsole.PodeDlss5(tipo))
+            {
+                bool d5 = NivelConsole.Dlss5(dir, g.Nome);
+                bool temDll = NivelConsole.AcharDllDlss5(dir, c.Pasta) != null;
+                int kD5 = opcoes.Count;
+                Por("DLSS 5 (opcional)",
+                    () =>
+                    {
+                        if (!d5 && !temDll)
+                        {
+                            try
+                            {
+                                System.Diagnostics.Process.Start("explorer.exe",
+                                                                 NivelConsole.PastaNivel(dir));
+                            }
+                            catch (Exception)
+                            {
+                            }
+                            MostrarNivel(
+                                f, c, kD5,
+                                "Coloque a nvngx_dlssnr.dll compatível com sua RTX na pasta aberta (nivel) e aperte aqui de novo.");
+                            return;
+                        }
+                        try
+                        {
+                            NivelConsole.PorDlss5(dir, g.Nome, !d5);
+                            MostrarNivel(f, c, kD5,
+                                         !d5 ? "DLSS 5 ligado (Neural Rendering com escala automática)."
+                                             : "DLSS 5 desligado.");
+                        }
+                        catch (Exception x)
+                        {
+                            MostrarNivel(f, c, kD5, NivelConsole.Erro(x));
+                        }
+                    },
+                    "Estrela",
+                    d5 ? "Neural Rendering ativo (escala automática). Aperte para desligar."
+                    : temDll ? "Neural Rendering opcional para RTX. Desligado por padrão."
+                             : "Opcional: coloque nvngx_dlssnr.dll na pasta nivel do app ou na pasta do jogo",
+                    null, d5 ? "Ligado" : temDll ? "Desligado" : "Abrir pasta");
+            }
             Por("Jogar agora",
                 () =>
                 {

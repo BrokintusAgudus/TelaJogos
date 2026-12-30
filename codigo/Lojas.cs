@@ -326,7 +326,7 @@ static class Lojas
                     Regex.IsMatch(t, "\"bIsIncompleteInstall\"\\s*:\\s*true", RegexOptions.IgnoreCase))
                     continue;
                 var loc = v("InstallLocation").Replace('/', '\\');
-                if (loc == "" || !Directory.Exists(loc))
+                if (loc == "")
                     continue;
                 var dn = Limpo(v("DisplayName"));
                 if (dn == "")

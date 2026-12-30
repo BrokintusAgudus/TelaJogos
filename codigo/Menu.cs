@@ -864,6 +864,32 @@ partial class Inicio
                                       }
                                   } });
             }
+            if (NivelConsole.PodeDlss5(NivelConsole.TipoDe(dir, nome)) &&
+                (NivelConsole.Dlss5(dir, nome) || NivelConsole.TemDllDlss5(dir, nome)))
+            {
+                l.Add(new Linha { Icone = "Estrela",
+                                  Nome = "DLSS 5 (opcional)",
+                                  Nota = "Neural Rendering em tempo real (escala automática)",
+                                  Ligada = () => NivelConsole.Dlss5(dir, nome),
+                                  F = () =>
+                                  {
+                                      try
+                                      {
+                                          bool novo = !NivelConsole.Dlss5(dir, nome);
+                                          if (NivelConsole.PorDlss5(dir, nome, novo))
+                                          {
+                                              Toque.Tocar("trocar");
+                                              Pintar();
+                                          }
+                                          else
+                                              Avisar("Falta nvngx_dlssnr.dll na pasta nivel", false);
+                                      }
+                                      catch (Exception)
+                                      {
+                                          Avisar("Não consegui trocar o DLSS 5 agora", false);
+                                      }
+                                  } });
+            }
             Abrir("quadros", "Quadros criados",
                   !vivo ? "Vale na próxima vez que o jogo abrir."
                   : a != null && a.Cria

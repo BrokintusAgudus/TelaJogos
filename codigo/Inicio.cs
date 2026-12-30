@@ -4037,14 +4037,14 @@ partial class Inicio : Window
                 foto("3_gosto");
                 j.VerColecoes(gc.G.Titulo, () => j.VerGosto(gc));
                 foto("8_col_vazia");
-                ok("colecoes: comeca com a nova", j.opcoes.Count == 1);
+                ok("colecoes: comeca com a nova", j.opcoes.Count == 3);
                 j.NovaColecao("Com amigos");
                 j.NovaColecao("Zerar");
                 j.NovaColecao("com AMIGOS");
                 foto("8_col");
                 ok("colecoes: cria, nao repete e marca o jogo",
                    j.colecoes.Count == 2 && j.colecoes.All(c => c.Jogos.Contains(gc.G.Titulo)) &&
-                       j.opcoes.Count == 3 && j.painel.ActualHeight < 880);
+                       j.opcoes.Count == 5 && j.painel.ActualHeight < 880);
                 j.opcoes[1].F();
                 ok("colecoes: tirar o jogo", j.colecoes[1].Jogos.Count == 0 && j.modo == "colecoes");
                 j.VerAparece();
@@ -4546,13 +4546,14 @@ partial class Inicio : Window
                                      {});
                     j.VerNivel(fn, 0, "Pronto. O jogo já abre com a otimização máxima.");
                     foto("5_nivel_ligado");
-                    ok("nivel: ligado mostra 2x, 3x e 4x e cabe na tela",
-                       j.opcoes.Count == 6 && j.painel.ActualHeight < 880);
+                    ok("nivel: ligado mostra 2x, 3x, 4x e DLSS 5 opcional e cabe na tela",
+                       j.opcoes.Count == 7 && j.painel.ActualHeight < 880);
                     j.opcoes[3].F();
                     ok("nivel: escolher 4x na lista",
                        NivelConsole.Fator(j.dir, fn.G.Nome) == 4 &&
                            File.ReadAllText(IOPath.Combine(nb, NivelConsole.PASTA, "RTXMFG-Universal.json"))
-                               .Contains(":4}"));
+                               .Contains(":4}") &&
+                           NivelConsole.Ajuste("dlss", 4, true).Contains("\"dlss5\":true"));
                     NivelConsole.Tirar(j.dir, fn.G.Nome);
                     ok("nivel: tirar limpa a pasta", Directory.GetFileSystemEntries(nb).Length == 0);
                 }

@@ -642,6 +642,69 @@ static class NivelConsole
         int f;
         return l != null && int.TryParse(l[3], out f) ? f : 0;
     }
+    public const string DLL_DLSS5 = "nvngx_dlssnr.dll";
+    public static bool PodeDlss5(string tipo)
+    {
+        return tipo == "dlss" || tipo == "entrada";
+    }
+    public static string PastaNivel(string dir)
+    {
+        var p = Path.Combine(Mapa.Teste ?? dir, "nivel");
+        Directory.CreateDirectory(p);
+        return p;
+    }
+    public static string AcharDllDlss5(string dir, string pastaJogo)
+    {
+        if (!string.IsNullOrEmpty(pastaJogo))
+        {
+            var a = Path.Combine(pastaJogo, DLL_DLSS5);
+            if (File.Exists(a))
+                return a;
+            var b = Path.Combine(pastaJogo, PASTA, DLL_DLSS5);
+            if (File.Exists(b))
+                return b;
+        }
+        var c = Path.Combine(Mapa.Teste ?? dir, "nivel", DLL_DLSS5);
+        return File.Exists(c) ? c : null;
+    }
+    public static bool TemDllDlss5(string dir, string jogo)
+    {
+        var l = CasoDe(dir, jogo);
+        return l != null && AcharDllDlss5(dir, l[2]) != null;
+    }
+    public static bool Dlss5(string dir, string jogo)
+    {
+        var l = Linhas(dir, jogo).LastOrDefault(x => x[0] == "dlss5");
+        return l != null && l[1] == "1";
+    }
+    public static bool PorDlss5(string dir, string jogo, bool ligar)
+    {
+        var l = CasoDe(dir, jogo);
+        if (l == null || !PodeDlss5(l[1]))
+            return false;
+        if (ligar)
+        {
+            var pasta = l[2];
+            var naPasta = Path.Combine(pasta, DLL_DLSS5);
+            var noMod = Path.Combine(pasta, PASTA, DLL_DLSS5);
+            if (!File.Exists(naPasta) && !File.Exists(noMod))
+            {
+                var src = Path.Combine(Mapa.Teste ?? dir, "nivel", DLL_DLSS5);
+                if (!File.Exists(src))
+                    return false;
+                Criar(dir, jogo, Path.Combine(pasta, PASTA));
+                Botar(dir, jogo, src, noMod);
+            }
+        }
+        var f = Diario(dir, jogo);
+        var t = File.ReadAllLines(f, Encoding.UTF8).Where(x => !x.StartsWith("dlss5\t")).ToList();
+        t.Add(string.Join("\t", "dlss5", ligar ? "1" : "0", "", ""));
+        File.WriteAllLines(f, t.ToArray(), Encoding.UTF8);
+        int fator;
+        int m = int.TryParse(l[3], out fator) && fator != AUTO ? fator : 2;
+        Mandar(l[2], l[1], m, ligar);
+        return true;
+    }
     static void Botar(string dir, string jogo, string de, string para)
     {
         if (File.Exists(para))
@@ -659,9 +722,12 @@ static class NivelConsole
         Anotar(dir, jogo, "pasta", p, "", "");
         Directory.CreateDirectory(p);
     }
-    public static string Ajuste(string tipo, int m)
+    public static string Ajuste(string tipo, int m, bool dlss5 = false)
     {
-        return "{\"followGame\":false,\"mode\":\"fixed\",\"multiplier\":" + m +
+        return "{\"followGame\":false,\"mode\":\"fixed\"" +
+               (dlss5 && PodeDlss5(tipo) ? ",\"dlss5\":true,\"dlss5ResolutionScaleAuto\":true"
+                                         : PodeDlss5(tipo) ? ",\"dlss5\":false" : "") +
+               ",\"multiplier\":" + m +
                (tipo == "xe" ? ",\"xemfgStandalone\":1,\"xemfgFrames\":" + Math.Max(2, m) : "") + "}";
     }
     public const string MENU =
@@ -864,14 +930,14 @@ static class NivelConsole
         if (l[1] == "outro")
             Ini(l[2], m.ToString());
         else
-            Mandar(l[2], l[1], m);
+            Mandar(l[2], l[1], m, Dlss5(dir, jogo));
         var f = Diario(dir, jogo);
         var t = File.ReadAllLines(f, Encoding.UTF8).Where(x => !x.StartsWith("caso\t")).ToList();
         t.Add(string.Join("\t", "caso", l[1], l[2], fator.ToString()));
         File.WriteAllLines(f, t.ToArray(), Encoding.UTF8);
         return true;
     }
-    static void Mandar(string pasta, string tipo, int m)
+    static void Mandar(string pasta, string tipo, int m, bool dlss5 = false)
     {
         if (tipo == "meu")
         {
@@ -880,7 +946,7 @@ static class NivelConsole
             return;
         }
         if (Directory.Exists(Path.Combine(pasta, PASTA)))
-            File.WriteAllText(Json(pasta), Ajuste(tipo, m));
+            File.WriteAllText(Json(pasta), Ajuste(tipo, m, dlss5));
     }
 
     // ---- Durante o jogo: quantos quadros o jogo calcula e quantos aparecem.
