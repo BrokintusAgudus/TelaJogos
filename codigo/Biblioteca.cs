@@ -764,7 +764,19 @@ partial class Inicio
                 Falhou(x.Message);
                 return;
             }
-            achar = () => Janelas.Pergunta(ja, (DateTime.Now - instalandoDesde).TotalSeconds > 2.2);
+            achar = () =>
+            {
+                var h = Janelas.Pergunta(ja, (DateTime.Now - instalandoDesde).TotalSeconds > 1.8);
+                if (h != IntPtr.Zero)
+                    return h;
+                if ((DateTime.Now - instalandoDesde).TotalSeconds > 3 && Contas.Andamento(z.Id) >= 0)
+                {
+                    achar = null;
+                    Fechar();
+                    VerStandby();
+                }
+                return IntPtr.Zero;
+            };
             limite = DateTime.Now.AddSeconds(45);
             Painel("abrindoapp", "Abrindo download na Steam", null);
             PeDoPainel();
