@@ -138,8 +138,11 @@ partial class Inicio
                              {
                                  lendoLivros = false;
                                  leuLivros = DateTime.Now;
+                                 if (Mapa.Teste == null)
+                                     RecarregarNovosJogos();
                                  var era = livro < estante.Count ? estante[livro].Nome : null;
-                                 bool igual = livros != null && livros.Count(x => x.F == null) == t.Count;
+                                 bool igual = livros != null && livros.Count(x => x.F == null) == t.Count &&
+                                              livros.Count(x => x.F != null) == todas.Count;
                                  if (igual)
                                      return;
                                  livros = Livro.Juntar(todas.Concat(programasTV), t);

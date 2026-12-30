@@ -609,7 +609,7 @@ partial class Inicio
         doisLados = false;
         Toque.Tocar("abrir");
         var g = f.G;
-        var tela = Troca.Conectadas().Contains(g.Casa) ? g.Casa : Tela.Atual() ?? g.Casa;
+        var tela = Tela.Atual() ?? (Troca.Conectadas().Contains(g.Casa) ? g.Casa : g.Casa);
         var u = string.IsNullOrEmpty(g.Arquivo) ? Otimo.DaUnreal(PastaDe(f)) : null;
         var esc = Otimo.Escolhido(dir, g.Nome, tela);
         var d = Tela.De(tela) ?? Tela.Grande;
@@ -807,7 +807,7 @@ partial class Inicio
         bool lig = NivelConsole.Ligado(dir, g.Nome);
         int uso = NivelConsole.Fator(dir, g.Nome);
         var tipo = lig ? NivelConsole.TipoDe(dir, g.Nome) : c.Tipo;
-        var tela = Troca.Conectadas().Contains(g.Casa) ? g.Casa : Tela.Atual() ?? g.Casa;
+        var tela = Tela.Atual() ?? (Troca.Conectadas().Contains(g.Casa) ? g.Casa : g.Casa);
         var d = Tela.De(tela) ?? Tela.Grande;
         bool cria = lig || c.Serve || c.Meu;
         Painel("nivel", Idioma.T("Otimização máxima") + ": " + g.Titulo,

@@ -254,6 +254,10 @@ static class Lojas
         }
     }
     static readonly object trava = new object();
+    public static void Esquecer()
+    {
+        lock (trava) quando = DateTime.MinValue;
+    }
     public static List<JogoLoja> Listar()
     {
         lock (trava)

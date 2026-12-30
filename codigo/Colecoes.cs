@@ -338,6 +338,33 @@ partial class Inicio
             MontarGruposCasa();
         }
     }
+    void RecarregarNovosJogos()
+    {
+        try
+        {
+            Lojas.Esquecer();
+            var m = new Motor(dir, todas.Select(x => x.G).ToList());
+            var novas = Ficha.Todas(m, dir).Where(x => x.App == null).ToList();
+            bool mudou = false;
+            foreach (var nf in novas)
+            {
+                if (!todas.Any(x => string.Equals(x.G.Nome, nf.G.Nome, StringComparison.OrdinalIgnoreCase) ||
+                                    (!string.IsNullOrEmpty(nf.Id) && x.Id == nf.Id)))
+                {
+                    todas.Add(nf);
+                    mudou = true;
+                }
+            }
+            if (mudou)
+            {
+                Gosto.Marcar(todas, Gosto.Ler(dir));
+                Rearrumar(fichas.Count > 0 && sel < fichas.Count ? fichas[sel] : null);
+            }
+        }
+        catch (Exception)
+        {
+        }
+    }
     void ApagarColecao(Colecao c)
     {
         Painel("colapagar", string.Format(Idioma.T("Apagar a coleção {0}?"), c.Nome),

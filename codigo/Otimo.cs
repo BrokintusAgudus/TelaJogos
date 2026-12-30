@@ -230,6 +230,8 @@ static class Otimo
                 n[c.Id] = res[0].ToString(I);
             else if (c.LG == "H")
                 n[c.Id] = res[1].ToString(I);
+            else if (c.LG != null && Regex.IsMatch(c.LG, @"^\d+x\d+$"))
+                n[c.Id] = res[0] + "x" + res[1];
         if (g.Nome == "ResidentEvilRequiem")
             n["Resolution"] = res[0] + "x" + res[1];
         return n.Where(x => v.ContainsKey(x.Key)).ToDictionary(x => x.Key, x => x.Value);
