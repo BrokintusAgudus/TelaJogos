@@ -4018,6 +4018,8 @@ partial class Inicio : Window
             Mapa.Teste = pasta;
             File.Delete(IOPath.Combine(pasta, "atalhos.txt"));
             File.Delete(IOPath.Combine(pasta, "botoes.txt"));
+            File.Delete(IOPath.Combine(pasta, "colecoes.txt"));
+            j.colecoes.Clear();
             Tocador.Agora =
                 new Musica { Titulo = "Noite na cidade",
                              Artista = "Banda de exemplo",

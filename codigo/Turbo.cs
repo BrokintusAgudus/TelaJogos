@@ -49,7 +49,8 @@ class Turbo
                                                                 "CrossDeviceResume" };
     // Jogos com anti-trapaca forte: o processo deles nunca e tocado.
     static readonly HashSet<string> intocaveis = new HashSet<string>(
-        StringComparer.OrdinalIgnoreCase) { "Overwatch", "LeagueOfLegends", "Deadlock", "Helldivers2" };
+        StringComparer.OrdinalIgnoreCase) { "Overwatch", "LeagueOfLegends", "Deadlock", "Helldivers2",
+                                            "GTA5",      "GTA5_Enhanced",   "Grand Theft Auto V Enhanced" };
     // Voz, som, gravacao e transmissao: nunca ficam presos num canto do processador.
     static readonly HashSet<string> livres = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
         "Discord", "DiscordCanary",  "ts3client_win64", "TeamSpeak", "Mumble",
@@ -105,7 +106,10 @@ class Turbo
     }
     public static bool PodeTocar(string jogo)
     {
-        return !intocaveis.Contains(jogo);
+        return !intocaveis.Contains(jogo) &&
+               !System.Text.RegularExpressions.Regex.IsMatch(
+                   jogo ?? "", @"battleye|beservice|bedaisy|_be$|anticheat",
+                   System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     }
     // Um quarto dos nucleos, os ultimos: o jogo costuma usar mais os primeiros, e em Intel novo os ultimos
     // sao os economicos. 0 = PC pequeno demais para dividir.

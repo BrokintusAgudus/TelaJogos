@@ -43,10 +43,13 @@ static class Cena
     }
     static readonly string[] LANCS = { "launcher",   "rockstar", "socialclub",  "playgtav",
                                        "eadesktop",  "ubisoft",  "upc",         "battle.net",
-                                       "riotclient", "origin",   "bootstrapper" };
+                                       "riotclient", "origin",   "bootstrapper", "battleye",
+                                       "beservice",  "bedaisy",  "easyanticheat", "eac_" };
     public static bool EhLauncher(string dono)
     {
-        return dono != null && LANCS.Any(k => dono.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0);
+        return dono != null &&
+               (dono.EndsWith("_be", StringComparison.OrdinalIgnoreCase) ||
+                LANCS.Any(k => dono.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0));
     }
     // A janela grande da Steam nao faz falta para abrir um jogo. Recolhida antes, os avisos dela nascem
     // separados; se ela voltar sozinha, e porque precisa de uma resposta.
@@ -70,7 +73,8 @@ static class Cena
         yield return r("palco: jogo de janela, pergunta do jogo e demora aparecem mesmo assim",
                        Mostra(false, false, -1, 9, 8.5, true) && Mostra(false, true, -1, 1, 1, true) &&
                            Mostra(false, false, -1, 31, 1, false) && Mostra(true, false, -1, 0, 0, false) &&
-                           EhLauncher("REDlauncher") && !EhLauncher("re9"));
+                           EhLauncher("REDlauncher") && EhLauncher("GTA5_Enhanced_BE") &&
+                           EhLauncher("BEService") && !EhLauncher("GTA5_Enhanced") && !EhLauncher("re9"));
         yield return r("palco: o abrindo da Steam fica escondido, a pergunta dela aparece",
                        Passageiro("steamwebhelper", 1.5) && !Passageiro("steamwebhelper", 10.5) &&
                            !Passageiro("REDlauncher", 0));

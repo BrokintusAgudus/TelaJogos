@@ -677,7 +677,7 @@ static class Lojas
     public static string De(string caminho, List<JogoLoja> l)
     {
         if (caminho == null || Regex.IsMatch(Path.GetFileName(caminho),
-                                             "crash|report|redist|setup|unins|anticheat|launcher|helper",
+                                             @"crash|report|redist|setup|unins|anticheat|launcher|helper|battleye|beservice|bedaisy|_be\.exe$",
                                              RegexOptions.IgnoreCase))
             return null;
         foreach (var j in l)

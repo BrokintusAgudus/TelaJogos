@@ -206,7 +206,9 @@ static class Espaco
     {
         return nunca.Contains(nome) || caminho.StartsWith(win, StringComparison.OrdinalIgnoreCase) ||
                caminho.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0 ||
-               Regex.IsMatch(nome, "anticheat|-Shipping$|^vg[ck]$|BEService", RegexOptions.IgnoreCase) ||
+               Regex.IsMatch(nome,
+                             @"anticheat|-Shipping$|^vg[ck]$|BEService|battleye|bedaisy|_be$|rockstar|socialclub",
+                             RegexOptions.IgnoreCase) ||
                Lojas.De(caminho, Lojas.Listar()) != null;
     }
     public static string Tam(int mb)

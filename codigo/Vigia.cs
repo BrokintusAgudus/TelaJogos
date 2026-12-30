@@ -164,7 +164,8 @@ static class Vigia
         var m = Regex.Match(caminho ?? "", @"\\steamapps\\common\\([^\\]+)\\(?:.*\\)?([^\\]+)$",
                             RegexOptions.IgnoreCase);
         if (!m.Success || !EhJogo(m.Groups[1].Value) ||
-            Regex.IsMatch(m.Groups[2].Value, "crash|report|redist|setup|unins|anticheat",
+            Regex.IsMatch(m.Groups[2].Value,
+                          @"crash|report|redist|setup|unins|anticheat|battleye|beservice|bedaisy|_be\.exe$",
                           RegexOptions.IgnoreCase))
             return null;
         return m.Groups[1].Value;
