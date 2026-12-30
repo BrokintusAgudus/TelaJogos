@@ -418,7 +418,8 @@ class JanelaAlexa : System.Windows.Forms.Form
 {
     public JanelaAlexa(bool ativa, int porta)
     {
-        Text = Idioma.T("Como conectar a Alexa");
+        bool en = Idioma.Qual == "en";
+        Text = en ? "How to connect Alexa" : "Como conectar a Alexa";
         BackColor = Janela.Fundo;
         ForeColor = System.Drawing.Color.FromArgb(255, 243, 226);
         Font = new System.Drawing.Font("Segoe UI", 10);
@@ -428,36 +429,39 @@ class JanelaAlexa : System.Windows.Forms.Form
         StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
         ClientSize = new System.Drawing.Size(540, 430);
         Controls.Add(
-            new System.Windows.Forms.Label { Text = Idioma.T("Controle pela Alexa (100% local e grátis)"),
+            new System.Windows.Forms.Label { Text = en ? "Alexa Control (100% local & free)" : "Controle pela Alexa (100% local e grátis)",
                                              Bounds = new System.Drawing.Rectangle(24, 18, 492, 28),
                                              Font = new System.Drawing.Font("Segoe UI Semibold", 13),
                                              ForeColor = ForeColor });
         Controls.Add(new System.Windows.Forms.Label {
-            Text = ativa ? string.Format(Idioma.T("Ativa na rede local (porta {0})"), porta)
-                         : Idioma.T("Desligada em Ajustes"),
+            Text = ativa ? (en ? "Active on local network (port " + porta + ")" : "Ativa na rede local (porta " + porta + ")")
+                         : (en ? "Disabled in Settings" : "Desligada em Ajustes"),
             Bounds = new System.Drawing.Rectangle(24, 48, 492, 22),
             Font = new System.Drawing.Font("Segoe UI Semibold", 9.5f),
             ForeColor = ativa ? System.Drawing.Color.FromArgb(116, 206, 152)
                               : System.Drawing.Color.FromArgb(232, 162, 66)
         });
-        var texto =
-            "1. " +
-            Idioma.T("Deixe o PC e a Echo na mesma rede Wi-Fi e mantenha a opção \"Controle pela Alexa\" " +
-                     "ligada.") +
-            "\r\n\r\n" + "2. " +
-            Idioma.T("Diga na sua Echo: \"Alexa, descubra dispositivos\" e aguarde cerca de 20 segundos.") +
-            "\r\n\r\n" + "3. " + Idioma.T("5 dispositivos virtuais vão aparecer na Alexa:") + "\r\n" +
-            "   • Modo Imersao  —  " + Idioma.T("abre ou fecha o Modo Imersão") + "\r\n" +
-            "   • Tela do Jogo  —  " +
-            Idioma.T("alterna entre a TV e o Monitor (sem confundir com a sua TV)") + "\r\n" +
-            "   • Som do PC  —  " + Idioma.T("ajusta o volume do PC (0 a 100%) ou silencia") + "\r\n" +
-            "   • Som do Spotify  —  " + Idioma.T("ajusta só o volume do Spotify (0 a 100%)") + "\r\n" +
-            "   • Suspender PC  —  " + Idioma.T("suspende o computador") + "\r\n" +
-            "   • Desligar PC  —  " + Idioma.T("desliga com aviso cancelável de 60 segundos") + "\r\n\r\n" +
-            "4. " +
-            Idioma.T("Só precisa parear uma vez: ao reiniciar o PC, o TelaJogos reconecta sozinho. No app " +
-                     "da Alexa, você também pode criar uma Rotina (ex.: \"Alexa, hora de jogar\") para " +
-                     "ligar \"Tela do Jogo\" e \"Modo Imersao\" juntos.");
+        var texto = en
+            ? "1. Keep your PC and Echo on the same Wi-Fi (Private network) with \"Alexa Control\" turned on.\r\n\r\n" +
+              "2. Say to your Echo: \"Alexa, discover devices\" and wait ~20 seconds.\r\n\r\n" +
+              "3. 6 virtual devices will appear in Alexa:\r\n" +
+              "   • Game Console  —  opens or closes Immersive Mode\r\n" +
+              "   • Game Display  —  switches between TV and Monitor (no TV name conflict)\r\n" +
+              "   • PC Sound  —  sets PC volume (0–100%) or mutes\r\n" +
+              "   • Spotify Sound  —  sets Spotify volume only (0–100%)\r\n" +
+              "   • Sleep PC  —  puts your computer to sleep\r\n" +
+              "   • Shutdown PC  —  shuts down with a 60-second cancellable warning\r\n\r\n" +
+              "4. You only pair once: after a PC restart, TelaJogos reconnects automatically. You can also create an Alexa Routine (e.g. \"Alexa, game time\") to turn on \"Game Display\" and \"Game Console\" together."
+            : "1. Deixe o PC e a Echo na mesma rede Wi-Fi e mantenha a opção \"Controle pela Alexa\" ligada.\r\n\r\n" +
+              "2. Diga na sua Echo: \"Alexa, descubra dispositivos\" e aguarde cerca de 20 segundos.\r\n\r\n" +
+              "3. 6 dispositivos virtuais vão aparecer na Alexa:\r\n" +
+              "   • Modo Imersao  —  abre ou fecha o Modo Imersão\r\n" +
+              "   • Tela do Jogo  —  alterna entre a TV e o Monitor (sem confundir com a sua TV)\r\n" +
+              "   • Som do PC  —  ajusta o volume do PC (0 a 100%) ou silencia\r\n" +
+              "   • Som do Spotify  —  ajusta só o volume do Spotify (0 a 100%)\r\n" +
+              "   • Suspender PC  —  suspende o computador\r\n" +
+              "   • Desligar PC  —  desliga com aviso cancelável de 60 segundos\r\n\r\n" +
+              "4. Só precisa parear uma vez: ao reiniciar o PC, o TelaJogos reconecta sozinho. No app da Alexa, você também pode criar uma Rotina (ex.: \"Alexa, hora de jogar\") para ligar \"Tela do Jogo\" e \"Modo Imersao\" juntos.";
         Controls.Add(new System.Windows.Forms.Label { Text = texto,
                                                       Bounds = new System.Drawing.Rectangle(24, 78, 492, 284),
                                                       Font = new System.Drawing.Font("Segoe UI", 9.75f),

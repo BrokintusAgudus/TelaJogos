@@ -1097,17 +1097,22 @@ partial class Inicio
     void VerAlexa()
     {
         Toque.Tocar("abrir");
+        bool en = Idioma.Qual == "en";
         var st = AlexaLocal.LerEstado(dir);
         string status =
             st.StartsWith("ativo|")
-                ? "Status: ATIVA na rede local (http://" + st.Split('|')[1] + ":" + st.Split('|')[2] + ")"
-                : "Status: desligada. Ligue 'Controle pela Alexa' acima e deixe o PC no mesmo Wi-Fi do Echo.";
-        Painel("alexa", "Como conectar a Alexa",
-               status + ("\n\n1. Deixe o PC e a Alexa na mesma rede Wi-Fi (rede Privada no Windows).\n2. " +
-                         "Diga: \"Alexa, descubra dispositivos\" (só precisa fazer uma vez; ao reiniciar o " +
-                         "PC, reconecta sozinho).\n3. Comandos prontos (sem confundir com a sua TV): " +
-                         "\"Alexa, ligar Modo Imersão\", \"Tela do Jogo\", \"Som do PC em 40%\", \"Som do " +
-                         "Spotify em 30%\", \"Suspender PC\" e \"Desligar PC\"."));
+                ? (en ? "Status: ACTIVE on local network (http://" : "Status: ATIVA na rede local (http://") +
+                      st.Split('|')[1] + ":" + st.Split('|')[2] + ")"
+                : (en ? "Status: off. Turn on 'Alexa Control' above and keep your PC on the same Wi-Fi as your Echo."
+                      : "Status: desligada. Ligue 'Controle pela Alexa' acima e deixe o PC no mesmo Wi-Fi do Echo.");
+        Painel("alexa", en ? "How to connect Alexa" : "Como conectar a Alexa",
+               status +
+                   (en ? "\n\n1. Keep your PC and Alexa on the same Wi-Fi (Private network in Windows).\n" +
+                             "2. Say: \"Alexa, discover devices\" (only needed once; reconnects automatically after reboot).\n" +
+                             "3. Ready-to-use commands (no TV conflict): \"Alexa, turn on Game Console\", \"Game Display\", \"Set PC Sound to 40%\", \"Set Spotify Sound to 30%\", \"Sleep PC\", and \"Shutdown PC\"."
+                       : "\n\n1. Deixe o PC e a Alexa na mesma rede Wi-Fi (rede Privada no Windows).\n" +
+                             "2. Diga: \"Alexa, descubra dispositivos\" (só precisa fazer uma vez; ao reiniciar o PC, reconecta sozinho).\n" +
+                             "3. Comandos prontos (sem confundir com a sua TV): \"Alexa, ligar Modo Imersão\", \"Tela do Jogo\", \"Som do PC em 40%\", \"Som do Spotify em 30%\", \"Suspender PC\" e \"Desligar PC\"."));
         Por("Voltar",
             () =>
             {

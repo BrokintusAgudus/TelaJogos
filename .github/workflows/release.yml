@@ -26,6 +26,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Comandos da Alexa bilíngues (Português e Inglês): em inglês, os dispositivos virtuais e tutoriais usam automaticamente Game Console, Game Display, PC Sound, Spotify Sound, Sleep PC e Shutdown PC.'
             '- Pílulas visíveis de gênero e categoria direto na Tela Inicial (clique ou aperte Triângulo/Y para alternar entre Todos, Favoritos, Ação, Aventura, RPG e mais).'
             '- Integração nativa com o DualSense / DS5Dongle Hub na aba Controle (opcional para quem usa PS5 com adaptador USB LCT616-DS5 ou cabo): modo "Deixar o jogo escolher", cor do LED, perfis de gatilhos L2/R2, teste de vibração e restauração de Vibração HD.'
             '- Correção do flicker (piscadas) nas janelas de aplicativos dentro do Modo Imersão (Discord, Spotify, navegador): evita reposicionamento repetido a cada 250ms.'
@@ -52,6 +53,7 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Bilingual Alexa voice commands (English & Portuguese): when running in English, virtual devices and setup tutorials automatically use Game Console, Game Display, PC Sound, Spotify Sound, Sleep PC, and Shutdown PC.'
             '- Visible genre/category pill bar directly on the Home screen (click or press Triangle/Y to switch between All, Favorites, Action, Adventure, RPG, and more).'
             '- Optional DualSense / DS5Dongle Hub integration inside Control settings (for PS5 DualSense over LCT616-DS5 USB dongle or USB-C cable): "Let the game decide" native mode, LED color presets, L2/R2 adaptive trigger profiles, vibration test, and HD Haptics restore.'
             '- Fixed window flickering inside apps in Immersive Mode (Discord, Spotify, browser) by stopping redundant 250ms SetWindowPos calls.'
