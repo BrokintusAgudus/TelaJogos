@@ -840,6 +840,7 @@ partial class Janela : Form
         Icon = Desenho();
         FormClosing += (s, e) =>
         {
+            if (sair) PonteXbox.Desligar(motor.Log);
             if (!sair &&
                 (e.CloseReason == CloseReason.UserClosing || e.CloseReason == CloseReason.TaskManagerClosing))
             {
@@ -2619,6 +2620,7 @@ partial class Janela : Form
             if (querTurbo)
                 turboFica = DateTime.Now.AddSeconds(4);
             turbo.Passo(querTurbo || (turboLigado && !pausa.Checked && DateTime.Now < turboFica), ab, foto);
+            if (ab.Count > 0 && PonteXbox.LigadoConfig(dir) && ctl.Ligado && ctl.Sony) PonteXbox.Ligar(motor.Log); else if (PonteXbox.Ativo) PonteXbox.Desligar(motor.Log);
             VoltarAoConsole(ab);
             VoltarAJanela(ab);
             Pilha(ab);

@@ -1006,6 +1006,35 @@ partial class Inicio
             },
             "Som", en ? "Unmutes DualSense audio channels 3-4 used for HD vibration"
                       : "Garante que os canais 3-4 de vibração HD não fiquem mudos");
+        bool drvOk = PonteXbox.DriverInstalado();
+        bool xLig = PonteXbox.LigadoConfig(dir);
+        Por(en ? (drvOk ? "Xbox 360 Bridge (old games): " + (xLig ? "ON" : "OFF")
+                        : "Install ViGEmBus driver (for old games)")
+               : (drvOk ? "Adaptador Xbox 360 (jogos antigos): " + (xLig ? "LIGADO" : "DESLIGADO")
+                        : "Instalar driver ViGEmBus (para jogos antigos)"),
+            () =>
+            {
+                if (!drvOk)
+                {
+                    PonteXbox.InstalarDriver();
+                    VerDS5Hub(5,
+                              en ? "Opening ViGEmBus installer via winget. After installing, turn this ON."
+                                 : "Abrindo instalador oficial do ViGEmBus pelo winget. Após instalar, ligue aqui.",
+                              dosApps);
+                    return;
+                }
+                PonteXbox.PorConfig(dir, !xLig);
+                VerDS5Hub(5,
+                          !xLig ? (en ? "Xbox 360 Bridge ON: older games now recognize your DualSense automatically!"
+                                      : "Adaptador Xbox 360 LIGADO: jogos antigos agora reconhecem seu PS5 automaticamente!")
+                                : (en ? "Xbox 360 Bridge OFF." : "Adaptador Xbox 360 DESLIGADO."),
+                          dosApps);
+            },
+            "Controle",
+            drvOk ? (en ? "Makes old XInput-only games work with PS5 DualSense using one unified input"
+                        : "Faz jogos antigos (XInput) funcionarem no controle de PS5 com uma entrada universal")
+                  : (en ? "Required once to emulate an Xbox 360 controller for older PC games"
+                        : "Necessário uma vez para o controle de PS5 funcionar em todos os jogos antigos"));
         Por(en ? "Back" : "Voltar",
             () =>
             {

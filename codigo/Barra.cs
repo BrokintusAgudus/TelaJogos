@@ -30,6 +30,7 @@ class BotoesMenu
                                               "Desligar controle",
                                               "Voltar para o Windows" };
     public static readonly Atalho[] SITES = { S("YouTube", "https://www.youtube.com/"),
+                                              S("TikTok", "https://www.tiktok.com/"),
                                               S("Twitch", "https://www.twitch.tv/"),
                                               S("WhatsApp", "https://web.whatsapp.com/"),
                                               S("Netflix", "https://www.netflix.com/"),

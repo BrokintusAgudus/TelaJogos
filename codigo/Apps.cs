@@ -1388,6 +1388,7 @@ partial class Inicio
     int bl, bc;
     readonly List<Ficha> programasTV;
     static readonly string[][] sites = { new[] { "YouTube", "https://www.youtube.com" },
+                                         new[] { "TikTok", "https://www.tiktok.com" },
                                          new[] { "Netflix", "https://www.netflix.com" },
                                          new[] { "Twitch", "https://www.twitch.tv" },
                                          new[] { "Prime Video", "https://www.primevideo.com" },
@@ -1412,6 +1413,7 @@ partial class Inicio
         { "YouTube", new[] { "M6.2,5.5 H17.8 A3.4,3.4 0 0 1 21.2,8.9 V15.1 A3.4,3.4 0 0 1 17.8,18.5 H6.2 " +
                              "A3.4,3.4 0 0 1 2.8,15.1 V8.9 A3.4,3.4 0 0 1 6.2,5.5 Z",
                              "!M10.2,9.4 L15,12 L10.2,14.6 Z" } },
+        { "TikTok", new[] { "M14.5,4 V15 A3.8,3.8 0 1 1 11.2,11.3 V14.2 A1.4,1.4 0 1 0 12.2,15.5 V4 H14.8 A4.2,4.2 0 0 0 19,8.2 V10.8 A6.8,6.8 0 0 1 14.5,9.1 Z" } },
         { "Compartilhar",
           new[] { "M5,4.5 H19 A2.5,2.5 0 0 1 21.5,7 V14 A2.5,2.5 0 0 1 19,16.5 H5 A2.5,2.5 0 0 1 2.5,14 V7 " +
                   "A2.5,2.5 0 0 1 5,4.5 Z M8.5,20 H15.5 M12,13.5 V7.8 M9.3,10.2 L12,7.5 L14.7,10.2" } },
@@ -1707,6 +1709,7 @@ partial class Inicio
             Faixada(sites.Where(s => s[0] != "Spotify" || !sp)
                         .Select(s => new Bloco { Nome = s[0],
                                                  Nota = s[0] == "YouTube"   ? "Vídeos, músicas e transmissões"
+                                                        : s[0] == "TikTok"  ? "Vídeos curtos"
                                                         : s[0] == "Twitch"  ? "Transmissões ao vivo"
                                                         : s[0] == "Spotify" ? "Músicas no navegador"
                                                                             : "Filmes e séries",
@@ -2783,7 +2786,7 @@ partial class Inicio
         "RPG",        "Ação",        "Aventura",     "Estratégia", "Corrida",
         "Indie",      "Simulação",   "Esportes",     "Terror",     "Cooperativo",
         "Zerar",      "Com amigos",  "Favoritos",    "youtube.com","twitch.tv",
-        "discord.com","google.com"
+        "tiktok.com", "discord.com", "google.com"
     };
     List<string> SugerirPalavras(string texto)
     {

@@ -225,7 +225,7 @@ partial class Inicio
                 Novo(b.Nome,
                      b.Fixo ? IconeDe(b.Nome)
                      : b.Alvo.StartsWith("http")
-                         ? (b.Nome == "YouTube" || b.Nome == "Twitch" ? b.Nome : "Navegador")
+                         ? (b.Nome == "YouTube" || b.Nome == "Twitch" || b.Nome == "TikTok" ? b.Nome : "Navegador")
                          : "Janela",
                      AcaoDe(b), false, b.Fixo || b.Alvo.StartsWith("http") ? null : Atalho.Figura(b.Alvo),
                      vivo, alerta);
