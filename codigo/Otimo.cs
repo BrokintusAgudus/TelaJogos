@@ -201,10 +201,23 @@ static class Otimo
             break;
         case "ResidentEvilRequiem":
             n["VSync"] = "False";
-            if (maq.Placa.IndexOf("RTX", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                n["UpscalingAlgorithm"] = "DLSS";
-                n["UpscalingQuality_DLSS"] = rap ? "Balanced" : "MaxQuality";
+                var fam = NivelConsole.Familia(maq.Placa, maq.VideoGB);
+                if (fam == "rtx")
+                {
+                    n["UpscalingAlgorithm"] = "DLSS";
+                    n["UpscalingQuality_DLSS"] = rap ? "Balanced" : "MaxQuality";
+                }
+                else if (fam == "amd")
+                {
+                    n["UpscalingAlgorithm"] = "FSR2";
+                    n["UpscalingQuality_FSR2"] = rap ? "Balanced" : "Quality";
+                }
+                else if (fam == "intel")
+                {
+                    n["UpscalingAlgorithm"] = "XeSS";
+                    n["UpscalingQuality_XeSS"] = rap ? "Balanced" : "Quality";
+                }
             }
             if (rap)
                 n["FrameGeneration"] = "Off";
@@ -296,9 +309,20 @@ static class Otimo
     }
     static int[] ResDo(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina m, Tela.Dados d)
     {
-        var a = u != null && u.Registro != null ? Unity.DeAntes(dir, u) : DeAgora(dir, g, tela);
+        var a = u != null && u.Registro != null ? Unity.DeAntes(dir, u)
+              : u != null && u.Motor != null    ? MotoresExtra.ResAtual(u)
+                                                : DeAgora(dir, g, tela);
         if (a != null && a[0] == 0)
             a = new[] { d.W, d.H };
+        // Se o jogo estava salvo para outra tela (ex.: trocou de monitor 1080p para TV 4K),
+        // permite adaptar a resolucao para a tela atual em vez de travar na antiga.
+        if (a != null && g != null && !string.IsNullOrEmpty(g.Arquivo))
+        {
+            var est = new Motor(dir, new List<Jogo> { g }).TelaAplicada(g);
+            if (!string.IsNullOrEmpty(est) &&
+                !est.StartsWith(tela + "|", StringComparison.OrdinalIgnoreCase))
+                a = null;
+        }
         return SemPesar(Res(modo, m.Forca, d.W, d.H), a, modo, UsoDe(dir, g));
     }
     static bool TemRes(Jogo g)
@@ -332,9 +356,9 @@ static class Otimo
         catch (UnauthorizedAccessException)
         {
         }
-        return Mapa.Protegido(Path.GetFileName((pasta ?? "").TrimEnd('\\')), pasta)
-                   ? null
-                   : Unity.De(pasta); // com anti-trapaca, nao mexe
+        if (Mapa.Protegido(Path.GetFileName((pasta ?? "").TrimEnd('\\')), pasta))
+            return null; // com anti-trapaca, nao mexe
+        return Unity.De(pasta) ?? MotoresExtra.Detectar(pasta);
     }
 
     public static Plano Planejar(string dir, Jogo g, JogoUnreal u, string tela, string modo)
@@ -376,8 +400,11 @@ static class Otimo
         var res = ResDo(dir, g, u, tela, modo, maq, d);
         var fez = new List<string>();
         int baixou = 0;
+        string extraResumo = null;
         if (u != null && u.Registro != null)
             Unity.Otimizar(dir, u, res[0], res[1], res[0] == d.W && res[1] == d.H);
+        else if (u != null && u.Motor != null)
+            extraResumo = MotoresExtra.Otimizar(dir, u, modo, p.Fps, res[0], res[1], maq);
         else if (u != null)
         {
             int teto = maq.TetoUnreal(res[1]);
@@ -410,22 +437,51 @@ static class Otimo
             m.Log(g.Nome + ": otimizado, " + modo + ", " + p.Fps + " FPS, " + baixou + " ajustes baixados");
         }
         Anotar(dir, g.Nome, tela, modo, p.Fps);
+        if (extraResumo != null)
+            return extraResumo == "" ? p.Resumo : extraResumo;
         if (u == null && p.Mexe)
         {
             var m = new Motor(dir, new List<Jogo> { g });
             var a0 = m.Antes(g, tela);
             var a1 = m.Valores(g);
-            int n = a0 == null ? 0
-                               : a1.Count(x => a0.ContainsKey(x.Key) && !x.Key.EndsWith(".idx") &&
-                                               a0[x.Key].Trim() != x.Value.Trim());
-            return n == 0 ? "" : n + (n == 1 ? " ajuste mudou" : " ajustes mudaram");
+            if (a0 == null)
+                return "";
+            var dif = a1.Where(x => a0.ContainsKey(x.Key) && !x.Key.EndsWith(".idx") &&
+                                    a0[x.Key].Trim() != x.Value.Trim())
+                        .Select(x => RotuloChave(x.Key) + " " + a0[x.Key].Trim() + " → " + x.Value.Trim())
+                        .ToList();
+            return dif.Count == 0
+                       ? ""
+                       : dif.Count + (dif.Count == 1 ? " ajuste: " : " ajustes: ") +
+                             string.Join(" · ", dif.Take(4).ToArray());
         }
         return p.Resumo;
+    }
+    static string RotuloChave(string k)
+    {
+        if (k.IndexOf("Width", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "Largura";
+        if (k.IndexOf("Height", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "Altura";
+        if (k.IndexOf("Resolution", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "Resolução";
+        if (k.IndexOf("Vsync", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            k.IndexOf("VerticalSync", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "VSync";
+        if (k.IndexOf("FPS", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            k.IndexOf("frame", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "FPS";
+        if (k.IndexOf("Upscaling", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            k.IndexOf("DLSS", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "Upscaling";
+        return k;
     }
     public static void Voltar(string dir, Jogo g, JogoUnreal u, string tela)
     {
         if (u != null && u.Registro != null)
             Unity.Voltar(dir, u);
+        else if (u != null && u.Motor != null)
+            MotoresExtra.Voltar(dir, u);
         else if (u != null)
             Unreal.VoltarOtimo(dir, u);
         else if (!string.IsNullOrEmpty(g.Arquivo) && File.Exists(g.Arquivo))
@@ -542,6 +598,23 @@ static class Otimo
         File.WriteAllText(Arq(d), "lixo\r\nNoMansSky\t" + t + "\trapido\txx\r\n");
         ok("otimizar: anotacao estragada nao quebra",
            Meta(d, "NoMansSky", t, 60) == 60 && !Planejar(d, new Jogo("X", ""), null, t, "rapido", pc).Mexe);
+        // Teste RE Engine (AMD FSR) + reversao exata
+        var reDir = Path.Combine(d, "RE4Teste");
+        Directory.CreateDirectory(reDir);
+        var reIni = Path.Combine(reDir, "config.ini");
+        const string reOrig = "[RenderConfig]\r\nResolution=3840x2160\r\nVSync=True\r\nMaxFrameRate=60\r\nUpscalingAlgorithm=None\r\nUpscalingQuality_FSR2=Quality\r\n";
+        File.WriteAllText(reIni, reOrig);
+        var reU = MotoresExtra.Detectar(reDir);
+        var pcAmd = new Maquina { Placa = "AMD Radeon RX 7600", VideoGB = 8 };
+        var reRes = reU != null ? MotoresExtra.Otimizar(d, reU, "rapido", 120, 1920, 1080, pcAmd) : "";
+        var reNovo = File.ReadAllText(reIni);
+        bool reOk = reU != null && reU.Motor == "re" && reNovo.Contains("Resolution=1920x1080") &&
+                    reNovo.Contains("VSync=False") && reNovo.Contains("UpscalingAlgorithm=FSR2") &&
+                    reNovo.Contains("UpscalingQuality_FSR2=Balanced") && reRes.Contains("→");
+        if (reU != null)
+            MotoresExtra.Voltar(d, reU);
+        ok("otimizar: RE Engine + AMD FSR + resumo Antes->Depois e volta igual",
+           reOk && File.ReadAllText(reIni) == reOrig);
         return o.ToArray();
     }
 }

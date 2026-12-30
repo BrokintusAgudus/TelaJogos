@@ -483,6 +483,70 @@ partial class Inicio
                     }
                 },
                 "Desfazer");
+        if (Mapa.Teste == null)
+        {
+            Action<string, string> lote = (modoOtimo, rotulo) =>
+            {
+                if (fazTodos)
+                    return;
+                fazTodos = true;
+                Painel("todos", "Otimizando biblioteca (" + rotulo + ")", "Um instante.");
+                Marcar();
+                var telaAtual = Tela.Atual() ?? Tela.Grande.Id;
+                var lista = fichas.ToList();
+                new Thread(() =>
+                           {
+                               int okN = 0, pulou = 0;
+                               try
+                               {
+                                   var h = Programa.Processos();
+                                   foreach (var fi in lista)
+                                   {
+                                       var gg = fi.G;
+                                       if (gg == null || Programa.Aberto(gg, h))
+                                       {
+                                           pulou++;
+                                           continue;
+                                       }
+                                       var pastaF = PastaDe(fi);
+                                       var uu = string.IsNullOrEmpty(gg.Arquivo) ? Otimo.DaUnreal(pastaF) : null;
+                                       var pl = Otimo.Planejar(dir, gg, uu, telaAtual, modoOtimo);
+                                       if (pl.Mexe)
+                                       {
+                                           try
+                                           {
+                                               Otimo.Aplicar(dir, gg, uu, telaAtual, modoOtimo);
+                                               GpuWindows.ForcarDedicada(dir, gg.Nome, pastaF);
+                                               okN++;
+                                           }
+                                           catch (Exception)
+                                           {
+                                           }
+                                       }
+                                       else if (GpuWindows.ForcarDedicada(dir, gg.Nome, pastaF))
+                                           okN++;
+                                   }
+                               }
+                               catch (Exception)
+                               {
+                               }
+                               Dispatcher.BeginInvoke((Action)(() =>
+                                                               {
+                                                                   fazTodos = false;
+                                                                   if (modo == "todos")
+                                                                       VerTodos(
+                                                                           okN + (okN == 1 ? " jogo otimizado (" : " jogos otimizados (") +
+                                                                           rotulo + ")" +
+                                                                           (pulou > 0 ? " · " + pulou + " aberto(s)/pulado(s)" : "") + ".");
+                                                               }));
+                           }) { IsBackground = true }
+                    .Start();
+            };
+            Por("Otimizar biblioteca agora (Resposta rápida)", () => lote("rapido", "Resposta rápida"),
+                "Medidor", "Aplica FPS alto, resolução da tela atual e GPU dedicada em todos os jogos");
+            Por("Otimizar biblioteca agora (Imagem bonita)", () => lote("imagem", "Imagem bonita"),
+                "Tela", "Aplica máxima nitidez da tela atual e GPU dedicada em todos os jogos");
+        }
         if (c[0] + c[1] > 0)
             Por("Devolver todos os jogos",
                 () =>

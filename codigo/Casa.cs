@@ -657,6 +657,9 @@ partial class Inicio
                     NivelConsole.Tirar(dir, g.Nome);
                 Todos.Largar(dir, g.Nome);
                 var s = Otimo.Aplicar(dir, g, u, tela, m);
+                bool gpuOk = GpuWindows.ForcarDedicada(dir, g.Nome, PastaDe(f));
+                if (gpuOk)
+                    s = (s == "" ? "" : s + " · ") + "GPU dedicada ativada";
                 VerOtimo(f, 3,
                          s == "" ? "Este jogo já está no melhor ponto para esta tela."
                                  : Idioma.T("Pronto") + ": " + s);
@@ -694,6 +697,7 @@ partial class Inicio
                     try
                     {
                         NivelConsole.Desfazer(dir, g, u, tela);
+                        GpuWindows.Voltar(dir, g.Nome);
                         Todos.Largar(dir, g.Nome);
                         VerOtimo(f, 0, "Os seus ajustes voltaram.");
                     }
@@ -979,7 +983,7 @@ partial class Inicio
         var g = f.G;
         if (fazNivel)
             return;
-        var tela = Troca.Conectadas().Contains(g.Casa) ? g.Casa : Tela.Atual() ?? g.Casa;
+        var tela = Tela.Atual() ?? (Troca.Conectadas().Contains(g.Casa) ? g.Casa : g.Casa);
         var u = string.IsNullOrEmpty(g.Arquivo) ? Otimo.DaUnreal(PastaDe(f)) : null;
         if (Rodando(g, u))
         {
