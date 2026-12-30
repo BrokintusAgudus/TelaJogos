@@ -331,10 +331,19 @@ static class NivelConsole
     {
         var m = Maquina.Atual;
         var fam = Familia(m.Placa, m.VideoGB);
+        // Qualquer placa dedicada ou integrada com >= 2 GB pode usar XeSS-FG standalone ou TelaJogos-Gerador.
+        if (fam == "" && (m.VideoGB == 0 || m.VideoGB >= 2) && !string.IsNullOrEmpty(m.Placa))
+            fam = "univ";
         var c = Olhar(g, pasta, fam, fam == "rtx" ? DriverNvidia() : 0);
+        // RTX com driver mais antigo: tenta XeSS-FG standalone antes de bloquear por driver.
+        if (c.Tipo == "driver" && c.Dll != null)
+            c.Tipo = "xe";
         PelaPlaca(c, m.Placa, NaPlaca.Tem);
-        if (m.VideoGB > 0 && m.VideoGB < 3)
+        if (m.VideoGB > 0 && m.VideoGB < 1)
             c.Meu = false;
+        // Fallback universal: se MFG-Unlocker/driver nao entrou, usa o gerador proprio DX10/11/12 (qualquer placa).
+        if (!c.Serve && c.Meu)
+            c = c.ComMeu();
         if (!c.Serve && !c.Meu)
             return c;
         var id = Ficha.Numero(g) ?? "";

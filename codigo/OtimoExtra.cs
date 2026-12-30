@@ -183,9 +183,10 @@ static class MotoresExtra
 
         if (u.Motor == "re")
         {
+            int fpsAlvo = RitmoConsole.FpsVrr(fps, fps);
             trocarRegex(@"^(Resolution\s*=\s*)([^\r\n]+)()", w + "x" + h, "Resolução");
             trocarRegex(@"^(VSync\s*=\s*)([^\r\n]+)()", "False", "VSync");
-            trocarRegex(@"^((?:Max)?FrameRate\s*=\s*)(\d+)()", fps.ToString(I), "FPS");
+            trocarRegex(@"^((?:Max)?FrameRate\s*=\s*)(\d+)()", fpsAlvo.ToString(I), "FPS");
             if (fam == "rtx")
             {
                 trocarRegex(@"^(UpscalingAlgorithm\s*=\s*)([^\r\n]+)()", "DLSS", "Upscaling");
@@ -374,3 +375,76 @@ static class GpuWindows
         }
     }
 }
+
+// Ritmo nivel console: timer de 1 ms (timeBeginPeriod) apenas enquanto um jogo esta aberto (reduz
+// micro-stutters e melhora 1% low em DX11/DX12), Windows Game Mode ativo e teto VRR (Hz - 3) para
+// telas de 100 Hz+ (evita bater no VSync e corta atraso no controle).
+static class RitmoConsole
+{
+    [System.Runtime.InteropServices.DllImport("winmm.dll")]
+    static extern uint timeBeginPeriod(uint uPeriod);
+    [System.Runtime.InteropServices.DllImport("winmm.dll")]
+    static extern uint timeEndPeriod(uint uPeriod);
+
+    static bool ativo, viuGameMode;
+
+    public static int FpsVrr(int fps, int hz)
+    {
+        return hz >= 100 && fps >= hz ? hz - 3 : fps;
+    }
+
+    public static void GarantirGameMode()
+    {
+        if (viuGameMode || Mapa.Teste != null)
+            return;
+        viuGameMode = true;
+        try
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\GameBar"))
+                if (k != null && k.GetValue("AllowAutoGameMode") == null)
+                    k.SetValue("AllowAutoGameMode", 1, RegistryValueKind.DWord);
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    public static void Atualizar(bool jogando, Action<string> log)
+    {
+        if (Mapa.Teste != null)
+            return;
+        if (jogando)
+        {
+            GarantirGameMode();
+            if (!ativo)
+            {
+                try
+                {
+                    if (timeBeginPeriod(1) == 0)
+                    {
+                        ativo = true;
+                        if (log != null)
+                            log("Ritmo console: timer 1 ms ativado durante o jogo");
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
+        else if (ativo)
+        {
+            ativo = false;
+            try
+            {
+                timeEndPeriod(1);
+                if (log != null)
+                    log("Ritmo console: timer devolvido ao normal");
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+}
+

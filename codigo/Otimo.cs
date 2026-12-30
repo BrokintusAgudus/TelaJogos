@@ -229,14 +229,35 @@ static class Otimo
                 n["DLSSFrameGen"] = "false";
                 n["FrameGeneration"] = "Off";
                 n["FrameGeneration.idx"] = "0";
+                n["MotionBlur"] = "Off";
+                n["ChromaticAberration"] = "false";
+                if (maq.Forca < 4)
+                    n["RayTracing"] = "false";
                 cria = false;
             } // quadro criado deixa bonito, mas atrasa o controle
+            if (NivelConsole.Familia(maq.Placa, maq.VideoGB) == "rtx")
+                n["DLSSLowLatency"] = "On";
             if (!cria)
             {
                 n["MaximumFPS_OnOff"] = "true";
-                n["MaximumFPS_Value"] = f;
+                n["MaximumFPS_Value"] = RitmoConsole.FpsVrr(fps, fps).ToString(I);
             }
             break;
+        }
+        // Calibracao de VRAM estilo console: evita estouro de memoria de video em placas de <= 6 GB
+        if (maq.VideoGB > 0 && maq.VideoGB <= 6)
+        {
+            if (v.ContainsKey("TextureQualityEx"))
+                n["TextureQualityEx"] = "High";
+            if (v.ContainsKey("TextureQuality"))
+                n["TextureQuality"] = "Medium";
+        }
+        if (rap)
+        {
+            if (v.ContainsKey("MotionBlur") && !n.ContainsKey("MotionBlur"))
+                n["MotionBlur"] = "Off";
+            if (v.ContainsKey("ChromaticAberration") && !n.ContainsKey("ChromaticAberration"))
+                n["ChromaticAberration"] = "Off";
         }
         foreach (var c in g.Chaves)
             if (c.LG == "W")
@@ -615,6 +636,9 @@ static class Otimo
             MotoresExtra.Voltar(d, reU);
         ok("otimizar: RE Engine + AMD FSR + resumo Antes->Depois e volta igual",
            reOk && File.ReadAllText(reIni) == reOrig);
+        ok("otimizar: teto VRR (Hz - 3) em telas de 100 Hz+",
+           RitmoConsole.FpsVrr(100, 100) == 97 && RitmoConsole.FpsVrr(180, 180) == 177 &&
+               RitmoConsole.FpsVrr(60, 60) == 60);
         return o.ToArray();
     }
 }

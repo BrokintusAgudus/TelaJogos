@@ -130,15 +130,22 @@ class Edid
 
 static class Telas
 {
-    // Tela grande = a maior; tela rapida = entre as outras, a de mais Hz. Com uma tela so, as duas sao a
-    // mesma.
+    // Tela grande = a maior; tela rapida = entre as outras, a de mais Hz.
+    // So e "tela rapida" se realmente for mais rapida em Hz, ou for monitor acompanhando uma TV, ou tiver
+    // resolucao igual/maior. Dois monitores onde o secundario e menor e mais lento (ex.: 1080p 180Hz +
+    // 1440x900 75Hz) nao devem jogar os jogos pro monitor menor sem a pessoa pedir.
     public static void Escolher(List<Edid> l, out Edid grande, out Edid rapida)
     {
         var g = grande =
             l.OrderByDescending(x => x.LargCm * x.AltCm).ThenByDescending(x => x.W).FirstOrDefault();
-        rapida =
-            l.Where(x => x != g).OrderByDescending(x => x.Hz).ThenByDescending(x => x.W).FirstOrDefault() ??
-            g;
+        var outra = l.Where(x => x != g)
+                     .OrderByDescending(x => x.Hz)
+                     .ThenByDescending(x => x.W)
+                     .FirstOrDefault();
+        bool fazSentido = outra != null &&
+                          (outra.Hz > g.Hz || (g.EhTV && !outra.EhTV) ||
+                           outra.W * outra.H >= g.W * g.H);
+        rapida = fazSentido ? outra : g;
     }
     public static string Nome(Edid e)
     {
@@ -187,8 +194,18 @@ static class Telas
                 if (l.Length == 2 && (lig.Count == 0 || l.Any(x => lig.Contains(x[0]))) &&
                     (l[0][0] != l[1][0] || lig.Count < 2))
                 {
-                    Tela.Usar(l[0], l[1]);
-                    return;
+                    int w0, h0, hz0, w1, h1, hz1;
+                    bool secPior = l[0][0] != l[1][0] &&
+                                   !l[0][1].StartsWith("TV", StringComparison.OrdinalIgnoreCase) &&
+                                   int.TryParse(l[0][3], out w0) && int.TryParse(l[0][4], out h0) &&
+                                   int.TryParse(l[0][5], out hz0) && int.TryParse(l[1][3], out w1) &&
+                                   int.TryParse(l[1][4], out h1) && int.TryParse(l[1][5], out hz1) &&
+                                   hz1 <= hz0 && w1 * h1 < w0 * h0;
+                    if (!secPior)
+                    {
+                        Tela.Usar(l[0], l[1]);
+                        return;
+                    }
                 }
             }
             var e = lig.Select(Edid.DoWindows).Where(x => x != null && x.W > 0).ToList();
@@ -751,6 +768,10 @@ static class Lojas
            g == tv && r == m && Telas.Nome(g) == "TV Samsung" && Telas.Nome(r) == "Monitor LG");
         Telas.Escolher(new List<Edid> { m }, out g, out r);
         ok("telas: PC com uma tela so", g == m && r == m);
+        var m180 = new Edid { Id = "M1", Modelo = "Main", W = 1920, H = 1080, Hz = 180, LargCm = 53, AltCm = 30 };
+        var m900 = new Edid { Id = "M2", Modelo = "Sec", W = 1440, H = 900, Hz = 75, LargCm = 41, AltCm = 26 };
+        Telas.Escolher(new List<Edid> { m180, m900 }, out g, out r);
+        ok("telas: monitor secundario menor e mais lento nao vira tela rapida", g == m180 && r == m180);
         var pe = Path.Combine(pasta, "epic");
         Directory.CreateDirectory(pe);
         File.WriteAllText(

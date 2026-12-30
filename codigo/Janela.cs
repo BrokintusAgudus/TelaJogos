@@ -1966,9 +1966,20 @@ partial class Janela : Form
     }
 
     // Tela para a qual o jogo deve estar pronto: a escolhida para ele, se ela estiver conectada.
+    // Quando a pessoa usa dois monitores juntos (area estendida), respeita a tela ativa principal para nao
+    // baixar a resolucao do jogo para um monitor secundario menor sem pedir.
     string Alvo(Jogo g)
     {
-        return ligado && ligadas.Contains(g.Casa) ? g.Casa : atual;
+        if (!ligado || !ligadas.Contains(g.Casa))
+            return atual;
+        if (Quantas.Ler(dir) == "juntas" && atual != null && g.Casa != atual)
+        {
+            var da = Tela.De(atual);
+            var dc = Tela.De(g.Casa);
+            if (da != null && dc != null && dc.W * dc.H < da.W * da.H && dc.Hz <= da.Hz)
+                return atual;
+        }
+        return g.Casa;
     }
     string CasaOutro(string pasta)
     {
@@ -2622,6 +2633,7 @@ partial class Janela : Form
             turbo.Passo(querTurbo || (turboLigado && !pausa.Checked && DateTime.Now < turboFica), ab, foto);
             AtualizarPonteXbox(ab, foto);
             WallpaperEngine.AtualizarComJogo(ab.Count > 0, motor.Log);
+            RitmoConsole.Atualizar(ab.Count > 0, motor.Log);
             VoltarAoConsole(ab);
             VoltarAJanela(ab);
             Pilha(ab);
