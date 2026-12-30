@@ -14,43 +14,44 @@ jobs:
         shell: powershell
         run: .\compilar.ps1 -Saida TelaJogos.exe
       - name: Gerar versao.json e notas
-        shell: powershell
+        shell: pwsh
         env:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
           $exe = Get-Item .\TelaJogos.exe
           $hash = (Get-FileHash .\TelaJogos.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           $num = [int]($env:TAG.TrimStart('v', 'V'))
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $body = @"
-          **Português**
-          - Correção do auto-updater para evitar falso aviso de reversão durante atualizações 1-clique
-          - Clipes de 30s (.mp4) visíveis direto na aba Capturas, troca rápida de coleções na tela inicial (Triângulo/Y) e botão Abrir logs em Ajustes
-          - Coleções automáticas: importe seus grupos da Steam em 1 clique ou organize seus jogos por gênero (RPG, Ação, Aventura, Estratégia, Corrida, Indie...)
-          - Código-fonte 100% formatado no padrão C# legível + documentação de transparência (SECURITY.md)
-          - Correção de travamento com launchers (Rockstar/GTA V, EA, Ubisoft, Battle.net, Riot) e downloads da Steam
-          - Captura de tela global em qualquer jogo (Ctrl + Shift + F5) compartilhada com Vídeos/Capturas + copiar para Discord na galeria Capturas
-          - Gravar últimos 30 segundos do jogo (Ctrl + Shift + F6 e no menu sobreposto)
-          - Alexa local com reconexão automática, tutorial no Modo Imersão e nomes sem conflito com a TV (Tela do Jogo, Som do PC, Som do Spotify)
-          - Volume separado do Spotify na sobreposição (aba Música) com atalhos L2/R2 no controle e Ctrl + Shift + F7/F8 no teclado
-          - Contagem regressiva segura ao segurar PS para desligar DualSense no adaptador LCT616-DS5
+**Português**
+- Correção do auto-updater para evitar falso aviso de reversão durante atualizações em 1 clique.
+- Clipes de 30s (.mp4) visíveis diretamente na aba Capturas, troca rápida de coleções na tela inicial (Triângulo/Y) e botão Abrir logs em Ajustes.
+- Coleções automáticas: importe seus grupos da Steam em 1 clique ou organize seus jogos por gênero (RPG, Ação, Aventura, Estratégia, Corrida, Indie e mais).
+- Código-fonte 100% formatado no padrão C# legível e documentação de transparência (SECURITY.md).
+- Correção de travamento com launchers (Rockstar/GTA V, EA, Ubisoft, Battle.net e Riot) e downloads da Steam.
+- Captura de tela global em qualquer jogo (Ctrl + Shift + F5) compartilhada com Vídeos/Capturas e cópia direta para o Discord na galeria Capturas.
+- Gravação dos últimos 30 segundos do jogo (Ctrl + Shift + F6 e no menu sobreposto).
+- Alexa local com reconexão automática, tutorial no Modo Imersão e nomes sem conflito com a TV (Tela do Jogo, Som do PC e Som do Spotify).
+- Volume separado do Spotify na sobreposição (aba Música) com atalhos L2/R2 no controle e Ctrl + Shift + F7/F8 no teclado.
+- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.
 
-          **English**
-          - Fixed in-app auto-updater false rollback check on 1-click updates
-          - 30s replay clips (.mp4) listed inside Capturas, quick Home collection cycling (Triangle/Y), and Open logs button in Settings
-          - Automatic collections: 1-click import of your Steam collections or auto-organize games by genre (RPG, Action, Adventure, Strategy, Racing, Indie...)
-          - All 103 C# source files formatted to standard readable Microsoft/Allman style + SECURITY.md transparency guide
-          - Fixed launcher freeze (Rockstar/GTA V, EA, Ubisoft, Battle.net, Riot) and background Steam download handling
-          - Global screenshot shortcut for any game (Ctrl + Shift + F5) synced to Videos/Captures + 1-button copy to Discord in Capturas
-          - Record last 30 seconds instant replay (Ctrl + Shift + F6 and in-game overlay)
-          - Local Alexa auto-retry, in-console tutorial, and non-conflicting device names (Tela do Jogo, Som do PC, Som do Spotify)
-          - Independent Spotify volume slider in the in-game overlay with L2/R2 controller shortcuts and Ctrl + Shift + F7/F8 hotkeys
-          - Safe PS-hold countdown for powering off DualSense on LCT616-DS5 dongles
+**English**
+- Fixed in-app auto-updater false rollback check on 1-click updates.
+- 30s replay clips (.mp4) listed inside Capturas, quick Home collection cycling (Triangle/Y), and Open logs button in Settings.
+- Automatic collections: 1-click import of your Steam collections or auto-organize games by genre (RPG, Action, Adventure, Strategy, Racing, Indie, and more).
+- All 103 C# source files formatted to standard readable Microsoft/Allman style plus SECURITY.md transparency guide.
+- Fixed launcher freeze (Rockstar/GTA V, EA, Ubisoft, Battle.net, and Riot) and background Steam download handling.
+- Global screenshot shortcut for any game (Ctrl + Shift + F5) synced to Videos/Captures plus 1-button copy to Discord in Capturas.
+- Record last 30 seconds instant replay (Ctrl + Shift + F6 and in-game overlay).
+- Local Alexa auto-retry, in-console tutorial, and non-conflicting device names (Tela do Jogo, Som do PC, and Som do Spotify).
+- Independent Spotify volume slider in the in-game overlay with L2/R2 controller shortcuts and Ctrl + Shift + F7/F8 hotkeys.
+- Safe PS-hold countdown for powering off DualSense on LCT616-DS5 dongles.
 
-          SHA-256 (`TelaJogos.exe`): ``$hash``
-          "@
-          $body | Set-Content -LiteralPath .\notas.md -Encoding UTF8
+SHA-256 (`TelaJogos.exe`): ``$hash``
+"@
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'notas.md'), $body, [Text.UTF8Encoding]::new($false))
           $json = @{
             tag_name = $env:TAG
             name = "TelaJogos $ver"
@@ -64,13 +65,14 @@ jobs:
               }
             )
           } | ConvertTo-Json -Depth 5
-          [IO.File]::WriteAllText((Join-Path (Get-Location) 'versao.json'), $json, (New-Object Text.UTF8Encoding $false))
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'versao.json'), $json, [Text.UTF8Encoding]::new($false))
       - name: Criar GitHub Release
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
           $num = [int]($env:TAG.TrimStart('v', 'V'))
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           gh release create $env:TAG .\TelaJogos.exe .\versao.json --title "TelaJogos $ver" --notes-file .\notas.md --latest
