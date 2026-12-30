@@ -128,7 +128,9 @@ class Rastreio
     public string Terminou { get; private set; } // nome do jogo que acabou de ser baixado, so nessa passada
     static readonly Regex linha = new Regex(
         @"^\[([\d-]+ [\d:]+)\] AppID (\d+) (update started : download (\d+)/(\d+)(?:.*? stage " +
-        @"(?<sa>\d+)/(?<sb>\d+))?|App update changed : (.*)|finished update|(?<canc>update canceled))");
+        @"(?<sa>\d+)/(?<sb>\d+))?|(?:App update|state) changed : (.*)|finished update|(?<canc>update canceled))");
+    DateTime leuAcf = DateTime.MinValue;
+    Download cacheAcf;
     public Rastreio(string steam, string memoria, Func<string, string> n)
     {
         arq = steam == null ? null : Path.Combine(steam, @"logs\content_log.txt");
@@ -155,9 +157,21 @@ class Rastreio
             a = l.FirstOrDefault(x => x.Value.Instala && x.Value.Total > 0);
         if (a.Value == null)
         {
+            if (Mapa.Teste == null && (t - leuAcf).TotalSeconds >= 2)
+            {
+                leuAcf = t;
+                cacheAcf = Contas.BaixandoAgora();
+            }
+            if (cacheAcf != null && Mapa.Teste == null)
+            {
+                long rAcf = rede(), velAcf = (long)(Ritmo(medidas, t, rAcf) / SOBRA);
+                cacheAcf.Vel = velAcf;
+                return Agora = cacheAcf;
+            }
             Limpar();
             return Agora = null;
         }
+        cacheAcf = null;
         var c = a.Value;
         if (a.Key != idAntes)
         {

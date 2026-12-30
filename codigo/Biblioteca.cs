@@ -751,13 +751,21 @@ partial class Inicio
         bool concha = viva || !tem;
         if (viva)
         {
-            // Steam ja esta aberta: nao tampa a tela com cortina preta antes; solta Topmost e chama o
-            // protocolo direto.
+            // Steam ja esta aberta: restaura se estiver minimizada, solta Topmost e chama steam.exe direto
+            // para garantir que a janela de confirmacao de download apareca imediatamente.
             Topmost = false;
             Pedido.Mandar(dir, "app", "1");
+            Janelas.MostrarSteam();
             try
             {
-                Process.Start(new ProcessStartInfo("steam://install/" + z.Id) { UseShellExecute = true });
+                if (tem)
+                    Process.Start(new ProcessStartInfo(exe, "steam://install/" + z.Id) {
+                        UseShellExecute = false
+                    });
+                else
+                    Process.Start(new ProcessStartInfo("steam://install/" + z.Id) {
+                        UseShellExecute = true
+                    });
             }
             catch (Exception x)
             {
@@ -766,10 +774,11 @@ partial class Inicio
             }
             achar = () =>
             {
-                var h = Janelas.Pergunta(ja, (DateTime.Now - instalandoDesde).TotalSeconds > 1.8);
+                var h = Janelas.Pergunta(ja, (DateTime.Now - instalandoDesde).TotalSeconds > 1.2);
                 if (h != IntPtr.Zero)
                     return h;
-                if ((DateTime.Now - instalandoDesde).TotalSeconds > 3 && Contas.Andamento(z.Id) >= 0)
+                if ((DateTime.Now - instalandoDesde).TotalSeconds > 1.5 &&
+                    (Contas.Andamento(z.Id) >= 0 || (baixando != null && baixando.Id == z.Id)))
                 {
                     achar = null;
                     Fechar();

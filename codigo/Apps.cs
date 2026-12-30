@@ -358,7 +358,7 @@ static class Janelas
             {
                 RET r;
                 if (IsWindowVisible(h) && Classe(h) == "SDL_app" && GetWindowRect(h, out r) &&
-                    r.r - r.l >= 240 && r.b - r.t >= 100)
+                    (IsIconic(h) || r.r - r.l >= 240 && r.b - r.t >= 100))
                 {
                     var d = Dono(h);
                     if (d == "steamwebhelper" || d == "steam")
@@ -708,6 +708,12 @@ static class Janelas
     public static bool Miuda(int l, int a, int tl, int ta, string titulo)
     {
         return titulo != "Steam" && l <= tl * 0.65 && a <= ta * 0.85;
+    }
+    public static void MostrarSteam()
+    {
+        foreach (var h in DaSteam())
+            if (IsIconic(h))
+                ShowWindow(h, 9);
     }
     public static IntPtr Pergunta(ICollection<IntPtr> antes, bool aceitaPrincipal = false)
     {

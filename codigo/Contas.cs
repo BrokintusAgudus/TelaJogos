@@ -550,6 +550,42 @@ static class Contas
         long tot = v("BytesToDownload");
         return tot <= 0 ? 0 : (int)Math.Min(99, v("BytesDownloaded") * 100 / tot);
     }
+    // Fallback direto nos arquivos appmanifest_*.acf caso o content_log.txt da Steam atrase ou mude formato.
+    public static Download BaixandoAgora()
+    {
+        foreach (var ap in Programa.Bibliotecas())
+            try
+            {
+                foreach (var f in Directory.GetFiles(ap, "appmanifest_*.acf"))
+                {
+                    var txt = Encoding.UTF8.GetString(Bytes(f));
+                    Func<string, long> v = k =>
+                    {
+                        long n;
+                        var m = Regex.Match(txt, "\"" + k + "\"\\s+\"(\\d+)\"");
+                        return m.Success && long.TryParse(m.Groups[1].Value, out n) ? n : 0;
+                    };
+                    long flags = v("StateFlags");
+                    long tot = v("BytesToDownload"), feito = v("BytesDownloaded");
+                    long stTot = v("BytesToStage"), stFeito = v("BytesStaged");
+                    bool rodando = (flags & (256 | 512 | 1024 | 2048)) != 0;
+                    bool baixando = rodando && tot > 0 && feito < tot;
+                    bool instalando = rodando && !baixando && stTot > 0 && stFeito < stTot;
+                    if (!baixando && !instalando)
+                        continue;
+                    var id = Regex.Match(f, @"_(\d+)\.acf").Groups[1].Value;
+                    var nm = Regex.Match(txt, "\"name\"\\s+\"([^\"]+)\"");
+                    int pct = baixando ? (int)Math.Min(99, feito * 100 / tot)
+                                       : (int)Math.Min(99, stFeito * 100 / stTot);
+                    return new Download { Id = id, Nome = nm.Success ? nm.Groups[1].Value : "Steam " + id,
+                                          Feito = pct, Instalando = instalando };
+                }
+            }
+            catch (Exception)
+            {
+            }
+        return null;
+    }
 
     public static string[] Testar(string pasta)
     {
