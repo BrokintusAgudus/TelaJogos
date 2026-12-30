@@ -842,6 +842,11 @@ class Teclado
     public Action<string> Mudou;
     public Action<string> Digita;
     public Action Apaga, Entra;
+    public Func<string, List<string>> Sugerir;
+    StackPanel sugBar;
+    readonly List<Border> sugBotoes = new List<Border>();
+    readonly List<string> sugs = new List<string>();
+    int sugSel = -1;
     class Tecl
     {
         public Border B;
@@ -873,6 +878,7 @@ class Teclado
         Campo = valor;
         l = 2;
         c = 0;
+        sugSel = -1;
         maius = sinal = false;
         Montar();
     }
@@ -942,7 +948,19 @@ class Teclado
             Canvas.SetTop(b, y);
             Tela.Children.Add(b);
             y += 84;
+            if (Campo != null && Sugerir != null)
+            {
+                sugBar = new StackPanel { Orientation = Orientation.Horizontal, Height = 40 };
+                Canvas.SetLeft(sugBar, M);
+                Canvas.SetTop(sugBar, y);
+                Tela.Children.Add(sugBar);
+                y += 50;
+            }
+            else
+                sugBar = null;
         }
+        else
+            sugBar = null;
         var q = sinal ? sinais : letras;
         for (int i = 0; i < 5; i++)
         {
@@ -1025,12 +1043,13 @@ class Teclado
         for (int i = 0; i < linhas.Count; i++)
             for (int k = 0; k < linhas[i].Count; k++)
             {
-                bool s = i == l && k == c;
+                bool s = sugSel < 0 && i == l && k == c;
                 var t = linhas[i][k];
                 t.B.Background = s ? Calor.Aceso : Claro(t.Tipo == 2 ? 0.16 : t.Tipo == 1 ? 0.03 : 0.05);
                 t.B.BorderBrush = s ? Calor.Aceso : Claro(0.09);
                 t.T.Foreground = s ? Brushes.Black : Claro(t.Tipo == 2 ? 1 : t.Tipo == 1 ? 0.65 : 0.85);
             }
+        AtualizarSugestoes();
         if (Campo == null)
             Escrita();
         else if (campo != null)
@@ -1091,8 +1110,104 @@ class Teclado
         c = Math.Min(c, linhas[l].Count - 1);
         Mostrar();
     }
+    void AtualizarSugestoes()
+    {
+        if (sugBar == null || Campo == null || Sugerir == null)
+            return;
+        var novas = Sugerir(Campo) ?? new List<string>();
+        sugs.Clear();
+        sugs.AddRange(novas.Take(5));
+        if (sugSel >= sugs.Count)
+            sugSel = sugs.Count - 1;
+        sugBar.Children.Clear();
+        sugBotoes.Clear();
+        if (sugs.Count == 0)
+        {
+            var d = Inicio.Texto(17, FontWeights.Normal);
+            d.Text = "Sugestões aparecem conforme você digita";
+            d.Foreground = Claro(0.38);
+            d.VerticalAlignment = VerticalAlignment.Center;
+            sugBar.Children.Add(d);
+            return;
+        }
+        for (int i = 0; i < sugs.Count; i++)
+        {
+            int idx = i;
+            var palavra = sugs[i];
+            bool sel = idx == sugSel;
+            var tx = Inicio.Texto(18, FontWeights.SemiBold);
+            tx.Text = palavra;
+            tx.MaxWidth = 310;
+            tx.TextTrimming = TextTrimming.CharacterEllipsis;
+            tx.Foreground = sel ? Brushes.Black : Claro(0.92);
+            tx.VerticalAlignment = VerticalAlignment.Center;
+            var bd = new Border { Height = 38,
+                                  CornerRadius = new CornerRadius(19),
+                                  Padding = new Thickness(18, 0, 18, 2),
+                                  Margin = new Thickness(0, 0, 10, 0),
+                                  Background = sel ? Calor.Aceso : Claro(0.09),
+                                  BorderBrush = sel ? Calor.Aceso : Claro(0.18),
+                                  BorderThickness = new Thickness(1),
+                                  Child = tx };
+            bd.MouseLeftButtonUp += (o, e) =>
+            {
+                e.Handled = true;
+                AplicarSugestao(palavra);
+            };
+            sugBotoes.Add(bd);
+            sugBar.Children.Add(bd);
+        }
+    }
+    void AplicarSugestao(string palavra)
+    {
+        if (Campo == null || string.IsNullOrEmpty(palavra))
+            return;
+        Campo = palavra;
+        sugSel = -1;
+        Mostrar();
+        Avisar();
+    }
     public void Usar(Tecla t)
     {
+        if (t == Tecla.L2 || t == Tecla.R2)
+        {
+            if (sugs.Count > 0)
+            {
+                sugSel = sugSel < 0 ? 0 : (sugSel + (t == Tecla.R2 ? 1 : sugs.Count - 1)) % sugs.Count;
+                Mostrar();
+            }
+            return;
+        }
+        if (sugSel >= 0)
+        {
+            if (t == Tecla.Ok && sugSel < sugs.Count)
+            {
+                AplicarSugestao(sugs[sugSel]);
+                return;
+            }
+            if (t == Tecla.Esq || t == Tecla.Dir)
+            {
+                if (sugs.Count > 0)
+                    sugSel = (sugSel + (t == Tecla.Dir ? 1 : sugs.Count - 1)) % sugs.Count;
+                Mostrar();
+                return;
+            }
+            if (t == Tecla.Baixo)
+            {
+                sugSel = -1;
+                l = 0;
+                Mostrar();
+                return;
+            }
+            if (t == Tecla.Cima)
+            {
+                sugSel = -1;
+                l = linhas.Count - 1;
+                Mostrar();
+                return;
+            }
+            sugSel = -1;
+        }
         if (t == Tecla.Ok)
             linhas[l][c].F();
         else if (t == Tecla.Quadrado)
@@ -1113,6 +1228,12 @@ class Teclado
         }
         else if (t == Tecla.Cima || t == Tecla.Baixo)
         {
+            if (t == Tecla.Cima && l == 0 && sugs.Count > 0)
+            {
+                sugSel = 0;
+                Mostrar();
+                return;
+            }
             double m = linhas[l][c].Meio;
             l = (l + (t == Tecla.Baixo ? 1 : linhas.Count - 1)) % linhas.Count;
             c = Enumerable.Range(0, linhas[l].Count).OrderBy(i => Math.Abs(linhas[l][i].Meio - m)).First();
@@ -2601,6 +2722,7 @@ partial class Inicio
                 if (busca != null)
                     busca(s);
             };
+            tec.Sugerir = SugerirPalavras;
             faixaTec = new Faixa(tec.Tela);
         }
         tec.Fala = falaTec;
@@ -2618,6 +2740,51 @@ partial class Inicio
         if (barraDicas != null)
             DicasDaBarra();
         Acompanhar();
+    }
+    static readonly string[] PALAVRAS_COMUNS = {
+        "RPG",        "Ação",        "Aventura",     "Estratégia", "Corrida",
+        "Indie",      "Simulação",   "Esportes",     "Terror",     "Cooperativo",
+        "Zerar",      "Com amigos",  "Favoritos",    "youtube.com","twitch.tv",
+        "discord.com","google.com"
+    };
+    List<string> SugerirPalavras(string texto)
+    {
+        var q = Livro.Simples(texto);
+        var vistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var inicio = new List<string>();
+        var meio = new List<string>();
+        Action<string> testar = s =>
+        {
+            if (string.IsNullOrEmpty(s) || !vistos.Add(s))
+                return;
+            var ns = Livro.Simples(s);
+            if (q == "")
+            {
+                if (inicio.Count < 5)
+                    inicio.Add(s);
+                return;
+            }
+            if (ns == q)
+                return;
+            if (ns.StartsWith(q))
+                inicio.Add(s);
+            else if (ns.Contains(q))
+                meio.Add(s);
+        };
+        if (q != "")
+        {
+            if (todas != null)
+                foreach (var f in todas)
+                    if (f != null && f.G != null)
+                        testar(f.G.Titulo);
+            if (livros != null)
+                foreach (var lv in livros)
+                    if (lv != null)
+                        testar(lv.Nome);
+        }
+        foreach (var p in PALAVRAS_COMUNS)
+            testar(p);
+        return inicio.Concat(meio).Take(5).ToList();
     }
     int AltTec
     {

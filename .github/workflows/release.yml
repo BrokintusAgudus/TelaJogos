@@ -26,6 +26,10 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Correção de conflito com BattlEye (GTA V Enhanced e jogos com *_BE.exe, BEService e BEDaisy): o app agora espera o jogo real abrir e o Turbo nunca mexe nos processos do anti-cheat.'
+            '- Novo botão Desinstalar (em Ajustes na janela do Windows e em Sobre no Modo Imersão), com opção de manter ou apagar configurações sem tocar nos jogos.'
+            '- Sugestão de palavras e jogos no teclado do controle (navegue com L2/R2, seta para cima ou clique nas sugestões).'
+            '- Otimização de memória RAM: limite de cache de capas/artes e liberação de referências para reduzir drasticamente o uso de RAM em segundo plano e durante os jogos.'
             '- DLSS 5 (Neural Rendering) opcional no painel Otimização máxima e na sobreposição dentro do jogo (desligado por padrão, com escala automática e atalho para a pasta nivel).'
             '- Páginas separadas de classificação automática na Biblioteca e na Tela Inicial: importa seus grupos da Steam e cria abas por gênero (RPG, Ação, Aventura, Estratégia, Corrida, Indie etc.) automaticamente.'
             '- Se o TelaJogos.exe for aberto direto da Área de Trabalho ou Downloads, todos os arquivos de dados/logs agora ficam organizados em AppData\Local\TelaJogos (zero bagunça no Desktop).'
@@ -44,6 +48,10 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Fixed BattlEye anti-cheat conflict (GTA V Enhanced and *_BE.exe / BEService / BEDaisy games): waits for the real game window and keeps Turbo completely off anti-cheat processes.'
+            '- New Uninstall button (in Desktop Settings and Console About tab) with option to keep or remove settings without touching any games.'
+            '- Word and game title autocomplete suggestions on the controller keyboard (use L2/R2, D-pad Up, or mouse click).'
+            '- RAM optimization: bounded cover/backdrop image cache and fixed static BitmapSource retention to dramatically reduce RAM usage while browsing and gaming.'
             '- Optional DLSS 5 (Neural Rendering) toggle in Max Optimization and the in-game overlay (off by default, with automatic resolution scaling and quick nivel folder shortcut).'
             '- Automatic game classification pages in Library and Home: automatically imports Steam collections and creates separate tabs by genre (RPG, Action, Adventure, Strategy, Racing, Indie, etc.).'
             '- Running TelaJogos.exe directly from Desktop or Downloads now stores all app data/logs cleanly in AppData\Local\TelaJogos (zero Desktop clutter).'

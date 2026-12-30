@@ -396,7 +396,9 @@ partial class Inicio : Window
     static readonly Color CHAO = Color.FromRgb(20, 12, 10), CLARO = Color.FromRgb(190, 176, 158);
     static readonly FontFamily Letra = new FontFamily("Segoe UI Variable Display, Segoe UI");
     const double X0 = 96, VAO = 16;
+    const int MAX_IMAGENS = 48;
     readonly Dictionary<string, BitmapImage> imagens = new Dictionary<string, BitmapImage>();
+    readonly Queue<string> ordemImagens = new Queue<string>();
     readonly Dictionary<string, BitmapSource> limpas = new Dictionary<string, BitmapSource>();
     readonly string dir;
     readonly List<Ficha> fichas;
@@ -1059,7 +1061,19 @@ partial class Inicio : Window
         {
             b = null;
         } // arte estragada: usa o nome
-        lock (imagens) imagens[k] = b;
+        lock (imagens)
+        {
+            if (!imagens.ContainsKey(k))
+            {
+                while (imagens.Count >= MAX_IMAGENS && ordemImagens.Count > 0)
+                {
+                    var velha = ordemImagens.Dequeue();
+                    imagens.Remove(velha);
+                }
+                ordemImagens.Enqueue(k);
+            }
+            imagens[k] = b;
+        }
         return b;
     }
     int PesoDasImagens()

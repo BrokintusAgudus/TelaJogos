@@ -174,11 +174,22 @@ partial class Inicio
     void EnxugarArtes()
     {
         var a = sel < fichas.Count ? Melhor(fichas[sel]) : null;
-        lock (imagens) foreach (var k in imagens
-                                    .Where(x => x.Value != null && x.Value.PixelWidth >= 1200 &&
-                                                (a == null || !x.Key.StartsWith(a + "|")))
-                                    .Select(x => x.Key)
-                                    .ToList()) imagens.Remove(k);
+        lock (imagens)
+        {
+            foreach (var k in imagens
+                                  .Where(x => x.Value != null &&
+                                              (a == null || !x.Key.StartsWith(a + "|")))
+                                  .Select(x => x.Key)
+                                  .ToList())
+                imagens.Remove(k);
+            ordemImagens.Clear();
+            foreach (var k in imagens.Keys)
+                ordemImagens.Enqueue(k);
+        }
+        lock (limpas) limpas.Clear();
+        climas.Clear();
+        minis.Clear();
+        LimparMedias();
         var velho = usaA ? fundoB : fundoA;
         if (velho.Opacity < 0.01)
             velho.Source = null;

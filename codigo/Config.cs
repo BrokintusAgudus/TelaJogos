@@ -866,6 +866,9 @@ partial class Inicio
                                                      : "Veja o passo a passo e os comandos de voz";
                                       },
                                       Abre = VerAlexa };
+            yield return new Ajuste { Nome = "Desinstalar o TelaJogos",
+                                      Sub = () => "Remove o app e atalhos sem mexer nos seus jogos",
+                                      Abre = VerDesinstalar };
         }
         else
         {
@@ -911,6 +914,32 @@ partial class Inicio
                     Pausa.Por(dir, Pausa.TEMPOS[Roda(Array.IndexOf(Pausa.TEMPOS, Pausa.Ler(dir)), d, 4)])
             };
         }
+    }
+    void VerDesinstalar()
+    {
+        Painel("desinstalar", "Desinstalar o TelaJogos?",
+               "Remove o atalho da Área de Trabalho, a inicialização com o Windows e o executável.\nSeus jogos não são tocados.");
+        Por("Cancelar", () => VerConfig(cfgQual, cfgLinha), "Desfazer");
+        Por("Desinstalar (manter configurações)",
+            () =>
+            {
+                if (Mapa.Teste == null)
+                    Desinstalador.Executar(dir, false);
+                else
+                    VerConfig(cfgQual, cfgLinha);
+            },
+            "Fechar", "Você pode instalar de novo depois sem perder os ajustes");
+        Por("Desinstalar tudo",
+            () =>
+            {
+                if (Mapa.Teste == null)
+                    Desinstalador.Executar(dir, true);
+                else
+                    VerConfig(cfgQual, cfgLinha);
+            },
+            "Fechar", "Remove também as configurações e logs do TelaJogos");
+        PeDoPainel();
+        Marcar();
     }
     string ModoAgora()
     {
@@ -1005,5 +1034,70 @@ partial class Inicio
             "Jogar", "Aperte para trocar");
         PeDoPainel();
         Marcar();
+    }
+}
+
+static class Desinstalador
+{
+    public static void Executar(string dir, bool apagarDados)
+    {
+        try
+        {
+            using (var rk = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                       @"Software\Microsoft\Windows\CurrentVersion\Run", true))
+                if (rk != null)
+                    rk.DeleteValue("TelaJogos", false);
+        }
+        catch (Exception)
+        {
+        }
+        foreach (var atalho in new[] {
+                     System.IO.Path.Combine(
+                         Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                         "TelaJogos.lnk"),
+                     System.IO.Path.Combine(
+                         Environment.GetFolderPath(Environment.SpecialFolder.Startup),
+                         "TelaJogos.lnk"),
+                     System.IO.Path.Combine(
+                         Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
+                         "Programs", "TelaJogos.lnk")
+                 })
+        {
+            try
+            {
+                if (File.Exists(atalho))
+                    File.Delete(atalho);
+            }
+            catch (Exception)
+            {
+            }
+        }
+        var exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+        var exeDir = System.IO.Path.GetDirectoryName(exe) ?? dir;
+        var ico = System.IO.Path.Combine(exeDir, "icone.ico");
+        var appData = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TelaJogos");
+        var cmds = new List<string> {
+            "timeout /t 2 /nobreak >nul",
+            "taskkill /F /IM TelaJogos.exe >nul 2>&1",
+            "timeout /t 1 /nobreak >nul",
+            "del /F /Q \"" + exe + "\" >nul 2>&1",
+            "del /F /Q \"" + ico + "\" >nul 2>&1"
+        };
+        if (apagarDados && Directory.Exists(appData))
+            cmds.Add("rmdir /S /Q \"" + appData + "\" >nul 2>&1");
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                "cmd.exe", "/C " + string.Join(" & ", cmds.ToArray())) {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+            });
+        }
+        catch (Exception)
+        {
+        }
+        Environment.Exit(0);
     }
 }

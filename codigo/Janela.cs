@@ -794,6 +794,22 @@ partial class Janela : Form
                    f.ShowDialog(this);
            });
         bt(2, 1, y2 + 52, "Abrir logs", () => { var arq = Path.Combine(dir, "registro.txt"); try { Process.Start(new ProcessStartInfo(File.Exists(arq) ? arq : "explorer.exe", File.Exists(arq) ? "" : dir) { UseShellExecute = true }); } catch (Exception) { } });
+        bt(2, 2, y2 + 52, "Desinstalar",
+           () =>
+           {
+               var r = System.Windows.Forms.MessageBox.Show(
+                   this,
+                   "Quer desinstalar o TelaJogos?\n\nIsso remove o atalho da Área de Trabalho, a inicialização com o Windows e o executável do app.\nSeus jogos não são tocados.",
+                   "Desinstalar TelaJogos", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                   MessageBoxDefaultButton.Button2);
+               if (r != DialogResult.Yes)
+                   return;
+               var dados = System.Windows.Forms.MessageBox.Show(
+                   this, "Também deseja apagar as configurações e logs do TelaJogos?",
+                   "Desinstalar TelaJogos", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                   MessageBoxDefaultButton.Button2);
+               Desinstalador.Executar(dir, dados == DialogResult.Yes);
+           });
         int y3 = onde[3] + 16;
         if (!Tela.Uma)
         {

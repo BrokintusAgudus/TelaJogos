@@ -31,12 +31,15 @@ partial class Inicio
                                                   : Color.FromRgb(112, 114, 128);
     }
     static readonly Dictionary<BitmapSource, Color> medias = new Dictionary<BitmapSource, Color>();
+    public static void LimparMedias()
+    {
+        lock (medias) medias.Clear();
+    }
     // A cor mais viva do icone de verdade do programa.
     public static Color Media(BitmapSource f)
     {
         Color r;
-        if (medias.TryGetValue(f, out r))
-            return r;
+        lock (medias) if (medias.TryGetValue(f, out r)) return r;
         r = Color.FromRgb(112, 114, 128);
         try
         {
@@ -64,7 +67,12 @@ partial class Inicio
         catch (Exception)
         {
         }
-        medias[f] = r;
+        lock (medias)
+        {
+            if (medias.Count >= 64)
+                medias.Clear();
+            medias[f] = r;
+        }
         return r;
     }
     static Color Escuro(Color c, double q)
