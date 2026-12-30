@@ -77,6 +77,7 @@ partial class Inicio
     }
     void Ritmo()
     {
+        RitmoWallpaper();
         bool v = Efeitos.Leve == 0 &&
                  Viva(dentro, modo, abrindo != null, dormindo, abertura != null, IsActive) &&
                  (DateTime.Now - mexeu).TotalSeconds < 30;

@@ -33,8 +33,21 @@ static class WallpaperEngine
         return ext == ".mp4" || ext == ".webm" || ext == ".wmv" || ext == ".mov" || ext == ".mkv";
     }
 
+    static string cacheExe;
+    static DateTime cacheExeAte = DateTime.MinValue;
+    static List<Papel> cacheLista;
+    static DateTime cacheListaAte = DateTime.MinValue;
+    static string cacheEscDir;
+    static Papel cacheEsc;
+    static bool temCacheEsc;
+    static bool pausadoPorJogo;
+
     public static string AcharExe()
     {
+        if (DateTime.Now < cacheExeAte)
+            return cacheExe;
+        cacheExeAte = DateTime.Now.AddSeconds(60);
+        cacheExe = null;
         foreach (var ap in Programa.Bibliotecas())
         {
             var baseDir = Path.Combine(ap, @"common\wallpaper_engine");
@@ -42,7 +55,10 @@ static class WallpaperEngine
             {
                 var p = Path.Combine(baseDir, nome);
                 if (File.Exists(p))
+                {
+                    cacheExe = p;
                     return p;
+                }
             }
         }
         return null;
@@ -51,6 +67,58 @@ static class WallpaperEngine
     public static bool Instalado()
     {
         return AcharExe() != null;
+    }
+
+    public static bool EstaRodando()
+    {
+        try
+        {
+            foreach (var nome in new[] { "wallpaper64", "wallpaper32" })
+            {
+                var ps = Process.GetProcessesByName(nome);
+                bool tem = ps.Length > 0;
+                foreach (var p in ps)
+                    try
+                    {
+                        p.Dispose();
+                    }
+                    catch (Exception)
+                    {
+                    }
+                if (tem)
+                    return true;
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return false;
+    }
+
+    public static void AtualizarComJogo(bool jogando, Action<string> log)
+    {
+        if (jogando)
+        {
+            if (pausadoPorJogo)
+                return;
+            if (EstaRodando())
+            {
+                Pausar();
+                pausadoPorJogo = true;
+                if (log != null)
+                    log("Wallpaper Engine: pausado automaticamente durante o jogo");
+            }
+        }
+        else if (pausadoPorJogo)
+        {
+            pausadoPorJogo = false;
+            if (EstaRodando())
+            {
+                Retomar();
+                if (log != null)
+                    log("Wallpaper Engine: retomado apos encerrar o jogo");
+            }
+        }
     }
 
     public static void Comando(string args)
@@ -106,6 +174,8 @@ static class WallpaperEngine
 
     public static List<Papel> Listar(int max = 40)
     {
+        if (cacheLista != null && DateTime.Now < cacheListaAte)
+            return cacheLista.Take(max).ToList();
         var r = new List<Papel>();
         var pastas = new List<string>();
         foreach (var ap in Programa.Bibliotecas())
@@ -123,7 +193,7 @@ static class WallpaperEngine
                 foreach (var d in Directory.GetDirectories(raiz))
                 {
                     if (r.Count >= max)
-                        return r;
+                        break;
                     var pj = Path.Combine(d, "project.json");
                     if (!File.Exists(pj))
                         continue;
@@ -135,7 +205,11 @@ static class WallpaperEngine
             catch (Exception)
             {
             }
+            if (r.Count >= max)
+                break;
         }
+        cacheLista = r;
+        cacheListaAte = DateTime.Now.AddSeconds(30);
         return r;
     }
 
@@ -196,6 +270,12 @@ static class WallpaperEngine
     // linha 3 = titulo.
     public static Papel LerEscolha(string dir)
     {
+        var chave = Mapa.Teste ?? dir ?? "";
+        if (temCacheEsc && cacheEscDir == chave)
+            return cacheEsc;
+        cacheEscDir = chave;
+        temCacheEsc = true;
+        cacheEsc = null;
         try
         {
             var f = ArqEscolha(dir);
@@ -204,13 +284,14 @@ static class WallpaperEngine
             var ls = File.ReadAllLines(f, Encoding.UTF8);
             if (ls.Length == 0 || string.IsNullOrWhiteSpace(ls[0]) || !File.Exists(ls[0].Trim()))
                 return null;
-            return new Papel {
+            cacheEsc = new Papel {
                 Midia = ls[0].Trim(),
                 Projeto = ls.Length > 1 ? ls[1].Trim() : "",
                 Titulo = ls.Length > 2 && !string.IsNullOrWhiteSpace(ls[2])
                              ? ls[2].Trim()
                              : Path.GetFileNameWithoutExtension(ls[0].Trim())
             };
+            return cacheEsc;
         }
         catch (Exception)
         {
@@ -220,10 +301,13 @@ static class WallpaperEngine
 
     public static void GuardarEscolha(string dir, Papel p)
     {
+        cacheEscDir = Mapa.Teste ?? dir ?? "";
+        temCacheEsc = true;
+        cacheEsc = p != null && !string.IsNullOrEmpty(p.Midia) ? p : null;
         try
         {
             var f = ArqEscolha(dir);
-            if (p == null || string.IsNullOrEmpty(p.Midia))
+            if (cacheEsc == null)
             {
                 if (File.Exists(f))
                     File.Delete(f);

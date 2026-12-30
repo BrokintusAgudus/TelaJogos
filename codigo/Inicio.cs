@@ -557,7 +557,7 @@ partial class Inicio : Window
         ShowInTaskbar = true;
         Efeitos.Ler(d);
         RenderOptions.SetBitmapScalingMode(raiz, BitmapScalingMode.HighQuality);
-        foreach (var im in new[] { fundoA, fundoB })
+        foreach (var im in new[] { fundoA, fundoB, fundoWeImg })
             RenderOptions.SetBitmapScalingMode(im, BitmapScalingMode.Linear);
         PorEfeitos();
         TextOptions.SetTextFormattingMode(raiz, TextFormattingMode.Ideal);
@@ -571,10 +571,15 @@ partial class Inicio : Window
                                         Stretch = Stretch.UniformToFill,
                                         LoadedBehavior = MediaState.Manual,
                                         UnloadedBehavior = MediaState.Manual,
+                                        ScrubbingEnabled = false,
                                         IsMuted = true,
+                                        Volume = 0,
                                         Visibility = Visibility.Collapsed };
+        RenderOptions.SetBitmapScalingMode(fundoVideo, BitmapScalingMode.Linear);
         fundoVideo.MediaEnded += (s, e) =>
         {
+            if (wpEstado != 2)
+                return;
             try
             {
                 fundoVideo.Position = TimeSpan.Zero;
@@ -1244,7 +1249,7 @@ partial class Inicio : Window
                         var x = f;
                         Dispatcher.BeginInvoke((Action)(() =>
                                                         {
-                                                            if (fichas[sel] == x)
+                                                            if (fichas[sel] == x && wpAtivo == null)
                                                             {
                                                                 var im = usaA ? fundoA : fundoB;
                                                                 im.Source = Fundo(x);
@@ -1485,6 +1490,13 @@ partial class Inicio : Window
     double assentaLado;
     void Assentar(Ficha f, double lado, bool ja)
     {
+        if (wpAtivo != null)
+        {
+            fundoA.Source = null;
+            fundoB.Source = null;
+            CorDaMoldura(f);
+            return;
+        }
         var nova = usaA ? fundoB : fundoA;
         var velha = usaA ? fundoA : fundoB;
         usaA = !usaA;

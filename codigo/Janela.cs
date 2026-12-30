@@ -2621,6 +2621,7 @@ partial class Janela : Form
                 turboFica = DateTime.Now.AddSeconds(4);
             turbo.Passo(querTurbo || (turboLigado && !pausa.Checked && DateTime.Now < turboFica), ab, foto);
             AtualizarPonteXbox(ab, foto);
+            WallpaperEngine.AtualizarComJogo(ab.Count > 0, motor.Log);
             VoltarAoConsole(ab);
             VoltarAJanela(ab);
             Pilha(ab);

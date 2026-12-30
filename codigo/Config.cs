@@ -1065,13 +1065,17 @@ partial class Inicio
         Marcar();
     }
     MediaElement fundoVideo;
+    WallpaperEngine.Papel wpAtivo;
+    int wpEstado; // 0 = descarregado (0 MB GPU/RAM), 1 = pausado (0% decode), 2 = tocando
     void PararWallpaper()
     {
+        wpEstado = 0;
         try
         {
             if (fundoVideo != null)
             {
                 fundoVideo.Stop();
+                fundoVideo.Close();
                 fundoVideo.Source = null;
                 fundoVideo.Visibility = Visibility.Collapsed;
             }
@@ -1088,20 +1092,78 @@ partial class Inicio
             return;
         var p = WallpaperEngine.LerEscolha(dir);
         PararWallpaper();
-        if (p == null || string.IsNullOrEmpty(p.Midia) || !File.Exists(p.Midia))
+        wpAtivo = p != null && !string.IsNullOrEmpty(p.Midia) && File.Exists(p.Midia) ? p : null;
+        if (wpAtivo == null)
+        {
+            if (fichas.Count > 0 && sel >= 0 && sel < fichas.Count)
+                Assentar(fichas[sel], 0, true);
             return;
+        }
+        fundoA.Source = null;
+        fundoB.Source = null;
+        LargarZoom();
         try
         {
-            if (p.EhVideo && fundoVideo != null)
+            if (wpAtivo.EhVideo && fundoVideo != null)
             {
-                fundoVideo.Source = new Uri(p.Midia);
-                fundoVideo.Visibility = Visibility.Visible;
-                fundoVideo.Play();
+                RitmoWallpaper(true);
             }
             else
             {
-                fundoWeImg.Source = Img(p.Midia, 1920);
+                int larg = Efeitos.Leve > 0 ? 1280 : Math.Min(1920, W0 > 0 ? W0 : 1280);
+                fundoWeImg.Source = Img(wpAtivo.Midia, larg);
                 fundoWeImg.Visibility = Visibility.Visible;
+            }
+        }
+        catch (Exception)
+        {
+        }
+    }
+    // Controla o video de fundo para gastar ~0% GPU/RAM quando fora da tela, em jogos, apps ou parado.
+    void RitmoWallpaper(bool forcar = false)
+    {
+        if (wpAtivo == null || !wpAtivo.EhVideo || fundoVideo == null)
+            return;
+        int alvo;
+        if (dentro || abrindo != null || Visibility != Visibility.Visible)
+            alvo = 0; // descarrega decodificador de video e VRAM durante jogos/apps
+        else if (Efeitos.Leve > 0 || dormindo || !IsActive || abertura != null ||
+                 (modo != "" && modo != "wallpaper") || (DateTime.Now - mexeu).TotalSeconds >= 60)
+            alvo = 1; // pausa instantanea sem gastar GPU
+        else
+            alvo = 2; // tela inicial ou preview ativo
+        if (!forcar && alvo == wpEstado)
+            return;
+        int antes = wpEstado;
+        wpEstado = alvo;
+        try
+        {
+            if (alvo == 0)
+            {
+                fundoVideo.Stop();
+                fundoVideo.Close();
+                fundoVideo.Source = null;
+                fundoVideo.Visibility = Visibility.Collapsed;
+                if (antes > 0)
+                    Memoria.Soltar(false);
+            }
+            else if (alvo == 1)
+            {
+                if (fundoVideo.Source == null)
+                {
+                    fundoVideo.Source = new Uri(wpAtivo.Midia);
+                    fundoVideo.Visibility = Visibility.Visible;
+                }
+                fundoVideo.Pause();
+            }
+            else
+            {
+                if (fundoVideo.Source == null)
+                {
+                    fundoVideo.Source = new Uri(wpAtivo.Midia);
+                    fundoVideo.Visibility = Visibility.Visible;
+                }
+                fundoVideo.Play();
             }
         }
         catch (Exception)
@@ -1117,7 +1179,9 @@ partial class Inicio
                      (atual != null
                           ? (en ? "Active: " + atual.Titulo : "Em uso: " + atual.Titulo)
                           : (en ? "Using default game artwork" : "Usando a arte de cada jogo (padrão)")) +
-                     " · " + (temWE ? "Wallpaper Engine OK" : (en ? "Wallpaper Engine not installed" : "Wallpaper Engine não instalado"));
+                     " · " + (temWE ? "Wallpaper Engine OK" : (en ? "Wallpaper Engine not installed" : "Wallpaper Engine não instalado")) +
+                     "\n" + (en ? "Eco mode: auto-pauses & frees GPU/VRAM in games, apps, or when idle."
+                                : "Modo econômico: pausa e libera GPU/VRAM ao abrir jogos, apps ou ficar inativo.");
         Painel("wallpaper", en ? "Wallpaper Engine & Background" : "Papel de parede (Wallpaper Engine)", sub);
         Por(en ? "Default (game artwork)" : "Padrão (arte dos jogos)",
             () =>
