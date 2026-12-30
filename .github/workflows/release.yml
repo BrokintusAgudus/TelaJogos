@@ -26,6 +26,8 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Detecção automática de jogos antigos sem suporte a controle de PS5: ao abrir um jogo antigo com DualSense, o TelaJogos avisa na tela e troca automaticamente para modo Xbox 360 (XInput) via PonteXbox nativa.'
+            '- Correção da Xbox Game Bar abrindo sozinha ao apertar PS ou abrir aplicativos no Modo Imersão.'
             '- Adaptador universal Xbox 360 (XInput) para controle de PS5 em jogos antigos: via PonteXbox nativa (driver oficial ViGEmBus, instalável em 1 clique dentro do app DS5Dongle), todos os jogos antigos (DX8/DX9/DX10/XInput) passam a reconhecer o DualSense com uma única entrada unificada.'
             '- TikTok adicionado na sobreposição dentro do jogo (Personalizar → Sites), na aba Aplicativos (com ícone próprio) e nas sugestões do teclado.'
             '- O Modo Imersão continua funcionando quando o Windows nega acesso ao caminho da Steam ou à consulta de hardware pelo WMI.'
@@ -57,6 +59,8 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Automatic legacy game detection for PS5 DualSense: when launching an older game without native PS5 support, TelaJogos notifies you on screen and automatically switches to Xbox 360 (XInput) mode via built-in PonteXbox.'
+            '- Fixed Xbox Game Bar popping up unintentionally when pressing PS or opening apps in Immersive Mode.'
             '- Universal Xbox 360 (XInput) Bridge for PS5 DualSense in older PC games: built-in PonteXbox (using official ViGEmBus driver with 1-click install inside the DS5Dongle app) makes legacy DX8/DX9/DX10 XInput-only games work seamlessly with one unified input.'
             '- TikTok added to the in-game Overlay (Customize → Sites), Apps tab (with custom icon), and controller keyboard suggestions.'
             '- Immersive Mode now handles denied access to the Steam path or WMI hardware queries.'

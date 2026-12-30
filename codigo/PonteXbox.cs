@@ -130,12 +130,99 @@ static class PonteXbox
     {
         try
         {
-            return File.Exists(Arq(dir)) && File.ReadAllText(Arq(dir)).Trim() == "1";
+            // Ligado por padrao (modo automatico para jogos antigos sem suporte a PS5).
+            return !File.Exists(Arq(dir)) || File.ReadAllText(Arq(dir)).Trim() != "0";
         }
         catch (Exception)
         {
-            return false;
+            return true;
         }
+    }
+    static readonly System.Text.RegularExpressions.Regex
+        suporteNativo = new System.Text.RegularExpressions.Regex(
+            @"cyberpunk|resident ?evil|helldivers|god ?of ?war|spider-?man|ghost ?of ?tsushima|" +
+            @"last ?of ?us|horizon|returnal|ratchet|death ?stranding|final ?fantasy|alan ?wake|" +
+            @"silent ?hill|monster ?hunter|elden ?ring|baldur|deadlock|overwatch|fortnite|" +
+            @"call ?of ?duty|gta5_enhanced|grand ?theft ?auto ?v ?enhanced|no ?man'?s ?sky|" +
+            @"street ?fighter ?6|tekken ?8|hades ?ii|stellar ?blade|black ?myth|star ?wars ?jedi|" +
+            @"assassin'?s ?creed|forza ?horizon ?5|f1 ?2",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    public static bool SuportaPS5Nativo(string titulo, string pasta)
+    {
+        if (suporteNativo.IsMatch(titulo ?? ""))
+            return true;
+        if (!string.IsNullOrEmpty(pasta) && Directory.Exists(pasta))
+        {
+            try
+            {
+                if (Directory.GetFiles(pasta, "*libScePad*.dll", SearchOption.AllDirectories).Length > 0 ||
+                    Directory.GetFiles(pasta, "*DualSense*.dll", SearchOption.TopDirectoryOnly).Length > 0)
+                    return true;
+            }
+            catch (Exception)
+            {
+            }
+        }
+        return false;
+    }
+    public static void AvisarTrocaXbox(string tituloJogo, bool driverOk)
+    {
+        if (Mapa.Teste != null)
+            return;
+        bool en = Idioma.Qual == "en";
+        var l1 = en ? (tituloJogo + " doesn't support PS5 controller")
+                    : (tituloJogo + " não suporta controle de PS5");
+        var l2 = driverOk
+                     ? (en ? "Switching automatically to Xbox 360 (XInput) mode"
+                           : "Trocando automaticamente para modo Xbox 360 (XInput)")
+                     : (en ? "Open Apps → DS5Dongle to install the Xbox 360 driver"
+                           : "Abra Aplicativos → DS5Dongle para instalar o modo Xbox 360");
+        var t = new Thread(() =>
+        {
+            try
+            {
+                using (var f = new System.Windows.Forms.Form {
+                           FormBorderStyle = System.Windows.Forms.FormBorderStyle.None,
+                           ShowInTaskbar = false,
+                           TopMost = true,
+                           StartPosition = System.Windows.Forms.FormStartPosition.Manual,
+                           BackColor = System.Drawing.Color.FromArgb(30, 20, 17),
+                           Size = new System.Drawing.Size(440, 74)
+                       })
+                {
+                    var scr = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
+                    f.Location = new System.Drawing.Point(scr.Right - f.Width - 22, scr.Bottom - f.Height - 22);
+                    f.Paint += (s, e) =>
+                    {
+                        using (var p = new System.Drawing.Pen(System.Drawing.Color.FromArgb(255, 178, 84), 2))
+                            e.Graphics.DrawRectangle(p, 1, 1, f.Width - 3, f.Height - 3);
+                    };
+                    f.Controls.Add(new System.Windows.Forms.Label {
+                        Text = l1,
+                        ForeColor = System.Drawing.Color.FromArgb(255, 178, 84),
+                        Font = new System.Drawing.Font("Segoe UI Semibold", 10f),
+                        Location = new System.Drawing.Point(16, 12),
+                        Size = new System.Drawing.Size(408, 22)
+                    });
+                    f.Controls.Add(new System.Windows.Forms.Label {
+                        Text = l2,
+                        ForeColor = System.Drawing.Color.FromArgb(255, 243, 226),
+                        Font = new System.Drawing.Font("Segoe UI", 9f),
+                        Location = new System.Drawing.Point(16, 38),
+                        Size = new System.Drawing.Size(408, 24)
+                    });
+                    var tm = new System.Windows.Forms.Timer { Interval = 5500 };
+                    tm.Tick += (s, e) => { tm.Stop(); f.Close(); };
+                    f.Shown += (s, e) => tm.Start();
+                    System.Windows.Forms.Application.Run(f);
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }) { IsBackground = true };
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
     }
 
     public static void PorConfig(string dir, bool ligar)

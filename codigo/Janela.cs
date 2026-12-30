@@ -2620,7 +2620,7 @@ partial class Janela : Form
             if (querTurbo)
                 turboFica = DateTime.Now.AddSeconds(4);
             turbo.Passo(querTurbo || (turboLigado && !pausa.Checked && DateTime.Now < turboFica), ab, foto);
-            if (ab.Count > 0 && PonteXbox.LigadoConfig(dir) && ctl.Ligado && ctl.Sony) PonteXbox.Ligar(motor.Log); else if (PonteXbox.Ativo) PonteXbox.Desligar(motor.Log);
+            AtualizarPonteXbox(ab);
             VoltarAoConsole(ab);
             VoltarAJanela(ab);
             Pilha(ab);
@@ -2983,6 +2983,42 @@ partial class Janela : Form
     };
         alexa = new AlexaLocal(itens, motor.Log);
         alexa.Iniciar(dir);
+    }
+    string ultimoJogoXbox = "";
+    void AtualizarPonteXbox(HashSet<Jogo> ab)
+    {
+        if (ab == null || ab.Count == 0)
+        {
+            ultimoJogoXbox = "";
+            if (PonteXbox.Ativo)
+                PonteXbox.Desligar(motor.Log);
+            return;
+        }
+        if (!ctl.Ligado || !ctl.Sony || !PonteXbox.LigadoConfig(dir))
+        {
+            if (PonteXbox.Ativo)
+                PonteXbox.Desligar(motor.Log);
+            return;
+        }
+        var gj = ab.First();
+        var titulo = string.IsNullOrEmpty(gj.Titulo) ? gj.Nome : gj.Titulo;
+        var pastaJogo = gj.Onde != null ? gj.Onde() : null;
+        if (PonteXbox.SuportaPS5Nativo(titulo, pastaJogo))
+        {
+            if (PonteXbox.Ativo)
+                PonteXbox.Desligar(motor.Log);
+            return;
+        }
+        bool drv = PonteXbox.DriverInstalado();
+        if (ultimoJogoXbox != gj.Nome)
+        {
+            ultimoJogoXbox = gj.Nome;
+            motor.Log("Jogo sem suporte nativo a PS5 (" + titulo + "): " +
+                      (drv ? "trocando para modo Xbox 360" : "driver ViGEmBus nao instalado"));
+            PonteXbox.AvisarTrocaXbox(titulo, drv);
+        }
+        if (drv)
+            PonteXbox.Ligar(motor.Log);
     }
     void TirarCapturaGlobal()
     {
