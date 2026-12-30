@@ -806,11 +806,13 @@ partial class Inicio
                                   "No canto, com som, em qualquer tela");
             yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo imersão",
                                   "Na área de trabalho, com PS ou com o botão Xbox");
-            if (Mapa.Teste == null && (ctl.Sony || File.Exists(AcharDS5Hub())))
+            if (Mapa.Teste == null)
                 yield return new Ajuste {
-                    Nome = "DualSense / DS5Dongle Hub",
-                    Sub = () => "Opcional: só para quem usa controle PS5 no adaptador USB LCT616-DS5 ou cabo",
-                    Abre = () => VerDS5Hub(0, null)
+                    Nome = "DS5Dongle (DualSense)",
+                    Sub = () => Idioma.Qual == "en"
+                                    ? "Built-in app · works only with PS5 DualSense + DS5Dongle adapter"
+                                    : "App nativo · funciona apenas com controle PS5 + adaptador DS5Dongle",
+                    Abre = () => VerDS5Hub(0, null, false)
                 };
         }
         else if (ASSUNTOS[q] == "Telas")
@@ -921,102 +923,100 @@ partial class Inicio
             };
         }
     }
-    static string AcharDS5Hub()
-    {
-        foreach (var p in new[] {
-                     @"D:\Otimizacao_PC\ds5dongle\DS5DongleHub\DS5DongleHub.exe",
-                     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DS5DongleHub.exe")
-                 })
-            if (File.Exists(p))
-                return p;
-        return "";
-    }
     static readonly string[] DS5_CORES_NOME = { "Deixar o jogo escolher", "Âmbar", "Azul PS", "Vermelho", "Verde", "Roxo", "Branco", "Apagado" };
+    static readonly string[] DS5_CORES_EN = { "Let game decide", "Amber", "PS Blue", "Red", "Green", "Purple", "White", "Off" };
     static readonly string[] DS5_CORES_HEX = { "jogo", "#FFB254", "#0070FF", "#F03232", "#32DC6E", "#AA46FF", "#F0F0F0", "#000000" };
     static readonly string[] DS5_GAT_NOME = { "Deixar o jogo escolher", "Normal", "Resistência", "Arma (Clique)", "Arco & Flecha" };
+    static readonly string[] DS5_GAT_EN = { "Let game decide", "Normal", "Resistance", "Weapon (Click)", "Bow & Arrow" };
     static readonly string[] DS5_GAT_ID = { "jogo", "normal", "resistencia", "arma", "arco" };
     int ds5CorIdx, ds5GatIdx;
-    void RodarDS5Hub(string args)
+    void VerDS5Hub(int qual, string aviso, bool dosApps)
     {
-        var hub = AcharDS5Hub();
-        if (hub == "")
-            return;
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(hub, args) {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
-            });
-        }
-        catch (Exception)
-        {
-        }
-    }
-    void VerDS5Hub(int qual, string aviso)
-    {
-        var hub = AcharDS5Hub();
-        string sub = aviso ??
-                     "Opcional: feito só para quem usa controle PS5 DualSense no adaptador USB LCT616-DS5 ou cabo.\nQuem usa Xbox ou Bluetooth direto não precisa.";
-        Painel("ds5hub", "DualSense / DS5Dongle Hub", sub);
-        if (hub == "")
-        {
-            Por("Restaurar Vibração HD (100%)",
-                () =>
-                {
-                    Audio.GarantirHapticsDualSense(null);
-                    VerDS5Hub(0, "Vibração HD do DualSense restaurada para 100%!");
-                },
-                "Som", "Garante que os canais de vibração do DualSense não fiquem mudos");
-            Por("Voltar", () => VerConfig(cfgQual, cfgLinha), "Desfazer");
-            PeDoPainel();
-            Marcar();
-            return;
-        }
-        Por("Cor do LED: " + DS5_CORES_NOME[ds5CorIdx],
+        bool en = Idioma.Qual == "en";
+        var st = DS5Dongle.Ler();
+        string estado = !st.Presente
+            ? (en ? "Status: DualSense / DS5Dongle not detected." : "Status: DualSense / DS5Dongle não detectado.")
+            : (en ? "Status: Connected" : "Status: Conectado") +
+              (string.IsNullOrEmpty(st.Firmware) ? "" : " · " + st.Firmware) +
+              (st.Bateria >= 0 ? " · " + (en ? "Battery " : "Bateria ") + st.Bateria + "%" : "") +
+              (st.DriftL >= 0 ? " · Drift L3 " + st.DriftL + "% / R3 " + st.DriftR + "%" : "");
+        string notaAviso = en
+            ? "Notice: works only with a PS5 DualSense controller via DS5Dongle USB adapter (LCT616-DS5) or USB-C cable. Anti-brick lock active."
+            : "Aviso: funciona apenas com controle PS5 DualSense no adaptador USB DS5Dongle (LCT616-DS5) ou cabo USB-C. Trava anti-brick ativa.";
+        Painel("ds5hub", "DS5Dongle (DualSense)",
+               (aviso != null ? aviso + "\n" : "") + estado + "\n" + notaAviso);
+        var corNome = en ? DS5_CORES_EN[ds5CorIdx] : DS5_CORES_NOME[ds5CorIdx];
+        var gatNome = en ? DS5_GAT_EN[ds5GatIdx] : DS5_GAT_NOME[ds5GatIdx];
+        Por((en ? "LED Color: " : "Cor do LED: ") + corNome,
             () =>
             {
                 ds5CorIdx = (ds5CorIdx + 1) % DS5_CORES_HEX.Length;
-                RodarDS5Hub("--cor " + DS5_CORES_HEX[ds5CorIdx]);
-                VerDS5Hub(0, "Cor do LED alterada para " + DS5_CORES_NOME[ds5CorIdx] + "!");
+                bool ok = DS5Dongle.Cor(DS5_CORES_HEX[ds5CorIdx]);
+                var cn = en ? DS5_CORES_EN[ds5CorIdx] : DS5_CORES_NOME[ds5CorIdx];
+                VerDS5Hub(0,
+                          ok ? (en ? "LED set to: " + cn : "Cor do LED: " + cn)
+                             : (en ? "Controller did not respond." : "Controle não respondeu."),
+                          dosApps);
             },
-            "Estrela", "Aperte para alternar a cor da barra de luz (não grava na flash)");
-        Por("Gatilhos L2/R2: " + DS5_GAT_NOME[ds5GatIdx],
+            "Estrela", en ? "Press to cycle LED color (RAM only, never writes to flash)"
+                          : "Aperte para alternar a cor da barra de luz (nunca grava na flash)");
+        Por((en ? "L2/R2 Triggers: " : "Gatilhos L2/R2: ") + gatNome,
             () =>
             {
                 ds5GatIdx = (ds5GatIdx + 1) % DS5_GAT_ID.Length;
-                RodarDS5Hub("--gatilho " + DS5_GAT_ID[ds5GatIdx]);
-                VerDS5Hub(1, "Perfil dos gatilhos L2/R2: " + DS5_GAT_NOME[ds5GatIdx]);
+                bool ok = DS5Dongle.Gatilho(DS5_GAT_ID[ds5GatIdx]);
+                var gn = en ? DS5_GAT_EN[ds5GatIdx] : DS5_GAT_NOME[ds5GatIdx];
+                VerDS5Hub(1,
+                          ok ? (en ? "Triggers L2/R2: " + gn : "Gatilhos L2/R2: " + gn)
+                             : (en ? "Controller did not respond." : "Controle não respondeu."),
+                          dosApps);
             },
-            "Controle", "Aperte para alternar entre Normal, Resistência, Arma e Arco");
-        Por("Testar vibração",
+            "Controle", en ? "Choose 'Let game decide' for native DualSense games"
+                           : "Use 'Deixar o jogo escolher' em jogos com suporte nativo");
+        Por(en ? "Test vibration" : "Testar vibração",
             () =>
             {
-                RodarDS5Hub("--testar-vibracao");
-                VerDS5Hub(2, "Pulso de vibração enviado para o DualSense!");
+                bool ok = DS5Dongle.Vibrar();
+                VerDS5Hub(2,
+                          ok ? (en ? "Vibration pulse sent!" : "Pulso de vibração enviado!")
+                             : (en ? "Controller did not respond." : "Controle não respondeu."),
+                          dosApps);
             },
-            "Turbo", "Envia um pulso rápido para conferir os motores");
-        Por("Restaurar Vibração HD (100%)",
+            "Turbo", en ? "Sends a quick rumble pulse to test motors" : "Envia um pulso rápido para conferir os motores");
+        Por(en ? "Check L3/R3 stick drift" : "Checar drift dos analógicos (L3/R3)",
             () =>
             {
-                RodarDS5Hub("--restaurar-haptics");
+                var s2 = DS5Dongle.Ler();
+                VerDS5Hub(3,
+                          s2.DriftL >= 0
+                              ? (en ? "Stick drift now — L3: " + s2.DriftL + "% · R3: " + s2.DriftR + "%"
+                                    : "Leitura agora — L3: " + s2.DriftL + "% · R3: " + s2.DriftR + "%")
+                              : (en ? "No signal from DualSense." : "Sem sinal do DualSense agora."),
+                          dosApps);
+            },
+            "Medidor", en ? "Release both sticks and press to measure center error"
+                          : "Solte os dois analógicos e aperte para medir o desvio do centro");
+        Por(en ? "Restore HD Haptics (100%)" : "Restaurar Vibração HD (100%)",
+            () =>
+            {
                 Audio.GarantirHapticsDualSense(null);
-                VerDS5Hub(3, "Áudio HD do DualSense restaurado para 100% sem mudo!");
+                VerDS5Hub(4, en ? "DualSense HD Haptics audio restored to 100%!"
+                                : "Áudio HD do DualSense restaurado para 100% sem mudo!",
+                          dosApps);
             },
-            "Som", "Se a vibração sumir em algum jogo, aperte aqui");
-        Por("Abrir painel completo do DS5Dongle Hub",
+            "Som", en ? "Unmutes DualSense audio channels 3-4 used for HD vibration"
+                      : "Garante que os canais 3-4 de vibração HD não fiquem mudos");
+        Por(en ? "Back" : "Voltar",
             () =>
             {
-                try
-                {
-                    System.Diagnostics.Process.Start(hub);
-                }
-                catch (Exception)
-                {
-                }
-                VerDS5Hub(4, "Painel DS5Dongle Hub aberto na área de trabalho.");
+                Toque.Tocar("voltar");
+                Fechar();
+                if (dosApps)
+                    VerApps();
+                else
+                    VerConfig(cfgQual, cfgLinha);
             },
-            "Ajustes", "Mostra firmware, bateria, seletor de cor livre e guia de pareamento");
+            "Desfazer");
         opcao = Math.Min(qual, opcoes.Count - 1);
         PeDoPainel();
         Marcar();

@@ -1,0 +1,286 @@
+// DS5Dongle nativo do TelaJogos: controle seguro para DualSense no adaptador USB DS5Dongle (LCT616-DS5).
+// NUNCA grava 0xF6/0xFA/0xFB na flash do adaptador: usa apenas leitura (0xF8 / 0x01) e
+// Report USB HID padrao 0x02 em RAM + Audio HD do Windows.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Microsoft.Win32.SafeHandles;
+
+static class DS5Dongle
+{
+    static readonly Guid GUID_HID = new Guid("4D1E55B2-F16F-11CF-88CB-001111000030");
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct SP_DEVICE_INTERFACE_DATA
+    {
+        public int cbSize;
+        public Guid InterfaceClassGuid;
+        public int Flags;
+        public IntPtr Reserved;
+    }
+
+    [DllImport("setupapi.dll", SetLastError = true)]
+    static extern IntPtr SetupDiGetClassDevs(ref Guid g, IntPtr e, IntPtr h, uint f);
+    [DllImport("setupapi.dll", SetLastError = true)]
+    static extern bool SetupDiEnumDeviceInterfaces(IntPtr s, IntPtr d, ref Guid g, uint i,
+                                                   ref SP_DEVICE_INTERFACE_DATA o);
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool SetupDiGetDeviceInterfaceDetailW(IntPtr s, ref SP_DEVICE_INTERFACE_DATA d, IntPtr b,
+                                                        int n, out int r, IntPtr i);
+    [DllImport("setupapi.dll", SetLastError = true)]
+    static extern bool SetupDiDestroyDeviceInfoList(IntPtr s);
+
+    [DllImport("hid.dll")]
+    static extern bool HidD_GetFeature(SafeFileHandle h, byte[] b, int n);
+    [DllImport("hid.dll")]
+    static extern bool HidD_GetSerialNumberString(SafeFileHandle h, byte[] b, int n);
+    [DllImport("hid.dll")]
+    static extern bool HidD_GetPreparsedData(SafeFileHandle h, out IntPtr d);
+    [DllImport("hid.dll")]
+    static extern bool HidD_FreePreparsedData(IntPtr d);
+    [DllImport("hid.dll")]
+    static extern int HidP_GetCaps(IntPtr d, byte[] c);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern SafeFileHandle CreateFileW(string n, uint a, uint s, IntPtr p, uint c, uint f, IntPtr t);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool WriteFile(SafeFileHandle h, byte[] b, uint n, out uint w, IntPtr o);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool ReadFile(SafeFileHandle h, byte[] b, uint n, out uint r, IntPtr o);
+
+    const uint GENERIC_READ = 0x80000000;
+    const uint GENERIC_WRITE = 0x40000000;
+    const uint FILE_SHARE_RW = 3;
+    const uint OPEN_EXISTING = 3;
+
+    public class Status
+    {
+        public bool Presente;
+        public bool Ativo;
+        public bool EhLct616;
+        public string Firmware = "";
+        public string Serial = "";
+        public int Bateria = -1;
+        public bool Carregando;
+        public int DriftL = -1, DriftR = -1;
+    }
+
+    static string AcharHid()
+    {
+        var g = GUID_HID;
+        var set = SetupDiGetClassDevs(ref g, IntPtr.Zero, IntPtr.Zero, 0x12);
+        if (set == new IntPtr(-1))
+            return null;
+        try
+        {
+            var data =
+                new SP_DEVICE_INTERFACE_DATA { cbSize = Marshal.SizeOf(typeof(SP_DEVICE_INTERFACE_DATA)) };
+            for (uint i = 0; SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref g, i, ref data); i++)
+            {
+                int req;
+                SetupDiGetDeviceInterfaceDetailW(set, ref data, IntPtr.Zero, 0, out req, IntPtr.Zero);
+                if (req <= 4)
+                    continue;
+                var buf = Marshal.AllocHGlobal(req);
+                try
+                {
+                    Marshal.WriteInt32(buf, IntPtr.Size == 8 ? 8 : 6);
+                    if (!SetupDiGetDeviceInterfaceDetailW(set, ref data, buf, req, out req, IntPtr.Zero))
+                        continue;
+                    var path = Marshal.PtrToStringUni(new IntPtr(buf.ToInt64() + 4));
+                    if (string.IsNullOrEmpty(path) ||
+                        !Regex.IsMatch(path, @"vid_054c&pid_(0ce6|0df2)", RegexOptions.IgnoreCase) ||
+                        Regex.IsMatch(path, @"mi_05|col0[2-9]", RegexOptions.IgnoreCase))
+                        continue;
+                    using (var h = CreateFileW(path, 0, FILE_SHARE_RW, IntPtr.Zero, OPEN_EXISTING, 0,
+                                               IntPtr.Zero))
+                    {
+                        if (h.IsInvalid)
+                            continue;
+                        IntPtr ppd;
+                        if (!HidD_GetPreparsedData(h, out ppd))
+                            continue;
+                        var caps = new byte[64];
+                        try
+                        {
+                            HidP_GetCaps(ppd, caps);
+                        }
+                        finally
+                        {
+                            HidD_FreePreparsedData(ppd);
+                        }
+                        int usage = BitConverter.ToUInt16(caps, 0);
+                        int page = BitConverter.ToUInt16(caps, 2);
+                        if (page == 1 && (usage == 4 || usage == 5))
+                            return path;
+                    }
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buf);
+                }
+            }
+        }
+        finally
+        {
+            SetupDiDestroyDeviceInfoList(set);
+        }
+        return null;
+    }
+
+    public static Status Ler()
+    {
+        var st = new Status();
+        if (Mapa.Teste != null)
+            return st;
+        var path = AcharHid();
+        if (path == null)
+            return st;
+        st.Presente = true;
+        using (var h = CreateFileW(path, 0, FILE_SHARE_RW, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero))
+        {
+            if (!h.IsInvalid)
+            {
+                var sb = new byte[256];
+                if (HidD_GetSerialNumberString(h, sb, sb.Length))
+                    st.Serial = Encoding.Unicode.GetString(sb).Split('\0')[0].Trim();
+                var feat = new byte[64];
+                feat[0] = 0xF8;
+                if (HidD_GetFeature(h, feat, feat.Length))
+                {
+                    var txt = Encoding.ASCII.GetString(feat, 1, 32).Split('\0')[0].Trim();
+                    if (txt.Length > 0 && Regex.IsMatch(txt, @"^[A-Za-z0-9\-\.\s_]+$"))
+                    {
+                        st.Firmware = txt;
+                        st.EhLct616 = txt.IndexOf("LCT616", StringComparison.OrdinalIgnoreCase) >= 0;
+                    }
+                }
+            }
+        }
+        try
+        {
+            using (var h = CreateFileW(path, GENERIC_READ, FILE_SHARE_RW, IntPtr.Zero, OPEN_EXISTING, 0,
+                                       IntPtr.Zero))
+            {
+                if (!h.IsInvalid)
+                {
+                    var buf = new byte[64];
+                    uint lidos;
+                    var task = System.Threading.Tasks.Task.Factory.StartNew(
+                        () => ReadFile(h, buf, (uint)buf.Length, out lidos, IntPtr.Zero) ? (int)lidos : 0);
+                    if (task.Wait(180) && task.Result >= 54 && buf[0] == 1)
+                    {
+                        float lx = (buf[1] - 128f) / 128f, ly = (buf[2] - 128f) / 128f;
+                        float rx = (buf[3] - 128f) / 128f, ry = (buf[4] - 128f) / 128f;
+                        st.DriftL = (int)Math.Round(Math.Min(1f, (float)Math.Sqrt(lx * lx + ly * ly)) * 100);
+                        st.DriftR = (int)Math.Round(Math.Min(1f, (float)Math.Sqrt(rx * rx + ry * ry)) * 100);
+                        byte bat = buf[53];
+                        int nivel = bat & 0x0F;
+                        int estado = (bat >> 4) & 0x0F;
+                        if (nivel <= 10)
+                        {
+                            st.Bateria = Math.Min(100, nivel * 10 + 5);
+                            st.Carregando = estado == 1 || estado == 2;
+                            st.Ativo = true;
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception)
+        {
+        }
+        return st;
+    }
+
+    static bool Enviar02(byte[] rep)
+    {
+        if (Mapa.Teste != null)
+            return true;
+        var path = AcharHid();
+        if (path == null)
+            return false;
+        using (var h = CreateFileW(path, GENERIC_WRITE | GENERIC_READ, FILE_SHARE_RW, IntPtr.Zero,
+                                   OPEN_EXISTING, 0, IntPtr.Zero))
+        {
+            if (h.IsInvalid)
+                return false;
+            uint w;
+            return WriteFile(h, rep, (uint)rep.Length, out w, IntPtr.Zero);
+        }
+    }
+
+    public static bool Cor(string hex)
+    {
+        if (string.IsNullOrEmpty(hex) || hex == "jogo")
+            return true;
+        if (!hex.StartsWith("#") || hex.Length != 7)
+            return false;
+        byte r = Convert.ToByte(hex.Substring(1, 2), 16);
+        byte g = Convert.ToByte(hex.Substring(3, 2), 16);
+        byte b = Convert.ToByte(hex.Substring(5, 2), 16);
+        var rep = new byte[48];
+        rep[0] = 0x02;
+        rep[2] = 0x04;
+        rep[45] = r;
+        rep[46] = g;
+        rep[47] = b;
+        return Enviar02(rep);
+    }
+
+    public static bool Gatilho(string modo)
+    {
+        if (string.IsNullOrEmpty(modo) || modo == "jogo")
+            return true;
+        var rep = new byte[48];
+        rep[0] = 0x02;
+        rep[1] = 0x0C;
+        if (modo == "resistencia")
+        {
+            rep[11] = 0x01; rep[12] = 0x20; rep[13] = 0xB5;
+            rep[22] = 0x01; rep[23] = 0x20; rep[24] = 0xB5;
+        }
+        else if (modo == "arma")
+        {
+            rep[11] = 0x02; rep[12] = 0x28; rep[13] = 0x68; rep[14] = 0xFF;
+            rep[22] = 0x02; rep[23] = 0x28; rep[24] = 0x68; rep[25] = 0xFF;
+        }
+        else if (modo == "arco")
+        {
+            rep[11] = 0x01; rep[12] = 0x10; rep[13] = 0xEE;
+            rep[22] = 0x01; rep[23] = 0x10; rep[24] = 0xEE;
+        }
+        else
+        {
+            rep[11] = 0x05;
+            rep[22] = 0x05;
+        }
+        return Enviar02(rep);
+    }
+
+    public static bool Vibrar()
+    {
+        var on = new byte[48];
+        on[0] = 0x02;
+        on[1] = 0x03;
+        on[3] = 160;
+        on[4] = 180;
+        bool ok = Enviar02(on);
+        if (ok && Mapa.Teste == null)
+        {
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                Thread.Sleep(260);
+                var off = new byte[48];
+                off[0] = 0x02;
+                off[1] = 0x03;
+                Enviar02(off);
+            });
+        }
+        return ok;
+    }
+}

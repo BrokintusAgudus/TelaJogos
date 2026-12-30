@@ -1675,6 +1675,16 @@ partial class Inicio
             }));
         l.Add(new Bloco { Nome = "Compartilhar tela", Des = "Compartilhar",
                           Nota = "Para amigos, outra TV ou outro aparelho", F = Partilhar });
+        if (Mapa.Teste == null)
+            l.Add(new Bloco { Nome = "DS5Dongle", Des = "Controle",
+                              Nota = Idioma.Qual == "en"
+                                         ? "Built-in app · PS5 DualSense + DS5Dongle adapter only"
+                                         : "App nativo · exclusivo para controle PS5 com adaptador DS5Dongle",
+                              F = () =>
+                              {
+                                  SairApps();
+                                  VerDS5Hub(0, null, true);
+                              } });
         l.AddRange(Atalho.Ler(dir).Select(
             a => new Bloco { Nome = a.Nome, Nota = a.Site ? "Site" : "Programa do seu PC",
                              Des = a.Site ? "Link" : "Janela", Figura = a.Site ? null : FiguraDe(a.Alvo),
