@@ -3864,7 +3864,8 @@ partial class Inicio : Window
                     j.NasFotos(Tecla.Baixo);
                     foto("8_galeria2");
                     ok("capturas: baixo vira a pagina da fita",
-                       j.foto == 10 && j.quadros.Count == j.vistas.Count - 8);
+                       j.foto == Math.Min(10, j.vistas.Count - 1) &&
+                           j.quadros.Count == Math.Min(8, j.vistas.Count - 8));
                 }
                 var md = new byte[4 * 9];
                 md[16] = 90;
@@ -4034,6 +4035,8 @@ partial class Inicio : Window
             File.Delete(IOPath.Combine(pasta, "botoes.txt"));
             File.Delete(IOPath.Combine(pasta, "colecoes.txt"));
             j.colecoes.Clear();
+            j.pg.Grupo = "";
+            j.Rearrumar(j.fichas.Count > 0 ? j.fichas[0] : null);
             Tocador.Agora =
                 new Musica { Titulo = "Noite na cidade",
                              Artista = "Banda de exemplo",

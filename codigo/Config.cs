@@ -806,6 +806,12 @@ partial class Inicio
                                   "No canto, com som, em qualquer tela");
             yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo imersão",
                                   "Na área de trabalho, com PS ou com o botão Xbox");
+            if (Mapa.Teste == null && (ctl.Sony || File.Exists(AcharDS5Hub())))
+                yield return new Ajuste {
+                    Nome = "DualSense / DS5Dongle Hub",
+                    Sub = () => "Opcional: só para quem usa controle PS5 no adaptador USB LCT616-DS5 ou cabo",
+                    Abre = () => VerDS5Hub(0, null)
+                };
         }
         else if (ASSUNTOS[q] == "Telas")
         {
@@ -914,6 +920,106 @@ partial class Inicio
                     Pausa.Por(dir, Pausa.TEMPOS[Roda(Array.IndexOf(Pausa.TEMPOS, Pausa.Ler(dir)), d, 4)])
             };
         }
+    }
+    static string AcharDS5Hub()
+    {
+        foreach (var p in new[] {
+                     @"D:\Otimizacao_PC\ds5dongle\DS5DongleHub\DS5DongleHub.exe",
+                     System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DS5DongleHub.exe")
+                 })
+            if (File.Exists(p))
+                return p;
+        return "";
+    }
+    static readonly string[] DS5_CORES_NOME = { "Âmbar", "Azul PS", "Vermelho", "Verde", "Roxo", "Branco", "Apagado" };
+    static readonly string[] DS5_CORES_HEX = { "#FFB254", "#0070FF", "#F03232", "#32DC6E", "#AA46FF", "#F0F0F0", "#000000" };
+    static readonly string[] DS5_GAT_NOME = { "Normal", "Resistência", "Arma (Clique)", "Arco & Flecha" };
+    static readonly string[] DS5_GAT_ID = { "normal", "resistencia", "arma", "arco" };
+    int ds5CorIdx, ds5GatIdx;
+    void RodarDS5Hub(string args)
+    {
+        var hub = AcharDS5Hub();
+        if (hub == "")
+            return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(hub, args) {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+            });
+        }
+        catch (Exception)
+        {
+        }
+    }
+    void VerDS5Hub(int qual, string aviso)
+    {
+        var hub = AcharDS5Hub();
+        string sub = aviso ??
+                     "Opcional: feito só para quem usa controle PS5 DualSense no adaptador USB LCT616-DS5 ou cabo.\nQuem usa Xbox ou Bluetooth direto não precisa.";
+        Painel("ds5hub", "DualSense / DS5Dongle Hub", sub);
+        if (hub == "")
+        {
+            Por("Restaurar Vibração HD (100%)",
+                () =>
+                {
+                    Audio.GarantirHapticsDualSense(null);
+                    VerDS5Hub(0, "Vibração HD do DualSense restaurada para 100%!");
+                },
+                "Som", "Garante que os canais de vibração do DualSense não fiquem mudos");
+            Por("Voltar", () => VerConfig(cfgQual, cfgLinha), "Desfazer");
+            PeDoPainel();
+            Marcar();
+            return;
+        }
+        Por("Cor do LED: " + DS5_CORES_NOME[ds5CorIdx],
+            () =>
+            {
+                ds5CorIdx = (ds5CorIdx + 1) % DS5_CORES_HEX.Length;
+                RodarDS5Hub("--cor " + DS5_CORES_HEX[ds5CorIdx]);
+                VerDS5Hub(0, "Cor do LED alterada para " + DS5_CORES_NOME[ds5CorIdx] + "!");
+            },
+            "Estrela", "Aperte para alternar a cor da barra de luz (não grava na flash)");
+        Por("Gatilhos L2/R2: " + DS5_GAT_NOME[ds5GatIdx],
+            () =>
+            {
+                ds5GatIdx = (ds5GatIdx + 1) % DS5_GAT_ID.Length;
+                RodarDS5Hub("--gatilho " + DS5_GAT_ID[ds5GatIdx]);
+                VerDS5Hub(1, "Perfil dos gatilhos L2/R2: " + DS5_GAT_NOME[ds5GatIdx]);
+            },
+            "Controle", "Aperte para alternar entre Normal, Resistência, Arma e Arco");
+        Por("Testar vibração",
+            () =>
+            {
+                RodarDS5Hub("--testar-vibracao");
+                VerDS5Hub(2, "Pulso de vibração enviado para o DualSense!");
+            },
+            "Turbo", "Envia um pulso rápido para conferir os motores");
+        Por("Restaurar Vibração HD (100%)",
+            () =>
+            {
+                RodarDS5Hub("--restaurar-haptics");
+                Audio.GarantirHapticsDualSense(null);
+                VerDS5Hub(3, "Áudio HD do DualSense restaurado para 100% sem mudo!");
+            },
+            "Som", "Se a vibração sumir em algum jogo, aperte aqui");
+        Por("Abrir painel completo do DS5Dongle Hub",
+            () =>
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start(hub);
+                }
+                catch (Exception)
+                {
+                }
+                VerDS5Hub(4, "Painel DS5Dongle Hub aberto na área de trabalho.");
+            },
+            "Ajustes", "Mostra firmware, bateria, seletor de cor livre e guia de pareamento");
+        opcao = Math.Min(qual, opcoes.Count - 1);
+        PeDoPainel();
+        Marcar();
     }
     void VerDesinstalar()
     {
