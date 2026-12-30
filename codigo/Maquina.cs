@@ -424,6 +424,43 @@ static class Unreal
         Motor.Gravar(j.Arquivo, E.GetBytes(t));
         return true;
     }
+    // Preset estilo Xbox Series X (Digital Foundry / Rockstar): mantem texturas (pela VRAM), distancia e
+    // anti-aliasing altos, baixa sombras/reflexos/pos-processamento e aplica reconstrucao interna em 4K/1440p.
+    public static bool OtimizarConsole(string dir, JogoUnreal j, int textura, int f, int w, int h)
+    {
+        VoltarOtimo(dir, j);
+        var b = File.ReadAllBytes(j.Arquivo);
+        var t0 = E.GetString(b);
+        var t = t0;
+        var mapa = new Dictionary<string, int> {
+            { "Texture", Math.Max(1, Math.Min(3, textura)) },
+            { "ViewDistance", 3 },
+            { "AntiAliasing", 3 },
+            { "Shading", 2 },
+            { "GlobalIllumination", 2 },
+            { "Effects", 2 },
+            { "Foliage", 2 },
+            { "Shadow", 1 },
+            { "Reflection", 1 },
+            { "PostProcess", 1 }
+        };
+        foreach (var kv in mapa)
+            t = Por(t, Rx(kv.Key), kv.Value.ToString());
+        int resScale = h >= 2160 ? 78 : h >= 1440 ? 85 : 100;
+        t = Por(t, Rc("sg.ResolutionQuality"), resScale + ".000000");
+        t = Por(t, fps, f + ".000000");
+        t = Por(t, Rc("bUseVSync"), "True");
+        for (int i = 0; i < 4; i++)
+            t = Por(t, Rc(chavesRes[i]), (i % 2 == 0 ? w : h).ToString());
+        var c = CopiaOtimo(dir, j.Nome);
+        Directory.CreateDirectory(Path.GetDirectoryName(c));
+        File.WriteAllBytes(c, b);
+        new Busca(dir).Esquecer("unreal-" + j.Nome);
+        if (t == t0)
+            return false;
+        Motor.Gravar(j.Arquivo, E.GetBytes(t));
+        return true;
+    }
     public static bool VoltarOtimo(string dir, JogoUnreal j)
     {
         var c = CopiaOtimo(dir, j.Nome);
@@ -431,9 +468,9 @@ static class Unreal
             return false;
         var o = E.GetString(File.ReadAllBytes(c));
         var t = E.GetString(File.ReadAllBytes(j.Arquivo));
-        foreach (var r in ordem.Concat(new[] { "Texture" })
+        foreach (var r in ordem.Concat(new[] { "Texture", "AntiAliasing" })
                      .Select(Rx)
-                     .Concat(new[] { fps, Rc("bUseVSync") })
+                     .Concat(new[] { fps, Rc("bUseVSync"), Rc("sg.ResolutionQuality") })
                      .Concat(chavesRes.Select(Rc)))
         {
             var m = r.Match(o);

@@ -164,7 +164,7 @@ static class MotoresExtra
         }
         var orig = File.ReadAllText(bak, Encoding.UTF8);
         var txt = orig;
-        bool rap = modo == "rapido";
+        bool rap = modo == "rapido", cons = modo == "console";
         var mudou = new List<string>();
         var fam = NivelConsole.Familia(maq != null ? maq.Placa : "", maq != null ? maq.VideoGB : 0);
 
@@ -212,7 +212,23 @@ static class MotoresExtra
         {
             trocarRegex(@"(<(?:ScreenWidth|screenWidth)\s+value="")(\d+)("")", w.ToString(I), "Largura");
             trocarRegex(@"(<(?:ScreenHeight|screenHeight)\s+value="")(\d+)("")", h.ToString(I), "Altura");
-            trocarRegex(@"(<(?:VSync|vSync)\s+value="")([^""]+)("")", "0", "VSync");
+            trocarRegex(@"(<(?:VSync|vSync)\s+value="")([^""]+)("")", cons ? "1" : "0", "VSync");
+            if (cons)
+            {
+                // Preset Rockstar / Xbox Series X (GTA V / RDR2): texturas e anisotropico altos,
+                // grama/sombras/reflexos/agua calibrados para frametime cravado sem perda visual.
+                int tex = maq != null && maq.VideoGB > 0 && maq.VideoGB <= 6 ? 1 : 2;
+                trocarRegex(@"(<(?:TextureQuality|textureQuality)\s+value="")(\d+)("")", tex.ToString(I),
+                            "Texturas");
+                trocarRegex(@"(<(?:AnisotropicQualityLevel|anisotropicFiltering)\s+value="")(\d+)("")",
+                            "16", "Anisotrópico");
+                trocarRegex(@"(<(?:ShadowQuality|shadowQuality)\s+value="")(\d+)("")", "1", "Sombras");
+                trocarRegex(@"(<(?:ReflectionQuality|reflectionQuality)\s+value="")(\d+)("")", "1",
+                            "Reflexos");
+                trocarRegex(@"(<(?:GrassQuality|grassQuality)\s+value="")(\d+)("")", "1", "Vegetação");
+                trocarRegex(@"(<(?:WaterQuality|waterQuality)\s+value="")(\d+)("")", "1", "Água");
+                trocarRegex(@"(<(?:PostFX|postFX)\s+value="")(\d+)("")", "1", "Pós-FX");
+            }
         }
         else if (u.Motor == "witcher")
         {

@@ -134,11 +134,17 @@ static class Otimo
 
     public static int FpsDo(string modo, int hz)
     {
+        if (modo == "console")
+            return hz >= 120 ? 40 : 60; // 40 FPS em 120Hz+ (25 ms exatos, estilo PS5/Series X) ou 60 FPS
         return modo == "rapido" ? Math.Max(100, Math.Min(240, hz)) : hz;
     }
     // Resolucao para a meta: 4K a 100 quadros so com placa topo de linha.
+    // No modo "console" (Series X), mantem a resolucao nativa na tela para HUD nitido e usa reconstrucao
+    // (DLSS/FSR/XeSS + resolucao dinamica) internamente.
     public static int[] Res(string modo, int forca, int w, int h)
     {
+        if (modo == "console")
+            return h > 1440 && forca < 2 ? Proporcao(w, h, 1440) : new[] { w, h };
         if (modo == "rapido")
         {
             if (h > 1440 && forca < 5)
@@ -168,15 +174,22 @@ static class Otimo
                                               int[] res, Maquina maq)
     {
         var n = new Dictionary<string, string>();
-        bool rap = modo == "rapido";
+        bool rap = modo == "rapido", cons = modo == "console";
         var f = fps.ToString(I);
         switch (g.Nome)
         {
         case "NoMansSky":
             n["MaxframeRate"] = f;
-            n["VsyncEx"] = "Off";
+            n["VsyncEx"] = cons ? "On" : "Off";
             if (rap)
                 n["DLSSFrameGeneration"] = "Off";
+            if (cons)
+            {
+                n["VolumetricsQuality"] = "Standard";
+                n["ShadowDetail"] = "Enhanced";
+                n["ReflectionsQuality"] = "Standard";
+                n["TextureDetail"] = maq.VideoGB > 0 && maq.VideoGB <= 6 ? "Enhanced" : "Ultra";
+            }
             break;
         case "Helldivers2":
             n["framerate_limit_enabled"] = "true";
@@ -237,10 +250,25 @@ static class Otimo
             } // quadro criado deixa bonito, mas atrasa o controle
             if (NivelConsole.Familia(maq.Placa, maq.VideoGB) == "rtx")
                 n["DLSSLowLatency"] = "On";
+            if (cons)
+            {
+                // Preset estilo Xbox Series X (Digital Foundry): nuvens/neblina/sombras distantes no Medio,
+                // texturas e nitidez no Alto + upscaling reconstruido + FPS cravado.
+                n["VolumetricCloudsQuality"] = "Medium";
+                n["VolumetricFogResolution"] = "Medium";
+                n["CascadedShadowsResolution"] = "Medium";
+                n["ScreenSpaceReflectionsQuality"] = "Medium";
+                n["MotionBlur"] = "Off";
+                n["ChromaticAberration"] = "false";
+                n["FilmGrain"] = "false";
+                if (maq.Forca < 4)
+                    n["RayTracing"] = "false";
+                n["DynamicResolutionScaling"] = "true";
+            }
             if (!cria)
             {
                 n["MaximumFPS_OnOff"] = "true";
-                n["MaximumFPS_Value"] = RitmoConsole.FpsVrr(fps, fps).ToString(I);
+                n["MaximumFPS_Value"] = cons ? f : RitmoConsole.FpsVrr(fps, fps).ToString(I);
             }
             break;
         }
@@ -426,6 +454,12 @@ static class Otimo
             Unity.Otimizar(dir, u, res[0], res[1], res[0] == d.W && res[1] == d.H);
         else if (u != null && u.Motor != null)
             extraResumo = MotoresExtra.Otimizar(dir, u, modo, p.Fps, res[0], res[1], maq);
+        else if (u != null && modo == "console")
+        {
+            int tex = maq.VideoGB >= 10 ? 3 : maq.VideoGB >= 7 ? 2 : 1;
+            if (Unreal.OtimizarConsole(dir, u, tex, p.Fps, res[0], res[1]))
+                fez.Add("gráficos (Modo Series X)");
+        }
         else if (u != null)
         {
             int teto = maq.TetoUnreal(res[1]);
@@ -639,6 +673,8 @@ static class Otimo
         ok("otimizar: teto VRR (Hz - 3) em telas de 100 Hz+",
            RitmoConsole.FpsVrr(100, 100) == 97 && RitmoConsole.FpsVrr(180, 180) == 177 &&
                RitmoConsole.FpsVrr(60, 60) == 60);
+        ok("otimizar: Modo Series X (40 FPS em 120Hz+ e 60 FPS em 60Hz)",
+           FpsDo("console", 120) == 40 && FpsDo("console", 180) == 40 && FpsDo("console", 60) == 60);
         return o.ToArray();
     }
 }

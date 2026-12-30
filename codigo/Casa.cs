@@ -615,6 +615,7 @@ partial class Inicio
         var d = Tela.De(tela) ?? Tela.Grande;
         var r = Otimo.Planejar(dir, g, u, tela, "rapido");
         var b = Otimo.Planejar(dir, g, u, tela, "imagem");
+        var sx = Otimo.Planejar(dir, g, u, tela, "console");
         string pc = Maquina.Atual.Resumo + "\n" + d.Nome + ", " + d.W + "x" + d.H + ", " + d.Hz + " Hz" +
                     (r.Medido > 0 ? "\n" + Idioma.T("Última partida") + ": " + r.Medido + " FPS, " +
                                         Otimo.Milis(1000.0 / r.Medido)
@@ -676,6 +677,9 @@ partial class Inicio
         painel.Children.Add(par);
         DoisJeitos(par, "Medidor", "Resposta rápida", r, esc == "rapido", () => usar("rapido"));
         DoisJeitos(par, "Tela", "Imagem bonita", b, esc == "imagem", () => usar("imagem"));
+        Por("Modo Series X (Fidelidade Console · " + sx.Fps + " FPS)", () => usar("console"), "Console",
+            sx.Meta + " · Texturas e distância no alto + reconstrução (DLSS/FSR/XeSS) e sombras calibradas",
+            null, esc == "console" ? "Em uso" : null);
         PorNivel(f);
         if (esc != "")
         {
