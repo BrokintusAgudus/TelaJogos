@@ -721,9 +721,15 @@ static class Programa
     }
     public static string PastaSteam()
     {
-        return (Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string ??
-                @"C:\Program Files (x86)\Steam")
-            .Replace('/', '\\');
+        const string padrao = @"C:\Program Files (x86)\Steam";
+        try
+        {
+            var pasta = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string;
+            return string.IsNullOrWhiteSpace(pasta) ? padrao : pasta.Replace('/', '\\');
+        }
+        catch (System.Security.SecurityException) { return padrao; }
+        catch (UnauthorizedAccessException) { return padrao; }
+        catch (IOException) { return padrao; }
     }
     // Cada conta da Steam tem a sua configuracao do Deadlock: vale a usada por ultimo.
     static string Deadlock()

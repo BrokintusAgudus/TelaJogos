@@ -90,6 +90,9 @@ class Maquina
                 ram = Convert.ToInt64(o["TotalPhysicalMemory"]);
             m.RamGB = (int)Math.Round(ram / 1073741824.0);
         }
+        catch (UnauthorizedAccessException)
+        {
+        }
         catch (ManagementException)
         {
         }

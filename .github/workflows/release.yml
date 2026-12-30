@@ -26,6 +26,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- O Modo Imersão continua funcionando quando o Windows nega acesso ao caminho da Steam ou à consulta de hardware pelo WMI.'
             '- App nativo DS5Dongle integrado dentro do TelaJogos (em Aplicativos e em Configurações → Controle, sem precisar instalar nada externo): leitura de firmware/bateria/drift L3 e R3, cor do LED, gatilhos L2/R2 com modo "Deixar o jogo escolher", teste de vibração e restauração de Vibração HD — com aviso claro de que funciona apenas com controle PS5 + adaptador DS5Dongle.'
             '- Comandos da Alexa bilíngues (Português e Inglês): em inglês, os dispositivos virtuais e tutoriais usam automaticamente Game Console, Game Display, PC Sound, Spotify Sound, Sleep PC e Shutdown PC.'
             '- Pílulas visíveis de gênero e categoria direto na Tela Inicial (clique ou aperte Triângulo/Y para alternar entre Todos, Favoritos, Ação, Aventura, RPG e mais).'
@@ -54,6 +55,7 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Immersive Mode now handles denied access to the Steam path or WMI hardware queries.'
             '- Built-in native DS5Dongle app inside TelaJogos (in Apps and Settings → Controller, zero external downloads required): live firmware/battery/L3-R3 drift check, LED color, L2/R2 triggers with "Let game decide" mode, vibration test, and HD Haptics restore — clearly labeled for PS5 DualSense + DS5Dongle adapter only.'
             '- Bilingual Alexa voice commands (English & Portuguese): when running in English, virtual devices and setup tutorials automatically use Game Console, Game Display, PC Sound, Spotify Sound, Sleep PC, and Shutdown PC.'
             '- Visible genre/category pill bar directly on the Home screen (click or press Triangle/Y to switch between All, Favorites, Action, Adventure, RPG, and more).'
