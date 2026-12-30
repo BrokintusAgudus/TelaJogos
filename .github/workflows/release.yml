@@ -26,6 +26,10 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $body = @"
 **Português**
+- Se o TelaJogos.exe for aberto direto da Área de Trabalho ou Downloads, todos os arquivos de dados/logs agora ficam organizados em AppData\Local\TelaJogos (zero bagunça no Desktop).
+- Detecção aprimorada de jogos da Epic Games (via Registro + LauncherInstalled.dat + Manifests).
+- Capas automáticas para jogos fora da Steam (Riot Games: Valorant, League of Legends, TFT; e Epic: Rocket League, Fall Guys e catálogo da loja).
+- Resposta visual imediata ao clicar em Modo imersão ("Abrindo...").
 - Correção do auto-updater para evitar falso aviso de reversão durante atualizações em 1 clique.
 - Clipes de 30s (.mp4) visíveis diretamente na aba Capturas, troca rápida de coleções na tela inicial (Triângulo/Y) e botão Abrir logs em Ajustes.
 - Coleções automáticas: importe seus grupos da Steam em 1 clique ou organize seus jogos por gênero (RPG, Ação, Aventura, Estratégia, Corrida, Indie e mais).
@@ -38,6 +42,10 @@ jobs:
 - Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.
 
 **English**
+- Running TelaJogos.exe directly from Desktop or Downloads now stores all app data/logs cleanly in AppData\Local\TelaJogos (zero Desktop clutter).
+- Improved Epic Games detection (Registry AppDataPath + LauncherInstalled.dat + Manifests).
+- Automatic cover art for non-Steam titles (Riot Games: Valorant, League of Legends, TFT; Epic: Rocket League, Fall Guys, and store catalog).
+- Instant visual feedback when clicking Immersive Mode ("Opening...").
 - Fixed in-app auto-updater false rollback check on 1-click updates.
 - 30s replay clips (.mp4) listed inside Capturas, quick Home collection cycling (Triangle/Y), and Open logs button in Settings.
 - Automatic collections: 1-click import of your Steam collections or auto-organize games by genre (RPG, Action, Adventure, Strategy, Racing, Indie, and more).

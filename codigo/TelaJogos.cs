@@ -1019,6 +1019,29 @@ static class Programa
         {
         }
     }
+    // Se o executavel foi baixado na Area de Trabalho ou em Downloads, guarda os arquivos em AppData para nao baguncar a pasta da pessoa.
+    static string PastaDados()
+    {
+        var b = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
+        var d1 = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory).TrimEnd('\\', '/');
+        var d2 = Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory).TrimEnd('\\', '/');
+        var dl = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads").TrimEnd('\\', '/');
+        if (string.Equals(b, d1, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(b, d2, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(b, dl, StringComparison.OrdinalIgnoreCase))
+        {
+            var dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TelaJogos");
+            try
+            {
+                Directory.CreateDirectory(dest);
+                return dest;
+            }
+            catch (Exception)
+            {
+            }
+        }
+        return AppDomain.CurrentDomain.BaseDirectory;
+    }
     [STAThread]
     static int Main(string[] a)
     {
@@ -1028,7 +1051,7 @@ static class Programa
             using (var eu = Process.GetCurrentProcess()) eu.PriorityClass =
                 ProcessPriorityClass.Normal; // o teste nao herda a vez baixa de quem o abriu
         Idioma.Conferir();
-        string dir = AppDomain.CurrentDomain.BaseDirectory;
+        string dir = PastaDados();
         Adiantar(dir, a.Length == 0 ? "--janela" : a[0]);
         // --teste <pasta> <tela> [jogo aberto]: uma rodada, usando so as copias em <pasta>\jogos
         if (a.Length >= 3 && a[0] == "--teste")

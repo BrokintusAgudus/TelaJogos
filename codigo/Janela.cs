@@ -558,7 +558,7 @@ partial class Janela : Form
         bTV.Click += (s, e) => Trocar(Tela.TV);
         var bCon = Icone("console", "Modo imersão", new Rectangle(16, 656, 204, 44), Acento);
         bCon.Font = new Font("Segoe UI Semibold", 10.5f);
-        bCon.Click += (s, e) => AbrirConsole();
+        bCon.Click += (s, e) => { bCon.Text = Idioma.T("Abrindo..."); bCon.Refresh(); var tt = new System.Windows.Forms.Timer { Interval = 2500 }; tt.Tick += (o, ev) => { tt.Stop(); tt.Dispose(); bCon.Text = Idioma.T("Modo imersão"); }; tt.Start(); AbrirConsole(); };
         lado.Controls.Add(bCon);
         dica.SetToolTip(
             bCon, "Tela cheia para o controle. No controle: segure Create + Options, ou View + Menu no Xbox");

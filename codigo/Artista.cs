@@ -221,7 +221,7 @@ static class Artista
             u = "https:" + u;
         Uri e;
         if (!Uri.TryCreate(u, UriKind.Absolute, out e) || e.Scheme != "https" ||
-            !Regex.IsMatch(e.Host, @"(^|\.)(epicgames\.com|unrealengine\.com|gog\.com|gog-statics\.com)$"))
+            !Regex.IsMatch(e.Host, @"(^|\.)(epicgames\.com|unrealengine\.com|gog\.com|gog-statics\.com|rgpub\.io|leagueoflegends\.com|steamstatic\.com)$"))
             return null;
         return Regex.Replace(e.AbsoluteUri, @"\.webp(?=\?|$)", ".jpg");
     }
@@ -251,6 +251,13 @@ static class Artista
         } // sem internet, disco cheio ou imagem ruim: fica como estava
     }
     // Diz se chegou arte nova. Sem internet nao marca nada, e tenta de novo na proxima vez.
+    static readonly Dictionary<string, string[]> FORA_STEAM = new Dictionary<string, string[]> {
+        { "leagueoflegends", new[] { "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ahri_0.jpg", "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg" } },
+        { "valorant", new[] { "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/9eb028de391e65072d06e77f06d0955f66b9fa2c-736x1104.jpg", "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/c8157d71a4776ddccd21d64f489806389a4d5c9a-1920x1080.jpg" } },
+        { "teamfighttactics", new[] { "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Lux_0.jpg", "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_0.jpg" } },
+        { "rocketleague", new[] { "https://shared.steamstatic.com/store_item_assets/steam/apps/252950/library_600x900_2x.jpg", "https://shared.steamstatic.com/store_item_assets/steam/apps/252950/library_hero.jpg" } },
+        { "fallguys", new[] { "https://shared.steamstatic.com/store_item_assets/steam/apps/1097150/library_600x900_2x.jpg", "https://shared.steamstatic.com/store_item_assets/steam/apps/1097150/library_hero.jpg" } }
+    };
     static readonly object vez = new object();
     public static bool Buscar(string titulo)
     {
@@ -274,6 +281,18 @@ static class Artista
                         {
                             Baixar(fu, Path.Combine(p, "fundo.jpg"));
                         }
+                        File.WriteAllText(Path.Combine(p, "id.txt"), "loja");
+                        return true;
+                    }
+                }
+                string[] fix;
+                if (FORA_STEAM.TryGetValue(Lojas.Simples(titulo), out fix))
+                {
+                    Directory.CreateDirectory(p);
+                    if (Baixar(fix[0], Path.Combine(p, "capa.jpg")))
+                    {
+                        if (fix.Length > 1 && fix[1] != "")
+                            Baixar(fix[1], Path.Combine(p, "fundo.jpg"));
                         File.WriteAllText(Path.Combine(p, "id.txt"), "loja");
                         return true;
                     }

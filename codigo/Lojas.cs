@@ -264,9 +264,30 @@ static class Lojas
             quando = DateTime.Now;
             viuManual = dm; /* o console tambem adiciona jogos */
             var r = new List<JogoLoja>();
-            Epic(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                              @"Epic\EpicGamesLauncher\Data\Manifests"),
-                 r);
+            var epPasta = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                @"Epic\EpicGamesLauncher\Data\Manifests");
+            Epic(epPasta, r);
+            try
+            {
+                using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Epic Games\EpicGamesLauncher"))
+                {
+                    var ad = k == null ? null : k.GetValue("AppDataPath") as string;
+                    if (!string.IsNullOrEmpty(ad))
+                    {
+                        var mp = Path.Combine(ad, "Manifests");
+                        if (!string.Equals(mp, epPasta, StringComparison.OrdinalIgnoreCase))
+                            Epic(mp, r);
+                    }
+                }
+            }
+            catch (System.Security.SecurityException)
+            {
+            }
+            EpicInstalados(
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                             @"Epic\UnrealEngineLauncher\LauncherInstalled.dat"),
+                r);
             Gog(r);
             Xbox(r);
             Ubisoft(r);
@@ -301,11 +322,17 @@ static class Lojas
                     return m.Success ? Regex.Unescape(m.Groups[1].Value) : "";
                 };
                 var ap = v("AppName");
-                if (ap == "" || ap.StartsWith("UE_") || v("LaunchExecutable") == "" ||
-                    Regex.IsMatch(t, "\"bIsIncompleteInstall\"\\s*:\\s*true"))
+                if (ap == "" || ap.StartsWith("UE_") ||
+                    Regex.IsMatch(t, "\"bIsIncompleteInstall\"\\s*:\\s*true", RegexOptions.IgnoreCase))
                     continue;
-                r.Add(new JogoLoja { Nome = Limpo(v("DisplayName")),
-                                     Pasta = v("InstallLocation").Replace('/', '\\'),
+                var loc = v("InstallLocation").Replace('/', '\\');
+                if (loc == "" || !Directory.Exists(loc))
+                    continue;
+                var dn = Limpo(v("DisplayName"));
+                if (dn == "")
+                    dn = Limpo(Path.GetFileName(loc.TrimEnd('\\')));
+                r.Add(new JogoLoja { Nome = dn,
+                                     Pasta = loc,
                                      Abrir =
                                          "com.epicgames.launcher://apps/" + ap + "?action=launch&silent=true",
                                      Loja = "Epic" });
@@ -318,6 +345,41 @@ static class Lojas
         {
         }
         catch (ArgumentException)
+        {
+        }
+    }
+    // Fallback oficial da Epic: LauncherInstalled.dat lista todos os jogos instalados mesmo quando Manifests esta em outro disco.
+    public static void EpicInstalados(string arq, List<JogoLoja> r)
+    {
+        try
+        {
+            if (!File.Exists(arq))
+                return;
+            var t = File.ReadAllText(arq);
+            foreach (Match m in Regex.Matches(t, @"\{[^{}]*""InstallLocation""[^{}]*\}"))
+            {
+                var b = m.Value;
+                Func<string, string> v = k =>
+                {
+                    var mm = Regex.Match(b, "\"" + k + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+                    return mm.Success ? Regex.Unescape(mm.Groups[1].Value) : "";
+                };
+                var ap = v("AppName");
+                var loc = v("InstallLocation").Replace('/', '\\').TrimEnd('\\');
+                if (ap == "" || ap.StartsWith("UE_") || loc == "" || !Directory.Exists(loc))
+                    continue;
+                if (r.Any(x => x.Loja == "Epic" && string.Equals(x.Pasta.TrimEnd('\\'), loc, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                var dn = Limpo(Path.GetFileName(loc));
+                if (dn == "")
+                    continue;
+                r.Add(new JogoLoja { Nome = dn,
+                                     Pasta = loc,
+                                     Abrir = "com.epicgames.launcher://apps/" + ap + "?action=launch&silent=true",
+                                     Loja = "Epic" });
+            }
+        }
+        catch (Exception)
         {
         }
     }
