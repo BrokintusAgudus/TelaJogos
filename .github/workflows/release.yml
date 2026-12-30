@@ -26,6 +26,8 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Correção do flicker (piscadas) nas janelas de aplicativos dentro do Modo Imersão (Discord, Spotify, navegador): evita reposicionamento repetido a cada 250ms.'
+            '- Novo atalho R2 no teclado do controle para enviar mensagens direto dentro de apps (como Discord e chats).'
             '- Correção de conflito com BattlEye (GTA V Enhanced e jogos com *_BE.exe, BEService e BEDaisy): o app agora espera o jogo real abrir e o Turbo nunca mexe nos processos do anti-cheat.'
             '- Novo botão Desinstalar (em Ajustes na janela do Windows e em Sobre no Modo Imersão), com opção de manter ou apagar configurações sem tocar nos jogos.'
             '- Sugestão de palavras e jogos no teclado do controle (navegue com L2/R2, seta para cima ou clique nas sugestões).'
@@ -48,6 +50,8 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Fixed window flickering inside apps in Immersive Mode (Discord, Spotify, browser) by stopping redundant 250ms SetWindowPos calls.'
+            '- New R2 controller keyboard shortcut to send messages directly inside apps (Discord, chat).'
             '- Fixed BattlEye anti-cheat conflict (GTA V Enhanced and *_BE.exe / BEService / BEDaisy games): waits for the real game window and keeps Turbo completely off anti-cheat processes.'
             '- New Uninstall button (in Desktop Settings and Console About tab) with option to keep or remove settings without touching any games.'
             '- Word and game title autocomplete suggestions on the controller keyboard (use L2/R2, D-pad Up, or mouse click).'

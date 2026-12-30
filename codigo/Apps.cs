@@ -608,6 +608,8 @@ static class Janelas
                 SetThreadDpiAwarenessContext(antes);
         }
     }
+    static IntPtr ultEncH;
+    static int ultX, ultY, ultL, ultA;
     public static void Encaixar(IntPtr h, int w, int a, int barra, int sobe = 0, int x0 = 0)
     {
         if (IsIconic(h) || IsZoomed(h))
@@ -645,8 +647,19 @@ static class Janelas
         int e = Folga(c.l - f.l), t0 = Folga(c.t - f.t, 160), d = Folga(f.r - c.r), b = Folga(f.b - c.b);
         int X = x0 - e, Y = barra - t0 - sobe, L = w + e + d, A = a - barra + t0 + b;
         Lembrar(h, true);
-        if (f.l != X || f.t != Y || f.r - f.l != L || f.b - f.t != A)
+        bool perto = Math.Abs(f.l - X) <= 16 && Math.Abs(f.t - Y) <= 16 &&
+                     Math.Abs((f.r - f.l) - L) <= 24 && Math.Abs((f.b - f.t) - A) <= 24;
+        bool mesmo = ultEncH == h && ultX == X && ultY == Y && ultL == L && ultA == A &&
+                     Math.Abs(f.l - X) <= 48 && Math.Abs(f.t - Y) <= 48;
+        if (!perto && !mesmo)
+        {
+            ultEncH = h;
+            ultX = X;
+            ultY = Y;
+            ultL = L;
+            ultA = A;
             SetWindowPos(h, Acima, X, Y, L, A, 0x10 | 0x40 | 0x400);
+        }
         else if (Acima != IntPtr.Zero && (GetWindowLong(h, -20) & 8) == 0)
             SetWindowPos(h, Acima, 0, 0, 0, 0, 0x13);
         else
@@ -809,15 +822,25 @@ class Faixa : Window
             return new WindowInteropHelper(this).Handle;
         }
     }
+    int emX = int.MinValue, emY, emL, emA;
+    IntPtr emAcima;
     public void Em(int x, int y, int l, int a)
     {
         bool t = this is Tampa;
         if (!t && Janelas.Acima == IntPtr.Zero)
             return;
-        if (!IsVisible)
+        var acima = t || Janelas.Tampado == IntPtr.Zero ? new IntPtr(-1) : Janelas.Tampado;
+        bool vis = IsVisible;
+        if (vis && emX == x && emY == y && emL == l && emA == a && emAcima == acima)
+            return;
+        if (!vis)
             Show();
-        Janelas.SetWindowPos(Alca, t || Janelas.Tampado == IntPtr.Zero ? new IntPtr(-1) : Janelas.Tampado, x,
-                             y, l, a, 0x10 | 0x40);
+        emX = x;
+        emY = y;
+        emL = l;
+        emA = a;
+        emAcima = acima;
+        Janelas.SetWindowPos(Alca, acima, x, y, l, a, 0x10 | 0x40);
     }
 }
 
@@ -1171,6 +1194,11 @@ class Teclado
     {
         if (t == Tecla.L2 || t == Tecla.R2)
         {
+            if (Campo == null && t == Tecla.R2)
+            {
+                Entrar();
+                return;
+            }
             if (sugs.Count > 0)
             {
                 sugSel = sugSel < 0 ? 0 : (sugSel + (t == Tecla.R2 ? 1 : sugs.Count - 1)) % sugs.Count;
@@ -2806,11 +2834,13 @@ partial class Inicio
         Dica(tec.Pe, Tecla.Triangulo, "Espaço");
         Dica(tec.Pe, Tecla.L1, "Maiúscula");
         Dica(tec.Pe, Tecla.R1, "Símbolos");
+        if (tec.Campo == null)
+            Dica(tec.Pe, Tecla.R2, "Enviar");
         Dica(tec.Pe, Tecla.Opcoes,
              tec.Fala != null    ? tec.Fala[2]
              : tec.Busca         ? "Pronto"
              : tec.Campo != null ? "Abrir"
-                                 : "Enter");
+                                 : "Enviar");
         Dica(tec.Pe, Tecla.Voltar, "Fechar", true);
     }
     void FecharTeclado()
