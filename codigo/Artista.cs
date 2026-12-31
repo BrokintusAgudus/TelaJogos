@@ -68,8 +68,7 @@ static class Artista
         try
         {
             if (Lojas.Simples(titulo) == "alicemadnessreturns")
-                return Arquivo(titulo, "capa") != null && Arquivo(titulo, "fundo") != null &&
-                       Arquivo(titulo, "logo") != null;
+                return Faltam(titulo, null, null, null) == 0;
             if (!File.Exists(f)) return false;
             var dias = (DateTime.Now - File.GetLastWriteTime(f)).TotalDays;
             if (File.ReadAllText(f).Trim() == "") return dias < 30;
@@ -264,6 +263,68 @@ static class Artista
         { "fallguys", new[] { "https://shared.steamstatic.com/store_item_assets/steam/apps/1097150/library_600x900_2x.jpg", "https://shared.steamstatic.com/store_item_assets/steam/apps/1097150/library_hero.jpg" } }
     };
     static readonly object vez = new object();
+    const int Capa = 1, Fundo = 2, Logo = 4;
+    static int Faltam(string titulo, string capa, string fundo, string logo)
+    {
+        return (capa == null && Arquivo(titulo, "capa") == null ? Capa : 0) |
+               (fundo == null && Arquivo(titulo, "fundo") == null ? Fundo : 0) |
+               (logo == null && Arquivo(titulo, "logo") == null ? Logo : 0);
+    }
+    static readonly Dictionary<string, DateTime> tentativas = new Dictionary<string, DateTime>();
+    static bool Completar(string titulo, string id, int falta)
+    {
+        if (falta == 0 || !Regex.IsMatch(id ?? "", @"^\d{1,10}$")) return false;
+        lock (vez)
+        {
+            string p = Lugar(titulo);
+            if (p == null) return false;
+            var chave = p + "|" + id + "|" + falta;
+            DateTime ultima;
+            if (tentativas.TryGetValue(chave, out ultima) && DateTime.UtcNow - ultima < TimeSpan.FromMinutes(15))
+                return false;
+            tentativas[chave] = DateTime.UtcNow;
+            try
+            {
+                Directory.CreateDirectory(p);
+                var url = "https://shared.steamstatic.com/store_item_assets/steam/apps/" + id + "/";
+                bool chegou = false;
+                Action<int, string, string> obter = (tipo, arquivo, remoto) =>
+                {
+                    string destino = Path.Combine(p, arquivo);
+                    if ((falta & tipo) != 0 && !File.Exists(destino) && Baixar(url + remoto, destino))
+                    {
+                        chegou = true;
+                        falta &= ~tipo;
+                    }
+                };
+                obter(Capa, "capa.jpg", "library_600x900_2x.jpg");
+                obter(Capa, "capa.jpg", "library_600x900.jpg");
+                obter(Fundo, "fundo.jpg", "library_hero.jpg");
+                obter(Logo, "logo.png", "logo.png");
+                if ((falta & (Capa | Fundo)) != 0)
+                {
+                    try
+                    {
+                        foreach (var a in Enderecos(id))
+                            if ((a.Key == "capa" && (falta & Capa) != 0 || a.Key == "fundo" && (falta & Fundo) != 0)
+                                && !File.Exists(Path.Combine(p, a.Key + ".jpg")))
+                                chegou |= Baixar(a.Value, Path.Combine(p, a.Key + ".jpg"));
+                    }
+                    catch (WebException) { }
+                }
+                if (chegou) File.WriteAllText(Path.Combine(p, "id.txt"), id);
+                return chegou;
+            }
+            catch (Exception) { return false; }
+        }
+    }
+    static Dictionary<string, string> Enderecos(string id)
+    {
+        var js = Pedir("https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" +
+            Uri.EscapeDataString("{\"ids\":[{\"appid\":" + id +
+                "}],\"context\":{\"language\":\"english\",\"country_code\":\"US\"},\"data_request\":{\"include_assets\":true}}"), 2000000);
+        return js == null ? new Dictionary<string, string>() : LerArtes(Encoding.UTF8.GetString(js), id);
+    }
     public static bool Buscar(string titulo)
     {
         lock (vez)
@@ -274,19 +335,7 @@ static class Artista
             try
             {
                 if (Lojas.Simples(titulo) == "alicemadnessreturns")
-                {
-                    Directory.CreateDirectory(p);
-                    const string url = "https://shared.steamstatic.com/store_item_assets/steam/apps/19680/";
-                    bool chegou = false;
-                    foreach (var item in new[] { "capa.jpg|library_600x900_2x.jpg", "fundo.jpg|library_hero.jpg", "logo.png|logo.png" })
-                    {
-                        var partes = item.Split('|');
-                        var destino = Path.Combine(p, partes[0]);
-                        if (!File.Exists(destino)) chegou |= Baixar(url + partes[1], destino);
-                    }
-                    if (chegou) File.WriteAllText(Path.Combine(p, "id.txt"), "19680");
-                    return chegou;
-                }
+                    return Completar(titulo, "19680", Faltam(titulo, null, null, null));
                 var dono = Contas.Epic(Contas.ArqEpic())
                                .Concat(Galaxy.Conta(Galaxy.Arq()))
                                .FirstOrDefault(x => DaLoja(x.Capa) != null && Lojas.Igual(x.Nome, titulo));
@@ -328,24 +377,14 @@ static class Artista
                     File.WriteAllText(Path.Combine(p, "id.txt"), "");
                     return false;
                 }
-                var js = Pedir(
-                    "https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" +
-                        Uri.EscapeDataString("{\"ids\":[{\"appid\":" + id +
-                                             ("}],\"context\":{\"language\":\"english\",\"country_code\":" +
-                                              "\"US\"},\"data_request\":{\"include_assets\":true}}")),
-                    2000000);
-                if (js == null)
-                    return false;
                 int n = 0;
-                foreach (var a in LerArtes(Encoding.UTF8.GetString(js), id))
-                    if (Baixar(a.Value, Path.Combine(p, a.Key + ".jpg")))
+                foreach (var a in Enderecos(id))
+                    if (!File.Exists(Path.Combine(p, a.Key + ".jpg")) && Baixar(a.Value, Path.Combine(p, a.Key + ".jpg")))
                         n++;
-                if (n > 0)
-                    Baixar("https://cdn.cloudflare.steamstatic.com/steam/apps/" + id + "/logo.png",
-                           Path.Combine(p, "logo.png"));
+                bool novas = Completar(titulo, id, Faltam(titulo, null, null, null));
                 if (n > 0)
                     File.WriteAllText(Path.Combine(p, "id.txt"), id);
-                return n > 0;
+                return n > 0 || novas;
             }
             catch (Exception)
             {
@@ -354,22 +393,27 @@ static class Artista
         }
     }
     // Os jogos sem capa, um de cada vez e com calma.
-    public static void Faltando(string dir, IEnumerable<string> titulos, Action<string> chegou)
+    public static void Faltando(string dir, IEnumerable<Ficha> jogos, Action<string> chegou)
     {
         if (Mapa.Teste != null || Pasta == null || !Ligada(dir))
             return;
+        var lista = jogos.Where(f => f != null && f.App == null && !string.IsNullOrWhiteSpace(f.G.Titulo) &&
+            (f.Capa == null || f.Fundo == null || f.Logo == null)).ToArray();
         ThreadPool.QueueUserWorkItem(
             _ =>
             {
                 try
                 {
-                    foreach (var t in titulos.Distinct())
+                    foreach (var f in lista)
                     {
                         if (!Ligada(dir))
                             return;
-                        if (JaOlhou(t))
-                            continue;
-                        if (Buscar(t))
+                        var t = f.G.Titulo;
+                        int falta = Faltam(t, f.Capa, f.Fundo, f.Logo);
+                        if (falta == 0) { chegou(t); continue; }
+                        var id = Alice.Eh(f.G) ? "19680" : !string.IsNullOrEmpty(f.Id) ? f.Id : Ficha.Numero(f.G);
+                        if (!string.IsNullOrEmpty(id) ? Completar(t, id, falta) :
+                            (falta & (Capa | Fundo)) != 0 && !JaOlhou(t) && Buscar(t))
                             chegou(t);
                         Thread.Sleep(400);
                     }
@@ -389,14 +433,22 @@ static class Artista
     // Pedidos da biblioteca: o que apareceu por ultimo na tela vem primeiro, um por vez, numa linha so.
     static readonly List<KeyValuePair<string, Action>> fila = new List<KeyValuePair<string, Action>>();
     static bool andando;
-    public static void Querer(string dir, string titulo, Action pronto)
+    public static void Querer(string dir, string titulo, Action pronto, string id = null, bool fundo = false)
     {
-        if (Mapa.Teste != null || Pasta == null || !Ligada(dir) || JaOlhou(titulo))
+        bool steam = Regex.IsMatch(id ?? "", @"^\d{1,10}$");
+        if (Mapa.Teste != null || Pasta == null || !Ligada(dir) || !steam && JaOlhou(titulo))
             return;
+        string chave = titulo + (fundo ? "|fundo" : "|capa");
         lock (fila)
         {
-            fila.RemoveAll(x => x.Key == titulo);
-            fila.Add(new KeyValuePair<string, Action>(titulo, pronto));
+            fila.RemoveAll(x => x.Key == chave);
+            fila.Add(new KeyValuePair<string, Action>(chave, () =>
+            {
+                if (!Ligada(dir)) return;
+                if (Arquivo(titulo, fundo ? "fundo" : "capa") != null ||
+                    (steam ? Completar(titulo, id, fundo ? Fundo : Capa) : Buscar(titulo)))
+                    pronto();
+            }));
             if (fila.Count > 40)
                 fila.RemoveAt(0);
             if (andando)
@@ -418,8 +470,7 @@ static class Artista
                                        x = fila[fila.Count - 1];
                                        fila.RemoveAt(fila.Count - 1);
                                    }
-                                   if (Buscar(x.Key))
-                                       x.Value();
+                                   x.Value();
                                }
                            }) { IsBackground = true, Priority = ThreadPriority.BelowNormal };
         l.Start();
@@ -481,6 +532,9 @@ static class Artista
             File.WriteAllText(Path.Combine(alice, "id.txt"), "19680");
             File.WriteAllText(Path.Combine(alice, "capa.jpg"), "x");
             r.Add(ok("arte: capa do Alice não bloqueia fundo e logotipo", !JaOlhou(nomeAlice)));
+            r.Add(ok("arte: completa só o que falta em qualquer jogo", Faltam("Jogo Um", null, null, "local") == Fundo &&
+                Faltam("Jogo Dois", "local", "local", "local") == 0 && Faltam("Jogo Dois", null, "local", null) == (Capa | Logo) &&
+                !Completar("Jogo Dois", "../42", Fundo)));
             PorLigada(pasta, false);
             bool des = !Ligada(pasta);
             PorLigada(pasta, true);
@@ -501,9 +555,7 @@ partial class Inicio
     {
         if (sobre != null)
             return;
-        Artista.Faltando(dir,
-                         fichas.Where(f => f.App == null && (f.Capa == null || f.Fundo == null ||
-                             f.Logo == null && Alice.Eh(f.G))).Select(f => f.G.Titulo).ToList(),
+        Artista.Faltando(dir, fichas,
                          t => Dispatcher.BeginInvoke((Action)(() => ChegouCapa(t))));
     }
     // Poe a capa no lugar sem remontar a fila: quem esta escolhendo nao perde o ponto.

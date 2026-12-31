@@ -416,14 +416,14 @@ partial class Inicio
                         z.Capa = Artista.Arquivo(z.Nome, "capa");
                     z.Olhou = true;
                 }
-                if (z.Capa == null && z.Loja != "Steam")
+                if (z.Capa == null)
                     Artista.Querer(dir, z.Nome,
                                    () =>
                                    {
                                        z.Capa = Artista.Arquivo(z.Nome, "capa");
                                        if (z.Capa != null)
                                            CapaDoLivro(z, pronto);
-                                   });
+                                   }, z.Loja == "Steam" ? z.Id : null);
                 System.Windows.Media.Imaging.BitmapSource b = null;
                 if (z.Capa != null)
                 {
@@ -639,14 +639,23 @@ partial class Inicio
         Largar(0, 0);
         telaApps.Children.Clear();
         telaApps.Children.Add(FundoLargo()); // atras do painel, a arte do jogo escolhido
-        var arte = Img(z.Loja == "Steam" ? Ficha.FundoDe(z.Id) : Artista.Arquivo(z.Nome, "fundo"), 1920);
-        if (arte != null)
+        var arte = Img((z.Loja == "Steam" ? Ficha.FundoDe(z.Id) : null) ?? Artista.Arquivo(z.Nome, "fundo"), 1920);
+        var im = Arte();
+        im.Opacity = 1;
+        im.Source = arte;
+        Encaixar(im);
+        telaApps.Children.Add(im);
+        if (arte == null)
         {
-            var im = Arte();
-            im.Source = arte;
-            im.Opacity = 1;
-            Encaixar(im);
-            telaApps.Children.Add(im);
+            int versao = montagem;
+            Artista.Querer(dir, z.Nome, () => Dispatcher.BeginInvoke((Action)(() =>
+            {
+                if (montagem == versao && modo == "livro")
+                {
+                    im.Source = Img(Artista.Arquivo(z.Nome, "fundo"), 1920);
+                    Encaixar(im);
+                }
+            })), z.Loja == "Steam" ? z.Id : null, true);
         }
         telaApps.Children.Add(
             Sombra(new Point(0, 0), new Point(0, 1), new[] { 0, 1.0 }, new byte[] { 40, 200 }));

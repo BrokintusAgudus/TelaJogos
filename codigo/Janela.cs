@@ -1002,8 +1002,18 @@ partial class Janela : Form
             grade.Controls.Add(p);
             grade.Controls.Remove(v);
             v.Dispose();
+            Ficha ficha;
+            if (fichas.TryGetValue(g.Nome, out ficha))
+            {
+                ficha.Capa = ficha.Capa ?? Artista.Arquivo(t, "capa");
+                ficha.Fundo = ficha.Fundo ?? Artista.Arquivo(t, "fundo");
+                ficha.Logo = ficha.Logo ?? Artista.Arquivo(t, "logo");
+            }
             if (escolhido == g)
+            {
+                redesenha = true;
                 Escolher(g);
+            }
         }
     }
     // Escondido ao lado do relogio, a pagina de jogos espera a janela ser aberta (Mostrar monta).
@@ -1101,7 +1111,8 @@ partial class Janela : Form
             cartoes[g] = p;
             grade.Controls.Add(p);
         }
-        Artista.Faltando(dir, todos.Where(x => Ficha.CapaDe(x) == null).Select(x => x.Titulo),
+        Artista.Faltando(dir, todos.Select(x => fichas.ContainsKey(x.Nome) ? fichas[x.Nome] :
+            new Ficha { G = x, Capa = Ficha.CapaDe(x), Fundo = Ficha.FundoDe(Ficha.Numero(x)) }),
                          t => NaJanela(() => ChegouCapa(t)));
         if (i == 0)
             Aviso(
