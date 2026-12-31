@@ -26,6 +26,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Teclado no jogo pelo menu do TelaJogos com Triângulo/Y. Abre automaticamente em campos de texto reconhecidos pelo Windows. Confirme em Inserir para digitar no jogo.'
             '- Integração nativa com o Wallpaper Engine em Configurações → Sistema → Papel de parede: liste e aplique seus wallpapers animados da Steam Workshop direto no fundo do Modo Imersão (vídeo em loop suave ou imagem), controle próximo/pausar no Wallpaper Engine ou escolha qualquer vídeo/imagem do seu PC.'
             '- Detecção universal ANTES de abrir qualquer jogo (Steam, Epic, GOG, Xbox, EA, Ubisoft ou avulso, em qualquer PC): se o jogo não suporta controle de PS5, o TelaJogos avisa na tela e liga o modo Xbox 360 (XInput) antes mesmo de o jogo iniciar.'
             '- Correção de jogos recém-instalados não aparecerem na Tela Inicial e Biblioteca: o TelaJogos agora recarrega automaticamente novos jogos da Steam, Epic, GOG, EA, Ubisoft e Xbox sem precisar reiniciar o app.'
@@ -65,6 +66,7 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Press Triangle/Y in the TelaJogos overlay to type. The keyboard also opens for recognized Windows text fields. Choose Insert to type in the game.'
             '- Built-in Wallpaper Engine integration in Settings → System → Wallpaper: browse and apply your Steam Workshop animated wallpapers directly as the Immersive Mode background (smooth looping video or image), control next/pause in Wallpaper Engine, or pick any custom video/image from your PC.'
             '- Universal pre-launch detection for ANY game on any PC (Steam, Epic, GOG, Xbox, EA, Ubisoft, or standalone): if a game lacks native PS5 DualSense support, TelaJogos notifies you on screen and activates Xbox 360 (XInput) mode BEFORE the game starts.'
             '- Fixed newly installed games not appearing in Home & Library: TelaJogos now automatically reloads newly installed Steam, Epic, GOG, EA, Ubisoft, and Xbox games without restarting the app.'
@@ -130,4 +132,13 @@ jobs:
           [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
           $num = [int]($env:TAG.TrimStart('v', 'V'))
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
-          gh release create $env:TAG .\TelaJogos.exe .\versao.json --title "TelaJogos $ver" --notes-file .\notas.md --latest
+          $existing = gh release view $env:TAG --json assets,isDraft,isPrerelease 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            $r = $existing | ConvertFrom-Json
+            if ($r.isDraft -or $r.isPrerelease -or 'TelaJogos.exe' -notin $r.assets.name -or 'versao.json' -notin $r.assets.name) {
+              throw 'Release existente incompleta ou ainda em revisão.'
+            }
+            Write-Host "Release $env:TAG já publicada com os dois arquivos."
+            exit 0
+          }
+          gh release create $env:TAG .\TelaJogos.exe .\versao.json --verify-tag --title "TelaJogos $ver" --notes-file .\notas.md --latest

@@ -1,5 +1,5 @@
 // Menu por cima do jogo: compartilhar, amigos, navegador, foto, som e fechar o jogo, no controle ou no
-// teclado. Sao janelas comuns do Windows por cima da imagem. Nada entra no jogo, nenhuma tecla e mandada para
+// teclado. Sao janelas comuns do Windows por cima da imagem. Nada entra no jogo, so o texto confirmado manualmente e enviado para
 // ele e o jogo nao e pausado. O programa abre escondido junto com o jogo e so aparece quando chamam (Create +
 // Options, View + Menu ou Ctrl+Shift+F11).
 using System;
@@ -482,6 +482,8 @@ partial class Inicio
                 UmaDica(Tecla.L1, "Antes");
                 UmaDica(Tecla.R1, "Depois");
             }
+            if (sub == null && !Mapa.Protegido(titulo, null))
+                UmaDica(Tecla.Triangulo, Idioma.Qual == "en" ? "Keyboard" : "Teclado");
             if (sub == null && TemToca)
                 UmaDica(Fmt == "painel" ? Tecla.Baixo : Tecla.Dir, "Música");
             UmaDica(Tecla.Voltar, sub != null ? "Voltar" : "Voltar ao jogo", true);
@@ -1444,7 +1446,7 @@ partial class Inicio
             double k = a / 1080.0;
             Janelas.SetWindowPos(new WindowInteropHelper(fundo).Handle, new IntPtr(-1), 0, 0, w, a,
                                  0x10 | 0x40);
-            if (para != null)
+            if (Escrevendo)
             {
                 LugarTecla();
                 return;
@@ -1482,6 +1484,9 @@ partial class Inicio
             jogo = Janelas.GetForegroundWindow();
             if (!DoJogo(jogo))
                 jogo = AcharJogo(jogo);
+            bool editavel;
+            alvoTexto = FocoAtual(jogo, out editavel);
+            Janelas.GetWindowThreadProcessId(jogo, out pidTexto);
             bool dcAgora = Process.GetProcessesByName("Discord").Length > 0;
             if (dcAgora != discordAberto || bm.Tem("Microfone", ""))
             {
@@ -1516,7 +1521,7 @@ partial class Inicio
                 };
                 fundo.TextInput += (s, e) =>
                 {
-                    if (para != null && e.Text.Length > 0 && e.Text[0] > ' ' && !ctl.EmUso())
+                    if (Escrevendo && e.Text.Length > 0 && e.Text[0] > ' ' && !ctl.EmUso())
                     {
                         tecla.Escrever(e.Text);
                         e.Handled = true;
@@ -1524,7 +1529,7 @@ partial class Inicio
                 };
                 fundo.KeyDown += (s, e) =>
                 {
-                    if (para != null)
+                    if (Escrevendo)
                     {
                         e.Handled = NaEscrita(e.Key);
                         return;
@@ -1642,6 +1647,7 @@ partial class Inicio
             fMeio.Hide();
             fBaixo.Hide();
             fToca.Hide();
+            escritaJogo = false;
             para = null;
             if (fTecla != null)
                 fTecla.Hide();
@@ -1674,6 +1680,12 @@ partial class Inicio
 
         void Usar(Tecla t)
         {
+            if (aoSoltar == null && !Escrevendo && sub == null && t == Tecla.Triangulo)
+            {
+                if (teste || (alvoTexto != IntPtr.Zero && AceitaTexto(jogo))) EscreverGente(null);
+                else Avisar(Idioma.Qual == "en" ? "Keyboard unavailable" : "Teclado indisponível neste jogo", false);
+                return;
+            }
             if (aoSoltar != null || NaEscrita(t) || NoToca(t))
                 return;
             if (t == Tecla.Voltar)
@@ -1902,6 +1914,7 @@ partial class Inicio
                 combo = ctl.ComboECasa(out casaJa) ? combo + 1 : 0;
                 bool toque = curto.Passo(casaJa, DateTime.Now);
                 Calma();
+                if (tique % 5 == 0 && ctl.Ligado && combo == 0 && !toque && CampoDoJogo()) return;
                 if ((combo == 10 || toque) && !Ocupado())
                 {
                     ctl.Novas();

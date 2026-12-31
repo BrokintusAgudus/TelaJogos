@@ -158,6 +158,9 @@ The **[full tutorial](docs/TUTORIAL.md)** covers the controller, optimizing game
 - **Make the in-game menu yours.** Choose one of four layouts, pick and order its buttons, add programs and websites, show FPS in a corner, and set volume per program, sound output and microphone.
 - **Many stores.** Steam, Epic, GOG, Xbox, Ubisoft, EA, Rockstar, Battle.net and Riot.
 - **Every change is tested.** With FPS measurement on, the next session judges each change. If it didn't help, the app undoes it.
+- **Type in a game.** Focus a text field with a controller connected. For custom fields, open the overlay with Create + Options or View + Menu and press Triangle/Y. Choose Insert to type in the original field, then confirm in the game. Back cancels. Avoid entering passwords. Recognized protected games and standard Windows password controls are excluded.
+- **Game profiles.** Settings → Controller → Game profiles saves separate button layouts and speeds for Action and Mouse.
+- **DS5Dongle.** Apps and Settings → Controller open the built-in panel for USB-C or DS5Dongle. Old Hub shortcuts open the same panel.
 - **Menu over the game.** Hold Create + Options (View + Menu on Xbox): share, friends, browser, capture, sound and close game. These are ordinary Windows windows, separate from the game.
 - **Enter the app with the game open.** The TelaJogos button in that menu opens the home screen without closing the game. The PS button, or "Back to game", takes you right back.
 - **Games show up ready.** The loading screen covers everything until the game fills the screen; launchers and prompts that need an answer still come to the front.

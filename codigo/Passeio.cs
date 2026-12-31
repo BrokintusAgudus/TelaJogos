@@ -345,6 +345,11 @@ partial class Inicio
                     if (j.mapa.Bot[0] != tecla || j.mapa.Vel != vel ||
                         Mapa.Todos(dir).ContainsKey(j.fichas[1].G.Nome)) throw new Exception("perfil perdido");
                 });
+            if (!vazio)
+            {
+                try { MenuJogo.TestarEntrada(pasta); o.Add("PASSOU  teclado no jogo: foco, abrir, digitar, apagar e voltar"); }
+                catch (Exception erro) { o.Add("FALHOU  teclado no jogo: " + erro); }
+            }
             hs.Dispose();
         }
         return o.ToArray();

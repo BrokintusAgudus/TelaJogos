@@ -68,14 +68,28 @@ partial class Inicio
         Teclado tecla;
         Faixa fTecla;
         Amigo para;
+        bool escritaJogo;
+        bool Escrevendo { get { return escritaJogo || para != null; } }
         void EscreverGente(Amigo a)
         {
+            escritaJogo = a == null;
             para = a;
             if (tecla == null)
             {
                 tecla = new Teclado();
                 tecla.Entra = () =>
                 {
+                    if (escritaJogo)
+                    {
+                        string texto = tecla.Campo ?? "";
+                        if (texto.Length == 0 || texto.Length > 128 || texto.Any(char.IsControl))
+                        {
+                            Toque.Tocar("erro");
+                            return;
+                        }
+                        if (!teste) ConfirmarTexto(texto);
+                        return;
+                    }
                     var t = (tecla.Campo ?? "").Trim();
                     if (t == "")
                     {
@@ -89,7 +103,9 @@ partial class Inicio
                 if (!teste)
                     fTecla = new Faixa(tecla.Tela);
             }
-            tecla.Fala = Fala(a);
+            tecla.Fala = escritaJogo ? (Idioma.Qual == "en" ?
+                new[] { "Type in game", "Up to 128 characters", "Insert" } :
+                new[] { "Digitar no jogo", "Até 128 caracteres", "Inserir" }) : Fala(a);
             tecla.Busca = true;
             tecla.Abrir("");
             PeDaTecla();
@@ -110,18 +126,19 @@ partial class Inicio
             Atalho0(tecla.Pe, "Espaço", () => tecla.Usar(Tecla.Triangulo), Tecla.Triangulo);
             Atalho0(tecla.Pe, "Maiúscula", () => tecla.Usar(Tecla.L1), Tecla.L1);
             Atalho0(tecla.Pe, "Símbolos", () => tecla.Usar(Tecla.R1), Tecla.R1);
-            Atalho0(tecla.Pe, "Enviar", () => tecla.Usar(Tecla.Opcoes), Tecla.Opcoes);
+            Atalho0(tecla.Pe, escritaJogo ? tecla.Fala[2] : "Enviar", () => tecla.Usar(Tecla.Opcoes), Tecla.Opcoes);
             Atalho0(tecla.Pe, "Voltar", LargarTecla, Tecla.Voltar);
         }
         void LugarTecla()
         {
-            if (para == null || fTecla == null)
+            if (!Escrevendo || fTecla == null)
                 return;
             int w = GetSystemMetrics(0), a = GetSystemMetrics(1), b = (int)(a * tecla.Alt / 1080);
             fTecla.Em(0, a - b, w, b);
         }
         void LargarTecla()
         {
+            escritaJogo = false;
             para = null;
             if (fTecla != null)
                 fTecla.Hide();
@@ -134,7 +151,7 @@ partial class Inicio
         // Devolve verdade quando a tecla era para a mensagem.
         bool NaEscrita(Tecla t)
         {
-            if (para == null)
+            if (!Escrevendo)
                 return false;
             if (t == Tecla.PS)
             {
@@ -151,7 +168,7 @@ partial class Inicio
         // Teclado de verdade.
         bool NaEscrita(System.Windows.Input.Key k)
         {
-            if (para == null)
+            if (!Escrevendo)
                 return false;
             if (k == System.Windows.Input.Key.Enter)
                 tecla.Usar(Tecla.Opcoes);
