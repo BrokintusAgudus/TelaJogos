@@ -347,6 +347,8 @@ partial class Inicio
                 });
             if (!vazio)
             {
+                try { MenuJogo.TestarFocoPS(); o.Add("PASSOU  menu PS: controle sem ativação, teclado e reabertura"); }
+                catch (Exception erro) { o.Add("FALHOU  menu PS: " + erro); }
                 try { MenuJogo.TestarEntrada(pasta); o.Add("PASSOU  teclado no jogo: foco, abrir, digitar, apagar e voltar"); }
                 catch (Exception erro) { o.Add("FALHOU  teclado no jogo: " + erro); }
             }

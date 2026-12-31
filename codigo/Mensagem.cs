@@ -133,8 +133,8 @@ partial class Inicio
         {
             if (!Escrevendo || fTecla == null)
                 return;
-            int w = GetSystemMetrics(0), a = GetSystemMetrics(1), b = (int)(a * tecla.Alt / 1080);
-            fTecla.Em(0, a - b, w, b);
+            int w = areaMenu.Width, a = areaMenu.Height, b = (int)(a * tecla.Alt / 1080);
+            fTecla.Em(areaMenu.X, areaMenu.Bottom - b, w, b);
         }
         void LargarTecla()
         {

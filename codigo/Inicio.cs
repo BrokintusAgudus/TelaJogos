@@ -1887,7 +1887,7 @@ partial class Inicio : Window
             Frente();
         }
         else if (!IsActive && !dentro && sobre == null && abrindo == null && achar == null && !foraSteam &&
-                 novas.Contains(Tecla.PS))
+                 novas.Contains(Tecla.PS) && !MenuDoJogoAtivo())
         {
             VoltarDeFora();
             Acordar();

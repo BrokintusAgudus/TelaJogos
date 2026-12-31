@@ -108,7 +108,7 @@ partial class Inicio
             if (!NovoCampo(foco, edit) || !AceitaTexto(h) || Ocupado() ||
                 Janelas.GetForegroundWindow() != h) return false;
             ctl.Novas();
-            Mostrar();
+            Mostrar(true);
             if (!aberto || jogo != h) return false;
             EscreverGente(null);
             return true;

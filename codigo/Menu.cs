@@ -19,6 +19,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using IOPath = System.IO.Path;
+using AreaPS = System.Drawing.Rectangle;
 
 // Jeitos de mostrar a tela para outra pessoa ou outro aparelho. So entra na lista o que existe neste PC.
 static class Partilha
@@ -1352,13 +1353,14 @@ partial class Inicio
             fora.Children.Add(c);
             recadoFora = fora;
             fRecado = new Faixa(fora, true) { IsHitTestVisible = false };
-            double k = GetSystemMetrics(1) / 1080.0;
+            var area = aberto && areaMenu.Height > 0 ? areaMenu : AreaDoJogo(Janelas.GetForegroundWindow());
+            double k = area.Height / 1080.0;
             fRecado.Em(
-                (int)((GetSystemMetrics(0) +
+                area.X + (int)((area.Width +
                        (aberto && Gav ? (sub == null ? LC : LC + LM) * k * (Fmt == "direita" ? -1 : 1) : 0) -
                        w * k) /
                       2),
-                (int)((AltoDoRecado(aberto && Gav, w) - R) * k), (int)(w * k), (int)((64 + 2 * R) * k));
+                area.Y + (int)((AltoDoRecado(aberto && Gav, w) - R) * k), (int)(w * k), (int)((64 + 2 * R) * k));
             recadoFim = DateTime.Now.AddSeconds(3.4);
             fRecado.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
                                            (Action)(() => Deslizar(fora, 1, 0, Deslize.ENTRA, null)));
@@ -1438,13 +1440,34 @@ partial class Inicio
             Deslizar(recadoFora, 0, -16, 0.3, f.Close);
         }
 
+        AreaPS areaMenu;
+        [DllImport("user32.dll")]
+        static extern bool GetClientRect(IntPtr h, out Janelas.RET r);
+        [DllImport("user32.dll")]
+        static extern bool ClientToScreen(IntPtr h, ref System.Drawing.Point ponto);
+        static AreaPS AjustarArea(AreaPS monitor, AreaPS cliente)
+        {
+            var r = AreaPS.Intersect(monitor, cliente);
+            if (r.Width < 320 || r.Height < 200) r = monitor;
+            // Reservar largura para o painel mesmo em telas verticais.
+            int altura = Math.Min(r.Height, r.Width * 3 / 4);
+            return new AreaPS(r.X, r.Y + (r.Height - altura) / 2, r.Width, altura);
+        }
+        static AreaPS AreaDoJogo(IntPtr h)
+        {
+            var monitor = System.Windows.Forms.Screen.FromHandle(h).Bounds;
+            Janelas.RET r;
+            var p = new System.Drawing.Point();
+            return AjustarArea(monitor, GetClientRect(h, out r) && ClientToScreen(h, ref p)
+                ? new AreaPS(p.X, p.Y, r.r, r.b) : monitor);
+        }
         void Lugar()
         {
             if (!aberto)
                 return;
-            int w = GetSystemMetrics(0), a = GetSystemMetrics(1);
+            int w = areaMenu.Width, a = areaMenu.Height;
             double k = a / 1080.0;
-            Janelas.SetWindowPos(new WindowInteropHelper(fundo).Handle, new IntPtr(-1), 0, 0, w, a,
+            Janelas.SetWindowPos(new WindowInteropHelper(fundo).Handle, new IntPtr(-1), areaMenu.X, areaMenu.Y, w, a,
                                  0x10 | 0x40);
             if (Escrevendo)
             {
@@ -1473,10 +1496,81 @@ partial class Inicio
             if (fRecado != null)
                 Janelas.SetWindowPos(fRecado.Alca, new IntPtr(-1), 0, 0, 0, 0, 0x13);
         }
-        void Mostrar()
+        const int SemAtivar = 0x08000000; // WS_EX_NOACTIVATE
+        bool peloControle;
+        DateTime comboSaida;
+        static bool PediuSaida(bool juntos, DateTime agora, ref DateTime desde)
+        {
+            if (!juntos) desde = DateTime.MinValue;
+            else if (desde == DateTime.MinValue) desde = agora;
+            else if ((agora - desde).TotalSeconds >= 2)
+            {
+                desde = DateTime.MaxValue;
+                return true;
+            }
+            return false;
+        }
+        // Só o atalho prolongado pede uma janela ativa, para sair até em tela cheia exclusiva.
+        // A escolha inicial continua sendo Voltar. Nunca fechar pelo atalho em si.
+        void MostrarSaida()
+        {
+            if (Janelas.GetForegroundWindow() != jogo || !DoJogo(jogo)) return;
+            if (Escrevendo) LargarTecla();
+            LargarToca();
+            fundo.Hide();
+            peloControle = false;
+            PrepararFoco(fundo, false);
+            abriu = tentou = DateTime.Now;
+            fundo.Show();
+            sel = itens.Count - 1;
+            Marcar(0);
+            Encerrar();
+            Lugar();
+            PegarFoco();
+        }
+        static void PrepararFoco(Window janela, bool controle)
+        {
+            // A mesma janela atende ao controle e ao atalho de teclado em aberturas alternadas.
+            janela.ShowActivated = !controle;
+            janela.Focusable = !controle;
+            var h = new WindowInteropHelper(janela).EnsureHandle();
+            int estilo = Janelas.GetWindowLong(h, -20);
+            Janelas.SetWindowLong(h, -20, controle ? estilo | SemAtivar : estilo & ~SemAtivar);
+        }
+        public static void TestarFocoPS()
+        {
+            DateTime t = DateTime.Now, inicio = DateTime.MinValue;
+            if (PediuSaida(true, t, ref inicio) || PediuSaida(true, t.AddSeconds(1), ref inicio) ||
+                PediuSaida(false, t.AddSeconds(1.1), ref inicio) || PediuSaida(true, t.AddSeconds(2), ref inicio) ||
+                !PediuSaida(true, t.AddSeconds(4), ref inicio) || PediuSaida(true, t.AddSeconds(5), ref inicio))
+                throw new Exception("atalho prolongado de saída");
+            var monitor = new AreaPS(-2560, -120, 2560, 1440);
+            var cliente = new AreaPS(-1800, 50, 1024, 768);
+            if (AjustarArea(monitor, monitor) != monitor || AjustarArea(monitor, cliente) != cliente ||
+                AjustarArea(monitor, AreaPS.Empty) != monitor ||
+                AjustarArea(monitor, new AreaPS(-2600, 0, 1320, 720)) != new AreaPS(-2560, 0, 1280, 720))
+                throw new Exception("tela cheia, janela ou segundo monitor");
+            var janela = new Window { ShowInTaskbar = false, WindowStyle = WindowStyle.None,
+                                      AllowsTransparency = true, Topmost = true };
+            try
+            {
+                foreach (bool controle in new[] { true, true, false, true })
+                {
+                    PrepararFoco(janela, controle);
+                    var h = new WindowInteropHelper(janela).Handle;
+                    if (janela.ShowActivated == controle || janela.Focusable == controle ||
+                        ((Janelas.GetWindowLong(h, -20) & SemAtivar) != 0) != controle)
+                        throw new Exception("ativação da janela do menu");
+                }
+            }
+            finally { janela.Close(); }
+        }
+        void Mostrar(bool controle = false)
         {
             if (aberto || Ocupado())
                 return;
+            peloControle = controle;
+            comboSaida = DateTime.MinValue;
             aberto = teclas = true;
             minimizou = false;
             abriu = DateTime.Now;
@@ -1484,6 +1578,7 @@ partial class Inicio
             jogo = Janelas.GetForegroundWindow();
             if (!DoJogo(jogo))
                 jogo = AcharJogo(jogo);
+            areaMenu = AreaDoJogo(jogo);
             bool editavel;
             alvoTexto = FocoAtual(jogo, out editavel);
             Janelas.GetWindowThreadProcessId(jogo, out pidTexto);
@@ -1571,6 +1666,7 @@ partial class Inicio
                 c0.BeginAnimation(OpacityProperty, null);
                 c0.Opacity = 0;
             }
+            PrepararFoco(fundo, peloControle);
             fundo.Show();
             Lugar();
             Anima(Baixo, OpacityProperty, 1, 170);
@@ -1581,6 +1677,8 @@ partial class Inicio
         }
         void PegarFoco()
         {
+            if (peloControle)
+                return;
             keybd_event(0xE8, 0, 0, UIntPtr.Zero);
             keybd_event(0xE8, 0, 2, UIntPtr.Zero);
             SetForegroundWindow(new WindowInteropHelper(fundo).Handle);
@@ -1612,6 +1710,22 @@ partial class Inicio
         // area de trabalho.
         void Firmar()
         {
+            if (peloControle)
+            {
+                // Alt+Tab ou jogo encerrado: recolher o menu sem puxar o jogo de volta.
+                if (Janelas.GetForegroundWindow() != jogo || !Janelas.IsWindow(jogo) || Janelas.IsIconic(jogo))
+                    Fechar(null);
+                else if (tique % 12 == 0)
+                {
+                    var atual = AreaDoJogo(jogo);
+                    if (atual != areaMenu)
+                    {
+                        areaMenu = atual;
+                        Lugar();
+                    }
+                }
+                return;
+            }
             if (telaArte.Visibility != Visibility.Visible && Janelas.IsWindow(jogo) && Janelas.IsIconic(jogo))
             {
                 minimizou = true;
@@ -1651,7 +1765,7 @@ partial class Inicio
             para = null;
             if (fTecla != null)
                 fTecla.Hide();
-            if (Janelas.IsWindow(jogo))
+            if (!peloControle && Janelas.IsWindow(jogo))
             {
                 if (Janelas.IsIconic(jogo))
                     ShowWindow(jogo, 9);
@@ -1918,7 +2032,7 @@ partial class Inicio
                 if ((combo == 10 || toque) && !Ocupado())
                 {
                     ctl.Novas();
-                    Mostrar();
+                    Mostrar(true);
                 }
                 casaDesde = DateTime.MaxValue;
                 return;
@@ -1950,6 +2064,15 @@ partial class Inicio
                 return;
             }
             Firmar();
+            if (aoSoltar != null)
+                return;
+            if (peloControle && ctl.Combo())
+            {
+                AndarSegurar(false);
+                if (PediuSaida(true, DateTime.Now, ref comboSaida)) MostrarSaida();
+                return;
+            }
+            comboSaida = DateTime.MinValue;
             if (ps != (ctl.Sony || !ctl.Ligado))
             {
                 ps = !ps;
@@ -2381,6 +2504,13 @@ partial class Inicio
             m.Rodar(app);
             app.Run();
         }
+    }
+    static bool MenuDoJogoAtivo()
+    {
+        EventWaitHandle e;
+        if (!EventWaitHandle.TryOpenExisting(MenuJogo.ABRE, out e)) return false;
+        e.Dispose();
+        return true;
     }
     public static bool Chamar(bool fim)
     {

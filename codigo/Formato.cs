@@ -44,7 +44,9 @@ partial class Inicio
         // ultralarga.
         double Tela0()
         {
-            return teste ? 1920 : 1080.0 * GetSystemMetrics(0) / Math.Max(1, GetSystemMetrics(1));
+            if (teste) return 1920;
+            return areaMenu.Height > 0 ? 1080.0 * areaMenu.Width / areaMenu.Height
+                                      : 1080.0 * GetSystemMetrics(0) / Math.Max(1, GetSystemMetrics(1));
         }
         Rect Corpo(double w)
         {
@@ -71,9 +73,9 @@ partial class Inicio
         {
             return Gav ? 1080 : Fmt == "barra" ? 1080 - corpoH - 24 : corpoH * LM / LP0;
         }
-        static void Em(Faixa f, Rect r, double k)
+        void Em(Faixa f, Rect r, double k)
         {
-            f.Em((int)(r.X * k), (int)(r.Y * k), (int)(r.Width * k), (int)(r.Height * k));
+            f.Em(areaMenu.X + (int)(r.X * k), areaMenu.Y + (int)(r.Y * k), (int)(r.Width * k), (int)(r.Height * k));
         }
 
         void Risco(double x, double y, double w, double h)

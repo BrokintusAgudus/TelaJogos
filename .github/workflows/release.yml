@@ -26,6 +26,8 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Saída pelo controle: toque PS e escolha Fechar jogo. Se o menu ficar escondido, segure Create + Options (View + Menu no Xbox) por 3 segundos para trazer a confirmação à frente. Selecione Segure para fechar e mantenha X/A pressionado por 1 segundo.'
+            '- Botão PS/Home: o menu pelo controle preserva o foco do jogo e acompanha a janela e o monitor. Em tela cheia exclusiva, use janela sem bordas se a sobreposição não aparecer.'
             '- Teclado no jogo pelo menu do TelaJogos com Triângulo/Y. Abre automaticamente em campos de texto reconhecidos pelo Windows. Confirme em Inserir para digitar no jogo.'
             '- Integração nativa com o Wallpaper Engine em Configurações → Sistema → Papel de parede: liste e aplique seus wallpapers animados da Steam Workshop direto no fundo do Modo Imersão (vídeo em loop suave ou imagem), controle próximo/pausar no Wallpaper Engine ou escolha qualquer vídeo/imagem do seu PC.'
             '- Detecção universal ANTES de abrir qualquer jogo (Steam, Epic, GOG, Xbox, EA, Ubisoft ou avulso, em qualquer PC): se o jogo não suporta controle de PS5, o TelaJogos avisa na tela e liga o modo Xbox 360 (XInput) antes mesmo de o jogo iniciar.'
@@ -66,6 +68,8 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- To exit, press PS and choose Close game. If the overlay is hidden, hold Create + Options (View + Menu on Xbox) for 3 seconds to bring the confirmation forward. Select the hold-to-close option and hold X/A for 1 second.'
+            '- PS/Home: the controller menu keeps the game focused and follows its window and monitor. Use borderless mode if exclusive fullscreen hides the overlay.'
             '- Press Triangle/Y in the TelaJogos overlay to type. The keyboard also opens for recognized Windows text fields. Choose Insert to type in the game.'
             '- Built-in Wallpaper Engine integration in Settings → System → Wallpaper: browse and apply your Steam Workshop animated wallpapers directly as the Immersive Mode background (smooth looping video or image), control next/pause in Wallpaper Engine, or pick any custom video/image from your PC.'
             '- Universal pre-launch detection for ANY game on any PC (Steam, Epic, GOG, Xbox, EA, Ubisoft, or standalone): if a game lacks native PS5 DualSense support, TelaJogos notifies you on screen and activates Xbox 360 (XInput) mode BEFORE the game starts.'
