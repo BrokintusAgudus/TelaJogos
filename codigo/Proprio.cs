@@ -124,7 +124,6 @@ partial class Inicio
     // Dentro de um programa que usa o controle por conta propria.
     bool proprio;
     int vezProprio;
-    DateTime dicaAte;
     bool SabeProprio(IntPtr h)
     {
         return Proprio.Conhecido(Janelas.Classe(h), Janelas.Titulo(h), !outro && !noDiscord);
@@ -205,7 +204,6 @@ partial class Inicio
         }
         voltando = false;
         soltar = true;
-        dicaAte = DateTime.Now.AddSeconds(5);
         if (Janelas.Classe(daFrente) == "XboxAppDashboardWindow")
         {
             Lugar();
@@ -214,7 +212,6 @@ partial class Inicio
         }
         Rato.SetCursorPos(W0 - 1, H0 - 1);
         DicasDaBarra();
-        if (barra != null && !Coberto)
-            barra.Em(XA, 0, LA, AltBarra);
+        if (!Coberto) ExibirBarra();
     }
 }

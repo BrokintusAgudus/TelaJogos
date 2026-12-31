@@ -60,6 +60,23 @@ partial class Inicio
     partial class MenuJogo
     {
         public const string ABRE = "TelaJogos_menu", FIM = "TelaJogos_menu_fim";
+        public const string ADAPTADOR = "TelaJogos_menu_adaptador";
+        DateTime ultimoPS;
+        bool AceitarPS()
+        {
+            var agora = DateTime.UtcNow;
+            if ((agora - ultimoPS).TotalMilliseconds < 350) return false;
+            ultimoPS = agora;
+            return true;
+        }
+        void PeloAdaptador()
+        {
+            // Alguns receptores enviam o mesmo toque pelo HID e pelo teclado.
+            var h = Janelas.GetForegroundWindow();
+            if (Ocupado() || !DoJogo(h) || Janelas.IsIconic(h) || ctl.BotaoCasa() || !AceitarPS()) return;
+            if (aberto) Fechar(null);
+            else Mostrar(true);
+        }
         [DllImport("user32.dll")]
         static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
         [DllImport("user32.dll")]
@@ -921,12 +938,14 @@ partial class Inicio
                         Process.Start(new ProcessStartInfo("explorer.exe", p) { UseShellExecute = true });
                     })),
                   L("Gravar", "Abrir Game Bar", "Para gravação contínua ou ajustes de captura",
-                    () => Fechar(() => Process.Start(
-                                     new ProcessStartInfo("ms-gamebar:") { UseShellExecute = true }))));
+                    () => {
+                        if (!BarraXbox.Disponivel()) { Avisar(BarraXbox.Falta, false); return; }
+                        Fechar(() => Process.Start(new ProcessStartInfo("ms-gamebar:") { UseShellExecute = true }));
+                    }));
         }
         void GravarUltimos()
         {
-            Rato.Tecla(0x47, 0x5B, 0x12);
+            if (!BarraXbox.Gravar()) { Avisar(BarraXbox.Falta, false); return; }
             Toque.Tocar("pronto");
             Avisar("Salvando os últimos 30 segundos...");
         }
@@ -1833,7 +1852,7 @@ partial class Inicio
             }
             if (t == Tecla.PS)
             {
-                Fechar(null);
+                if (AceitarPS()) Fechar(null);
                 return;
             }
             if (sub == "amigos" && (t == Tecla.L1 || t == Tecla.R1 || t == Tecla.L2 || t == Tecla.R2))
@@ -2029,7 +2048,7 @@ partial class Inicio
                 bool toque = curto.Passo(casaJa, DateTime.Now);
                 Calma();
                 if (tique % 5 == 0 && ctl.Ligado && combo == 0 && !toque && CampoDoJogo()) return;
-                if ((combo == 10 || toque) && !Ocupado())
+                if ((combo == 10 || toque && AceitarPS()) && !Ocupado())
                 {
                     ctl.Novas();
                     Mostrar(true);
@@ -2134,6 +2153,7 @@ partial class Inicio
                                               else
                                                   Mostrar();
                                           }),
+                                      new KeyValuePair<string, Action>(ADAPTADOR, PeloAdaptador),
                                       new KeyValuePair<string, Action>(FIM, () => app.Shutdown()) })
             {
                 var f = p.Value;
@@ -2151,6 +2171,10 @@ partial class Inicio
             Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
             var m = new MenuJogo(dir, "Jogo", "Cyberpunk 2077", "1091500",
                                  new[] { "Cyberpunk2077" }) { teste = true };
+            ok("menu PS: HID e adaptador simultâneos contam como um toque", m.AceitarPS() && !m.AceitarPS());
+            m.ultimoPS = DateTime.UtcNow.AddSeconds(-1);
+            ok("menu PS: próximo toque funciona", m.AceitarPS());
+            m.ultimoPS = DateTime.MinValue;
             m.Numeros();
             Action<string, Canvas> foto = (n, c) =>
             {
@@ -2511,6 +2535,17 @@ partial class Inicio
         if (!EventWaitHandle.TryOpenExisting(MenuJogo.ABRE, out e)) return false;
         e.Dispose();
         return true;
+    }
+    public static void PulsoAdaptador()
+    {
+        try
+        {
+            EventWaitHandle e;
+            if (EventWaitHandle.TryOpenExisting(MenuJogo.ADAPTADOR, out e))
+                using (e) e.Set();
+        }
+        catch (UnauthorizedAccessException) { }
+        catch (WaitHandleCannotBeOpenedException) { }
     }
     public static bool Chamar(bool fim)
     {

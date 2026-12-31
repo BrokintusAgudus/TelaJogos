@@ -128,19 +128,11 @@ static class Tela
                : n.StartsWith("TV")    ? "a " + n
                                        : "a tela " + n;
     }
-    // Valor de resolucao ou limite de FPS para a tela. Placa fraca nao comeca em 4K.
-    public static string Valor(string id, string que)
+    // A saída do novo perfil segue a tela. Ajustes de qualidade são feitos dentro do jogo.
+    public static string Valor(Dados d, string que)
     {
-        var d = De(id);
-        if (d == null)
-            return null;
-        int w = d.W, h = d.H;
-        if (h > 1440 && w * 9 == h * 16 && Maquina.Atual.Forca < 3)
-        {
-            w = 1920;
-            h = 1080;
-        }
-        return (que == "W" ? w : que == "H" ? h : d.Hz).ToString();
+        if (d == null) return null;
+        return (que == "W" ? d.W : que == "H" ? d.H : d.Hz).ToString();
     }
 
     // Tela ativa na saida principal. Se as duas estiverem duplicadas, vale o monitor LG (1080p serve para
@@ -486,7 +478,7 @@ partial class Motor
                 var lg = new Dictionary<string, string>(atual);
                 foreach (var c in g.Chaves)
                     if (c.LG != null && lg.ContainsKey(c.Id))
-                        lg[c.Id] = Tela.Valor(outra, c.LG);
+                        lg[c.Id] = Tela.Valor(Tela.De(outra), c.LG);
                 Salvar(Perfil(g, outra), lg);
             }
             Log(g.Nome + ": " + atual.Count + " de " + g.Chaves.Count + " ajustes reconhecidos");
@@ -1172,12 +1164,23 @@ static class Programa
         if (a.Length == 2 && a[0] == "--diagnostico")
         {
             int d, v;
-            Caixa.Contar(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow, out d, out v);
+            string erros;
+            try
+            {
+                Caixa.Contar(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow, out d, out v);
+                erros = "erros em 14 dias: disco " + d + ", video " + v;
+            }
+            catch (Exception e)
+            {
+                if (!(e is UnauthorizedAccessException || e is System.Security.SecurityException ||
+                      e is System.Diagnostics.Eventing.Reader.EventLogException)) throw;
+                erros = "erros em 14 dias: registro do Windows indisponível";
+            }
             var o = Lista()
                         .Select(g => g.Nome + " | " + File.Exists(g.Arquivo) + " | " + g.Arquivo + " | " +
                                      g.Abrir)
                         .ToList();
-            o.Add("erros em 14 dias: disco " + d + ", video " + v);
+            o.Add(erros);
             o.Add("boot: " + Caixa.Boot());
             File.WriteAllLines(a[1], o.ToArray());
             return 0;
@@ -1525,7 +1528,7 @@ static class Programa
                            !Janela.Devolve(20, 2, 60, 5) && !Janela.Devolve(20, 0.3, 60, 0));
                 }
                 ok("cancelar: acaba quando o jogo fechou, quando o console saiu e no tempo certo",
-                   Cancelar.Acabou(true, 3, 9, 45, true) && !Cancelar.Acabou(true, 1, 90, 45, true) &&
+                   Cancelar.Acabou(true, 10, 19, 45, true) && !Cancelar.Acabou(true, 7, 9, 45, true) &&
                        Cancelar.Acabou(false, 0, 1, 45, false) && !Cancelar.Acabou(false, 0, 5, 6, true) &&
                        Cancelar.Acabou(false, 0, 6, 6, true) && Cancelar.Cedo(0.4) && !Cancelar.Cedo(1.5));
                 ok("musica em outro aparelho nao pausa",

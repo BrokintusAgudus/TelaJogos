@@ -564,6 +564,14 @@ static class Otimo
         const string reOrig = "[RenderConfig]\r\nResolution=3840x2160\r\nVSync=True\r\nMaxFrameRate=60\r\nUpscalingAlgorithm=None\r\nUpscalingQuality_FSR2=Quality\r\n";
         File.WriteAllText(reIni, reOrig);
         var reU = MotoresExtra.Detectar(reDir);
+        bool ajustou = MotoresExtra.AjustarTela(d, reU, 2560, 1440) &&
+            File.ReadAllText(reIni) == reOrig.Replace("3840x2160", "2560x1440") &&
+            !MotoresExtra.AjustarTela(d, reU, 2560, 1440) && MotoresExtra.Voltar(d, reU);
+        ok("saída RE: preserva gráficos e restaura o original", ajustou && File.ReadAllText(reIni) == reOrig);
+        File.WriteAllText(reIni, reOrig + "Resolution.idx=12\r\n");
+        ok("saída RE: preserva resolução com índice", !MotoresExtra.AjustarTela(d, reU, 1920, 1080) &&
+            File.ReadAllText(reIni) == reOrig + "Resolution.idx=12\r\n");
+        File.WriteAllText(reIni, reOrig);
         var pcAmd = new Maquina { Placa = "AMD Radeon RX 7600", VideoGB = 8 };
         var reRes = reU != null ? MotoresExtra.Otimizar(d, reU, "rapido", 120, 1920, 1080, pcAmd) : "";
         var reNovo = File.ReadAllText(reIni);

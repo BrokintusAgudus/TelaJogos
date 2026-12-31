@@ -270,6 +270,63 @@ static class MotoresExtra
         File.Delete(bak);
         return true;
     }
+
+    // Ajusta apenas resolucao de saida e tela cheia antes de abrir o jogo (sem mexer em graficos).
+    public static bool AjustarTela(string dir, JogoUnreal u, int w, int h)
+    {
+        if (u == null || string.IsNullOrEmpty(u.Arquivo) || !File.Exists(u.Arquivo) || w < 640 || h < 360)
+            return false;
+        try
+        {
+            var dados = File.ReadAllBytes(u.Arquivo);
+            var utf = new UTF8Encoding(false, true);
+            int inicio = dados.Take(3).SequenceEqual(Encoding.UTF8.GetPreamble()) ? 3 : 0;
+            var orig = utf.GetString(dados, inicio, dados.Length - inicio);
+            if (orig.Contains("\0") || Regex.IsMatch(orig, @"(?im)^\s*Resolution\.idx\s*=")) return false;
+            var txt = orig;
+            Action<string, string> rep = (padrao, val) =>
+            {
+                txt = Regex.Replace(txt, padrao, "${1}" + val + "${3}",
+                                    RegexOptions.IgnoreCase | RegexOptions.Multiline);
+            };
+            if (u.Motor == "re")
+                rep(@"^([ \t]*Resolution[ \t]*=[ \t]*)(\d+x\d+)(?=[ \t]*(?:[;#]|\r?$))()", w + "x" + h);
+            else if (u.Motor == "xml")
+            {
+                rep(@"(<(?:ScreenWidth|screenWidth)\s+value="")(\d+)("")", w.ToString(I));
+                rep(@"(<(?:ScreenHeight|screenHeight)\s+value="")(\d+)("")", h.ToString(I));
+            }
+            else if (u.Motor == "witcher")
+                rep(@"^(Resolution\s*=\s*""?)(\d+x\d+)(""?)", w + "x" + h);
+            else if (u.Motor == "elden")
+            {
+                rep(@"(<Resolution-FullScreenWidth>)(\d+)(</Resolution-FullScreenWidth>)", w.ToString(I));
+                rep(@"(<Resolution-FullScreenHeight>)(\d+)(</Resolution-FullScreenHeight>)", h.ToString(I));
+                rep(@"(<Resolution-BorderlessWidth>)(\d+)(</Resolution-BorderlessWidth>)", w.ToString(I));
+                rep(@"(<Resolution-BorderlessHeight>)(\d+)(</Resolution-BorderlessHeight>)", h.ToString(I));
+            }
+            else if (u.Motor == "source")
+            {
+                rep(@"(""setting\.defaultres""\s+"")(\d+)("")", w.ToString(I));
+                rep(@"(""setting\.defaultresheight""\s+"")(\d+)("")", h.ToString(I));
+            }
+            if (txt == orig)
+                return false;
+            var bak = Backup(dir, u);
+            if (!File.Exists(bak))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(bak));
+                File.Copy(u.Arquivo, bak, false);
+            }
+            if (!File.ReadAllBytes(u.Arquivo).SequenceEqual(dados)) return false;
+            Motor.Gravar(u.Arquivo, dados.Take(inicio).Concat(utf.GetBytes(txt)).ToArray());
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 }
 
 // Forca o Windows a abrir o executavel do jogo na placa de video dedicada (Alto Desempenho = GpuPreference=2).

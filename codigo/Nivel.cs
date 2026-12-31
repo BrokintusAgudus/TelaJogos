@@ -755,6 +755,9 @@ static class NivelConsole
     {
         if (!c.Serve)
             throw new InvalidOperationException();
+        // Verificar antes de desfazer o perfil anterior ou instalar qualquer peça.
+        if (c.Gerador != null)
+            using (File.Open(c.Gerador, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
         if (Linhas(dir, g.Nome).Count > 0)
             Tirar(dir, g.Nome);
         int m = fator == AUTO ? 2 : fator;
@@ -1224,6 +1227,8 @@ static class NivelConsole
     }
     public static string Erro(Exception e)
     {
+        if (e is IOException && ((e.HResult & 65535) == 32 || (e.HResult & 65535) == 33))
+            return "Arquivo em uso. Feche o jogo e aguarde a loja terminar a atualização antes de tentar novamente.";
         var w = e as WebException;
         if (w != null)
             return Atualiza.Porque(w.Response != null);
@@ -1533,6 +1538,11 @@ static class NivelConsole
             var r1 = retrato();
             var c1 = Olhar(g, p, "rtx", 621.47);
             c1.Gerador = Path.Combine(bin, "nvngx_dlssg.dll");
+            bool bloqueado = false;
+            using (File.OpenRead(c1.Gerador))
+                try { Por(d, g, c1, AUTO, s => {}); }
+                catch (IOException ex) { bloqueado = Erro(ex).Contains("Arquivo em uso"); }
+            o.Add(r("nivel: DLL em uso preserva a pasta", bloqueado && retrato() == r1 && !Ligado(d, g.Nome)));
             Por(d, g, c1, AUTO,
                 s =>
                 {});

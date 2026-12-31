@@ -197,7 +197,7 @@ partial class Inicio
         if (cfgLado != null)
         {
             var velho = cfgLado;
-            Sumir(velho, 160);
+            Sumir(velho, 160, true);
         }
         cfgLado = new Canvas { Width = CL, Height = 740 };
         Por(cfgLado, CX, 178);
@@ -205,6 +205,8 @@ partial class Inicio
         ajustes.Clear();
         ajustes.AddRange(DoAssunto(cfgQual));
         cfgLinha = Math.Min(cfgLinha, ajustes.Count - 1);
+        double passoLinha = Math.Min(76, cfgLado.Height / Math.Max(1, ajustes.Count));
+        double alturaLinha = passoLinha - (passoLinha < 70 ? 4 : 8);
         double y = 0;
         for (int i = 0; i < ajustes.Count; i++)
         {
@@ -270,7 +272,7 @@ partial class Inicio
             a.N.TextTrimming = TextTrimming.CharacterEllipsis;
             p.Children.Add(a.N);
             g.Children.Add(p);
-            a.B = new Border { Width = CL, Height = 68, CornerRadius = new CornerRadius(14),
+            a.B = new Border { Width = CL, Height = alturaLinha, CornerRadius = new CornerRadius(14),
                                Background = a.Chapa, Child = g };
             Por(a.B, 0, y);
             cfgLado.Children.Add(a.B);
@@ -281,7 +283,7 @@ partial class Inicio
                 MarcarConfig(false);
                 UsarAjuste(1);
             };
-            y += 76;
+            y += passoLinha;
             EscreverAjuste(a, true);
         }
         cfgAviso.Text = "";
@@ -806,6 +808,13 @@ partial class Inicio
                                   "No canto, com som, em qualquer tela");
             yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo imersão",
                                   "Na área de trabalho, com PS ou com o botão Xbox");
+            yield return Chave("Abrir Game Bar com PS/Xbox",
+                "Atalho do Windows. Desligue se aparecer o aviso ms-gamingoverlay. O menu PS continua ativo.",
+                Janela.PSnaGameBar, v =>
+                {
+                    if (!Janela.PreferirGameBar(v))
+                        cfgAviso.Text = v ? "Game Bar indisponível." : "Não foi possível alterar o atalho do Windows.";
+                });
             yield return new Ajuste {
                     Nome = "DS5Dongle (DualSense)",
                     Sub = () => Idioma.Qual == "en"

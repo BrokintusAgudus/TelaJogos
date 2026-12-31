@@ -38,7 +38,7 @@ sealed class Alice
         var texto = enc.GetString(antes, inicio, antes.Length - inicio);
         if (texto.Contains("\0") || !enc.GetBytes(texto).SequenceEqual(antes.Skip(inicio))) return null;
         var valores = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
-            { "ResX", w.ToString() }, { "ResY", h.ToString() }, { "Fullscreen", "False" }, { "ScreenPercentage", "100.000000" }
+            { "ResX", w.ToString() }, { "ResY", h.ToString() }, { "Fullscreen", "True" }, { "ScreenPercentage", "100.000000" }
         };
         if (leve)
         {
@@ -139,7 +139,7 @@ sealed class Alice
             var alvo = Editar(dados, 3440, 1440, true);
             string t = enc.GetString(alvo);
             ok("resolução e efeitos em " + enc.WebName, t.Contains("ResX=3440\r\nResY=1440") &&
-               t.Contains("Fullscreen=False") && t.Contains("MaxMultisamples=1 ; ação") &&
+               t.Contains("Fullscreen=True") && t.Contains("MaxMultisamples=1 ; ação") &&
                t.Contains("MaxSmoothedFrameRate=31") && t.Contains("UseVsync=True") &&
                t.EndsWith("[SystemSettingsEditor]\r\nResX=1280\r\nResY=720\r\n") && Editar(alvo, 3440, 1440, true) == alvo);
         }

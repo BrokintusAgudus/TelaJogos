@@ -235,13 +235,13 @@ partial class Inicio
         if (blocos.Count == 0 || palcoA == null)
             return;
         var b = blocos[bl][bc];
-        int vez = ++fundoVez;
         EscreverHeroi(b, ja);
         var m = Tocador.Agora;
         var de = b.Nome + (b.Nome == "Spotify" && m != null ? m.Titulo : "");
         if (de == fundoDe)
             return;
         fundoDe = de;
+        int vez = ++fundoVez;
         if (ja)
         {
             PorFundo(b, 0);
@@ -263,25 +263,37 @@ partial class Inicio
         fundoUsaA = !fundoUsaA;
         nova.Children.Clear();
         var c = PintarFundo(b);
-        c.CacheMode = new BitmapCache(Vezes);
+        // Só a animação precisa de uma textura extra. A arte original permanece nítida.
+        if (!Calmo) c.CacheMode = new BitmapCache(Math.Min(1.25, Vezes));
         nova.Children.Add(c);
         Panel.SetZIndex(nova, 1);
         Panel.SetZIndex(velha, 0);
         nova.BeginAnimation(OpacityProperty, null);
-        nova.Opacity = ms == 0 ? 1 : 0;
+        velha.BeginAnimation(OpacityProperty, null);
         velha.Opacity = 1;
-        if (ms > 0)
-            Anima(nova, OpacityProperty, 1, ms);
+        nova.Opacity = 1;
+        if (ms > 0 && !Calmo)
+        {
+            var entra = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(ms)) { EasingFunction = freia };
+            entra.Completed += (s, e) =>
+            {
+                // Uma troca rápida pode já ter reutilizado este painel.
+                if (nova.Children.Contains(c) && Panel.GetZIndex(velha) == 0)
+                    velha.Children.Clear();
+            };
+            nova.BeginAnimation(OpacityProperty, entra);
+        }
+        else velha.Children.Clear();
         if (!Calmo)
         {
             var g = new TransformGroup();
             var z = new ScaleTransform(1.035, 1.035, 960, 400);
             g.Children.Add(z);
             c.RenderTransform = g;
-            foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty })
-                z.BeginAnimation(
-                    p, new DoubleAnimation(1.035, 1,
-                                           TimeSpan.FromMilliseconds(1400)) { EasingFunction = freia });
+            var zoom = new DoubleAnimation(1.035, 1, TimeSpan.FromMilliseconds(1400)) { EasingFunction = freia };
+            z.BeginAnimation(ScaleTransform.ScaleXProperty, zoom);
+            zoom.Completed += (s, e) => c.CacheMode = null;
+            z.BeginAnimation(ScaleTransform.ScaleYProperty, zoom);
         }
     }
     void EscreverHeroi(Bloco b, bool ja)

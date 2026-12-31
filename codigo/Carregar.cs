@@ -324,9 +324,9 @@ partial class Inicio
                 Janelas.Centrar(daFrente, W0, H0);
             else
             {
-                Janelas.Encaixar(daFrente, LA, H0, AltBarra, 0, XA);
-                if (barra != null)
-                    barra.Em(XA, 0, LA, AltBarra);
+                cheia = Janelas.VideoInteiro(daFrente);
+                if (!cheia) Janelas.Encaixar(daFrente, LA, H0, AltBarra, 0, XA);
+                ExibirBarra();
             }
         }
         TirarTampa(460);

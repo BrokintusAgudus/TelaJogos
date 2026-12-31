@@ -433,12 +433,7 @@ partial class Inicio
                     {
                         b = Abre(z.Capa, Pontos(z.Capa, 200, 210));
                         if (b != null)
-                            lock (minis)
-                            {
-                                if (minis.Count > 200)
-                                    minis.Clear();
-                                minis[k] = b;
-                            }
+                            GuardarMini(k, b);
                     }
                 }
                 Dispatcher.BeginInvoke((Action)(() => pronto(b)));

@@ -183,29 +183,33 @@ partial class Inicio
         }
     }
     // Some devagar e so depois sai da tela. Se voltou a ser usado no caminho, fica.
-    readonly Dictionary<UIElement, int> vezes = new Dictionary<UIElement, int>();
+    // A vida do contador acompanha a do elemento, sem reter telas descartadas.
+    static readonly DependencyProperty VezDaTela = DependencyProperty.RegisterAttached(
+        "VezDaTela", typeof(int), typeof(Inicio), new PropertyMetadata(0));
     int Vez(UIElement e)
     {
-        int n;
-        vezes.TryGetValue(e, out n);
-        return vezes[e] = n + 1;
+        int n = (int)e.GetValue(VezDaTela) + 1;
+        e.SetValue(VezDaTela, n);
+        return n;
     }
-    void Sumir(FrameworkElement e, int ms)
+    void Sumir(FrameworkElement e, int ms, bool descartar = false)
     {
         int v = Vez(e);
         if (Calmo || e.Visibility != Visibility.Visible)
         {
             e.Visibility = Visibility.Collapsed;
+            if (descartar) telaApps.Children.Remove(e);
             return;
         }
         e.IsHitTestVisible = false;
         var a = new DoubleAnimation(0, TimeSpan.FromMilliseconds(ms)) { EasingFunction = freia };
         a.Completed += (s, x) =>
         {
-            if (vezes[e] != v)
+            if ((int)e.GetValue(VezDaTela) != v)
                 return;
             e.Visibility = Visibility.Collapsed;
             e.IsHitTestVisible = true;
+            if (descartar) telaApps.Children.Remove(e);
         };
         e.BeginAnimation(OpacityProperty, a);
     }
@@ -369,6 +373,10 @@ partial class Inicio
                                           new[] { 1220.0, 120 } };
     void Dormir()
     {
+        Dormir(Calmo || pg.Descanso == 1);
+    }
+    void Dormir(bool escurecer)
+    {
         if (saindo != null)
         {
             raiz.Children.Remove(saindo);
@@ -377,7 +385,7 @@ partial class Inicio
         dormindo = true;
         vitDesde = DateTime.Now;
         var com = fichas.Where(x => x.Fundo != null).ToList();
-        if (com.Count == 0 || Calmo || pg.Descanso == 1)
+        if (com.Count == 0 || escurecer)
         {
             Anima(descanso, OpacityProperty, 0.88, 1500);
             return;
@@ -403,7 +411,7 @@ partial class Inicio
         }
         vitrine.Children.Add(vitTexto);
         raiz.Children.Insert(raiz.Children.IndexOf(descanso), vitrine);
-        vitJogo = com.IndexOf(fichas[sel]);
+        vitJogo = sel >= 0 && sel < fichas.Count ? com.IndexOf(fichas[sel]) : -1;
         vitTroca = DateTime.MinValue;
         Anima(vitrine, OpacityProperty, 1, 1800);
         Vitrine();
@@ -424,29 +432,26 @@ partial class Inicio
             return;
         vitTroca = agora;
         var com = fichas.Where(x => x.Fundo != null).ToList();
+        if (com.Count == 0)
+        {
+            Tirar(300);
+            Anima(descanso, OpacityProperty, 0.88, 300);
+            return;
+        }
         vitJogo = (vitJogo + 1) % com.Count;
         var f = com[vitJogo];
         int vez = ++vitVez;
         var dona = vitrine;
-        var a = Melhor(f);
+        if (Mapa.Teste != null)
+        {
+            var imagem = Fundo(f);
+            if (imagem != null) Passar(imagem, Logo(f.Logo), vez);
+            return;
+        }
         ThreadPool.QueueUserWorkItem(
             _ =>
             {
-                BitmapImage b = null;
-                try
-                {
-                    b = new BitmapImage();
-                    b.BeginInit();
-                    b.CacheOption = BitmapCacheOption.OnLoad;
-                    b.DecodePixelWidth = Pontos(a, 1920, 1920);
-                    b.UriSource = new Uri(a);
-                    b.EndInit();
-                    b.Freeze();
-                }
-                catch (Exception)
-                {
-                    b = null;
-                }
+                var b = Fundo(f);
                 var l = Logo(f.Logo);
                 Dispatcher.BeginInvoke((Action)(() =>
                                                 {
@@ -460,6 +465,8 @@ partial class Inicio
         var nova = vitUsaA ? vitB : vitA;
         var velha = vitUsaA ? vitA : vitB;
         vitUsaA = !vitUsaA;
+        nova.BeginAnimation(OpacityProperty, null);
+        nova.Opacity = 0;
         nova.Source = b;
         Encaixar(nova);
         var z = new ScaleTransform(1.02, 1.02, nova.Width / 2, nova.Height / 2);
@@ -476,8 +483,7 @@ partial class Inicio
         t.BeginAnimation(TranslateTransform.XProperty,
                          new DoubleAnimation(vez % 2 == 0 ? 22 : -22, vez % 2 == 0 ? -22 : 22,
                                              TimeSpan.FromSeconds(TROCA + 3)));
-        Anima(nova, OpacityProperty, 0.8, 2200);
-        Anima(velha, OpacityProperty, 0, 2200);
+        Anima(nova, OpacityProperty, 1, 2200);
         var c = cantos[vez % cantos.Length];
         Action muda = () =>
         {

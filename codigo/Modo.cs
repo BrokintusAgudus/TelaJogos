@@ -42,7 +42,19 @@ static class Modo
             else if (!string.IsNullOrEmpty(pasta))
             {
                 var u = Otimo.DaUnreal(pasta, true);
-                if (u != null && u.Motor == null && u.Registro == null && Unreal.AjustarTela(dir, u, w, h))
+                if (u != null && u.Registro != null)
+                {
+                    var res = Unity.DeAgora(u);
+                    if (Mapa.Teste == null && res != null && res[0] > 0 &&
+                        (res[0] != w || res[1] != h) && Unity.Otimizar(dir, u, w, h, true))
+                        motor.Log(g.Nome + ": saída Unity em " + w + "x" + h);
+                }
+                else if (u != null && u.Motor != null)
+                {
+                    if (MotoresExtra.AjustarTela(dir, u, w, h))
+                        motor.Log(g.Nome + ": saída do jogo em " + w + "x" + h);
+                }
+                else if (u != null && Unreal.AjustarTela(dir, u, w, h))
                     motor.Log(g.Nome + ": janela sem bordas em " + w + "x" + h);
             }
             return true;

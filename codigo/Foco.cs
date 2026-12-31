@@ -1090,7 +1090,7 @@ partial class Inicio
     bool ComFoco
     {
         get {
-            return dentro && !proprio && bots.Moldura && !solta && !cheia && !tecAberto && foco != null &&
+            return dentro && !appSemFoco && !proprio && bots.Moldura && !solta && !cheia && !tecAberto && foco != null &&
                    foco.Tem;
         }
     }

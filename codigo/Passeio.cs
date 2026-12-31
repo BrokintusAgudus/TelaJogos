@@ -152,6 +152,56 @@ partial class Inicio
             };
             tela("inicio", () =>
                            {});
+            if (!vazio)
+            {
+                int anterior = j.pg.Fundo;
+                try
+                {
+                    j.pg.Fundo = 0;
+                    j.Ir(0, true);
+                    var amostras = new List<string> { "troca,amostra,alpha_minimo" };
+                    foreach (int k in new[] { 1, 2, 1, 0 })
+                    {
+                        j.Ir(k);
+                        for (int q = 0; q < 12; q++)
+                        {
+                            espera(18);
+                            v.UpdateLayout();
+                            var d = new DrawingVisual();
+                            using (var dc = d.RenderOpen())
+                                dc.DrawRectangle(new VisualBrush(j.artesDaFila) {
+                                    ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, 1920, 1080),
+                                    Stretch = Stretch.Fill }, null, new Rect(0, 0, 64, 36));
+                            var r = new RenderTargetBitmap(64, 36, 96, 96, PixelFormats.Pbgra32);
+                            r.Render(d);
+                            var pixels = new byte[64 * 36 * 4];
+                            r.CopyPixels(pixels, 256, 0);
+                            int menor = 255;
+                            for (int y = 1; y < 35; y++)
+                                for (int x = 1; x < 63; x++)
+                                    menor = Math.Min(menor, pixels[(y * 64 + x) * 4 + 3]);
+                            amostras.Add(k + "," + q + "," + menor);
+                        }
+                    }
+                    File.WriteAllLines(IOPath.Combine(pasta, "transicoes.csv"), amostras);
+                    if (amostras.Skip(1).Any(a => int.Parse(a.Split(',')[2]) < 248))
+                        throw new Exception("fundo transparente no meio da troca");
+                    o.Add("PASSOU  transições: 48 amostras do fundo sem perda de cobertura");
+                    j.wpAtivo = new WallpaperEngine.Papel { Tipo = "image", Midia = j.fichas[0].Fundo };
+                    foreach (int k in new[] { 1, 3, 2 }) { j.Ir(k); espera(40); }
+                    espera(780);
+                    if (j.titulo.Text != NomeBonito(j.fichas[2].G.Titulo) || j.bloco.Opacity < 0.95)
+                        throw new Exception("informações antigas com papel de parede");
+                    o.Add("PASSOU  troca rápida com papel de parede: último título visível");
+                }
+                catch (Exception erro) { o.Add("FALHOU  transições: " + erro.Message); }
+                finally
+                {
+                    j.wpAtivo = null;
+                    j.pg.Fundo = anterior;
+                    j.Ir(0, true);
+                }
+            }
             tela("para os lados",
                  () =>
                  {
@@ -175,7 +225,19 @@ partial class Inicio
             tela("energia", () => j.Usar(Tecla.Opcoes));
             tela("saude", () => j.Usar(Tecla.Quadrado));
             tela("biblioteca", () => j.VerBiblioteca());
-            tela("aplicativos", () => j.VerApps());
+            tela("aplicativos", () =>
+            {
+                j.VerApps();
+                var bloco = j.blocos[j.bl][j.bc];
+                j.PorFundo(bloco, 30);
+                j.PorFundo(bloco, 30);
+                espera(1550);
+                var atual = j.fundoUsaA ? j.palcoA : j.palcoB;
+                var anterior = j.fundoUsaA ? j.palcoB : j.palcoA;
+                if (anterior.Children.Count != 0 || atual.Children.Count != 1 ||
+                    atual.Children[0].CacheMode != null)
+                    throw new Exception("Fundo anterior ou textura de transição retida");
+            });
             for (int k = 0; k < ASSUNTOS.Length; k++)
             {
                 int a = k;
@@ -303,6 +365,20 @@ partial class Inicio
                 tela("mais", () => j.VerMais(j.fichas[0]));
                 tela("otimizar", () => j.VerOtimo(j.fichas[1]));
                 tela("controle", () => j.VerControle(j.fichas[2]));
+                var pequena = j.Img(j.fichas[0].Capa, 3840);
+                o.Add((pequena != null && pequena.PixelWidth == 300 ? "PASSOU  " : "FALHOU  ") +
+                      "memória: não ampliar uma capa de 300 pixels para 4K");
+                if (pequena != null)
+                {
+                    for (int i = 0; i < 160; i++) j.GuardarMini("mini-teste-" + i, pequena);
+                    o.Add((j.bytesMini <= LimiteMiniaturas && j.minis.Count <= 128 &&
+                           j.minis.ContainsKey("mini-teste-159") ? "PASSOU  " : "FALHOU  ") +
+                          "memória: miniaturas limitadas por tamanho e quantidade");
+                }
+                lock (j.imagens)
+                    o.Add((j.imagens.Values.Sum(b => BytesArte(b)) <= LimiteArtes &&
+                           j.ordemImagens.Count == j.imagens.Count ? "PASSOU  " : "FALHOU  ") +
+                          "memória: cache de artes até 64 MiB e sem chaves órfãs");
                 tela("sem arte", () => j.Ir(7));
                 tela("capa que chega",
                      () =>
@@ -323,6 +399,21 @@ partial class Inicio
                          espera(700);
                      });
             }
+            tela("atalho PS sem Game Bar", () =>
+            {
+                j.VerConfig(3, 0);
+                int tamanho = j.telaApps.Children.Count;
+                for (int n0 = 0; n0 < 6; n0++) j.EncherConfig();
+                espera(450);
+                if (j.telaApps.Children.Count > tamanho) throw new Exception("painéis antigos acumulados");
+                int i = j.ajustes.FindIndex(x => x.Nome == "Abrir Game Bar com PS/Xbox");
+                if (i < 0 || Mapa.Teste == null || BarraXbox.Disponivel() || BarraXbox.Gravar())
+                    throw new Exception("Game Bar não deveria ser chamada no teste");
+                j.cfgLinha = i;
+                j.MarcarConfig(false);
+                if (j.ajustes.Any(a => Canvas.GetTop(a.B) + a.B.Height > 760))
+                    throw new Exception("controle sobreposto ao rodapé");
+            });
             tela("hub ajustes", () =>
             {
                 j.VerConfig(3, 0);
@@ -374,6 +465,8 @@ partial class Inicio
             {
                 try { o.AddRange(Alice.Testar(pasta)); }
                 catch (Exception erro) { o.Add("FALHOU  Alice: " + erro); }
+                try { TelaInteira.Testar(); o.Add("PASSOU  tela cheia sem borda: 1080p, segundo monitor, 4K e ultrawide"); }
+                catch (Exception erro) { o.Add("FALHOU  tela cheia: " + erro); }
                 try { MenuJogo.TestarFocoPS(); o.Add("PASSOU  menu PS: controle sem ativação, teclado e reabertura"); }
                 catch (Exception erro) { o.Add("FALHOU  menu PS: " + erro); }
                 try { MenuJogo.TestarEntrada(pasta); o.Add("PASSOU  teclado no jogo: foco, abrir, digitar, apagar e voltar"); }

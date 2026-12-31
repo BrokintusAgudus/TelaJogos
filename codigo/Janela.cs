@@ -493,13 +493,7 @@ partial class Janela : Form
                                Sub = "Fica ao lado do relógio, sem atrapalhar.", Valor = ComWindows,
                                Muda = () =>
                                {
-                                   using (var k = Registry.CurrentUser.CreateSubKey(RUN)) if (ComWindows())
-                                   {
-                                       k.DeleteValue("TelaJogos", false);
-                                       Espera0();
-                                   }
-                                   else k.SetValue("TelaJogos",
-                                                   "\"" + Application.ExecutablePath + "\" --minimizado");
+                                   if (MudarInicioWindows(false)) Espera0();
                                } });
         opcoes.Add(new Opcao { Id = "alexa", Texto = "Controle pela Alexa (rede local)",
                                Sub = "Grátis e sem nuvem. Diga \"Alexa, descubra dispositivos\" para " +
@@ -928,8 +922,36 @@ partial class Janela : Form
     }
     static bool ComWindows()
     {
-        using (var k = Registry.CurrentUser.OpenSubKey(RUN)) return k != null &&
-            k.GetValue("TelaJogos") != null;
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(RUN))
+                return k != null && k.GetValue("TelaJogos") != null;
+        }
+        catch (System.Security.SecurityException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+        catch (IOException) { return false; }
+    }
+    bool MudarInicioWindows(bool apenasLigar)
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(RUN))
+            {
+                if (k == null) throw new UnauthorizedAccessException();
+                if (k.GetValue("TelaJogos") == null)
+                    k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado");
+                else if (!apenasLigar) k.DeleteValue("TelaJogos", false);
+            }
+            return true;
+        }
+        catch (Exception e)
+        {
+            if (!(e is System.Security.SecurityException || e is UnauthorizedAccessException || e is IOException))
+                throw;
+            motor.Log("Inicialização com o Windows indisponível: " + e.Message);
+            Avisar("TelaJogos", "O Windows não permitiu alterar a inicialização.", ToolTipIcon.Warning);
+            return false;
+        }
     }
     void Nomes()
     {
@@ -1417,8 +1439,24 @@ partial class Janela : Form
     const string GB = @"Software\Microsoft\GameBar", NEXUS = "UseNexusForGameBarEnabled";
     public static bool PSnaGameBar()
     {
-        using (var k = Registry.CurrentUser.OpenSubKey(GB)) return k == null ||
-            !0.Equals(k.GetValue(NEXUS, 1));
+        if (Mapa.Teste != null) return false;
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(GB)) return k == null ||
+                !0.Equals(k.GetValue(NEXUS, 1));
+        }
+        catch (Exception) { return false; }
+    }
+    public static bool PreferirGameBar(bool ligar)
+    {
+        if (Mapa.Teste != null || ligar && !BarraXbox.Disponivel()) return false;
+        try
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(GB))
+                k.SetValue(NEXUS, ligar ? 1 : 0, RegistryValueKind.DWord);
+            return PSnaGameBar() == ligar;
+        }
+        catch (Exception) { return false; }
     }
     void TrocarPS()
     {
@@ -1432,8 +1470,11 @@ partial class Janela : Form
                                   "Win + G. Se você desligou a opção do botão guia na Steam, ligue de novo.",
                             "TelaJogos", MessageBoxButtons.OKCancel) != DialogResult.OK)
             return;
-        using (var k = Registry.CurrentUser.CreateSubKey(GB))
-            k.SetValue(NEXUS, paraGB ? 1 : 0, RegistryValueKind.DWord);
+        if (!PreferirGameBar(paraGB))
+        {
+            AvisoRecado.Mostrar("TelaJogos", "Não foi possível alterar o atalho da Game Bar.");
+            return;
+        }
         motor.Log("Botao PS: " + (paraGB ? "Game Bar" : "Steam"));
         if (paraGB)
             Abrir("steam://open/settings/controller");
@@ -1452,6 +1493,11 @@ partial class Janela : Form
     }
     void GameBar()
     {
+        if (!BarraXbox.Disponivel())
+        {
+            AvisoRecado.Mostrar("TelaJogos", BarraXbox.Falta);
+            return;
+        }
         Hide();
         Abrir("ms-gamebar:");
     }
@@ -1475,8 +1521,8 @@ partial class Janela : Form
             TirarCapturaGlobal();
         else if (m.Msg == 0x312 && m.WParam.ToInt32() == 8)
         {
-            Rato.Tecla(0x47, 0x5B, 0x12);
-            AvisoRecado.Mostrar("TelaJogos", Idioma.T("Salvando os últimos 30 segundos..."), NoOutroCanto());
+            AvisoRecado.Mostrar("TelaJogos", BarraXbox.Gravar() ? Idioma.T("Salvando os últimos 30 segundos...") :
+                                BarraXbox.Falta, NoOutroCanto());
         }
         else if (m.Msg == 0x312 && m.WParam.ToInt32() == 3)
         {
@@ -1559,8 +1605,7 @@ partial class Janela : Form
         mapeador = new Mapeador(motor.Log);
         if (!RegisterHotKey(h, 3, 0x4000 | 2 | 4, 0x7A))
             motor.Log("AVISO: atalho Ctrl+Shift+F11 ja usado por outro programa");
-        var ped = new EventWaitHandle(false, EventResetMode.AutoReset, Pedido.SINAL);
-        Pedido.Pegar(dir); // joga fora pedido velho
+        var ped = Pedido.Iniciar();
         ThreadPool.RegisterWaitForSingleObject(ped,
                                                (o, t) =>
                                                {
@@ -1704,9 +1749,9 @@ partial class Janela : Form
             menu.Opening += (s, e) => mi.Checked = x.Valor();
             menu.Items.Add(mi);
         }
-        Espera0();
+        if (!ensaioLocal) Espera0();
         var entrou = Entrada.Hora();
-        bool chegou = comWindows && Entrada.Agora(entrou, DateTime.Now) && Arranque.Primeira(dir, entrou);
+        bool chegou = !ensaioLocal && comWindows && Entrada.Agora(entrou, DateTime.Now) && Arranque.Primeira(dir, entrou);
         if (chegou && Arranque.Ligado(dir))
         {
             esperando = Arranque.Comandos(dir);
@@ -1715,7 +1760,7 @@ partial class Janela : Form
             emFilaNomes = Arranque.Nomes(dir, "", "depois");
             esperaDesde = DateTime.Now;
         }
-        LigarAlexa();
+        if (!ensaioLocal) LigarAlexa();
         if (direto && chegou)
         {
             var td = new System.Windows.Forms.Timer { Interval = 300 };
@@ -1734,7 +1779,7 @@ partial class Janela : Form
             motor.Log("PC ligou: abrindo o modo console");
             cortina.Passo(completo);
         }
-        else
+        else if (!ensaioLocal)
             Primeiro.Sair(); // so quando o PC acabou de ligar
         menu.Items.Add("Ver registro", null,
                        (s, e) =>
@@ -1983,7 +2028,7 @@ partial class Janela : Form
     {
         if (!ligado || !ligadas.Contains(g.Casa))
             return atual;
-        if (Quantas.Ler(dir) == "juntas" && atual != null && g.Casa != atual)
+        if (Quantas.Ler(dir) == "duas" && atual != null && g.Casa != atual)
         {
             var da = Tela.De(atual);
             var dc = Tela.De(g.Casa);
@@ -1995,7 +2040,7 @@ partial class Janela : Form
     string CasaOutro(string pasta)
     {
         string c;
-        return telasOutros.TryGetValue(pasta, out c) ? c : Tela.TV;
+        return telasOutros.TryGetValue(pasta, out c) ? c : atual ?? Tela.Atual() ?? Tela.TV;
     }
     readonly Lancador iniciador = new Lancador(Programa.PastaSteam());
     static string NumeroDe(Jogo g)
@@ -2015,6 +2060,8 @@ partial class Janela : Form
         Jogo g;
         if (!outros.TryGetValue(pasta, out g))
             outros[pasta] = g = new Jogo(pasta, "") { Titulo = pasta, Casa = CasaOutro(pasta) };
+        else if (!telasOutros.ContainsKey(pasta) && g != doConsole && g != daJanela)
+            g.Casa = CasaOutro(pasta);
         if (g.Abrir == null)
         {
             var i = Programa.Instalados().FirstOrDefault(x => x.Nome == pasta);
@@ -2581,6 +2628,7 @@ partial class Janela : Form
             if (rapida)
                 foto = SemEncerrado(foto, pidJan);
             procs = new HashSet<string>(foto.Values, StringComparer.OrdinalIgnoreCase);
+            BarraXbox.Vigiar(NoConsole() || doConsole != null || sessao, procs.Contains("OpenWith"));
             var ab = new HashSet<Jogo>(motor.Jogos.Where(Aberto));
             foreach (var p in Vigia.Outros(foto))
                 if (p != "JogoTeste")
@@ -2602,7 +2650,7 @@ partial class Janela : Form
                         break;
                     }
             daVez = Vez(daVez, ab, abertosAntes, doConsole ?? daJanela);
-            auto.Destino = ligado && daVez != null ? daVez.Casa : null;
+            auto.Destino = ligado && daVez != null ? Alvo(daVez) : null;
             auto.Ficar = doConsole != null || NoConsole();
             // O iniciador do jogo ja abriu: a tela e a resolucao mudam agora, antes de o jogo nascer.
             Jogo la = null;
@@ -2615,7 +2663,7 @@ partial class Janela : Form
                     if (daVez != la)
                         motor.Log("Iniciador aberto: " + la.Titulo);
                     daVez = la;
-                    auto.Destino = ligado ? la.Casa : null;
+                    auto.Destino = ligado ? Alvo(la) : null;
                 }
             }
             if (ab.Count > 0 || la != null) modoAte = DateTime.Now.AddSeconds(3);
@@ -2630,7 +2678,7 @@ partial class Janela : Form
             bool noConsole = doConsole != null || NoConsole();
             if (!NoConsole() || ab.Count > 0)
                 usandoApp = false;
-            bool querTurbo = (ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked;
+            bool querTurbo = !ensaioLocal && (ab.Count > 0 || noConsole && !usandoApp) && turboLigado && !pausa.Checked;
             if (querTurbo)
                 turboFica = DateTime.Now.AddSeconds(4);
             turbo.Passo(querTurbo || (turboLigado && !pausa.Checked && DateTime.Now < turboFica), ab, foto);
@@ -2688,7 +2736,7 @@ partial class Janela : Form
                 }
                 // so abre os arquivos quando algo mudou, ou a cada 30 s
                 var agora = string.Join("|", motor.Jogos.Select(g => Alvo(g) + ab.Contains(g)).ToArray());
-                var r = agora != chave || n % 30 == 0 ? motor.Rodada(Alvo, g => ab.Contains(g))
+                var r = !ensaioLocal && (agora != chave || n % 30 == 0) ? motor.Rodada(Alvo, g => ab.Contains(g))
                                                       : new List<string>();
                 chave = agora;
                 if (r.Count > 0)
@@ -2812,8 +2860,10 @@ partial class Janela : Form
     int porAtras;
     DateTime firme;
     // O console abriu bem e a barra do Windows existe: a proxima ligada tambem comeca pelo TelaJogos.
+    readonly bool ensaioLocal = Environment.GetEnvironmentVariable("TELAJOGOS_ENSAIO_LOCAL") == "1";
     void Armar(bool la)
     {
+        if (ensaioLocal) return;
         if (armou || !direto || !completo || !ComWindows())
             return;
         if (!Casca.Barra())
@@ -2856,6 +2906,7 @@ partial class Janela : Form
     }
     void Espera0()
     {
+        if (ensaioLocal) return;
         Desarmar();
         try
         {
@@ -3005,9 +3056,13 @@ partial class Janela : Form
     void AtualizarPonteXbox(HashSet<Jogo> ab, Dictionary<uint, string> foto)
     {
         var outros = foto != null ? Vigia.Outros(foto) : new HashSet<string>();
+        outros.Remove("JogoTeste");
+        foreach (var c in canceladas) outros.Remove(c.G.Nome);
         bool temJogo = (ab != null && ab.Count > 0) || outros.Count > 0;
         if (!temJogo)
         {
+            // Launchers antigos podem demorar mais de 45 s para iniciar o executável.
+            if (doConsole != null && NoConsole() && DateTime.Now < xboxAte.AddSeconds(135)) return;
             if (DateTime.Now > xboxAte)
             {
                 ultimoJogoXbox = "";
@@ -3016,7 +3071,8 @@ partial class Janela : Form
             }
             return;
         }
-        if (!ctl.Ligado || !ctl.Sony || !PonteXbox.LigadoConfig(dir))
+        // A própria ponte pode virar a fonte ativa. Conferir o controle físico também.
+        if (!ctl.SonyAtivo || !PonteXbox.LigadoConfig(dir))
         {
             if (PonteXbox.Ativo)
                 PonteXbox.Desligar(motor.Log);
@@ -3356,6 +3412,11 @@ partial class Janela : Form
     // anota o que aconteceu de verdade.
     void PrepararPC()
     {
+        if (ensaioLocal)
+        {
+            Preparo.Por(dir, Preparo.FIM, "Teste de abertura");
+            return;
+        }
         if (pausa.Checked)
         {
             Preparo.Por(dir, Preparo.FIM, "O app está pausado", false);
@@ -3544,11 +3605,9 @@ partial class Janela : Form
     // Para o modo console abrir com o Windows, o app tambem precisa abrir.
     void PorDireto(bool sim)
     {
+        if (sim && !ComWindows() && !MudarInicioWindows(true)) return;
         direto = sim;
         Guardar(arqDireto, sim);
-        if (sim && !ComWindows())
-            using (var k = Registry.CurrentUser.CreateSubKey(RUN))
-                k.SetValue("TelaJogos", "\"" + Application.ExecutablePath + "\" --minimizado");
         motor.Log("Modo console com o Windows: " + (sim ? "ligado" : "desligado"));
         Espera0();
     }
@@ -3761,9 +3820,14 @@ partial class Janela : Form
     }
     void Atender()
     {
-        var p = Pedido.Pegar(dir);
-        if (p == null)
-            return;
+        foreach (var p in Pedido.Preparar(Pedido.Ler()))
+        {
+            if (sair || IsDisposed) break;
+            ExecutarPedido(p);
+        }
+    }
+    void ExecutarPedido(string[] p)
+    {
         if (p[0] == "windows")
             IrAoWindows();
         else if (p[0] == "console")
@@ -3991,13 +4055,14 @@ partial class Janela : Form
     }
     void Assentar(Jogo g)
     {
-        if (pausa.Checked || adaptado != g.Nome || assentou >= 4) return;
-        bool aliceAtiva = Alice.Eh(g) && alice.Preparado;
+        if (pausa.Checked || adaptado != g.Nome) return;
+        // O UE3 do Alice reescreve a resolução ao receber WM_SIZE. Usar o modo nativo do INI.
+        if (Alice.Eh(g)) return;
         var h = Janelas.GetForegroundWindow();
-        if (h == IntPtr.Zero || Janelas.IsIconic(h) || IsHungAppWindow(h)) return;
+        if (!TelaInteira.Principal(h) || IsHungAppWindow(h)) return;
         var dono = Janelas.Dono(h);
         if (Cena.EhLauncher(dono) || Janelas.Classe(h) == "#32770" ||
-            (aliceAtiva ? !Alice.Executavel(dono) : !DoJogo(h, dono, g))) return;
+            !DoJogo(h, dono, g)) return;
         var antes = SetThreadDpiAwarenessContext(new IntPtr(-4));
         try
         {
@@ -4005,16 +4070,17 @@ partial class Janela : Form
             if (!Medir(h, out r) || r.r - r.l < 640 || r.b - r.t < 360) return;
             var tela = Screen.FromHandle(h).Bounds;
             int estilo = Janelas.GetWindowLong(h, -16);
-            if (aliceAtiva)
+            bool consoleAtivo = doConsole == g && (DateTime.Now - consolePediu).TotalSeconds < 90;
+            if (!consoleAtivo && !Pequena(r.r - r.l, r.b - r.t, tela.Width, tela.Height, estilo)) return;
+            if (janelaAdaptada != h || telaAdaptada != tela)
             {
-                if ((estilo & 0xC40000) == 0 && r.l == tela.Left && r.t == tela.Top &&
-                    r.r == tela.Right && r.b == tela.Bottom) return;
-                Janelas.SetWindowLong(h, -16, estilo & ~0xC40000);
+                janelaAdaptada = h;
+                telaAdaptada = tela;
+                assentou = 0;
             }
-            else if (!Pequena(r.r - r.l, r.b - r.t, tela.Width, tela.Height, estilo)) return;
+            if (assentou >= 4 || TelaInteira.Ocupa(h)) return;
             assentou++;
-            Janelas.SetWindowPos(h, IntPtr.Zero, tela.X, tela.Y, tela.Width, tela.Height,
-                                 0x4u | 0x10u | 0x4000u | (aliceAtiva ? 0x20u : 0u));
+            if (!TelaInteira.Ajustar(h, tela)) motor.Log("Não foi possível ajustar a janela de " + g.Nome);
         }
         finally { SetThreadDpiAwarenessContext(antes); }
     }
@@ -4065,9 +4131,8 @@ partial class Janela : Form
             return false;
         }
     }
-    // Uma vez por partida, e so com memoria sobrando.
-    DateTime adiantei;
-    void Adiantar(bool calmo)
+    // Só criar o processo da interface quando a janela do jogo já tiver fechado.
+    void PrepararRetorno()
     {
         try
         {
@@ -4084,11 +4149,6 @@ partial class Janela : Form
                 return;
             adianto = Process.Start(new ProcessStartInfo(Application.ExecutablePath,
                                                          "--console adianta") { UseShellExecute = false });
-            if (calmo)
-            {
-                adianto.PriorityClass = ProcessPriorityClass.BelowNormal;
-                motor.Log("Console preparado para a volta");
-            }
         }
         catch (Exception x)
         {
@@ -4130,17 +4190,7 @@ partial class Janela : Form
         double aberto = (DateTime.Now - viuJogo).TotalSeconds;
         if (Janelas.IsWindow(ultimaJan))
         {
-            if (sumiuEm != DateTime.MinValue)
-            {
-                Desistir();
-                adiantei = DateTime.MinValue;
-            }
-            if (aberto >= 45 && !Pronto() && viuJogo != adiantei)
-            {
-                adiantei = viuJogo;
-                if (Medidores.LivreGB() >= 6)
-                    Adiantar(true);
-            }
+            if (sumiuEm != DateTime.MinValue) Desistir();
             return;
         }
         if (aberto < (Acabou(pidJan) ? 15 : 60))
@@ -4153,7 +4203,7 @@ partial class Janela : Form
             sumiuEm = DateTime.Now;
             motor.Log("A janela do jogo fechou");
             if (!Pronto())
-                Adiantar(false);
+                PrepararRetorno();
             if (Pronto())
                 ordemPrepara.Set();
         }
@@ -4329,9 +4379,11 @@ partial class Janela : Form
     readonly Alice alice = new Alice();
     DateTime aliceAte;
     string adaptado;
+    IntPtr janelaAdaptada;
+    Rectangle telaAdaptada;
     void Jogar(Jogo g)
     {
-        if (ctl.Ligado && ctl.Sony && PonteXbox.LigadoConfig(dir) &&
+        if (ctl.SonyAtivo && PonteXbox.LigadoConfig(dir) &&
             !PonteXbox.SuportaPS5Nativo(string.IsNullOrEmpty(g.Titulo) ? g.Nome : g.Titulo,
                                         g.Onde != null ? g.Onde() : null))
         {
@@ -4351,9 +4403,9 @@ partial class Janela : Form
             ligadas = Troca.Conectadas();
             var alvo = Alvo(g);
             daVez = g;
-            auto.Destino = ligado ? g.Casa : null;
+            auto.Destino = ligado ? alvo : null;
             folga.Mais(DateTime.Now);
-            motor.Rodada(Alvo, Aberto); // primeiro os graficos, depois a tela
+            if (!ensaioLocal) motor.Rodada(Alvo, Aberto); // primeiro os graficos, depois a tela
             if (!Aberto(g))
             {
                 var av = auto.Preparar(t);
@@ -4385,7 +4437,7 @@ partial class Janela : Form
                     alice.Depois(motor.Log);
                     alice.Antes(dir, w, h, motor.Log);
                     aliceAte = DateTime.Now.AddMinutes(3);
-                    if (alice.Preparado) adaptado = g.Nome;
+                    adaptado = g.Nome;
                 }
                 else if (Modo.Preparar(motor, dir, g, w, h)) adaptado = g.Nome;
             }

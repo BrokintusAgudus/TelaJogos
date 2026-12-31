@@ -239,12 +239,9 @@ static class Tocador
                     {
                         Passo();
                     }
-                    catch (System.Runtime.InteropServices.COMException)
-                    {
-                    }
-                    catch (InvalidOperationException)
-                    {
-                    }
+                    catch (System.Runtime.InteropServices.COMException) { sessoes = null; }
+                    catch (InvalidOperationException) { sessoes = null; }
+                    catch (UnauthorizedAccessException) { sessoes = null; }
                 }
                 ja.WaitOne(1000);
             }
@@ -276,10 +273,13 @@ static class Tocador
         return p == null ||
                Vazio(new Musica { App = "Spotify", Titulo = p.Title ?? "", Artista = p.Artist ?? "" });
     }
+    // Reutilizar o gerenciador nesta thread. As sessões são consultadas a cada passo.
+    static GlobalSystemMediaTransportControlsSessionManager sessoes;
     [MethodImpl(MethodImplOptions.NoInlining)]
     static void Passo()
     {
-        var g = Espera(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
+        if (sessoes == null) sessoes = Espera(GlobalSystemMediaTransportControlsSessionManager.RequestAsync());
+        var g = sessoes;
         if (g == null)
             return;
         if (ordem == "tocar")

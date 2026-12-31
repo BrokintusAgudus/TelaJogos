@@ -284,7 +284,6 @@ partial class Janela
         if (!porCima || NoConsole())
             return;
         porCima = false;
-        adiantei = DateTime.MinValue;
         Vivo.Largar(dir);
         if (irWindows)
         {

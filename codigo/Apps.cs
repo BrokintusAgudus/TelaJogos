@@ -524,6 +524,42 @@ static class Janelas
         if (IsWindow(h))
             PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero);
     }
+    [DllImport("user32.dll")]
+    static extern bool GetClientRect(IntPtr h, out RET r);
+    [DllImport("user32.dll")]
+    static extern bool ClientToScreen(IntPtr h, ref System.Drawing.Point p);
+    [DllImport("user32.dll")]
+    static extern IntPtr GetWindow(IntPtr h, uint comando);
+
+    public static bool CobreVideo(System.Drawing.Rectangle area, System.Drawing.Rectangle monitor)
+    {
+        return area.Width > 0 && area.Height > 0 &&
+               Math.Abs(area.Left - monitor.Left) <= 2 && Math.Abs(area.Top - monitor.Top) <= 2 &&
+               Math.Abs(area.Right - monitor.Right) <= 2 && Math.Abs(area.Bottom - monitor.Bottom) <= 2;
+    }
+    public static bool VideoInteiro(IntPtr h)
+    {
+        RET r;
+        var p = new System.Drawing.Point();
+        if (IsIconic(h) || !GetClientRect(h, out r) || !ClientToScreen(h, ref p)) return false;
+        return CobreVideo(new System.Drawing.Rectangle(p.X, p.Y, r.r, r.b),
+                          System.Windows.Forms.Screen.FromHandle(h).Bounds);
+    }
+    public static void OrdenarBarra(IntPtr app, IntPtr faixa, IntPtr frente)
+    {
+        if (app == IntPtr.Zero || faixa == IntPtr.Zero || frente != app) return;
+        if ((GetWindowLong(faixa, -20) & 8) == 0)
+            SetWindowPos(faixa, new IntPtr(-1), 0, 0, 0, 0, 0x13);
+        // Só reposicionar se o próprio aplicativo passou à frente da barra.
+        var h = faixa;
+        for (int i = 0; i < 64 && h != IntPtr.Zero; i++)
+        {
+            h = GetWindow(h, 3); // GW_HWNDPREV
+            if (h != app) continue;
+            SetWindowPos(app, faixa, 0, 0, 0, 0, 0x13);
+            break;
+        }
+    }
     // Filme em tela cheia: o programa tira a propria moldura e ocupa a tela toda.
     public static bool Cheia(IntPtr h, int w, int a)
     {
@@ -612,6 +648,7 @@ static class Janelas
     static int ultX, ultY, ultL, ultA;
     public static void Encaixar(IntPtr h, int w, int a, int barra, int sobe = 0, int x0 = 0)
     {
+        if (VideoInteiro(h)) return;
         if (IsIconic(h) || IsZoomed(h))
             ShowWindow(h, 9);
         RET f, c;
@@ -650,7 +687,8 @@ static class Janelas
         bool perto = Math.Abs(f.l - X) <= 16 && Math.Abs(f.t - Y) <= 16 &&
                      Math.Abs((f.r - f.l) - L) <= 24 && Math.Abs((f.b - f.t) - A) <= 24;
         bool mesmo = ultEncH == h && ultX == X && ultY == Y && ultL == L && ultA == A &&
-                     Math.Abs(f.l - X) <= 48 && Math.Abs(f.t - Y) <= 48;
+                     Math.Abs(f.l - X) <= 48 && Math.Abs(f.t - Y) <= 48 &&
+                     Math.Abs(f.r - f.l - L) <= 48 && Math.Abs(f.b - f.t - A) <= 48;
         if (!perto && !mesmo)
         {
             ultEncH = h;
@@ -1959,7 +1997,13 @@ partial class Inicio
     bool outro, noDiscord, dentro, cheia, clicando, direito, soltar, voltando, fechou;
     string exeApp;
     HashSet<IntPtr> antesApp;
-    DateTime limite, olhar, voltou;
+    DateTime limite, olhar, olharVideo, voltou;
+    bool appSemFoco;
+    public static bool OcultarFaixas(bool carregando, IntPtr frente, IntPtr app, IntPtr console, IntPtr faixa)
+    {
+        return !carregando && (frente == IntPtr.Zero ||
+               (frente != app && frente != console && frente != faixa));
+    }
     Func<IntPtr> achar;
     double fx, fy, roda;
     TimeSpan passoR;
@@ -2319,13 +2363,8 @@ partial class Inicio
         }
         Prender(h);
         DicasDaBarra();
-        if (!cheia)
-            barra.Em(XA, 0, LA, AltBarra);
         Focar(h);
-        if (!cheia)
-            barra.Em(XA, 0, LA, AltBarra);
-        else
-            barra.Hide();
+        ExibirBarra();
         if (Coberto)
             Carregar(h, antesApp.Contains(h));
         LigarFoco();
@@ -2346,6 +2385,18 @@ partial class Inicio
         if (!Coberto)
             Janelas.Acima = barra != null && barra.IsVisible && !solta ? barra.Alca : new IntPtr(-1);
     }
+    void ExibirBarra()
+    {
+        if (barra == null) return;
+        if (cheia || proprio && Janelas.Classe(daFrente) == "XboxAppDashboardWindow")
+        {
+            barra.Hide();
+            if (contorno != null) contorno.Apagar();
+            return;
+        }
+        barra.Em(XA, 0, LA, AltBarra);
+        if (!Coberto && barra.IsVisible) Janelas.OrdenarBarra(daFrente, barra.Alca, Janelas.GetForegroundWindow());
+    }
     void Prender(IntPtr h)
     {
         Lugar();
@@ -2355,6 +2406,7 @@ partial class Inicio
                                    Programa = outro || noDiscord });
         bool outraJan = daFrente != h;
         daFrente = h;
+        appSemFoco = false;
         cheia = false;
         if (outraJan && dentro && foco != null)
             LigarFoco();
@@ -2364,6 +2416,8 @@ partial class Inicio
                 Janelas.Restaurar(h);
             Janelas.Centrar(h, W0, H0);
         }
+        else if (Janelas.VideoInteiro(h))
+            cheia = true;
         else if (voltaInteira)
         {
             cheia = true;
@@ -2925,6 +2979,14 @@ partial class Inicio
     void Passo(double dt)
     {
         var agora = DateTime.Now;
+        if (!solta && dentro && agora >= olharVideo)
+        {
+            olharVideo = agora.AddMilliseconds(50);
+            bool foraApp = OcultarFaixas(Coberto, Janelas.GetForegroundWindow(), daFrente, Alca0,
+                                          barra == null ? IntPtr.Zero : barra.Alca);
+            if (foraApp != appSemFoco || (!foraApp && !proprio && cheia != Janelas.VideoInteiro(daFrente)) ||
+                (!foraApp && proprio && !cheia && Janelas.VideoInteiro(daFrente))) olhar = agora;
+        }
         if (agora >= olhar)
         {
             olhar = agora.AddMilliseconds(250);
@@ -2971,9 +3033,14 @@ partial class Inicio
                 Apertar(Tecla.PS);
             return;
         } // o controle e do programa; o PS continua daqui
-        if (fr != daFrente && fr != Alca0 &&
-            !string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase))
+        if (fr != daFrente && fr != Alca0 && (barra == null || fr != barra.Alca))
         {
+            // Outra janela pode usar o mesmo navegador. Não enviar cliques ou texto para ela.
+            if (clicando) { clicando = false; Rato.Botao(false); }
+            if (direito) { direito = false; Rato.Botao(false, true); }
+            botAntes = x.Bot;
+            soltar = true;
+            vx = vy = vr = roda = 0;
             if (novas.Contains(Tecla.PS))
                 Apertar(Tecla.PS);
             else if (novas.Contains(Tecla.Criar))
@@ -3395,24 +3462,33 @@ partial class Inicio
         if (fr == Alca0 && !tecAberto && !Janelas.IsIconic(daFrente))
             Focar(daFrente);
         else if (fr != daFrente && Janelas.Boa(fr) &&
+                 (outro || noDiscord || antesApp == null || !antesApp.Contains(fr) || presas.Any(p => p.H == fr)) &&
                  string.Equals(Janelas.Dono(fr), exeApp, StringComparison.OrdinalIgnoreCase))
         {
             Prender(fr);
             if (!noDiscord && !outro)
                 web = fr;
         } // link que abriu em outra janela
-        cheia = Janelas.Cheia(daFrente, W0, H0);
+        // Não subir a faixa ou a janela sobre outro app, inclusive diálogos da loja.
+        appSemFoco = OcultarFaixas(Coberto, fr, daFrente, Alca0, barra.Alca);
+        if (appSemFoco)
+        {
+            barra.Hide();
+            if (tecAberto && faixaTec != null) faixaTec.Hide();
+            if (foco != null) foco.Cheia(true);
+            if (contorno != null) contorno.Apagar();
+            return true;
+        }
+        cheia = Janelas.VideoInteiro(daFrente) || proprio && Janelas.Classe(daFrente) == "XboxAppDashboardWindow";
         if (foco != null)
             foco.Cheia(cheia);
-        if (cheia && proprio && DateTime.Now < dicaAte && !Coberto)
-            barra.Em(XA, 0, LA, AltBarra);
-        else if (cheia || proprio && Janelas.Classe(daFrente) == "XboxAppDashboardWindow")
-            barra.Hide();
-        else
+        ExibirBarra();
+        if (tecAberto && faixaTec != null && !faixaTec.IsVisible)
+            faixaTec.Em(0, H0 - AltTec, W0, AltTec);
+        if (!cheia)
         {
             Lugar();
             Janelas.Encaixar(daFrente, LA, Chao, AltBarra, puxa, XA);
-            barra.Em(XA, 0, LA, AltBarra);
             if (tecAberto)
                 faixaTec.Em(0, H0 - AltTec, W0, AltTec);
             if (contorno != null)
@@ -3428,6 +3504,23 @@ partial class Inicio
     {
         var o = new List<string>();
         Action<string, bool> ok = (n, b) => o.Add((b ? "PASSOU  " : "FALHOU  ") + n);
+        var app = new IntPtr(10);
+        var console = new IntPtr(11);
+        var faixa = new IntPtr(12);
+        ok("video: outra janela oculta barra e teclado sem perder a sessão",
+           OcultarFaixas(false, new IntPtr(13), app, console, faixa) &&
+           OcultarFaixas(false, IntPtr.Zero, app, console, faixa) &&
+           !OcultarFaixas(false, app, app, console, faixa) &&
+           !OcultarFaixas(false, faixa, app, console, faixa) &&
+           !OcultarFaixas(true, new IntPtr(13), app, console, faixa));
+        var tela = new System.Drawing.Rectangle(0, 0, 1920, 1080);
+        ok("video: tela inteira e arredondamento", Janelas.CobreVideo(tela, tela) &&
+           Janelas.CobreVideo(new System.Drawing.Rectangle(-1, 1, 1922, 1079), tela));
+        var segunda = new System.Drawing.Rectangle(-3840, -320, 3840, 2160);
+        ok("video: monitor 4K fora da origem", Janelas.CobreVideo(segunda, segunda));
+        ok("video: TikTok com barra e janela maximizada preservam a navegacao",
+           !Janelas.CobreVideo(new System.Drawing.Rectangle(0, 72, 1920, 1008), tela) &&
+           !Janelas.CobreVideo(new System.Drawing.Rectangle(0, 0, 1920, 1040), tela));
         ok("abertos: o video volta sozinho quando o controle apaga",
            Sobrou(true, false, 0, 1) && Sobrou(true, true, 2.9, 3) && Sobrou(false, false, 0, 31) &&
                !Sobrou(true, true, 0.5, 5) && !Sobrou(false, false, 0, 5));

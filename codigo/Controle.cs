@@ -89,6 +89,16 @@ class Controle
     readonly ToqueCurto casa = new ToqueCurto();
     public int Espera = 3;
     public bool Sony = true;
+    // O receptor USB continua enumerado mesmo com o controle desligado.
+    public bool SonyAtivo
+    {
+        get
+        {
+            bool vivo;
+            FoneSony(out vivo);
+            return vivo;
+        }
+    }
     public bool Ligado
     {
         get {

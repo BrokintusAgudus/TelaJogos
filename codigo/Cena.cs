@@ -12,6 +12,29 @@ using System.Windows.Media.Animation;
 
 static class Cena
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    public static extern bool IsHungAppWindow(IntPtr h);
+    public static string Estado(bool iniciou, double segundos, int normal)
+    {
+        if (segundos < 5) return iniciou ? "Entrando no jogo" : "Ajustando os gráficos e a tela";
+        string fase = iniciou ? "Aguardando a janela do jogo" : "Esperando o jogo abrir";
+        int s = (int)segundos;
+        string tempo = (s / 60).ToString("00") + ":" + (s % 60).ToString("00");
+        return Idioma.T(fase) + "   ·   " + tempo + (normal >= 5 && !iniciou && s < normal
+            ? "   ·   " + string.Format(Idioma.T("Costuma abrir em {0} s"), normal) : "");
+    }
+    public static bool PodeGuiar(string dono, bool nova, bool dialogo)
+    {
+        return !string.IsNullOrEmpty(dono) && (EhLauncher(dono) ||
+            dono.Equals("steam", StringComparison.OrdinalIgnoreCase) ||
+            dono.Equals("steamwebhelper", StringComparison.OrdinalIgnoreCase) ||
+            nova && dialogo && (dono.Equals("msiexec", StringComparison.OrdinalIgnoreCase) ||
+                                dono.Equals("DXSETUP", StringComparison.OrdinalIgnoreCase)));
+    }
+    public static bool Demorou(bool aberto, double espera, double processo, int costuma)
+    {
+        return aberto ? Math.Min(espera, processo) >= 60 : espera >= Math.Max(60, costuma + 30);
+    }
     public static string Arq(string dir)
     {
         return Path.Combine(dir, "palco.txt");
@@ -60,10 +83,20 @@ static class Cena
     public static IEnumerable<string> Testar()
     {
         Func<string, bool, string> r = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n;
+        yield return r("palco: tempo real e estimativa só enquanto útil",
+            Estado(false, 7, 30).Contains("00:07") && Estado(false, 7, 30).Contains("30") &&
+            !Estado(false, 67, 30).Contains("30") && Estado(true, 67, 30).Contains("01:07"));
+        yield return r("palco: não toma navegador nem programa de trabalho por launcher",
+            !PodeGuiar("msedge", true, false) && !PodeGuiar("notepad", true, true) &&
+            PodeGuiar("steamwebhelper", false, false) && PodeGuiar("DXSETUP", true, true) &&
+            !PodeGuiar("DXSETUP", false, true));
         yield return r("palco: separa o jogo do launcher",
                        EhDoJogo("re9", new[] { "re9" }) && EhDoJogo("bg3_dx11", new[] { "bg3*" }) &&
                            !EhDoJogo("REDlauncher", new[] { "Cyberpunk2077" }) &&
                            !EhDoJogo("", new[] { "a" }));
+        yield return r("palco: processo sem janela oferece cancelar e permite esperar de novo",
+                       !Demorou(true, 61, 2, 0) && Demorou(true, 90, 60, 0) &&
+                       !Demorou(true, 1, 91, 0) && !Demorou(false, 65, 0, 50) && Demorou(false, 80, 0, 50));
         yield return r("palco: so sai com o jogo cobrindo a tela",
                        Cobre(2560, 1440, 2560, 1440) && Cobre(2560, 1400, 2560, 1440) &&
                            !Cobre(1100, 700, 2560, 1440) && !Cobre(1600, 900, 1920, 1080));
@@ -207,7 +240,7 @@ partial class Inicio
         } // aviso do proprio TelaJogos
         var js = soltas.Where(x => !nosso(x.Value)).ToList();
         IntPtr jogo = IntPtr.Zero;
-        bool cobre = false, pergunta = false;
+        IntPtr dialogo = IntPtr.Zero;
         int jw = 0, jh = 0;
         foreach (var x in js)
         {
@@ -216,27 +249,36 @@ partial class Inicio
             bool c = Cena.Cobre(l, h, w, a), dele = DoPalco(x.Key, x.Value);
             if (dele && Janelas.Classe(x.Key) == "#32770")
             {
-                pergunta = true;
-                if (jogo == IntPtr.Zero)
-                    jogo = x.Key;
+                if (dialogo == IntPtr.Zero) dialogo = x.Key;
                 continue;
             }
-            if (dele ? l >= 640 && h >= 360
-                     : aberto && c && abrindo.G.Procs.Length == 0 && !antesLanc.Contains(x.Key) &&
-                           !Cena.EhLauncher(x.Value))
+            if (dele && l >= 640 && h >= 360)
             {
                 jogo = x.Key;
-                cobre = c;
                 jw = l;
                 jh = h;
                 if (c)
                     break;
             }
         }
+        if (dialogo != IntPtr.Zero)
+        {
+            // Uma confirmação do jogo não pode ficar atrás da cortina ou do próprio jogo.
+            cobriu = nasceu = DateTime.MinValue;
+            MostrarLancador(dialogo, w, a);
+            return false;
+        }
         if (jogo != IntPtr.Zero)
         {
             LargarLancador();
-            VerCancelar(false);
+            if (Cena.IsHungAppWindow(jogo))
+            {
+                cobriu = nasceu = DateTime.MinValue;
+                VerCancelar(true);
+                recado.Text = "O jogo ainda não respondeu. Aguarde ou cancele.";
+                return false;
+            }
+            VerCancelar(nasceu != DateTime.MinValue && (agora - nasceu).TotalSeconds >= 3);
             Tapar(true);
             if (nasceu == DateTime.MinValue)
                 nasceu = agora;
@@ -249,14 +291,18 @@ partial class Inicio
             }
             if (Janelas.GetForegroundWindow() == Alca0)
                 Janelas.SetForegroundWindow(jogo);
-            if (!cobre)
+            // Medir a área de jogo, não o retângulo externo com barra e moldura.
+            // Se o jogo rejeitar o ajuste, não deixar a tela de carregamento presa.
+            bool inteira = TelaInteira.Ocupa(jogo);
+            if (!inteira)
                 cobriu = DateTime.MinValue;
             else if (cobriu == DateTime.MinValue)
                 cobriu = agora; // o jogo recebe a vez mesmo coberto: muitos so enchem a tela assim
-            return Cena.Mostra(DonoDaTela(), pergunta,
+            if (!inteira) recado.Text = "Ajustando a janela à tela";
+            return Cena.Mostra(DonoDaTela() && inteira, false,
                                cobriu == DateTime.MinValue ? -1 : (agora - cobriu).TotalSeconds,
                                (agora - nasceu).TotalSeconds, (agora - parou).TotalSeconds,
-                               (Janelas.GetWindowLong(jogo, -16) & 0xC00000) == 0xC00000);
+                               !inteira);
         }
         nasceu = cobriu = DateTime.MinValue;
         palcoJan = IntPtr.Zero;
@@ -274,7 +320,8 @@ partial class Inicio
                 return false;
         }
         var fr = Janelas.GetForegroundWindow();
-        var ls = js.Select(x => x.Key).ToList();
+        var ls = js.Where(x => Cena.PodeGuiar(x.Value, !antesLanc.Contains(x.Key),
+                          Janelas.Classe(x.Key) == "#32770")).Select(x => x.Key).ToList();
         var lan = ls.FirstOrDefault(x => x == fr);
         if (lan == IntPtr.Zero)
             lan = ls.FirstOrDefault(x => !antesLanc.Contains(x));
@@ -282,9 +329,10 @@ partial class Inicio
         {
             LargarLancador();
             VerCancelar(true);
-            Tapar(true);
-            if (!aberto && fr != Alca0)
-                Frente();
+            // Respeitar a troca manual de aplicativo sem mover a janela alheia.
+            bool outra = fr != Alca0 && soltas.Any(x => x.Key == fr && !nosso(x.Value));
+            Tapar(!outra);
+            if (!outra && !aberto && fr != Alca0) Frente();
             return false;
         } // ninguem na tela: o botao Voltar precisa funcionar
         if (lan != avisoJan)
@@ -298,6 +346,11 @@ partial class Inicio
             Tapar(true);
             return false;
         }
+        MostrarLancador(lan, w, a);
+        return false;
+    }
+    void MostrarLancador(IntPtr lan, int w, int a)
+    {
         Tapar(false);
         int lw, lh;
         Janelas.Medida(lan, out lw, out lh);
@@ -311,7 +364,6 @@ partial class Inicio
             if (novo)
                 PegarLancador();
         }
-        return false;
     }
     void PegarLancador()
     {

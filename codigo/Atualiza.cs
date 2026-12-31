@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 static class Atualiza
 {
-    public const int VERSAO = 104, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
+    public const int VERSAO = 106, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
                                              // publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
     // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a
     // 78 e a 1.13
@@ -41,18 +41,13 @@ static class Atualiza
                  ANTIGO = "TelaJogos_antigo.exe";
     // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
     public static readonly string[] DESTA = {
-        "Volume separado do Spotify na sobreposição, atalhos L2/R2 no controle, Ctrl+Shift+F7/F8 no " +
-        "teclado e comando na Alexa",
-        "Nova abertura nas cores da logo, jogos do Xbox Game Pass abrindo sem erro, opção de fechar o jogo " +
-        "antes de baixar, correção da Steam aberta e Alexa local grátis",
-        "Ao conectar um headset no controle, pergunta se quer passar o som e o microfone para ele",
-        "Escolha em qual tela o modo imersão e a janela do app abrem, em Ajustes, Telas",
-        "Segure L3 + R3 no controle para passar a imagem para a outra tela",
-        "Ícone novo, nas cores do app",
-        "Gerador de quadros do TelaJogos: corrigida uma falha que às vezes fechava o jogo ao abrir",
-        "YouTube e outros aplicativos mais leves, e o controle anda neles no ritmo da sua tela",
-        "Avisos entram e saem deslizando, no ritmo da sua tela",
-        "Botão para apoiar o projeto pelo Ko-fi, para quem quiser"
+        "O modo imersão limita a memória das artes e libera fundos depois das transições.",
+        "O console só prepara a volta quando a janela do jogo fecha.",
+        "A abertura mostra o tempo de espera e avisa se o jogo parou de responder.",
+        "Se você cancelar antes de o pedido chegar à loja, o jogo nem começa a abrir.",
+        "O controle mantém a ordem dos comandos rápidos, inclusive ao trocar de aplicativo.",
+        "Em tela cheia, a barra sai do vídeo. Ao trocar de janela, o teclado fica oculto.",
+        "As confirmações do jogo aparecem à frente da tela de carregamento."
     };
     static string Visto(string dir)
     {

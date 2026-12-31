@@ -14,11 +14,13 @@ class FiltroPS
 {
     public const int WIN = 0x5B, WIN2 = 0x5C, G = 0x47, JUNTO = 8; // milissegundos entre as duas teclas
     bool win, outra, barrado;
+    public bool Pulso;
     uint quando;
     // true = barrar esta tecla
     public bool Tecla(int vk, bool desce, uint t)
     {
-        if (vk == WIN)
+        Pulso = false;
+        if (vk == WIN || vk == WIN2)
         {
             if (desce && !win)
             {
@@ -33,6 +35,7 @@ class FiltroPS
             if (!desce)
             {
                 bool b = barrado;
+                Pulso = b && t - quando < ToqueCurto.MAX;
                 barrado = false;
                 return b;
             }
@@ -40,6 +43,7 @@ class FiltroPS
                 return true; // repeticao da mesma tecla
             if (win && !outra && t - quando <= JUNTO)
             {
+                outra = true;
                 barrado = true;
                 return true;
             }
@@ -54,12 +58,15 @@ class FiltroPS
 // continua bloqueando o PC.
 class FiltroConsole
 {
+    readonly FiltroPS adaptador = new FiltroPS();
+    public bool Pulso { get { return adaptador.Pulso; } }
     bool win, outra, ctrl, shift;
     uint visto;
     readonly System.Collections.Generic.HashSet<int> presas = new System.Collections.Generic.HashSet<int>();
     public bool Chamou, Trancar;
     public bool Tecla(int vk, bool desce, uint t)
     {
+        adaptador.Tecla(vk, desce, t);
         if (vk == 0x11 || vk == 0xA2 || vk == 0xA3)
             ctrl = desce;
         if (vk == 0x10 || vk == 0xA0 || vk == 0xA1)
@@ -190,6 +197,7 @@ static class BotaoPS
             if (barraWin && ((k.flags & 0x10) == 0 || ensaio))
             {
                 bool b = tudo.Tecla((int)k.vk, (k.flags & 0x80) == 0, k.time);
+                if (tudo.Pulso) ThreadPool.QueueUserWorkItem(_ => Inicio.PulsoAdaptador());
                 if (tudo.Chamou)
                 {
                     tudo.Chamou = false;
@@ -209,6 +217,7 @@ static class BotaoPS
             }
             else if ((k.flags & 0x10) == 0 && filtro.Tecla((int)k.vk, (k.flags & 0x80) == 0, k.time))
             { // 0x10 = tecla simulada por programa
+                if (filtro.Pulso) ThreadPool.QueueUserWorkItem(_ => Inicio.PulsoAdaptador());
                 if ((k.flags & 0x80) == 0)
                 {
                     barrados++;
@@ -240,6 +249,9 @@ static class BotaoPS
         var th = new Thread(() =>
                             {
                                 int anotados = 0;
+                                // Sem associação, filtrar também o Win+G simultâneo do adaptador
+                                // nos jogos Steam, mesmo que o Windows ainda marque o atalho como ligado.
+                                bool semBarra = !BarraXbox.Disponivel();
                                 var t = new System.Windows.Forms.Timer { Interval = 250 };
                                 t.Tick += delegate
                                 {
@@ -247,7 +259,7 @@ static class BotaoPS
                                     {
                                         bool w = Console && !ProtegidoNaFrente();
                                         barraWin = w;
-                                        Ligar(w || JogoNaFrente() && soSteam());
+                                        Ligar(w || JogoNaFrente() && !ProtegidoNaFrente() && (semBarra || soSteam()));
                                         if (barrados != anotados)
                                         {
                                             anotados = barrados;
@@ -296,6 +308,21 @@ static class BotaoPS
                !JogoDaSteam(@"E:\Riot Games\League of Legends\Game\League of Legends.exe") &&
                !JogoDaSteam(@"C:\Windows\explorer.exe") && !JogoDaSteam(null));
         var c = new FiltroConsole();
+        var dongle = new FiltroConsole();
+        ok("PS: identifica apenas o aviso do protocolo de jogos",
+           BarraXbox.Aviso("Obter um aplicativo para abrir este 'ms-gamingoverlay' link") &&
+           BarraXbox.Aviso("Open ‘ms-gamingoverlay:’") && !BarraXbox.Aviso("ms-gamingoverlay-extra") &&
+           !BarraXbox.Aviso("Abrir este arquivo .txt") && !BarraXbox.Aviso(null));
+        ok("PS do adaptador: um pulso ao soltar, mesmo com repetição",
+           dongle.Tecla(W, true, 10) && dongle.Tecla(G, true, 12) && !dongle.Pulso &&
+           dongle.Tecla(G, true, 33) && !dongle.Pulso && dongle.Tecla(W, false, 72) &&
+           dongle.Tecla(G, false, 73) && dongle.Pulso && !dongle.Chamou);
+        ok("PS do adaptador: segurar não abre o menu",
+           dongle.Tecla(W, true, 100) && dongle.Tecla(G, true, 101) &&
+           dongle.Tecla(G, false, 1200) && !dongle.Pulso && dongle.Tecla(W, false, 1201) && !dongle.Chamou);
+        ok("PS do adaptador: tecla Windows direita e toque curto",
+           !f.Tecla(FiltroPS.WIN2, true, 6000) && f.Tecla(G, true, 6003) &&
+           f.Tecla(G, false, 6100) && f.Pulso && !f.Tecla(FiltroPS.WIN2, false, 6101));
         ok("Windows no console: chama o console e o Iniciar nao abre",
            c.Tecla(W, true, 100) && !c.Chamou && c.Tecla(W, false, 180) && c.Chamou);
         c.Chamou = false;

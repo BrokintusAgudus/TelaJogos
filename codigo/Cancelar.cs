@@ -8,13 +8,12 @@ using System.Linq;
 
 static class Cancelar
 {
-    public const int ESPERA = 45, PACIENCIA = 8; // segundos: ate quando o jogo ainda pode nascer; quanto
+    public const int ESPERA = 90, PACIENCIA = 8; // segundos: ate quando o jogo ainda pode nascer; quanto
                                                  // tempo ele tem para fechar sozinho
-    // Depois que o jogo daquele clique fechou, ou que o console saiu da tela, abrir de novo e vontade da
-    // pessoa: o cancelamento acaba.
+    // Sem alvos, dar tempo para a passagem do iniciador para o jogo.
     public static bool Acabou(bool visto, double semVer, double passou, double espera, bool noConsole)
     {
-        return !noConsole || visto && semVer >= 3 || !visto && passou >= espera;
+        return !noConsole || visto && semVer >= 10 || !visto && passou >= espera;
     }
     // Clique duplo no jogo caia em cima do botao Cancelar, que aparece no mesmo lugar.
     public static bool Cedo(double seg)
@@ -96,7 +95,7 @@ partial class Janela
     HashSet<uint> antesDoClique = new HashSet<uint>();
     void AntesDeAbrir(Jogo g)
     {
-        canceladas.RemoveAll(c => c.G == g);
+        canceladas.RemoveAll(c => c.G.Nome == g.Nome);
         var f = Vigia.Foto();
         antesDoClique = new HashSet<uint>(f.Keys);
         jaAberto = Cancelar.JaEstava(f, g);
@@ -104,16 +103,20 @@ partial class Janela
     void CancelarAbertura(string nome)
     {
         var g = doConsole;
-        doConsole = null;
         if (g == null || g.Nome != nome)
             return;
+        doConsole = null;
         pressa = modoAte = DateTime.MinValue;
         if (jaAberto)
         {
             motor.Log("Abertura cancelada: " + g.Titulo + " ja estava aberto, ficou como estava");
             return;
         }
-        canceladas.Add(new Cancelada { G = g, Antes = antesDoClique });
+        var c = new Cancelada { G = g, Antes = antesDoClique };
+        xboxAte = DateTime.MinValue;
+        foreach (var pid in Cancelar.Alvos(Vigia.Foto(), c.Antes, g))
+            c.Desde[pid] = c.Em;
+        canceladas.Add(c);
         motor.Log("Abertura cancelada: " + g.Titulo);
     }
     // Uma vez por segundo. Enquanto fecha, o resto do app nem fica sabendo do jogo.
@@ -130,7 +133,9 @@ partial class Janela
             bool visto = c.Visto != DateTime.MinValue;
             if (l.Count == 0 && visto)
                 ConsoleNaFrente(c.G);
-            if ((l.Count == 0 || !noConsole) &&
+            // Ao sair do console, concluir apenas os fechamentos já iniciados.
+            if (!noConsole) l.RemoveAll(pid => !c.Desde.ContainsKey(pid));
+            if (l.Count == 0 &&
                 Cancelar.Acabou(visto, visto ? (agora - c.Visto).TotalSeconds : 0,
                                 (agora - c.Em).TotalSeconds, Cancelar.ESPERA, noConsole))
             {
@@ -139,7 +144,7 @@ partial class Janela
             }
             if (l.Count == 0)
                 continue;
-            ab.Remove(c.G);
+            ab.RemoveWhere(g => g.Nome == c.G.Nome);
             c.Visto = agora;
             if (js == null)
                 js = Janelas.Todas();
@@ -159,7 +164,12 @@ partial class Janela
                     continue;
                 try
                 {
-                    using (var p = Process.GetProcessById((int)pid)) p.Kill();
+                    using (var p = Process.GetProcessById((int)pid))
+                    {
+                        if (p.StartTime > d || !string.Equals(p.ProcessName, foto[pid], StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        p.Kill();
+                    }
                     motor.Log("Jogo cancelado fechado: " + c.G.Titulo);
                 }
                 catch (ArgumentException)
@@ -241,7 +251,12 @@ partial class Inicio
     {
         if (abrindo == null || Mapa.Teste == null && Cancelar.Cedo((DateTime.Now - cliquei).TotalSeconds))
             return;
-        Pedido.Mandar(dir, "cancelar", abrindo.G.Nome);
+        if (!Pedido.Mandar(dir, "cancelar", abrindo.G.Nome))
+        {
+            recado.Text = "Não consegui cancelar. Tente de novo.";
+            VerCancelar(true);
+            return;
+        }
         if (lancador != IntPtr.Zero)
         {
             var l = lancador;
@@ -251,10 +266,5 @@ partial class Inicio
             Frente();
         }
         Fechar();
-    }
-    string Esperando()
-    {
-        return costuma >= 5 ? string.Format(Idioma.T("Costuma abrir em {0} s"), costuma)
-                            : "Esperando o jogo abrir";
     }
 }

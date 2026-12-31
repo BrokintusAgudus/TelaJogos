@@ -1765,6 +1765,27 @@ partial class Inicio
     Ficha soDele;
     readonly List<Border> quadros = new List<Border>();
     readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>();
+    const long LimiteMiniaturas = 24L * 1024 * 1024;
+    readonly Queue<string> ordemMini = new Queue<string>();
+    long bytesMini;
+    void GuardarMini(string chave, BitmapSource b)
+    {
+        long tamanho = BytesArte(b);
+        if (tamanho > LimiteMiniaturas) return;
+        lock (minis)
+        {
+            if (minis.ContainsKey(chave)) return;
+            while (ordemMini.Count > 0 && (bytesMini + tamanho > LimiteMiniaturas || minis.Count >= 128))
+            {
+                var primeira = ordemMini.Dequeue();
+                bytesMini -= BytesArte(minis[primeira]);
+                minis.Remove(primeira);
+            }
+            minis.Add(chave, b);
+            ordemMini.Enqueue(chave);
+            bytesMini += tamanho;
+        }
+    }
     Image inteira;
     TextBlock legenda;
     const int COL = 8, PAG = 8;
@@ -1820,12 +1841,7 @@ partial class Inicio
                 {
                     b = Abre(arq, larg);
                     if (b != null && larg < 900)
-                        lock (minis)
-                        {
-                            if (minis.Count > 200)
-                                minis.Clear();
-                            minis[arq + "|" + larg] = b;
-                        }
+                        GuardarMini(arq + "|" + larg, b);
                 }
                 Dispatcher.BeginInvoke((Action)(() =>
                                                 {

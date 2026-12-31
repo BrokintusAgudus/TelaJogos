@@ -27,6 +27,11 @@ static class Memoria
     }
     public static void Agora(bool dorme)
     {
+        if (!dorme)
+        {
+            GC.Collect(2, GCCollectionMode.Optimized, false);
+            return;
+        }
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -80,7 +85,7 @@ partial class Inicio
         RitmoWallpaper();
         bool v = Efeitos.Leve == 0 &&
                  Viva(dentro, modo, abrindo != null, dormindo, abertura != null, IsActive) &&
-                 (DateTime.Now - mexeu).TotalSeconds < 30;
+                 (DateTime.Now - mexeu).TotalSeconds < 10;
         if (v == vivendo)
             return;
         vivendo = v;
@@ -157,7 +162,10 @@ partial class Inicio
                     soneca.Stop();
                     return;
                 }
-                Passo(0.033);
+                int intervalo = ctl.Ligado ? 33 : 100;
+                if (soneca.Interval.TotalMilliseconds != intervalo)
+                    soneca.Interval = TimeSpan.FromMilliseconds(intervalo);
+                Passo(intervalo / 1000.0);
                 if ((DateTime.Now - tocou).TotalSeconds < 2)
                     Despertar();
             };
@@ -174,7 +182,8 @@ partial class Inicio
     // quando a pagina aparece.
     void EnxugarArtes()
     {
-        var a = sel < fichas.Count ? Melhor(fichas[sel]) : null;
+        ++perto;
+        var a = sel >= 0 && sel < fichas.Count ? Melhor(fichas[sel]) : null;
         lock (imagens)
         {
             foreach (var k in imagens
@@ -182,14 +191,17 @@ partial class Inicio
                                               (a == null || !x.Key.StartsWith(a + "|")))
                                   .Select(x => x.Key)
                                   .ToList())
-                imagens.Remove(k);
-            ordemImagens.Clear();
-            foreach (var k in imagens.Keys)
-                ordemImagens.Enqueue(k);
+                RetirarArte(k);
         }
         lock (limpas) limpas.Clear();
-        climas.Clear();
-        minis.Clear();
+        lock (climas) climas.Clear();
+        lock (minis)
+        {
+            minis.Clear();
+            ordemMini.Clear();
+            bytesMini = 0;
+        }
+        lock (cinzaTrava) { cinzaDe = null; cinza = null; }
         LimparMedias();
         var velho = usaA ? fundoB : fundoA;
         if (velho.Opacity < 0.01)

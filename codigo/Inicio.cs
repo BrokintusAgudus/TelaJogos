@@ -25,63 +25,6 @@ using IOPath = System.IO.Path;
 using Path = System.Windows.Shapes.Path;
 
 // Pedidos da tela de inicio para o app da bandeja: um arquivo e um sinal.
-static class Pedido
-{
-    public const string SINAL = "TelaJogos_pedido";
-    static string Arq(string dir)
-    {
-        return IOPath.Combine(Mapa.Teste ?? dir, "pedido.txt");
-    } // o teste nunca fala com o app de verdade
-    public static bool Mandar(string dir, params string[] p)
-    {
-        for (int i = 0;; i++)
-            try
-            {
-                File.WriteAllText(Arq(dir), string.Join("\t", p));
-                break;
-            }
-            catch (IOException)
-            {
-                if (i > 8)
-                    return false;
-                System.Threading.Thread.Sleep(25);
-            }
-            catch (UnauthorizedAccessException)
-            {
-                if (i > 8)
-                    return false;
-                System.Threading.Thread.Sleep(25);
-            } // o app pode estar lendo o pedido anterior
-        if (Mapa.Teste != null)
-            return true;
-        EventWaitHandle e;
-        if (!EventWaitHandle.TryOpenExisting(SINAL, out e))
-            return false;
-        using (e) e.Set();
-        return true;
-    }
-    public static string[] Pegar(string dir)
-    {
-        try
-        {
-            var f = Arq(dir);
-            if (!File.Exists(f))
-                return null;
-            var s = File.ReadAllText(f);
-            File.Delete(f);
-            return s.Split('\t');
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-}
-
 // O modo console abre junto com o Windows. Quem grava e a janela; aqui so se le. Marca = o que a pessoa
 // acabou de escolher.
 static class Junto
@@ -230,11 +173,14 @@ class Ficha
         foreach (var j in Programa.Instalados().Where(x => x.Loja != "Steam"))
             r.Add(new Ficha { G = new Jogo(j.Nome, "") { Titulo = j.Titulo, Abrir = j.Abrir, Args = j.Args },
                               Id = "", Icone = File.Exists(j.Abrir) ? j.Abrir : null });
+        var ativa = Tela.Atual();
         foreach (var x in r)
         {
             string c;
             if (telas.TryGetValue(x.G.Nome, out c))
                 x.G.Casa = c;
+            else if (ativa != null && !m.Jogos.Contains(x.G))
+                x.G.Casa = ativa;
             if (x.Id != "")
             {
                 var p = IOPath.Combine(steam, @"appcache\librarycache\" + x.Id);
@@ -398,7 +344,8 @@ partial class Inicio : Window
     const double X0 = 96, VAO = 16;
     const int MAX_IMAGENS = 48;
     readonly Dictionary<string, BitmapImage> imagens = new Dictionary<string, BitmapImage>();
-    readonly Queue<string> ordemImagens = new Queue<string>();
+    const long LimiteArtes = 64L * 1024 * 1024;
+    readonly LinkedList<string> ordemImagens = new LinkedList<string>();
     readonly Dictionary<string, BitmapSource> limpas = new Dictionary<string, BitmapSource>();
     readonly string dir;
     readonly List<Ficha> fichas;
@@ -407,6 +354,7 @@ partial class Inicio : Window
     readonly Canvas raiz = new Canvas { Width = 1920, Height = 1080, ClipToBounds = true },
                     casa = new Canvas { Width = 1920, Height = 1080 },
                     frente = new Canvas { Width = 1920, Height = 1080 };
+    readonly Canvas artesDaFila = new Canvas { Width = 1920, Height = 1080, IsHitTestVisible = false };
     readonly Image fundoA = Arte(), fundoB = Arte(),
                    fundoWeImg = new Image { Width = 1920, Height = 1080, Stretch = Stretch.UniformToFill,
                                             Visibility = Visibility.Collapsed },
@@ -563,8 +511,9 @@ partial class Inicio : Window
         TextOptions.SetTextFormattingMode(raiz, TextFormattingMode.Ideal);
         raiz.Background = new SolidColorBrush(CHAO); // a arte de tras muda de tamanho o tempo todo: em alta
                                                      // qualidade ela era refeita a cada quadro
-        casa.Children.Add(fundoA);
-        casa.Children.Add(fundoB);
+        artesDaFila.Children.Add(fundoA);
+        artesDaFila.Children.Add(fundoB);
+        casa.Children.Add(artesDaFila);
         casa.Children.Add(fundoWeImg);
         fundoVideo = new MediaElement { Width = 1920,
                                         Height = 1080,
@@ -1068,39 +1017,65 @@ partial class Inicio : Window
         a.BeginAnimation(OpacityProperty, some);
     }
 
+    static long BytesArte(BitmapSource b)
+    {
+        return (long)b.PixelWidth * b.PixelHeight * 4;
+    }
+    void RetirarArte(string chave)
+    {
+        imagens.Remove(chave);
+        ordemImagens.Remove(chave);
+    }
     BitmapImage Img(string f, int larg)
     {
-        if (f == null)
-            return null;
+        if (string.IsNullOrEmpty(f)) return null;
         var k = f + "|" + larg;
         BitmapImage b;
-        lock (imagens) if (imagens.TryGetValue(k, out b)) return b;
-        try
-        {
-            b = new BitmapImage();
-            b.BeginInit();
-            b.CacheOption = BitmapCacheOption.OnLoad;
-            if (larg > 0)
-                b.DecodePixelWidth = larg;
-            b.UriSource = new Uri(f);
-            b.EndInit();
-            b.Freeze();
-        }
-        catch (Exception)
-        {
-            b = null;
-        } // arte estragada: usa o nome
         lock (imagens)
         {
-            if (!imagens.ContainsKey(k))
+            if (imagens.TryGetValue(k, out b))
             {
-                while (imagens.Count >= MAX_IMAGENS && ordemImagens.Count > 0)
-                {
-                    var velha = ordemImagens.Dequeue();
-                    imagens.Remove(velha);
-                }
-                ordemImagens.Enqueue(k);
+                ordemImagens.Remove(k);
+                ordemImagens.AddLast(k);
+                return b;
             }
+        }
+        try
+        {
+            using (var s = File.OpenRead(f))
+            {
+                // Ampliar no desenho, nunca reservar uma textura maior do que o arquivo.
+                var info = BitmapDecoder.Create(s, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None).Frames[0];
+                int w = info.PixelWidth, h = info.PixelHeight;
+                if (w <= 0 || h <= 0) return null;
+                int alvo = larg <= 0 ? w : Math.Min(w, larg);
+                if (larg >= 1920)
+                    alvo = Math.Min(alvo, (int)Math.Ceiling(AltTela * Math.Max(16.0 / 9, (double)w / h) * 1.06));
+                s.Position = 0;
+                b = new BitmapImage();
+                b.BeginInit();
+                b.CacheOption = BitmapCacheOption.OnLoad;
+                b.DecodePixelWidth = Math.Max(1, alvo);
+                b.StreamSource = s;
+                b.EndInit();
+                b.Freeze();
+            }
+        }
+        catch (Exception) { return null; }
+        lock (imagens)
+        {
+            BitmapImage outra;
+            if (imagens.TryGetValue(k, out outra)) return outra;
+            long total = BytesArte(b);
+            if (total > LimiteArtes) return b;
+            total += imagens.Values.Sum(x => BytesArte(x));
+            while ((imagens.Count >= MAX_IMAGENS || total > LimiteArtes) && ordemImagens.Count > 0)
+            {
+                string velha = ordemImagens.First.Value;
+                total -= BytesArte(imagens[velha]);
+                RetirarArte(velha);
+            }
+            ordemImagens.AddLast(k);
             imagens[k] = b;
         }
         return b;
@@ -1124,20 +1099,22 @@ partial class Inicio : Window
             {
                 var c = new FormatConvertedBitmap(b, PixelFormats.Bgra32, null, 0);
                 int w = c.PixelWidth, h = c.PixelHeight, x0 = w, y0 = h, x1 = -1, y1 = -1;
-                var p = new byte[w * h * 4];
-                c.CopyPixels(p, w * 4, 0);
-                for (int y = 0; y < h; y++)
-                    for (int x = 0; x < w; x++)
-                        if (p[(y * w + x) * 4 + 3] > 24)
-                        {
-                            if (x < x0)
-                                x0 = x;
-                            if (x > x1)
-                                x1 = x;
-                            if (y < y0)
-                                y0 = y;
-                            y1 = y;
-                        }
+                int linhas = Math.Max(1, 16384 / w);
+                var p = new byte[w * linhas * 4];
+                for (int top = 0; top < h; top += linhas)
+                {
+                    int n = Math.Min(linhas, h - top);
+                    c.CopyPixels(new Int32Rect(0, top, w, n), p, w * 4, 0);
+                    for (int y = 0; y < n; y++)
+                        for (int x = 0; x < w; x++)
+                            if (p[(y * w + x) * 4 + 3] > 24)
+                            {
+                                if (x < x0) x0 = x;
+                                if (x > x1) x1 = x;
+                                if (top + y < y0) y0 = top + y;
+                                y1 = top + y;
+                            }
+                }
                 if (x1 > x0 && y1 > y0)
                 {
                     b = new CroppedBitmap(c, new Int32Rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1));
@@ -1147,18 +1124,19 @@ partial class Inicio : Window
             catch (Exception)
             {
             }
-        lock (limpas) limpas[f] = b;
+        if (b != null) lock (limpas)
+        {
+            if (limpas.Count >= 12 && !limpas.ContainsKey(f)) limpas.Remove(limpas.Keys.First());
+            limpas[f] = b;
+        }
         return b;
     }
     // Arte da tela inteira: a do dobro do tamanho, se ja foi buscada, ou a que a Steam guarda no PC.
     // Lida so depois que a janela ja sabe o tamanho verdadeiro da tela: antes disso o Windows responde com a
     // tela encolhida pelo zoom dele.
-    static int largura;
     static int LARGURA
     {
-        get {
-            return largura != 0 ? largura : largura = Math.Min(3840, Math.Max(1920, AltTela * 31 / 10));
-        }
+        get { return Math.Min(3840, Math.Max(1920, AltTela * 31 / 10)); }
     }
     public static bool Em4K;
     static int AltTela
@@ -1210,50 +1188,60 @@ partial class Inicio : Window
         return Img(Melhor(f), LARGURA) ?? Img(f.Fundo, LARGURA);
     }
     // So os vizinhos ficam prontos na memoria: a troca nao da tranco e as artes grandes nao se acumulam.
-    int perto;
+    volatile int perto;
     void Vizinhos()
     {
         int s = sel, vez = ++perto;
+        if (s < 0 || s >= fichas.Count) return;
+        var selecionada = fichas[s];
+        if (wpAtivo != null) return;
+        int inicio = Math.Max(0, s - 1);
+        var vizinhas = fichas.GetRange(inicio, Math.Min(fichas.Count, s + 2) - inicio);
+        int larguraArte = LARGURA;
         ThreadPool.QueueUserWorkItem(
             _ =>
             {
                 var fica = new HashSet<string>();
-                for (int i = -1; i < 3; i++)
-                    if (s + i >= 0 && s + i < fichas.Count)
+                foreach (var vizinha in vizinhas)
                     {
                         if (vez != perto)
                             return;
-                        var a = Melhor(fichas[s + i]);
+                        var a = Melhor(vizinha);
                         if (a == null)
                             continue;
-                        Img(a, LARGURA);
-                        Logo(fichas[s + i].Logo);
-                        fica.Add(a + "|" + LARGURA);
+                        if (vizinha != selecionada)
+                        {
+                            Img(a, larguraArte);
+                            if (vez != perto) return;
+                            Logo(vizinha.Logo);
+                        }
+                        fica.Add(a + "|" + larguraArte);
                     }
-                if (vez == perto && s < fichas.Count)
-                    Cinza(fichas[s].Fundo);
+                if (vez != perto) return;
+                Cinza(selecionada.Fundo);
+                if (vez != perto) return;
                 lock (imagens) foreach (var k in imagens.Keys
-                                            .Where(k => k.EndsWith("|" + LARGURA) && !fica.Contains(k))
-                                            .ToList()) imagens.Remove(k);
+                                            .Where(k => k.EndsWith("|" + larguraArte) && !fica.Contains(k))
+                                            .ToList()) RetirarArte(k);
             });
     }
     // Busca na Steam, uma vez so, as artes grandes que faltam. Sem internet, fica com as do PC.
     void Adiantar()
     {
+        var pendentes = fichas.Where(x => x.Fundo != null).ToArray();
         ThreadPool.QueueUserWorkItem(
             _ =>
             {
-                foreach (var f in fichas.Where(x => x.Fundo != null).ToList())
+                foreach (var f in pendentes)
                     if (Artes.Buscar(dir, Ficha.Numero(f.G)))
                     {
                         var x = f;
                         Dispatcher.BeginInvoke((Action)(() =>
                                                         {
-                                                            if (fichas[sel] == x && wpAtivo == null)
+                                                            if (sel >= 0 && sel < fichas.Count && fichas[sel] == x &&
+                                                                wpAtivo == null && (assenta == null || !assenta.IsEnabled))
                                                             {
-                                                                var im = usaA ? fundoA : fundoB;
-                                                                im.Source = Fundo(x);
-                                                                Encaixar(im);
+                                                                TrocarFundo(x, 0, false);
                                                             }
                                                         }));
                     }
@@ -1442,6 +1430,12 @@ partial class Inicio : Window
     }
     void Ir(int k, bool ja = false)
     {
+        if (fichas.Count == 0)
+        {
+            if (assenta != null) assenta.Stop();
+            ++perto;
+            return;
+        }
         int antes = sel;
         sel = Math.Max(0, Math.Min(fichas.Count - 1, k));
         var f = fichas[sel];
@@ -1470,7 +1464,7 @@ partial class Inicio : Window
             assenta.Tick += (s, e) =>
             {
                 assenta.Stop();
-                Assentar(fichas[sel], assentaLado, false);
+                if (sel >= 0 && sel < fichas.Count) Assentar(fichas[sel], assentaLado, false);
             };
         }
         assenta.Stop();
@@ -1488,24 +1482,49 @@ partial class Inicio : Window
     DispatcherTimer assenta;
     DateTime andou;
     double assentaLado;
-    void Assentar(Ficha f, double lado, bool ja)
+    void TrocarFundo(Ficha f, double lado, bool ja)
     {
         if (wpAtivo != null)
         {
             fundoA.Source = null;
             fundoB.Source = null;
-            CorDaMoldura(f);
             return;
         }
         var nova = usaA ? fundoB : fundoA;
         var velha = usaA ? fundoA : fundoB;
         usaA = !usaA;
+        nova.BeginAnimation(OpacityProperty, null);
+        nova.Opacity = 0;
         nova.Source = Fundo(f);
         Encaixar(nova);
-        Panel.SetZIndex(nova, 0);
-        Anima(nova, OpacityProperty, nova.Source == null ? 0 : FORCA[pg.Fundo], ja ? 0 : 640);
-        CorDaMoldura(f);
-        Anima(velha, OpacityProperty, 0, ja ? 0 : 760);
+        // A opacidade do conjunto não cai no meio da troca. A imagem anterior cobre
+        // a tela até a próxima ficar opaca, mesmo se a direção da fila mudar.
+        Panel.SetZIndex(velha, 0);
+        Panel.SetZIndex(nova, 1);
+        artesDaFila.Opacity = FORCA[pg.Fundo];
+        bool animar = !ja && !Calmo;
+        velha.BeginAnimation(OpacityProperty, null);
+        velha.Opacity = animar && velha.Source != null ? 1 : 0;
+        if (!animar)
+        {
+            nova.Opacity = nova.Source == null ? 0 : 1;
+            velha.Source = null;
+        }
+        else if (nova.Source == null)
+            Anima(velha, OpacityProperty, 0, 240);
+        else
+        {
+            var mostrar = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(170)) { EasingFunction = freia };
+            mostrar.Completed += (s, e) =>
+            {
+                if (Panel.GetZIndex(velha) == 0)
+                {
+                    velha.Opacity = 0;
+                    velha.Source = null;
+                }
+            };
+            nova.BeginAnimation(OpacityProperty, mostrar);
+        }
         var zoom = zoomAgora = new ScaleTransform(1, 1, 960 + (nova.Width - 1920) * 0.4, 460);
         var passo = new TranslateTransform();
         var tg = new TransformGroup();
@@ -1529,7 +1548,12 @@ partial class Inicio : Window
             passo.BeginAnimation(
                 TranslateTransform.XProperty,
                 new DoubleAnimation(lado / 2, 0, TimeSpan.FromMilliseconds(760)) { EasingFunction = freia });
-        bool sem = f.Fundo == null;
+    }
+    void Assentar(Ficha f, double lado, bool ja)
+    {
+        TrocarFundo(f, lado, ja);
+        CorDaMoldura(f);
+        bool sem = wpAtivo == null && (usaA ? fundoA : fundoB).Source == null;
         casa.Background = sem ? (Brush) new RadialGradientBrush(new GradientStopCollection {
             new GradientStop(Mescla(CHAO, Cor(f), 0.8), 0), new GradientStop(CHAO, 1)
         }) { Center = new Point(0.68, 0.44), GradientOrigin = new Point(0.68, 0.44), RadiusX = 0.6,
@@ -1880,8 +1904,8 @@ partial class Inicio : Window
             Frente();
             Receber(Tecla.Voltar);
         }
-        else if (!IsActive && abrindo != null && nasceu == DateTime.MinValue && lancador == IntPtr.Zero &&
-                 novas.Contains(Tecla.Voltar))
+        else if (!IsActive && abrindo != null && lancador == IntPtr.Zero && Topmost &&
+                 palcoCancela != null && palcoCancela.IsVisible && novas.Contains(Tecla.Voltar))
         {
             CancelarJogo();
             Frente();
@@ -3073,15 +3097,7 @@ partial class Inicio : Window
                 AbrirPrograma(f.G.Titulo, f.App, f.G.Titulo == "Stremio" ? "stremio-shell-ng" : null);
             return;
         }
-        // Com o controle PS5 em jogo antigo sem suporte nativo, avisa e liga modo Xbox 360 ANTES de abrir o jogo.
-        if (Mapa.Teste == null && ctl.Ligado && ctl.Sony && PonteXbox.LigadoConfig(dir) &&
-            !PonteXbox.SuportaPS5Nativo(f.G.Titulo ?? f.G.Nome, PastaDe(f)))
-        {
-            bool drv = PonteXbox.DriverInstalado();
-            PonteXbox.AvisarTrocaXbox(f.G.Titulo ?? f.G.Nome, drv);
-            if (drv)
-                Pedido.Mandar(dir, "xbox", "1");
-        }
+        // Janela.Jogar prepara a ponte no próprio pedido de abertura, após a confirmação.
         // Com o controle na mao e um jogo que nao aceita controle, pergunta uma vez.
         if (ctl.Ligado && !EhLol(f) && Contas.Suporte(Ficha.Numero(f.G)) == "" &&
             !Mapa.Todos(dir).ContainsKey(f.G.Nome) && !Mapa.Protegido(f.G.Titulo, null) &&
@@ -3109,6 +3125,7 @@ partial class Inicio : Window
             return;
         }
         abrindo = f;
+        viu = DateTime.MinValue;
         desde = cliquei = DateTime.Now;
         ComecarPalco(f);
         Topmost = true;
@@ -3196,12 +3213,13 @@ partial class Inicio : Window
         bool ab = abrindo.G.Procs.Length > 0 ? Programa.Aberto(abrindo.G, h)
                                              : Vigia.Outros(foto).Contains(abrindo.G.Nome);
         double seg = (DateTime.Now - desde).TotalSeconds;
-        recado.Text = ab ? "Entrando no jogo" : seg < 5 ? "Ajustando os gráficos e a tela" : Esperando();
+        double total = (DateTime.Now - cliquei).TotalSeconds;
+        recado.Text = Cena.Estado(ab, total, costuma);
         if (!ab)
             viu = DateTime.MinValue;
         else if (viu == DateTime.MinValue)
             viu = DateTime.Now;
-        if (OlharPalco(ab) || ab && (DateTime.Now - viu).TotalSeconds > 60)
+        if (OlharPalco(ab))
         {
             if (ab)
                 Cancelar.Guardar(dir, abrindo.G.Nome, (DateTime.Now - cliquei).TotalSeconds);
@@ -3210,12 +3228,14 @@ partial class Inicio : Window
             return;
         }
         if (lancador != IntPtr.Zero)
-            recado.Text = "Continue na janela do launcher";
-        if (!ab && lancador == IntPtr.Zero && opcoes.Count == 0 && seg > Math.Max(60, costuma + 30))
+            recado.Text = "Continue na janela que abriu";
+        if (lancador == IntPtr.Zero && opcoes.Count == 0 &&
+            Cena.Demorou(ab, seg, (DateTime.Now - viu).TotalSeconds, costuma))
         {
             var g = abrindo;
             Painel("abrindo", g.G.Titulo + " está demorando",
-                   "A Steam pode estar atualizando o jogo ou mostrando algum aviso.");
+                   ab ? "O jogo iniciou, mas a tela ainda não está pronta." :
+                        "A loja pode estar atualizando o jogo ou aguardando uma confirmação.");
             Por("Continuar esperando", () =>
                                        {
                                            desde = DateTime.Now;
@@ -3349,23 +3369,17 @@ partial class Inicio : Window
     public static void Rodar(string dir, Func<Motor> motor, bool abrir, string sobre = null,
                              bool adianta = false)
     {
+        if (adianta && !EsperarOrdem(PREPARA)) return;
         var m = motor();
         DateTime desde0;
         using (var eu = Process.GetCurrentProcess()) desde0 = eu.StartTime;
         SetProcessDpiAwarenessContext(new IntPtr(-2));
         Application app = null;
         Inicio tela = null;
-        // Adiantado: carrega tudo com o jogo aberto, em vez baixa, e dorme. O lugar do console so e tomado
-        // depois da ordem, para nao barrar os apps por cima do jogo.
+        // Preparar a janela uma única vez, durante a saída do jogo.
         if (adianta)
         {
             app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-            new Inicio(dir, Ficha.Todas(m, dir), false);
-            Memoria.Agora(true);
-            if (!EsperarOrdem(PREPARA))
-                return;
-            using (var eu = Process.GetCurrentProcess()) eu.PriorityClass = ProcessPriorityClass.Normal;
-            m = motor();
             tela = new Inicio(dir, Ficha.Todas(m, dir), false);
             if (!EsperarOrdem(VAI))
                 return;
@@ -3577,6 +3591,7 @@ partial class Inicio : Window
                 ok("sons: escolhas no painel de volume", j.opcoes.Count == 4 && j.painel.ActualHeight < 880);
                 j.Fechar();
                 Mapa.Teste = pasta;
+                Pedido.Testar(ok);
                 var pz = j.fichas[j.sel];
                 j.VerControle(pz);
                 foto("3_controle");
@@ -3816,7 +3831,10 @@ partial class Inicio : Window
                 foto(sy ? "6_testador_ps" : "6_testador_xbox");
                 j.SairTestador();
             }
-            j.Dormir();
+            j.Dormir(true);
+            ok("vitrine: modo leve escurece sem carregar imagens", j.dormindo && j.vitrine == null);
+            j.Acordar();
+            j.Dormir(false);
             foto("9_vitrine0");
             j.vitTroca = DateTime.MinValue;
             j.Vitrine();
@@ -3857,8 +3875,12 @@ partial class Inicio : Window
             ok("abertura: tem o botao Cancelar", j.palcoCancela != null && j.palcoCancela.IsVisible);
             {
                 j.abrindo = l[0];
+                j.recado.Text = Cena.Estado(false, 12, 26);
+                foto("7_aguardando");
+                ok("abertura: tempo visível sem cortar o texto", j.recado.Text.Contains("00:12") &&
+                   j.recado.ActualHeight <= 80 && j.recado.ActualWidth <= 1920);
                 j.NoPainel(Tecla.Voltar);
-                var pd = Pedido.Pegar(dir);
+                var pd = Pedido.Ler().LastOrDefault();
                 ok("abertura: cancelar volta para os jogos e avisa o app",
                    j.abrindo == null && j.modo == "" && pd != null && pd[0] == "cancelar" &&
                        pd[1] == l[0].G.Nome);
@@ -4541,7 +4563,11 @@ partial class Inicio : Window
                 if (i == 1)
                     j.NaConfig(Tecla.Ok);
                 foto("4_config" + i);
-                ok("config: assunto " + i + " cabe na tela", j.ajustes.Count >= 2 && j.ajustes.Count <= 10);
+                ok("config: assunto " + i + " cabe na tela", j.ajustes.Count >= 2 &&
+                   j.ajustes.All(a => a.B.Height >= 54 && Canvas.GetTop(a.B) >= 0 &&
+                       Canvas.GetTop(a.B) + a.B.Height <= j.cfgLado.Height + .01) &&
+                   j.ajustes.Zip(j.ajustes.Skip(1), (a, b) =>
+                       Canvas.GetTop(a.B) + a.B.Height <= Canvas.GetTop(b.B)).All(c => c));
                 if (i == 1)
                     j.NaConfig(Tecla.Voltar);
             }

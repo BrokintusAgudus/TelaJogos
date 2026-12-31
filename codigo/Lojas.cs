@@ -759,6 +759,10 @@ static class Lojas
         q4[134] = 97;
         var e4 = Edid.Ler(q4);
         ok("tela: TV 4K de 60 Hz anunciada por codigo", e4.W == 3840 && e4.H == 2160 && e4.Hz == 60);
+        var perfil4k = new Tela.Dados { W = e4.W, H = e4.H, Hz = e4.Hz };
+        ok("tela: novo perfil mantém a saída 4K e a frequência da TV",
+           Tela.Valor(perfil4k, "W") == "3840" && Tela.Valor(perfil4k, "H") == "2160" &&
+           Tela.Valor(perfil4k, "Hz") == "60" && Tela.Valor(null, "W") == null);
         var tv = new Edid { Id = "SAM1234", Marca = "Samsung", LargCm = 121, AltCm = 68,
                             W = 3840,       H = 2160,          Hz = 60 };
         var velho = new Edid { Id = "DEL1", LargCm = 60, AltCm = 34, W = 1920, H = 1080, Hz = 60 };
