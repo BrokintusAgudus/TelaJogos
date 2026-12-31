@@ -138,26 +138,10 @@ static class Otimo
             return hz >= 120 ? hz / 2 : Math.Min(60, hz); // metade exata em 120Hz+ (60/72/90/120 FPS) ou 60 FPS cravados
         return modo == "rapido" ? Math.Max(100, Math.Min(240, hz)) : hz;
     }
-    // Resolucao para a meta: 4K a 100 quadros so com placa topo de linha.
-    // No modo "console" (Series X), mantem a resolucao nativa na tela para HUD nitido e usa reconstrucao
-    // (DLSS/FSR/XeSS + resolucao dinamica) internamente.
+    // A meta de FPS regula efeitos e reconstrução interna, nunca a saída do monitor.
     public static int[] Res(string modo, int forca, int w, int h)
     {
-        if (modo == "console")
-            return h > 1440 && forca < 2 ? Proporcao(w, h, 1440) : new[] { w, h };
-        if (modo == "rapido")
-        {
-            if (h > 1440 && forca < 5)
-                return forca >= 3 ? Proporcao(w, h, 1440) : Proporcao(w, h, 1080);
-            if (h > 1080 && h <= 1440 && forca < 3)
-                return Proporcao(w, h, 1080);
-            return new[] { w, h };
-        }
-        return h > 1440 && forca < 3 ? Proporcao(w, h, 1080) : new[] { w, h };
-    }
-    static int[] Proporcao(int w, int h, int alvo)
-    {
-        return w * 9 == h * 16 ? new[] { alvo * 16 / 9, alvo } : new[] { w, h };
+        return new[] { w, h };
     }
     // Quantos ajustes baixar ja de saida. Medido, faz a conta; sem medida, so baixa quando a meta passa muito
     // do que a tela pede.
@@ -298,88 +282,16 @@ static class Otimo
             n["Resolution"] = res[0] + "x" + res[1];
         return n.Where(x => v.ContainsKey(x.Key)).ToDictionary(x => x.Key, x => x.Value);
     }
-    // A resolucao de agora, ou a de antes da primeira otimizacao.
-    static int[] DeAgora(string dir, Jogo g, string tela)
-    {
-        try
-        {
-            if (string.IsNullOrEmpty(g.Arquivo) || !File.Exists(g.Arquivo))
-                return null;
-            var m = new Motor(dir, new List<Jogo> { g });
-            var v = m.Antes(g, tela) ?? m.Valores(g);
-            string s;
-            int w, h;
-            if (g.Nome == "ResidentEvilRequiem" && v.TryGetValue("Resolution", out s))
-            {
-                var p = s.Trim().Split('x');
-                return p.Length == 2 && int.TryParse(p[0], out w) && int.TryParse(p[1], out h)
-                           ? new[] { w, h }
-                           : null;
-            }
-            var cw = g.Chaves.FirstOrDefault(c => c.LG == "W");
-            var ch = g.Chaves.FirstOrDefault(c => c.LG == "H");
-            return cw != null && ch != null && v.ContainsKey(cw.Id) && v.ContainsKey(ch.Id) &&
-                           int.TryParse(v[cw.Id].Trim(), out w) && int.TryParse(v[ch.Id].Trim(), out h) &&
-                           w >= 640 && h >= 480
-                       ? new[] { w, h }
-                       : null;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-    // Quanto da placa a ultima partida usou; -1 sem partida.
-    static int UsoDe(string dir, Jogo g)
-    {
-        try
-        {
-            var f = Path.Combine(dir, "partidas.txt");
-            if (!File.Exists(f))
-                return -1;
-            var l = File.ReadAllLines(f, Encoding.UTF8).LastOrDefault(x => x.Contains("  " + g.Titulo + ":"));
-            var u = l == null ? null : Regex.Match(l, @"uso m.dio (\d+)%");
-            return u != null && u.Success ? int.Parse(u.Groups[1].Value) : -1;
-        }
-        catch (IOException)
-        {
-            return -1;
-        }
-    }
-    // Subir a resolucao so com folga provada: placa cheia, ou pressa, ficam no maximo na de agora.
-    public static int[] SemPesar(int[] quer, int[] agora, string modo, int uso)
-    {
-        return agora == null || agora[1] >= quer[1] || modo != "rapido" && uso >= 0 && uso < 75 ? quer
-                                                                                                : agora;
-    }
     static int[] ResDo(string dir, Jogo g, JogoUnreal u, string tela, string modo, Maquina m, Tela.Dados d)
     {
-        var a = u != null && u.Registro != null ? Unity.DeAntes(dir, u)
-              : u != null && u.Motor != null    ? MotoresExtra.ResAtual(u)
-                                                : DeAgora(dir, g, tela);
-        if (a != null && a[0] == 0)
-            a = new[] { d.W, d.H };
-        // Se o jogo estava salvo para outra tela (ex.: trocou de monitor 1080p para TV 4K),
-        // permite adaptar a resolucao para a tela atual em vez de travar na antiga.
-        if (a != null && g != null && !string.IsNullOrEmpty(g.Arquivo))
-        {
-            var est = new Motor(dir, new List<Jogo> { g }).TelaAplicada(g);
-            if (!string.IsNullOrEmpty(est) &&
-                !est.StartsWith(tela + "|", StringComparison.OrdinalIgnoreCase))
-                a = null;
-        }
-        return SemPesar(Res(modo, m.Forca, d.W, d.H), a, modo, UsoDe(dir, g));
+        return Res(modo, m.Forca, d.W, d.H);
     }
     static bool TemRes(Jogo g)
     {
         return g.Chaves.Any(c => c.LG == "W") || g.Nome == "ResidentEvilRequiem";
     }
     // Jogo feito na Unreal que nao esta na lista: descobre pela pasta dele.
-    public static JogoUnreal DaUnreal(string pasta)
+    public static JogoUnreal DaUnreal(string pasta, bool somenteUnreal = false)
     {
         try
         {
@@ -405,6 +317,7 @@ static class Otimo
         catch (UnauthorizedAccessException)
         {
         }
+        if (somenteUnreal) return null;
         if (Mapa.Protegido(Path.GetFileName((pasta ?? "").TrimEnd('\\')), pasta))
             return null; // com anti-trapaca, nao mexe
         return Unity.De(pasta) ?? MotoresExtra.Detectar(pasta);
@@ -603,20 +516,11 @@ static class Otimo
                FpsDo("imagem", 60) == 60);
         Func<string, int, int, int, string> r = (mo, f, w, h) =>
             string.Join("x", Res(mo, f, w, h).Select(x => x + "").ToArray());
-        ok("otimizar: resolucao conforme a placa e a tela",
-           r("rapido", 3, 3840, 2160) == "2560x1440" && r("rapido", 5, 3840, 2160) == "3840x2160" &&
-               r("rapido", 1, 3840, 2160) == "1920x1080" && r("imagem", 3, 3840, 2160) == "3840x2160" &&
-               r("rapido", 3, 1920, 1080) == "1920x1080" && r("rapido", 2, 3440, 1440) == "3440x1440");
-        {
-            Func<int[], int[], string, int, int> sp = (q, a0, mo, us) => SemPesar(q, a0, mo, us)[1];
-            var h4 = new[] { 3840, 2160 };
-            var h2 = new[] { 2560, 1440 };
-            var h1 = new[] { 1920, 1080 };
-            ok("otimizar: nunca deixa mais pesado sem folga provada",
-               sp(h2, h1, "rapido", 40) == 1080 && sp(h4, h2, "imagem", 97) == 1440 &&
-                   sp(h4, h2, "imagem", 40) == 2160 && sp(h4, h2, "imagem", -1) == 1440 &&
-                   sp(h2, h4, "rapido", 99) == 1440 && sp(h2, null, "rapido", -1) == 1440);
-        }
+        foreach (string perfil in new[] { "rapido", "imagem", "console" })
+            ok("otimizar: saída nativa em " + perfil,
+               r(perfil, 1, 3840, 2160) == "3840x2160" && r(perfil, 5, 2560, 1440) == "2560x1440" &&
+               r(perfil, 2, 3440, 1440) == "3440x1440" && r(perfil, 3, 1920, 1080) == "1920x1080" &&
+               r(perfil, 1, 1366, 768) == "1366x768");
         ok("otimizar: baixa conforme o FPS medido",
            Quantos("rapido", 100, 100, 60) == 0 && Quantos("rapido", 100, 80, 60) == 4 &&
                Quantos("rapido", 100, 30, 60) == 6 && Quantos("rapido", 100, 0, 60) == 3 &&

@@ -163,6 +163,14 @@ partial class Inicio
                 SairDaPagina();
                 Jogar(f);
             });
+        if (Alice.Eh(f.G) && !EhVivo(f))
+            bot(Alice.Leve(dir) ? (Idioma.Qual == "en" ? "Light loading" : "Carga leve")
+                                : (Idioma.Qual == "en" ? "Original effects" : "Efeitos originais"), "Medidor",
+                () =>
+                {
+                    try { Alice.Alternar(dir); MontarJogo(); }
+                    catch (Exception e) { AvisoRecado.Mostrar("Alice", e.Message, false); }
+                });
         bot(f.Fav ? "Tirar dos favoritos" : "Pôr nos favoritos", "Estrela",
             () =>
             {

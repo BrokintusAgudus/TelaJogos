@@ -2153,6 +2153,7 @@ partial class Janela : Form
             if (tn != null)
                 foreach (var g in ab)
                 {
+                    if (Alice.Eh(g)) continue;
                     var s = NivelConsole.Passo(dir, g.Nome, tn.Hz);
                     if (s != null)
                         motor.Log("Quadros criados em " + g.Nome + ": " + s);
@@ -2161,7 +2162,7 @@ partial class Janela : Form
         LigarAmd(ab);
         if (n % 15 == 0)
             foreach (var g in ab)
-                if (g.Arquivo == "" && !unreal.ContainsKey(g))
+                if (!Alice.Eh(g) && g.Arquivo == "" && !unreal.ContainsKey(g))
                 {
                     var u = Unreal.Aberto(Vigia.NomesDosOutros());
                     if (u != null)
@@ -2220,7 +2221,8 @@ partial class Janela : Form
             } // espera o jogo terminar de gravar
             var r = partidas[g].Fim(DateTime.Now, meta);
             var de = partidas[g].Desde;
-            DepoisDoNivel(g, de, td == null ? 60 : td.Hz);
+            if (Alice.Eh(g)) alice.Depois(motor.Log);
+            else DepoisDoNivel(g, de, td == null ? 60 : td.Hz);
             partidas.Remove(g);
             CopiarSaves(g, de, ab.Count == 0 && partidas.Count == 0);
             if (r == null)
@@ -2283,7 +2285,7 @@ partial class Janela : Form
     int amdQuer = -1, amdVez;
     void LigarAmd(HashSet<Jogo> ab)
     {
-        int q = ab.Count > 0 && ab.All(g => NivelConsole.TipoDe(dir, g.Nome) == "video") ? 1 : 0;
+        int q = ab.Count > 0 && ab.All(g => !Alice.Eh(g) && NivelConsole.TipoDe(dir, g.Nome) == "video") ? 1 : 0;
         if (q == amdQuer ||
             Maquina.Atual.Placa.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) < 0 &&
                 !System.Text.RegularExpressions.Regex.IsMatch(Maquina.Atual.Placa, @"\bRX *\d") ||
@@ -2572,6 +2574,9 @@ partial class Janela : Form
             foreach (var p in Vigia.Outros(foto))
                 if (p != "JogoTeste")
                     ab.Add(Outro(p));
+            if (alice.Preparado && !procs.Contains("AliceMadnessReturns") && !ab.Any(Alice.Eh) &&
+                DateTime.Now > aliceAte)
+                alice.Depois(motor.Log);
             PassoCancelar(foto, ab);
             if (abertosAntes != null)
                 foreach (var g in ab)
@@ -2602,20 +2607,7 @@ partial class Janela : Form
                     auto.Destino = ligado ? la.Casa : null;
                 }
             }
-            if (ab.Count == 0 && la == null ? DateTime.Now > modoAte : pausa.Checked || !ligado)
-                Modo.Voltar(motor.Log);
-            else if (ab.Count == 0 && la == null && DateTime.Now < pressa && daVez != null &&
-                     daVez.Res != null)
-                Modo.Ajustar(motor.Resolucao(daVez), t, motor.Log);
-            else if (ab.Count > 0 || la != null)
-            {
-                modoAte = DateTime.Now.AddSeconds(3);
-                if (n % 10 == 0 || DateTime.Now < pressa || modoDe != daVez.Nome + t)
-                {
-                    modoDe = daVez.Nome + t;
-                    Modo.Ajustar(daVez.Res == null ? null : motor.Resolucao(daVez), t, motor.Log);
-                }
-            }
+            if (ab.Count > 0 || la != null) modoAte = DateTime.Now.AddSeconds(3);
             var av = auto.Passo(t, ab.Count > 0 || la != null, pausa.Checked);
             if (av != null)
                 Avisar("Troca de tela", av, ToolTipIcon.Warning);
@@ -3446,13 +3438,13 @@ partial class Janela : Form
             menuTentou = DateTime.MinValue;
             return;
         }
-        if (vivo && (menuTela != atual + Modo.Posto || menuDe != daVez.Nome))
+        if (vivo && (menuTela != atual || menuDe != daVez.Nome))
         {
             if (!Inicio.Chamar(true))
                 return;
             if (menuDe != daVez.Nome)
                 motor.Log("Menu do jogo: agora em " + daVez.Titulo);
-            menuTela = atual + Modo.Posto;
+            menuTela = atual;
             menuDe = daVez.Nome;
             menuTentou = DateTime.MinValue;
             return;
@@ -3460,7 +3452,7 @@ partial class Janela : Form
         if (vivo || (DateTime.Now - menuTentou).TotalSeconds < 30)
             return;
         menuTentou = DateTime.Now;
-        menuTela = atual + Modo.Posto;
+        menuTela = atual;
         menuDe = daVez.Nome;
         Func<string, string> q = s => "\"" + (s ?? "").Replace("\"", "") + "\"";
         try
@@ -3974,11 +3966,12 @@ partial class Janela : Form
     static extern int GetSystemMetrics(int i);
     [DllImport("user32.dll", EntryPoint = "GetWindowRect")]
     static extern bool Medir(IntPtr h, out QUADRO r);
+    [DllImport("user32.dll")]
+    static extern bool IsHungAppWindow(IntPtr h);
     struct QUADRO
     {
         public int l, t, r, b;
     }
-    string assentado;
     int assentou;
     public static bool Pequena(int w, int h, int telaW, int telaH, int estilo)
     {
@@ -3987,48 +3980,32 @@ partial class Janela : Form
     }
     void Assentar(Jogo g)
     {
-        if (Modo.Posto == "" || Mapa.Protegido(g.Titulo, null) || Mapa.Protegido(g.Nome, null))
-            return;
+        if (pausa.Checked || adaptado != g.Nome || assentou >= 4) return;
+        bool aliceAtiva = Alice.Eh(g) && alice.Preparado;
+        var h = Janelas.GetForegroundWindow();
+        if (h == IntPtr.Zero || Janelas.IsIconic(h) || IsHungAppWindow(h)) return;
+        var dono = Janelas.Dono(h);
+        if (Cena.EhLauncher(dono) || Janelas.Classe(h) == "#32770" ||
+            (aliceAtiva ? !Alice.Executavel(dono) : !DoJogo(h, dono, g))) return;
         var antes = SetThreadDpiAwarenessContext(new IntPtr(-4));
         try
         {
-            foreach (var nome in g.Procs)
-                foreach (var p in Process.GetProcessesByName(nome.TrimEnd('*')))
-                    using (p)
-                    {
-                        IntPtr h;
-                        try
-                        {
-                            h = p.MainWindowHandle;
-                        }
-                        catch (InvalidOperationException)
-                        {
-                            continue;
-                        }
-                        QUADRO r;
-                        if (h == IntPtr.Zero || Janelas.IsIconic(h) || !Medir(h, out r))
-                            continue;
-                        int w = GetSystemMetrics(0), a = GetSystemMetrics(1);
-                        if (!Pequena(r.r - r.l, r.b - r.t, w, a, Janelas.GetWindowLong(h, -16)))
-                            continue;
-                        var k = p.Id + Modo.Posto;
-                        if (assentado != k)
-                        {
-                            assentado = k;
-                            assentou = 0;
-                        }
-                        if (++assentou > 4)
-                            return;
-                        Janelas.SetWindowPos(h, IntPtr.Zero, 0, 0, w, a, 0x4 | 0x10);
-                        motor.Log("Janela do jogo: de " + (r.r - r.l) + "x" + (r.b - r.t) + " para " + w +
-                                  "x" + a);
-                        return;
-                    }
+            QUADRO r;
+            if (!Medir(h, out r) || r.r - r.l < 640 || r.b - r.t < 360) return;
+            var tela = Screen.FromHandle(h).Bounds;
+            int estilo = Janelas.GetWindowLong(h, -16);
+            if (aliceAtiva)
+            {
+                if ((estilo & 0xC40000) == 0 && r.l == tela.Left && r.t == tela.Top &&
+                    r.r == tela.Right && r.b == tela.Bottom) return;
+                Janelas.SetWindowLong(h, -16, estilo & ~0xC40000);
+            }
+            else if (!Pequena(r.r - r.l, r.b - r.t, tela.Width, tela.Height, estilo)) return;
+            assentou++;
+            Janelas.SetWindowPos(h, IntPtr.Zero, tela.X, tela.Y, tela.Width, tela.Height,
+                                 0x4u | 0x10u | 0x4000u | (aliceAtiva ? 0x20u : 0u));
         }
-        finally
-        {
-            SetThreadDpiAwarenessContext(antes);
-        }
+        finally { SetThreadDpiAwarenessContext(antes); }
     }
     // A janela do jogo sumiu: o console ja carrega, escondido, e aparece no instante em que o jogo termina de
     // fechar.
@@ -4338,7 +4315,9 @@ partial class Janela : Form
     }
 
     DateTime pressa, modoAte;
-    string modoDe; // depois do botao Jogar, a tela espera o jogo aparecer
+    readonly Alice alice = new Alice();
+    DateTime aliceAte;
+    string adaptado;
     void Jogar(Jogo g)
     {
         if (ctl.Ligado && ctl.Sony && PonteXbox.LigadoConfig(dir) &&
@@ -4378,9 +4357,28 @@ partial class Janela : Form
                 {
                     modoAte = DateTime.Now.AddSeconds(180);
                     pressa = DateTime.Now.AddSeconds(60);
-                    Modo.Ajustar(g.Res == null ? null : motor.Resolucao(g), Tela.Atual(), motor.Log);
                 }
             }
+        }
+        if (!pausa.Checked && !Aberto(g) && (abertosAntes == null || !abertosAntes.Contains(g)) &&
+            (!Alice.Eh(g) || !procs.Contains("AliceMadnessReturns")))
+        {
+            adaptado = null;
+            assentou = 0;
+            var antesDpi = SetThreadDpiAwarenessContext(new IntPtr(-4));
+            try
+            {
+                int w = GetSystemMetrics(0), h = GetSystemMetrics(1);
+                if (Alice.Eh(g))
+                {
+                    alice.Depois(motor.Log);
+                    alice.Antes(dir, w, h, motor.Log);
+                    aliceAte = DateTime.Now.AddMinutes(3);
+                    if (alice.Preparado) adaptado = g.Nome;
+                }
+                else if (Modo.Preparar(motor, dir, g, w, h)) adaptado = g.Nome;
+            }
+            finally { SetThreadDpiAwarenessContext(antesDpi); }
         }
         daJanela = g;
         janelaViu = false;

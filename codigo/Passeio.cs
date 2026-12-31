@@ -274,6 +274,20 @@ partial class Inicio
             if (!vazio)
             {
                 tela("pagina do jogo", () => j.VerJogo(j.fichas[0]));
+                var exemplo = j.fichas[2].G;
+                var tituloAntes = exemplo.Titulo;
+                exemplo.Titulo = "Alice: Madness Returns";
+                tela("Alice carga leve", () =>
+                {
+                    j.VerJogo(j.fichas[2]);
+                    bool antes = Alice.Leve(j.dir);
+                    if (j.jBotoes.Count != 4) throw new Exception("atalho de carga ausente");
+                    j.jBotoes[1].F();
+                    if (Alice.Leve(j.dir) == antes) throw new Exception("não trocou o perfil");
+                    j.jBotoes[1].F();
+                    if (Alice.Leve(j.dir) != antes) throw new Exception("não voltou ao perfil");
+                });
+                exemplo.Titulo = tituloAntes;
                 tela("pagina de outro jogo", () => j.VerJogo(j.fichas[2]));
                 tela("mais", () => j.VerMais(j.fichas[0]));
                 tela("otimizar", () => j.VerOtimo(j.fichas[1]));
@@ -347,6 +361,8 @@ partial class Inicio
                 });
             if (!vazio)
             {
+                try { o.AddRange(Alice.Testar(pasta)); }
+                catch (Exception erro) { o.Add("FALHOU  Alice: " + erro); }
                 try { MenuJogo.TestarFocoPS(); o.Add("PASSOU  menu PS: controle sem ativação, teclado e reabertura"); }
                 catch (Exception erro) { o.Add("FALHOU  menu PS: " + erro); }
                 try { MenuJogo.TestarEntrada(pasta); o.Add("PASSOU  teclado no jogo: foco, abrir, digitar, apagar e voltar"); }

@@ -26,6 +26,8 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- A resolução do Windows é preservada. Os perfis usam a saída da tela e ajustam arquivos reconhecidos. Janelas sem bordas compatíveis acompanham o monitor do jogo.'
+            '- Alice: Madness Returns ganha Carga leve para tentar contornar travamentos de carregamento. Mantenha a resolução da tela e alterne para Efeitos originais na página do jogo. O primeiro backup fica ao lado do AliceEngine.ini.'
             '- Saída pelo controle: toque PS e escolha Fechar jogo. Se o menu ficar escondido, segure Create + Options (View + Menu no Xbox) por 3 segundos para trazer a confirmação à frente. Selecione Segure para fechar e mantenha X/A pressionado por 1 segundo.'
             '- Botão PS/Home: o menu pelo controle preserva o foco do jogo e acompanha a janela e o monitor. Em tela cheia exclusiva, use janela sem bordas se a sobreposição não aparecer.'
             '- Teclado no jogo pelo menu do TelaJogos com Triângulo/Y. Abre automaticamente em campos de texto reconhecidos pelo Windows. Confirme em Inserir para digitar no jogo.'
@@ -68,6 +70,8 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Windows display resolution stays unchanged. Profiles target the display size, and compatible borderless windows follow their monitor.'
+            '- Alice: Madness Returns gets an optional lighter effects profile for loading issues. Toggle Light loading / Original effects on the game page. The original backup is stored next to AliceEngine.ini.'
             '- To exit, press PS and choose Close game. If the overlay is hidden, hold Create + Options (View + Menu on Xbox) for 3 seconds to bring the confirmation forward. Select the hold-to-close option and hold X/A for 1 second.'
             '- PS/Home: the controller menu keeps the game focused and follows its window and monitor. Use borderless mode if exclusive fullscreen hides the overlay.'
             '- Press Triangle/Y in the TelaJogos overlay to type. The keyboard also opens for recognized Windows text fields. Choose Insert to type in the game.'

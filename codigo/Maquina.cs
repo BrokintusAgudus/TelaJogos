@@ -381,7 +381,8 @@ static class Unreal
             return false;
         var o = E.GetString(File.ReadAllBytes(c));
         var t = E.GetString(File.ReadAllBytes(j.Arquivo));
-        foreach (var r in ordem.Concat(new[] { "Texture" }).Select(Rx).Concat(new[] { fps }))
+        foreach (var r in ordem.Concat(new[] { "Texture" }).Select(Rx).Concat(new[] { fps })
+                 .Concat(chavesRes.Concat(new[] { "FullscreenMode", "LastConfirmedFullscreenMode" }).Select(Rc)))
         {
             var m = r.Match(o);
             if (m.Success)
@@ -405,6 +406,26 @@ static class Unreal
     static Regex Rc(string k)
     {
         return new Regex("^" + k + @"=([^\r\n]*)", RegexOptions.Multiline);
+    }
+    public static bool AjustarTela(string dir, JogoUnreal j, int w, int h)
+    {
+        if (w < 640 || h < 360 || !File.Exists(j.Arquivo) ||
+            !string.Equals(Path.GetFileName(j.Arquivo), "GameUserSettings.ini", StringComparison.OrdinalIgnoreCase))
+            return false;
+        byte[] b = File.ReadAllBytes(j.Arquivo);
+        string t = E.GetString(b);
+        // Um único par inequívoco. Não criar opções ausentes nem sobrescrever comentários.
+        var rx = chavesRes.Concat(new[] { "FullscreenMode", "LastConfirmedFullscreenMode" })
+            .Select(k => new Regex("^" + k + @"=(\d+)(?=\r?$)", RegexOptions.Multiline)).ToArray();
+        if (rx[0].Matches(t).Count != 1 || rx[1].Matches(t).Count != 1 ||
+            chavesRes.Concat(new[] { "FullscreenMode", "LastConfirmedFullscreenMode" })
+                .Any(k => Rc(k).Matches(t).Count > 1)) return false;
+        string novo = t;
+        for (int i = 0; i < rx.Length; i++)
+            novo = Por(novo, rx[i], i >= 4 ? "1" : (i % 2 == 0 ? w : h).ToString());
+        if (novo == t || !File.ReadAllBytes(j.Arquivo).SequenceEqual(b)) return false;
+        Gravar(dir, j, b, novo);
+        return true;
     }
     public static bool Otimizar(string dir, JogoUnreal j, int teto, int textura, int f, int w, int h)
     {
@@ -504,6 +525,16 @@ static class Unreal
                 Path.Combine(Pasta, @"FortniteGame\Saved\Config\WindowsClient\GameUserSettings.ini"), ini);
             var l = Listar();
             ok("unreal: acha o jogo e pula o online", l.Count == 1 && l[0].Nome == "JogoU");
+            ok("unreal: resolução incompleta não muda", !AjustarTela(pasta, l[0], 3440, 1440) &&
+               File.ReadAllText(a) == ini);
+            string janela = ini + "ResolutionSizeY=2160\r\nFullscreenMode=0\r\nLastConfirmedFullscreenMode=0\r\n";
+            File.WriteAllText(a, janela + "ResolutionSizeX=800\r\n");
+            ok("unreal: rejeita duplicata", !AjustarTela(pasta, l[0], 3440, 1440));
+            File.WriteAllText(a, janela);
+            ok("unreal: ultrawide sem borda e volta exata", AjustarTela(pasta, l[0], 3440, 1440) &&
+               File.ReadAllText(a).Contains("ResolutionSizeX=3440") && File.ReadAllText(a).Contains("ResolutionSizeY=1440") &&
+               File.ReadAllText(a).Contains("FullscreenMode=1") && Voltar(pasta, "JogoU") && File.ReadAllText(a) == janela);
+            File.WriteAllText(a, ini);
             ok("unreal: percebe o jogo aberto",
                Aberto(new[] { "explorer", "JogoU-Win64-Shipping" }) != null &&
                    Aberto(new[] { "Outro-Win64-Shipping" }) == null);

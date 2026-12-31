@@ -194,8 +194,9 @@ static class Unity
                 r.Add(ok("unity: volta como era",
                          Valor(k, L) == 1280 && Valor(k, A) == 720 && Valor(k, F) == 3 && !Voltar(d, j)));
                 var pl = Otimo.Planejar(d, new Jogo("Falso", "").Info("Falso", ""), j, Tela.TV, "imagem");
-                r.Add(ok("unity: nao deixa mais pesado sem folga provada",
-                         pl.Mexe && pl.Resolucao == "1280x720"));
+                var alvo = Tela.De(Tela.TV);
+                r.Add(ok("unity: plano acompanha a tela e preserva o registro até aplicar",
+                         pl.Mexe && pl.Resolucao == alvo.W + "x" + alvo.H && DeAgora(j)[0] == 1280));
             }
         }
         finally
