@@ -2395,6 +2395,11 @@ partial class Inicio : Window
     }
     void NoPainel(Tecla t)
     {
+        if (modo == "ds5hub" && t == Tecla.Voltar)
+        {
+            SairDS5();
+            return;
+        }
         if (VoltarParaMais(t) || NoRecomp(t) || NoVarrer(t) || NaPagina(t) || NaMusica(t) || NosBotoes(t) ||
             NosAtalhos(t) || NosAmigos(t))
             return;
@@ -3048,6 +3053,13 @@ partial class Inicio : Window
 
     void Jogar(Ficha f)
     {
+        if (Atalho.HubDS5(f.App))
+        {
+            bool apps = modo == "apps";
+            if (apps) SairApps();
+            VerDS5Hub(0, null, apps);
+            return;
+        }
         if (pagina != null)
             SairDaPagina();
         if (OutroVivo(f))

@@ -1670,7 +1670,7 @@ partial class Inicio
                 new Bloco { Nome = "Navegador",
                             Nota = temWeb ? Janelas.Titulo(web) : "Páginas em tela cheia, com os seus logins",
                             Estado = temWeb ? "Página aberta" : null, F = AbrirNavegador });
-        l.AddRange(programasTV.Select(
+        l.AddRange(programasTV.Where(x => !Atalho.HubDS5(x.App)).Select(
             f =>
             {
                 bool st = f.G.Titulo == "Steam em tela cheia";
@@ -1683,17 +1683,16 @@ partial class Inicio
             }));
         l.Add(new Bloco { Nome = "Compartilhar tela", Des = "Compartilhar",
                           Nota = "Para amigos, outra TV ou outro aparelho", F = Partilhar });
-        if (Mapa.Teste == null)
-            l.Add(new Bloco { Nome = "DS5Dongle", Des = "Controle",
+        l.Insert(Math.Min(2, l.Count), new Bloco { Nome = "DS5Dongle", Des = "Controle",
                               Nota = Idioma.Qual == "en"
-                                         ? "Built-in app · PS5 DualSense + DS5Dongle adapter only"
-                                         : "App nativo · exclusivo para controle PS5 com adaptador DS5Dongle",
+                                         ? "DualSense · USB-C or DS5Dongle"
+                                         : "DualSense · cabo USB-C ou DS5Dongle",
                               F = () =>
                               {
                                   SairApps();
                                   VerDS5Hub(0, null, true);
                               } });
-        l.AddRange(Atalho.Ler(dir).Select(
+        l.AddRange(Atalho.Ler(dir).Where(x => !Atalho.HubDS5(x.Alvo)).Select(
             a => new Bloco { Nome = a.Nome, Nota = a.Site ? "Site" : "Programa do seu PC",
                              Des = a.Site ? "Link" : "Janela", Figura = a.Site ? null : FiguraDe(a.Alvo),
                              F = () =>

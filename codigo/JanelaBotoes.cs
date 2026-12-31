@@ -193,10 +193,8 @@ class JanelaBotoes : Form
             bots.Guardar(dir);
             return;
         }
-        mapa.Modo = new[] { "nao", "acao", "mouse" }[modo.SelectedIndex];
-        if (mapa.Ligado)
-            mapa.Bot = Mapa.Padrao(mapa.Modo);
-        Mapa.Guardar(dir, Jogo.Nome, mapa);
+        if (modo.SelectedIndex < 0) return;
+        mapa = Mapa.Selecionar(dir, Jogo.Nome, new[] { "nao", "acao", "mouse" }[modo.SelectedIndex]);
         Encher();
     }
 }

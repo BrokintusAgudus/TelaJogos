@@ -773,8 +773,8 @@ partial class Inicio
             yield return new Ajuste { Nome = "Botões nos aplicativos",
                                       Sub = () => "Navegador, Discord, Spotify e os seus programas",
                                       Abre = () => VerBotoesApp(0) };
-            yield return new Ajuste { Nome = "Botões nos jogos sem controle",
-                                      Sub = () => "Cada botão vira uma tecla, jogo por jogo",
+            yield return new Ajuste { Nome = Idioma.Qual == "en" ? "Game profiles" : "Perfis por jogo",
+                                      Sub = () => Idioma.Qual == "en" ? "Action, mouse or native controls" : "Ação, mouse ou controle nativo",
                                       Abre = VerJogosControle };
             yield return Chave("Moldura nos aplicativos", "Anda de botão em botão, sem ponteiro",
                                () => bots.Moldura,
@@ -806,12 +806,11 @@ partial class Inicio
                                   "No canto, com som, em qualquer tela");
             yield return ChaveApp("ps3", "Botão PS 3 vezes abre o modo imersão",
                                   "Na área de trabalho, com PS ou com o botão Xbox");
-            if (Mapa.Teste == null)
-                yield return new Ajuste {
+            yield return new Ajuste {
                     Nome = "DS5Dongle (DualSense)",
                     Sub = () => Idioma.Qual == "en"
-                                    ? "Built-in app · works only with PS5 DualSense + DS5Dongle adapter"
-                                    : "App nativo · funciona apenas com controle PS5 + adaptador DS5Dongle",
+                                    ? "DualSense · USB-C or DS5Dongle"
+                                    : "DualSense · cabo USB-C ou DS5Dongle",
                     Abre = () => VerDS5Hub(0, null, false)
                 };
         }
@@ -944,32 +943,37 @@ partial class Inicio
     static readonly string[] DS5_GAT_EN = { "Let game decide", "Normal", "Resistance", "Weapon (Click)", "Bow & Arrow" };
     static readonly string[] DS5_GAT_ID = { "jogo", "normal", "resistencia", "arma", "arco" };
     int ds5CorIdx, ds5GatIdx;
+    string origemDS5;
+    void SairDS5()
+    {
+        Toque.Tocar("voltar");
+        Fechar();
+        if (origemDS5 == "apps") VerApps();
+        else if (origemDS5 == "config") VerConfig(cfgQual, cfgLinha);
+    }
     void VerDS5Hub(int qual, string aviso, bool dosApps)
     {
+        if (modo != "ds5hub") origemDS5 = dosApps ? "apps" : daConfig || modo == "config" ? "config" : "";
         bool en = Idioma.Qual == "en";
-        var st = DS5Dongle.Ler();
-        string estado = !st.Presente
-            ? (en ? "Status: DualSense / DS5Dongle not detected." : "Status: DualSense / DS5Dongle não detectado.")
-            : (en ? "Status: Connected" : "Status: Conectado") +
-              (string.IsNullOrEmpty(st.Firmware) ? "" : " · " + st.Firmware) +
-              (st.Bateria >= 0 ? " · " + (en ? "Battery " : "Bateria ") + st.Bateria + "%" : "") +
-              (st.DriftL >= 0 ? " · Drift L3 " + st.DriftL + "% / R3 " + st.DriftR + "%" : "");
-        string notaAviso = en
-            ? "Notice: works only with a PS5 DualSense controller via DS5Dongle USB adapter (LCT616-DS5) or USB-C cable. Anti-brick lock active."
-            : "Aviso: funciona apenas com controle PS5 DualSense no adaptador USB DS5Dongle (LCT616-DS5) ou cabo USB-C. Trava anti-brick ativa.";
-        Painel("ds5hub", "DS5Dongle (DualSense)",
-               (aviso != null ? aviso + "\n" : "") + estado + "\n" + notaAviso);
+        if (ds5Timer == null) IniciarPainelDS5();
+        Painel("ds5hub", "DS5Dongle · DualSense", " ");
+        ds5Texto = (TextBlock)painel.Children[1];
+        ds5Aviso = aviso;
+        MostrarSinalDS5();
         var corNome = en ? DS5_CORES_EN[ds5CorIdx] : DS5_CORES_NOME[ds5CorIdx];
         var gatNome = en ? DS5_GAT_EN[ds5GatIdx] : DS5_GAT_NOME[ds5GatIdx];
         Por((en ? "LED Color: " : "Cor do LED: ") + corNome,
             () =>
             {
                 ds5CorIdx = (ds5CorIdx + 1) % DS5_CORES_HEX.Length;
+                ds5Vermelho = false;
                 bool ok = DS5Dongle.Cor(DS5_CORES_HEX[ds5CorIdx]);
+                if (!ok) ds5CorIdx = (ds5CorIdx + DS5_CORES_HEX.Length - 1) % DS5_CORES_HEX.Length;
+                else ok = SalvarDS5();
                 var cn = en ? DS5_CORES_EN[ds5CorIdx] : DS5_CORES_NOME[ds5CorIdx];
                 VerDS5Hub(0,
                           ok ? (en ? "LED set to: " + cn : "Cor do LED: " + cn)
-                             : (en ? "Controller did not respond." : "Controle não respondeu."),
+                             : (en ? "Could not apply or save." : "Não foi possível aplicar ou salvar."),
                           dosApps);
             },
             "Estrela", en ? "Press to cycle LED color (RAM only, never writes to flash)"
@@ -979,10 +983,12 @@ partial class Inicio
             {
                 ds5GatIdx = (ds5GatIdx + 1) % DS5_GAT_ID.Length;
                 bool ok = DS5Dongle.Gatilho(DS5_GAT_ID[ds5GatIdx]);
+                if (!ok) ds5GatIdx = (ds5GatIdx + DS5_GAT_ID.Length - 1) % DS5_GAT_ID.Length;
+                else ok = SalvarDS5();
                 var gn = en ? DS5_GAT_EN[ds5GatIdx] : DS5_GAT_NOME[ds5GatIdx];
                 VerDS5Hub(1,
                           ok ? (en ? "Triggers L2/R2: " + gn : "Gatilhos L2/R2: " + gn)
-                             : (en ? "Controller did not respond." : "Controle não respondeu."),
+                             : (en ? "Could not apply or save." : "Não foi possível aplicar ou salvar."),
                           dosApps);
             },
             "Controle", en ? "Choose 'Let game decide' for native DualSense games"
@@ -993,14 +999,14 @@ partial class Inicio
                 bool ok = DS5Dongle.Vibrar();
                 VerDS5Hub(2,
                           ok ? (en ? "Vibration pulse sent!" : "Pulso de vibração enviado!")
-                             : (en ? "Controller did not respond." : "Controle não respondeu."),
+                             : (en ? "Could not apply or save." : "Não foi possível aplicar ou salvar."),
                           dosApps);
             },
             "Turbo", en ? "Sends a quick rumble pulse to test motors" : "Envia um pulso rápido para conferir os motores");
         Por(en ? "Check L3/R3 stick drift" : "Checar drift dos analógicos (L3/R3)",
             () =>
             {
-                var s2 = DS5Dongle.Ler();
+                var s2 = ds5Estado;
                 VerDS5Hub(3,
                           s2.DriftL >= 0
                               ? (en ? "Stick drift now — L3: " + s2.DriftL + "% · R3: " + s2.DriftR + "%"
@@ -1013,9 +1019,9 @@ partial class Inicio
         Por(en ? "Restore HD Haptics (100%)" : "Restaurar Vibração HD (100%)",
             () =>
             {
-                Audio.GarantirHapticsDualSense(null);
-                VerDS5Hub(4, en ? "DualSense HD Haptics audio restored to 100%!"
-                                : "Áudio HD do DualSense restaurado para 100% sem mudo!",
+                bool mudou = Mapa.Teste == null && Audio.GarantirHapticsDualSense(null);
+                VerDS5Hub(4, mudou ? (en ? "HD audio restored." : "Áudio HD restaurado.")
+                                   : (en ? "No audio change." : "Nenhuma alteração no áudio."),
                           dosApps);
             },
             "Som", en ? "Unmutes DualSense audio channels 3-4 used for HD vibration"
@@ -1049,16 +1055,16 @@ partial class Inicio
                         : "Faz jogos antigos (XInput) funcionarem no controle de PS5 com uma entrada universal")
                   : (en ? "Required once to emulate an Xbox 360 controller for older PC games"
                         : "Necessário uma vez para o controle de PS5 funcionar em todos os jogos antigos"));
-        Por(en ? "Back" : "Voltar",
-            () =>
+        Por((en ? "Low battery LED" : "LED de bateria fraca") + " · " +
+            (ds5Alerta ? (en ? "On" : "Ligado") : (en ? "Off" : "Desligado")), () =>
             {
-                Toque.Tocar("voltar");
-                Fechar();
-                if (dosApps)
-                    VerApps();
-                else
-                    VerConfig(cfgQual, cfgLinha);
-            },
+                ds5Alerta = !ds5Alerta;
+                bool ok = SalvarDS5();
+                if (!ok) ds5Alerta = !ds5Alerta;
+                VerDS5Hub(6, ok ? null : (en ? "Could not save." : "Erro ao salvar."), dosApps);
+            }, "Estrela", en ? "Red at 20% or less with a custom color" : "Vermelho até 20% com cor personalizada");
+        Por(en ? "Back" : "Voltar",
+            SairDS5,
             "Desfazer");
         opcao = Math.Min(qual, opcoes.Count - 1);
         PeDoPainel();

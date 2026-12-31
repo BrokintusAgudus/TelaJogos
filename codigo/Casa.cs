@@ -411,7 +411,7 @@ partial class Inicio
         if (q > 0)
             Por("Capturas", () => VerFotos(f), "Captura", null, null, q == 1 ? "1 foto" : q + " fotos");
         if (PedeControle(f))
-            Por("Controle", () => VerControle(f), "Controle", "O que cada botão faz");
+            Por(Idioma.Qual == "en" ? "Game profile" : "Perfil de controle", () => VerControle(f), "Controle", "O que cada botão faz");
         if (!Tela.Uma && f.App == null)
             Por("Tela: " + Tela.NomeDe(f.G.Casa),
                 () =>

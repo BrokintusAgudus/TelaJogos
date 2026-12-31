@@ -103,6 +103,29 @@ class Mapa
     {
         var t = Todos(dir);
         t[jogo] = m;
+        GravarMapas(dir, t);
+    }
+    // Conserva o registro ativo no formato antigo. As reservas usam chaves que
+    // não são nomes de arquivo e nunca entram na lista de jogos.
+    public static Mapa Selecionar(string dir, string jogo, string modo)
+    {
+        var t = Todos(dir);
+        Mapa anterior, proximo;
+        string prefixo = "|perfil|" + jogo + "|";
+        if (t.TryGetValue(jogo, out anterior))
+        {
+            if (anterior.Modo == modo) return anterior;
+            if (anterior.Ligado) t[prefixo + anterior.Modo] = anterior;
+        }
+        if (!t.TryGetValue(prefixo + modo, out proximo) || proximo.Modo != modo)
+            proximo = new Mapa { Modo = modo, Bot = Padrao(modo) };
+        t.Remove(prefixo + modo);
+        t[jogo] = proximo;
+        GravarMapas(dir, t);
+        return proximo;
+    }
+    static void GravarMapas(string dir, Dictionary<string, Mapa> t)
+    {
         File.WriteAllLines(Arq(dir), t.Select(x => x.Key + "\t" + x.Value.Modo + "\t" + x.Value.Vel + "\t" +
                                                    string.Join("|", x.Value.Bot))
                                          .ToArray());
@@ -653,14 +676,14 @@ partial class Inicio
     {
         return f.G.Nome == "LeagueOfLegends";
     }
-    // A Steam diz se o jogo aceita controle. So aparece o botao onde faz falta, ou onde a pessoa ja escolheu.
+    // O perfil nativo continua ativo até a pessoa escolher um mapeamento.
     bool PedeControle(Ficha f)
     {
         if (f.App != null)
             return false;
         if (EhLol(f))
             return LolControle.Pronto(IOPath.GetDirectoryName(f.G.Arquivo));
-        return Mapa.Todos(dir).ContainsKey(f.G.Nome) || Contas.Suporte(Ficha.Numero(f.G)) != "full";
+        return true;
     }
     string PastaDe(Ficha f)
     {
@@ -694,22 +717,14 @@ partial class Inicio
         if (!Mapa.Todos(dir).TryGetValue(f.G.Nome, out mapa))
             mapa = new Mapa();
         Painel(
-            "controle", "Controle",
-            Contas.Suporte(Ficha.Numero(f.G)) == ""
-                ? "A Steam não indica suporte a controle neste jogo. O app pode fazer o controle virar " +
-                  "teclado e mouse."
-                : "Se o controle não funciona bem neste jogo, o app pode fazer ele virar teclado e mouse.");
+            "controle", Idioma.Qual == "en" ? "Game profile" : "Perfil de controle",
+            f.G.Titulo + "\n" + (Idioma.Qual == "en" ? "Action and mouse layouts are saved separately." :
+            "Ação e mouse guardam botões e velocidade separadamente."));
         Action<string, string, string, string> modo = (id, n, des, nota) =>
             Por(n,
                 () =>
                 {
-                    if (mapa.Modo != id)
-                    {
-                        mapa.Modo = id;
-                        if (id != "nao")
-                            mapa.Bot = Mapa.Padrao(id);
-                    }
-                    Mapa.Guardar(dir, f.G.Nome, mapa);
+                    mapa = Mapa.Selecionar(dir, f.G.Nome, id);
                     if (mapaAbre)
                     {
                         Fechar();

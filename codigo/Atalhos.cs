@@ -22,6 +22,12 @@ class Atalho
 {
     public string Nome, Alvo;
     public const int MAX = 5;
+    public static bool HubDS5(string alvo)
+    {
+        return !string.IsNullOrEmpty(alvo) && (alvo.Trim().Trim('"').Replace('/', '\\')
+            .Split('\\').Last().Equals("DS5DongleHub.exe", StringComparison.OrdinalIgnoreCase))
+            && alvo.IndexOf("://", StringComparison.Ordinal) < 0;
+    }
     public bool Site
     {
         get {
@@ -626,6 +632,13 @@ partial class Inicio
     // ---- Atalhos da pessoa
     void AbrirAtalho(Atalho a)
     {
+        if (Atalho.HubDS5(a.Alvo))
+        {
+            bool apps = modo == "apps";
+            if (apps) SairApps();
+            VerDS5Hub(0, null, apps);
+            return;
+        }
         daCasa = true;
         if (a.Site)
         {
@@ -873,21 +886,26 @@ partial class Inicio
 
     // ---- Botoes dentro dos aplicativos
     Botoes bots = new Botoes();
-    void VerJogosControle()
+    void VerJogosControle() { ListaPerfis(0); }
+    void ListaPerfis(int inicio)
     {
         var l = fichas
                     .Where(f => PedeControle(f) && !Mapa.Protegido(f.G.Titulo, null) &&
                                     !Mapa.Protegido(f.G.Nome, null) ||
                                 EhLol(f) && PedeControle(f))
-                    .Take(8)
                     .ToList();
-        Painel("jogosctl", "Nos jogos sem controle",
-               l.Count == 0 ? "Todos os seus jogos já aceitam controle." : null);
-        foreach (var f in l)
+        bool en = Idioma.Qual == "en";
+        Painel("jogosctl", en ? "Game profiles" : "Perfis por jogo",
+               l.Count == 0 ? (en ? "No compatible games." : "Nenhum jogo compatível.") :
+               (inicio + 1) + " – " + Math.Min(inicio + 6, l.Count) + " / " + l.Count);
+        foreach (var f in l.Skip(inicio).Take(6))
         {
             var x = f;
             Por(x.G.Titulo, () => VerControle(x), "Controle");
         }
+        if (inicio > 0) Por(en ? "Previous" : "Anterior", () => ListaPerfis(inicio - 6), "Desfazer");
+        if (inicio + 6 < l.Count) Por(en ? "Next" : "Próxima", () => ListaPerfis(inicio + 6), "Mais");
+        opcao = 0;
         PeDoPainel();
         Marcar();
     }

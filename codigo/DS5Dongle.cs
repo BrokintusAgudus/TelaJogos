@@ -132,6 +132,9 @@ static class DS5Dongle
         return null;
     }
 
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool CancelIoEx(SafeFileHandle file, IntPtr overlapped);
+    static int leituraPendente;
     public static Status Ler()
     {
         var st = new Status();
@@ -169,10 +172,23 @@ static class DS5Dongle
                 if (!h.IsInvalid)
                 {
                     var buf = new byte[64];
-                    uint lidos;
-                    var task = System.Threading.Tasks.Task.Factory.StartNew(
-                        () => ReadFile(h, buf, (uint)buf.Length, out lidos, IntPtr.Zero) ? (int)lidos : 0);
-                    if (task.Wait(180) && task.Result >= 54 && buf[0] == 1)
+                    if (Interlocked.Exchange(ref leituraPendente, 1) != 0) return st;
+                    var task = System.Threading.Tasks.Task.Factory.StartNew(() =>
+                    {
+                        try
+                        {
+                            uint lidos;
+                            return ReadFile(h, buf, (uint)buf.Length, out lidos, IntPtr.Zero) ? (int)lidos : 0;
+                        }
+                        catch (ObjectDisposedException) { return 0; }
+                        finally { Interlocked.Exchange(ref leituraPendente, 0); }
+                    });
+                    if (!task.Wait(180))
+                    {
+                        CancelIoEx(h, IntPtr.Zero);
+                        return st;
+                    }
+                    if (task.Result >= 54 && buf[0] == 1)
                     {
                         float lx = (buf[1] - 128f) / 128f, ly = (buf[2] - 128f) / 128f;
                         float rx = (buf[3] - 128f) / 128f, ry = (buf[4] - 128f) / 128f;
@@ -210,7 +226,7 @@ static class DS5Dongle
             if (h.IsInvalid)
                 return false;
             uint w;
-            return WriteFile(h, rep, (uint)rep.Length, out w, IntPtr.Zero);
+            return WriteFile(h, rep, (uint)rep.Length, out w, IntPtr.Zero) && w == rep.Length;
         }
     }
 
@@ -282,5 +298,91 @@ static class DS5Dongle
             });
         }
         return ok;
+    }
+}
+
+partial class Inicio
+{
+    System.Windows.Threading.DispatcherTimer ds5Timer;
+    System.Windows.Controls.TextBlock ds5Texto;
+    DS5Dongle.Status ds5Estado = new DS5Dongle.Status();
+    string ds5Aviso;
+    bool ds5Alerta = true, ds5Vermelho, ds5Lendo;
+    string ArquivoDS5 { get { return Path.Combine(Mapa.Teste ?? dir, "ds5dongle_config.txt"); } }
+    bool SalvarDS5()
+    {
+        try
+        {
+            File.WriteAllLines(ArquivoDS5, new[] { "cor=" + DS5_CORES_HEX[ds5CorIdx],
+                "gatilho=" + DS5_GAT_ID[ds5GatIdx], "autoBat=" + (ds5Alerta ? "1" : "0") });
+            return true;
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+    void MostrarSinalDS5()
+    {
+        bool en = Idioma.Qual == "en";
+        var s = ds5Estado;
+        string texto = !s.Presente ? (en ? "Connect a DualSense via USB-C or DS5Dongle" :
+            "Conecte o DualSense por USB-C ou DS5Dongle") : !s.Ativo ?
+            (en ? "Waiting for controller" : "Aguardando o controle") :
+            (en ? "Battery " : "Bateria ") + s.Bateria + "%" +
+            (s.Carregando ? (en ? " (charging)" : " (carregando)") : "") +
+            "   ·   L3 " + s.DriftL + "%   ·   R3 " + s.DriftR + "%";
+        if (!string.IsNullOrEmpty(s.Firmware)) texto += "   ·   " + s.Firmware;
+        ds5Texto.Text = texto + (string.IsNullOrEmpty(ds5Aviso) ? "" : "\n" + ds5Aviso);
+    }
+    void IniciarPainelDS5()
+    {
+        try
+        {
+            if (File.Exists(ArquivoDS5))
+                foreach (string l in File.ReadAllLines(ArquivoDS5))
+                {
+                    if (l.StartsWith("cor=")) ds5CorIdx = Math.Max(0, Array.IndexOf(DS5_CORES_HEX, l.Substring(4)));
+                    if (l.StartsWith("gatilho=")) ds5GatIdx = Math.Max(0, Array.IndexOf(DS5_GAT_ID, l.Substring(8)));
+                    if (l.StartsWith("autoBat=")) ds5Alerta = l != "autoBat=0";
+                }
+        }
+        catch (IOException) {}
+        catch (UnauthorizedAccessException) {}
+        ds5Estado = new DS5Dongle.Status();
+        ds5Vermelho = false;
+        ds5Timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
+        ds5Timer.Tick += LerPainelDS5;
+        ds5Timer.Start();
+    }
+    void LerPainelDS5(object sender, EventArgs args)
+    {
+        if (modo != "ds5hub" || !IsLoaded && Mapa.Teste == null)
+        {
+            ds5Timer.Stop();
+            ds5Timer = null;
+            return;
+        }
+        if (ds5Lendo || Mapa.Teste != null) return;
+        ds5Lendo = true;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            DS5Dongle.Status novo;
+            try { novo = DS5Dongle.Ler(); }
+            catch (Exception) { novo = new DS5Dongle.Status(); }
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                ds5Lendo = false;
+                if (modo != "ds5hub" || ds5Timer != sender || !IsLoaded) return;
+                bool reconectou = novo.Ativo && !ds5Estado.Ativo;
+                ds5Estado = novo;
+                MostrarSinalDS5();
+                if (!novo.Ativo) return;
+                bool vermelho = ds5Alerta && ds5CorIdx != 0 && !novo.Carregando &&
+                                novo.Bateria >= 0 && novo.Bateria <= 20;
+                if (reconectou || vermelho != ds5Vermelho)
+                    DS5Dongle.Cor(vermelho ? "#E62323" : DS5_CORES_HEX[ds5CorIdx]);
+                ds5Vermelho = vermelho;
+                if (reconectou && ds5GatIdx != 0) DS5Dongle.Gatilho(DS5_GAT_ID[ds5GatIdx]);
+            }));
+        });
     }
 }

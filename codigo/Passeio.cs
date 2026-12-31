@@ -298,6 +298,53 @@ partial class Inicio
                          espera(700);
                      });
             }
+            tela("hub ajustes", () =>
+            {
+                j.VerConfig(3, 0);
+                j.cfgLinha = j.ajustes.FindIndex(x => x.Nome.StartsWith("DS5Dongle"));
+                if (j.cfgLinha < 0) throw new Exception("controle sem painel");
+                j.UsarAjuste(1);
+                if (j.modo != "ds5hub") throw new Exception("hub ausente");
+                j.Usar(Tecla.Voltar);
+                if (j.modo != "config" || j.cfgQual != 3) throw new Exception("retorno aos ajustes");
+            });
+            tela("hub nativo", () =>
+            {
+                j.VerApps();
+                j.blocos.SelectMany(x => x).Single(x => x.Nome == "DS5Dongle").F();
+                if (j.modo != "ds5hub") throw new Exception("painel ausente");
+                j.Usar(Tecla.Voltar);
+                if (j.modo != "apps") throw new Exception("retorno aos aplicativos");
+                j.SairApps();
+                var atalho = new Atalho { Nome = "DS5Dongle Hub", Alvo = @"X:\Teste\DS5DongleHub.exe" };
+                if (!Atalho.HubDS5(atalho.Alvo) || Atalho.HubDS5("https://teste/DS5DongleHub.exe"))
+                    throw new Exception("atalho antigo");
+                j.AbrirAtalho(atalho);
+                if (j.modo != "ds5hub") throw new Exception("atalho externo");
+                j.opcoes[0].F();
+                j.opcoes[1].F();
+                if (!File.Exists(j.ArquivoDS5)) throw new Exception("preferencias");
+            });
+            if (!vazio)
+                tela("perfis por jogo", () =>
+                {
+                    var f = j.fichas[2];
+                    j.VerControle(f);
+                    j.opcoes[0].F();
+                    j.opcoes[4].F();
+                    int vel = j.mapa.Vel;
+                    j.VerBotoes(0);
+                    j.MudarBotao(1);
+                    string tecla = j.mapa.Bot[0];
+                    j.VerControle(f);
+                    j.opcoes[1].F();
+                    if (j.mapa.Bot[0] == tecla) throw new Exception("perfis misturados");
+                    j.opcoes[2].F();
+                    if (Mapa.Todos(dir)[f.G.Nome].Ligado) throw new Exception("controle nativo");
+                    j.opcoes[0].F();
+                    if (j.mapa.Bot[0] != tecla || j.mapa.Vel != vel ||
+                        Mapa.Todos(dir).ContainsKey(j.fichas[1].G.Nome)) throw new Exception("perfil perdido");
+                });
             hs.Dispose();
         }
         return o.ToArray();
