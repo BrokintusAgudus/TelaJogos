@@ -26,6 +26,7 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
+            '- Capa, fundo e logotipo de Alice: Madness Returns são buscados separadamente na Steam. Uma capa já presente não impede mais a chegada do fundo.'
             '- A resolução do Windows é preservada. Os perfis usam a saída da tela e ajustam arquivos reconhecidos. Janelas sem bordas compatíveis acompanham o monitor do jogo.'
             '- Alice: Madness Returns ganha Carga leve para tentar contornar travamentos de carregamento. Mantenha a resolução da tela e alterne para Efeitos originais na página do jogo. O primeiro backup fica ao lado do AliceEngine.ini.'
             '- Saída pelo controle: toque PS e escolha Fechar jogo. Se o menu ficar escondido, segure Create + Options (View + Menu no Xbox) por 3 segundos para trazer a confirmação à frente. Selecione Segure para fechar e mantenha X/A pressionado por 1 segundo.'
@@ -70,6 +71,7 @@ jobs:
             '- Contagem regressiva segura ao segurar PS para desligar o DualSense no adaptador LCT616-DS5.'
             ''
             '**English**'
+            '- Alice: Madness Returns artwork now loads from Steam even when only part of the artwork was cached.'
             '- Windows display resolution stays unchanged. Profiles target the display size, and compatible borderless windows follow their monitor.'
             '- Alice: Madness Returns gets an optional lighter effects profile for loading issues. Toggle Light loading / Original effects on the game page. The original backup is stored next to AliceEngine.ini.'
             '- To exit, press PS and choose Close game. If the overlay is hidden, hold Create + Options (View + Menu on Xbox) for 3 seconds to bring the confirmation forward. Select the hold-to-close option and hold X/A for 1 second.'

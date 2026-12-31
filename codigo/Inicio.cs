@@ -253,9 +253,9 @@ class Ficha
                     x.Logo = Achar(p, "logo*.png", null);
                 }
             }
-            if (x.Capa == null)
+            if (x.Capa == null || x.Fundo == null || x.Logo == null)
             {
-                x.Capa = Artista.Arquivo(x.G.Titulo, "capa");
+                x.Capa = x.Capa ?? Artista.Arquivo(x.G.Titulo, "capa");
                 x.Fundo = x.Fundo ?? Artista.Arquivo(x.G.Titulo, "fundo");
                 x.Logo = x.Logo ?? Artista.Arquivo(x.G.Titulo, "logo");
             }

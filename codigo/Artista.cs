@@ -67,8 +67,13 @@ static class Artista
         var f = Path.Combine(p, "id.txt");
         try
         {
-            return File.Exists(f) && (File.ReadAllText(f).Trim() != "" ||
-                                      (DateTime.Now - File.GetLastWriteTime(f)).TotalDays < 30);
+            if (Lojas.Simples(titulo) == "alicemadnessreturns")
+                return Arquivo(titulo, "capa") != null && Arquivo(titulo, "fundo") != null &&
+                       Arquivo(titulo, "logo") != null;
+            if (!File.Exists(f)) return false;
+            var dias = (DateTime.Now - File.GetLastWriteTime(f)).TotalDays;
+            if (File.ReadAllText(f).Trim() == "") return dias < 30;
+            return dias < 7 || Arquivo(titulo, "capa") != null && Arquivo(titulo, "fundo") != null;
         }
         catch (IOException)
         {
@@ -268,6 +273,20 @@ static class Artista
             var p = Lugar(titulo);
             try
             {
+                if (Lojas.Simples(titulo) == "alicemadnessreturns")
+                {
+                    Directory.CreateDirectory(p);
+                    const string url = "https://shared.steamstatic.com/store_item_assets/steam/apps/19680/";
+                    bool chegou = false;
+                    foreach (var item in new[] { "capa.jpg|library_600x900_2x.jpg", "fundo.jpg|library_hero.jpg", "logo.png|logo.png" })
+                    {
+                        var partes = item.Split('|');
+                        var destino = Path.Combine(p, partes[0]);
+                        if (!File.Exists(destino)) chegou |= Baixar(url + partes[1], destino);
+                    }
+                    if (chegou) File.WriteAllText(Path.Combine(p, "id.txt"), "19680");
+                    return chegou;
+                }
                 var dono = Contas.Epic(Contas.ArqEpic())
                                .Concat(Galaxy.Conta(Galaxy.Arq()))
                                .FirstOrDefault(x => DaLoja(x.Capa) != null && Lojas.Igual(x.Nome, titulo));
@@ -456,6 +475,12 @@ static class Artista
             bool um = JaOlhou("Jogo Um");
             File.SetLastWriteTime(Path.Combine(p, "id.txt"), DateTime.Now.AddDays(-31));
             r.Add(ok("arte: quem nao tem e olhado de novo em 30 dias", um && !JaOlhou("Jogo Um")));
+            const string nomeAlice = "Alice: Madness Returns";
+            var alice = Lugar(nomeAlice);
+            Directory.CreateDirectory(alice);
+            File.WriteAllText(Path.Combine(alice, "id.txt"), "19680");
+            File.WriteAllText(Path.Combine(alice, "capa.jpg"), "x");
+            r.Add(ok("arte: capa do Alice não bloqueia fundo e logotipo", !JaOlhou(nomeAlice)));
             PorLigada(pasta, false);
             bool des = !Ligada(pasta);
             PorLigada(pasta, true);
@@ -477,7 +502,8 @@ partial class Inicio
         if (sobre != null)
             return;
         Artista.Faltando(dir,
-                         fichas.Where(f => f.App == null && f.Capa == null).Select(f => f.G.Titulo).ToList(),
+                         fichas.Where(f => f.App == null && (f.Capa == null || f.Fundo == null ||
+                             f.Logo == null && Alice.Eh(f.G))).Select(f => f.G.Titulo).ToList(),
                          t => Dispatcher.BeginInvoke((Action)(() => ChegouCapa(t))));
     }
     // Poe a capa no lugar sem remontar a fila: quem esta escolhendo nao perde o ponto.
@@ -486,9 +512,9 @@ partial class Inicio
         for (int i = 0; i < fichas.Count && i < capas.Count; i++)
         {
             var f = fichas[i];
-            if (f.G.Titulo != t || f.Capa != null)
+            if (f.G.Titulo != t)
                 continue;
-            f.Capa = Artista.Arquivo(t, "capa");
+            f.Capa = f.Capa ?? Artista.Arquivo(t, "capa");
             f.Fundo = f.Fundo ?? Artista.Arquivo(t, "fundo");
             f.Logo = f.Logo ?? Artista.Arquivo(t, "logo");
             var g = capas[i].G;
@@ -504,6 +530,7 @@ partial class Inicio
                 Anima(g, OpacityProperty, i == sel ? 1 : 0.75, 400);
             if (i == sel && modo == "")
                 Assentar(f, 0, false);
+            if (pagina == f && modo == "jogo") MontarJogo();
         }
     }
 }

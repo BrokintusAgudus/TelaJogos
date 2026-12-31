@@ -356,7 +356,9 @@ partial class Inicio
             Miolo("Medidor", "Neste PC", null,
                   me != null ? me.Fps + " FPS" : Idioma.T("Deixe do jeito do seu PC"),
                   me != null ? string.Format(Idioma.T("{0} nos piores momentos da última partida"), me.Piores)
-                             : Maquina.Atual.Meta(dt.H, dt.Hz),
+                             : Alice.Eh(f.G) ? (Idioma.Qual == "en" ? "Display resolution · Game FPS limit" :
+                                                 "Resolução da tela · Limite de FPS do jogo")
+                                             : Maquina.Atual.Meta(dt.H, dt.Hz),
                   Idioma.T(nivel             ? "Otimização máxima ligada"
                            : esc == "rapido" ? "Em uso: Resposta rápida"
                            : esc == "imagem" ? "Em uso: Imagem bonita"

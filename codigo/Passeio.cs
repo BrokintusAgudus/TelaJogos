@@ -277,6 +277,17 @@ partial class Inicio
                 var exemplo = j.fichas[2].G;
                 var tituloAntes = exemplo.Titulo;
                 exemplo.Titulo = "Alice: Madness Returns";
+                Artista.Pasta = pasta;
+                try
+                {
+                    if (Artista.Arquivo(exemplo.Titulo, "capa") != null)
+                    {
+                        j.fichas[2].Capa = j.fichas[2].Fundo = j.fichas[2].Logo = null;
+                        j.ChegouCapa(exemplo.Titulo);
+                        tela("Alice biblioteca", () => j.Ir(2, true));
+                    }
+                }
+                finally { Artista.Pasta = null; }
                 tela("Alice carga leve", () =>
                 {
                     j.VerJogo(j.fichas[2]);

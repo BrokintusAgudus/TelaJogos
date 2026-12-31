@@ -137,25 +137,10 @@ class Maquina
     public string Meta(int h, int hz)
     {
         int f = Forca;
-        string res, g;
-        if (h > 1440)
-        {
-            res = f >= 4   ? "4K com " + Ajuda + " Qualidade"
-                  : f == 3 ? "4K com " + Ajuda + " Desempenho"
-                  : f >= 1 ? "1080p"
-                           : "720p";
-            g = f >= 5 ? "alto" : f >= 2 ? "médio" : "baixo";
-        }
-        else if (h > 1080)
-        {
-            res = f >= 3 ? "1440p com " + Ajuda + " Qualidade" : f >= 1 ? "1080p" : "720p";
-            g = f >= 4 ? "alto" : f >= 2 ? "médio" : "baixo";
-        }
-        else
-        {
-            res = f >= 1 ? "1080p" : "1080p com " + Ajuda + " Desempenho";
-            g = f >= 3 ? "alto" : f == 2 ? "médio" : "baixo";
-        }
+        string res = h + "p";
+        string g = h > 1440 ? (f >= 5 ? "alto" : f >= 2 ? "médio" : "baixo")
+                 : h > 1080 ? (f >= 4 ? "alto" : f >= 2 ? "médio" : "baixo")
+                            : (f >= 3 ? "alto" : f == 2 ? "médio" : "baixo");
         return res + ", gráficos no " + g + ", " +
                (f >= 3   ? Math.Max(60, Math.Min(hz, 240))
                 : f >= 1 ? 60
@@ -571,6 +556,8 @@ static class Unreal
                    fo("GeForce GTX 1650", 4) == 0 && fo("Radeon RX 580 Series", 8) == 2 &&
                    fo("UHD Graphics", 0.5) == 0);
             var eu = Maquina.Atual;
+            ok("meta: preserva a altura da tela", new Maquina { Placa = "UHD Graphics", VideoGB = 0.5 }.Meta(2160, 60).StartsWith("2160p") &&
+                eu.Meta(768, 60).StartsWith("768p"));
             ok("meta: leu este PC", eu.Placa != "" && eu.VideoGB > 0 && eu.RamGB > 0);
             o.Add(eu.Resumo + " | video " + eu.VideoGB.ToString("0.0") + " GB, forca " + eu.Forca);
             foreach (var h in new[] { 2160, 1440, 1080 })
