@@ -558,6 +558,9 @@ partial class Inicio : Window
         chipBaixa.Margin = new Thickness(0, 0, 34, 0);
         chipBaixa.Visibility = Visibility.Collapsed;
         chipBaixa.Cursor = System.Windows.Input.Cursors.Hand;
+        chipBaixa.Background = Brushes.Transparent;
+        ToolTipService.SetInitialShowDelay(chipBaixa, 180);
+        ToolTipService.SetShowDuration(chipBaixa, 15000);
         chipBaixa.MouseLeftButtonUp += (o, e) =>
         {
             e.Handled = true;
@@ -2684,6 +2687,19 @@ partial class Inicio : Window
         listaBaixa = new StackPanel { Margin = new Thickness(0, 0, 0, 26) };
         painel.Children.Add(listaBaixa);
         PorBaixando();
+        bool gerenciar = baixando != null || naFila.Count > 0;
+        if (gerenciar)
+            Por(Idioma.Qual == "en" ? "Manage Steam downloads" : "Gerenciar na Steam",
+                () =>
+                {
+                    if (Mapa.Teste != null) return;
+                    try
+                    {
+                        Process.Start("steam://nav/downloads");
+                        Close();
+                    }
+                    catch (Exception) { AvisoRecado.Mostrar("Steam", "Não foi possível abrir os downloads.", false); }
+                }, "Baixar", "Ver, pausar ou retomar na janela da Steam");
         Por(Depois.Frase(fimBaixa),
             () =>
             {
@@ -2694,7 +2710,7 @@ partial class Inicio : Window
                     return;
                 }
                 fimBaixa = f;
-                MontarDownloads(0);
+                MontarDownloads(gerenciar ? 1 : 0);
             },
             "Sair", "Aperte para trocar");
         Por("Apagar a tela agora",
@@ -2707,34 +2723,6 @@ partial class Inicio : Window
             "Lua",
             fimBaixa == "desligar" ? "Os downloads continuam e o PC desliga no fim"
                                    : "Os downloads continuam e o PC suspende no fim");
-        if (naFila.Any(x => x.Quando != null))
-            Por("Baixar tudo já",
-                () =>
-                {
-                    Close();
-                    try
-                    {
-                        Process.Start("steam://nav/downloads");
-                    }
-                    catch (Exception)
-                    {
-                    }
-                },
-                "Baixar", "Na Steam, clique em baixar para não esperar o horário");
-        else if (baixando != null || naFila.Count > 0)
-            Por("Abrir downloads na Steam",
-                () =>
-                {
-                    Close();
-                    try
-                    {
-                        Process.Start("steam://nav/downloads");
-                    }
-                    catch (Exception)
-                    {
-                    }
-                },
-                "Baixar", "Ver, pausar ou retomar na janela da Steam");
         Por("Procurar jogos neste PC", () => VerVarrer(), "Grade", "Varre os discos e olha as suas lojas");
         Por("Jogos recompilados", () => VerRecomp(VerStandby), "Console", "Versões para PC feitas por fãs");
         Por("Voltar", Fechar, "Desfazer");
@@ -2748,13 +2736,16 @@ partial class Inicio : Window
         string f;
         var ant = baixando;
         baixando = Download.Ler(dir, out f);
-        if (ant != null && baixando == null && (ant.Instalando || ant.Feito >= 95) && !dentro)
-            Toque.Tocar("pronto");
+        // Sumir do rastreio também pode significar pausa. Só a bandeja confirma o fim.
         if (modo == "standby")
         {
-            if (tique % 300 < 60)
+            bool tinhaAcao = opcoes.Count == 6;
+            if (tique % 300 < 60 || (ant != null && baixando == null))
                 naFila = Standby.Pendentes();
-            PorBaixando();
+            bool temAcao = baixando != null || naFila.Count > 0;
+            if (temAcao != tinhaAcao)
+                MontarDownloads(temAcao ? opcao + 1 : opcao == 0 ? 4 : opcao - 1);
+            else PorBaixando();
         }
         else
         {
@@ -2764,12 +2755,7 @@ partial class Inicio : Window
         }
         if (modo == "biblioteca" && !dormindo)
             DizerLivro();
-        chipBaixa.Visibility =
-            baixando != null || naFila.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (baixando != null)
-            chipTexto.Text = baixando.Porcento;
-        else if (naFila.Count > 0)
-            chipTexto.Text = naFila.Count + " " + Idioma.T("na fila");
+        MostrarTransferencia();
         if (tique % 300 < 60 || modo == "timer" || modo == "energia")
             timer = Cronometro.Ler(dir, DateTime.Now);
         chipTimer.Visibility = timer.Ligada ? Visibility.Visible : Visibility.Collapsed;
@@ -2795,10 +2781,18 @@ partial class Inicio : Window
             }
         }
     }
+    void MostrarTransferencia()
+    {
+        // A fila continua acessível na doca, mas só a atividade atual ocupa o canto.
+        chipBaixa.Visibility = baixando == null ? Visibility.Collapsed : Visibility.Visible;
+        chipTexto.Text = baixando == null ? "" : baixando.Porcento;
+        chipBaixa.ToolTip = baixando == null ? null : baixando.Resumo;
+    }
     string NotaBaixa()
     {
         return baixando != null
-                   ? baixando.Porcento + (baixando.Vel > 0 ? "  ·  " + Download.Velocidade(baixando.Vel) : "")
+                   ? (baixando.Nome.Length > 24 ? baixando.Nome.Substring(0, 23) + "…" : baixando.Nome) +
+                     "  ·  " + baixando.Porcento
                : naFila.Count == 0 ? "Nada na fila"
                                    : naFila.Count + " na fila";
     }

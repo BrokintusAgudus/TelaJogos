@@ -41,6 +41,14 @@ class Download
             return string.Join("  ·  ", l);
         }
     }
+    public string Resumo
+    {
+        get
+        {
+            return Nome + "  ·  " + Porcento + (Detalhe == "" ? "" : "\n" + Detalhe) +
+                "\n" + (Instalando ? "Ver instalação na Steam" : "Abrir a Steam para pausar ou retomar");
+        }
+    }
     public static string Velocidade(long b)
     {
         double m = b / 1048576.0;
@@ -129,7 +137,14 @@ class Rastreio
     static readonly Regex linha = new Regex(
         @"^\[([\d-]+ [\d:]+)\] AppID (\d+) (update started : download (\d+)/(\d+)(?:.*? stage " +
         @"(?<sa>\d+)/(?<sb>\d+))?|(?:App update|state) changed : (.*)|finished update|(?<canc>update canceled))");
-    DateTime leuAcf = DateTime.MinValue;
+    DateTime leuAcf = DateTime.MinValue, sessao;
+    readonly HashSet<string> parados = new HashSet<string>();
+    void Parar(string id)
+    {
+        l.Remove(id);
+        parados.Add(id);
+        if (cacheAcf != null && cacheAcf.Id == id) cacheAcf = null;
+    }
     Download cacheAcf;
     public Rastreio(string steam, string memoria, Func<string, string> n)
     {
@@ -145,11 +160,18 @@ class Rastreio
     {
         disco = gravou;
         Terminou = null;
-        if (arq == null || desde == null)
+        if (sessao != desde.GetValueOrDefault())
         {
+            sessao = desde.GetValueOrDefault();
             l.Clear();
-            return Agora = null;
+            parados.Clear();
+            cacheAcf = null;
+            leuAcf = DateTime.MinValue;
+            pos = -1;
+            resto = idAntes = "";
+            Limpar();
         }
+        if (arq == null || desde == null) return Agora = null;
         bool primeira = pos < 0;
         Ler(desde.Value, t, rede, primeira);
         var a = l.FirstOrDefault(x => x.Value.Baixa);
@@ -157,12 +179,12 @@ class Rastreio
             a = l.FirstOrDefault(x => x.Value.Instala && x.Value.Total > 0);
         if (a.Value == null)
         {
-            if (Mapa.Teste == null && (t - leuAcf).TotalSeconds >= 2)
+            if (Mapa.Teste == null && (t - leuAcf).TotalSeconds >= (cacheAcf == null ? 10 : 2))
             {
                 leuAcf = t;
                 cacheAcf = Contas.BaixandoAgora();
             }
-            if (cacheAcf != null && Mapa.Teste == null)
+            if (cacheAcf != null && !parados.Contains(cacheAcf.Id) && Mapa.Teste == null)
             {
                 long rAcf = rede(), velAcf = (long)(Ritmo(medidas, t, rAcf) / SOBRA);
                 cacheAcf.Vel = velAcf;
@@ -325,21 +347,26 @@ class Rastreio
             }
         }
         else if (m.Groups["canc"].Success)
-            l.Remove(id);
+            Parar(id);
         else if (m.Groups[6].Success)
         {
             var e = m.Groups[6].Value.Trim();
-            if (e == "None" || e.Contains("Stopping"))
-                l.Remove(id);
+            if (e == "None" || e.Contains("Stopping") || e.Contains("Paused") ||
+                e.Contains("Suspended") || e.Contains("Uninstalling"))
+                Parar(id);
             else
             {
                 c.Baixa = e.Contains("Downloading");
+                if (c.Baixa) parados.Remove(id);
                 c.Instala = !c.Baixa && (e.Contains("Committing") || e.Contains("Staging")) &&
                             !e.Contains("Preallocating") && !e.Contains("Reconfiguring");
             }
         }
-        else if (c.Total > 0 && (t - q).TotalSeconds < 10)
-            Terminou = nome(id);
+        else
+        {
+            if (c.Total > 0 && (t - q).TotalSeconds < 10) Terminou = nome(id);
+            Parar(id);
+        }
     }
     void Lembrar(string s)
     {
@@ -496,6 +523,19 @@ class Rastreio
         var canc = v4.Passo(t.AddHours(-1), t.AddSeconds(84), r, gr);
         yield return ok("downloads: prealocando ou pausado nao finge instalando",
                         pre == null && canc == null);
+        yield return ok("downloads: fila, pausa e desinstalação não são transferências",
+            !Contas.AtualizacaoAtiva(8) && !Contas.AtualizacaoAtiva(1026) &&
+            !Contas.AtualizacaoAtiva(256 | 512) && !Contas.AtualizacaoAtiva(2048) &&
+            Contas.AtualizacaoAtiva(256 | 1024));
+        File.AppendAllText(fp, li(t.AddSeconds(85), "14 App update changed : Running Update,Downloading,") +
+                               li(t.AddSeconds(86), "14 App update changed : Paused,Downloading,"));
+        bool pausou = v4.Passo(t.AddHours(-1), t.AddSeconds(87), r, gr) == null;
+        File.AppendAllText(fp, li(t.AddSeconds(88), "14 App update changed : Running Update,Downloading,"));
+        var retomou = v4.Passo(t.AddHours(-1), t.AddSeconds(89), r, gr);
+        File.AppendAllText(fp, li(t.AddSeconds(90), "14 finished update"));
+        yield return ok("downloads: pausa, retomada e conclusão sem linha None",
+            pausou && retomou != null && retomou.Resumo.Contains("Jogo 14") &&
+            v4.Passo(t.AddHours(-1), t.AddSeconds(91), r, gr) == null);
     }
 }
 

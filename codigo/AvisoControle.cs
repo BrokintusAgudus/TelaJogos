@@ -692,8 +692,24 @@ class AvisoBaixar : AvisoCanto
     string chave = "", chaveFeita = "";
     Bitmap foto;
     bool pronto;
+    protected override bool Clicavel { get { return true; } }
+    bool apontado;
+    Jeito pedido;
+    static Jeito ComMouse(Jeito pedido, bool sobre)
+    {
+        return pedido == Jeito.Pilula && sobre ? Jeito.Cartao : pedido;
+    }
     AvisoBaixar()
     {
+        Cursor = Cursors.Hand;
+        MouseEnter += (s, e) => { apontado = true; Mudar(pedido, d, pronto); };
+        MouseLeave += (s, e) => { apontado = false; Mudar(pedido, d, pronto); };
+        MouseClick += (s, e) =>
+        {
+            if (e.Button != MouseButtons.Left || pedido == Jeito.Nada || Mapa.Teste != null) return;
+            try { Process.Start("steam://nav/downloads"); }
+            catch (Exception) { System.Media.SystemSounds.Exclamation.Play(); }
+        };
         K = Screen.PrimaryScreen.Bounds.Height / 1080f;
         FormClosed += (o, e) =>
         {
@@ -712,7 +728,7 @@ class AvisoBaixar : AvisoCanto
         {
             if (j == Jeito.Nada || d == null)
                 return;
-            atual = new AvisoBaixar { d = d, pronto = pronto, jeito = j, abre = j == Jeito.Cartao ? 1 : 0,
+            atual = new AvisoBaixar { d = d, pronto = pronto, pedido = j, jeito = j, abre = j == Jeito.Cartao ? 1 : 0,
                                       Esquerda = esquerda };
             atual.abreDe = atual.abre;
             atual.Show();
@@ -722,6 +738,8 @@ class AvisoBaixar : AvisoCanto
     }
     void Mudar(Jeito j, Download x, bool p)
     {
+        pedido = j;
+        j = ComMouse(j, apontado);
         if (x != null)
         {
             d = x;
@@ -792,6 +810,7 @@ class AvisoBaixar : AvisoCanto
                         Escreve(g,
                                 pronto
                                     ? Idioma.T("Já dá para jogar")
+                                    : d.Detalhe == "" ? "Abrir downloads na Steam"
                                     : string.Join("  ·  ", d.Detalhe
                                                                .Split(new[] { "  ·  " },
                                                                       StringSplitOptions.RemoveEmptyEntries)
@@ -825,6 +844,9 @@ class AvisoBaixar : AvisoCanto
                  r.Passo(d, false, false, false, false, s(9)) == Jeito.Pilula &&
                  r.Passo(d, false, false, false, true, s(10)) == Jeito.Nada;
         yield return ok("aviso de download: cartao no comeco, depois so a pilula", a);
+        yield return ok("downloads: mouse expande, sair recolhe, cancelado não reaparece",
+            ComMouse(Jeito.Pilula, true) == Jeito.Cartao && ComMouse(Jeito.Pilula, false) == Jeito.Pilula &&
+            ComMouse(Jeito.Nada, true) == Jeito.Nada);
         yield return ok("aviso de download: some no jogo e no video em tela cheia",
                         r.Passo(d, false, true, false, false, s(11)) == Jeito.Nada &&
                             r.Passo(d, false, false, true, false, s(12)) == Jeito.Nada &&

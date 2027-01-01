@@ -551,6 +551,11 @@ static class Contas
         return tot <= 0 ? 0 : (int)Math.Min(99, v("BytesDownloaded") * 100 / tot);
     }
     // Fallback direto nos arquivos appmanifest_*.acf caso o content_log.txt da Steam atrase ou mude formato.
+    internal static bool AtualizacaoAtiva(long flags)
+    {
+        // Iniciada (1024) pode permanecer no disco durante uma pausa.
+        return (flags & 256) != 0 && (flags & (512 | 2048)) == 0;
+    }
     public static Download BaixandoAgora()
     {
         foreach (var ap in Programa.Bibliotecas())
@@ -568,7 +573,7 @@ static class Contas
                     long flags = v("StateFlags");
                     long tot = v("BytesToDownload"), feito = v("BytesDownloaded");
                     long stTot = v("BytesToStage"), stFeito = v("BytesStaged");
-                    bool rodando = (flags & (256 | 512 | 1024 | 2048)) != 0;
+                    bool rodando = AtualizacaoAtiva(flags);
                     bool baixando = rodando && tot > 0 && feito < tot;
                     bool instalando = rodando && !baixando && stTot > 0 && stFeito < stTot;
                     if (!baixando && !instalando)

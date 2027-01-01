@@ -45,6 +45,7 @@ static class Atualiza
         "O aviso de conquista acompanha a Steam mesmo quando a biblioteca é criada depois de abrir o jogo.",
         "A luz do DualSense acompanha a seleção no modo imersão. Escolha a cor no painel DS5Dongle.",
         "Em Mais, escolha Desinstalar jogo para abrir a confirmação na Steam ou os aplicativos instalados do Windows.",
+        "O canto mostra apenas transferências ativas. Passe o mouse ou selecione Downloads pelo controle.",
         "A tela inicial prioriza o jogo selecionado e reduz animações e consultas em repouso.",
         "Em Desempenho, consulte o tamanho do cache e libere imagens da memória sem apagar arquivos."
     };

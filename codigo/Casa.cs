@@ -1527,7 +1527,7 @@ partial class Inicio
                 Brush icCor = cheio ? cor
                               : naDoca && a.Nome == "Energia"
                                   ? new SolidColorBrush(Color.FromRgb(255, 168, 152))
-                              : naDoca && a.Nome == "Downloads" && (baixando != null || naFila.Count > 0)
+                              : naDoca && a.Nome == "Downloads" && baixando != null
                                   ? new SolidColorBrush(Color.FromRgb(255, 206, 134))
                                   : cor;
                 a.T.Foreground = cor;

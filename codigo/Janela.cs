@@ -590,14 +590,18 @@ partial class Janela : Form
         cartaoBaixar = new CartaoBaixar { Bounds = new Rectangle(16, 462, 204, 98), Visible = true };
         lado.Controls.Add(cartaoBaixar);
         cartaoBaixar.Ver(null, 0, "");
-        dica.SetToolTip(cartaoBaixar, "Ver downloads e escolher o que o PC faz quando terminarem");
+        cartaoBaixar.MouseEnter += (s, e) =>
+        {
+            var ativo = rastreio == null ? null : rastreio.Agora;
+            dica.SetToolTip(cartaoBaixar, ativo == null ? "Ver fila e opções de energia" : ativo.Resumo);
+        };
         var mb = new MenuEscuro();
         EscolhasFim(mb.Items);
         mb.Items.Add(new ToolStripSeparator());
         mb.Items.Add("Apagar a tela agora", null,
                      (s, e) =>
                          standby.Comecar(Handle, standby.Fim == "desligar" ? "desligar" : "suspender", true));
-        mb.Items.Add("Abrir os downloads da Steam", null, (s, e) => Abrir("steam://nav/downloads"));
+        mb.Items.Add("Pausar ou retomar na Steam", null, (s, e) => Abrir("steam://nav/downloads"));
         mb.Opening += (s, e) => MarcarFim(mb.Items);
         cartaoBaixar.Click += (s, e) => mb.Show(cartaoBaixar, 0, cartaoBaixar.Height + 4);
         // jogos: o escolhido em destaque, as capas embaixo

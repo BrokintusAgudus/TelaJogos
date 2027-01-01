@@ -419,6 +419,20 @@ partial class Inicio
                 o.Add((j.CacheVisual() == 0 && j.ordemImagens.Count == 0 && j.ordemMini.Count == 0 &&
                        j.Img(j.fichas[0].Capa, 300) != null ? "PASSOU  " : "FALHOU  ") +
                       "memória: liberar cache preserva a arte em disco");
+                var filaAntes = j.naFila;
+                var baixaAntes = j.baixando;
+                j.naFila = new List<Baixa> { new Baixa { Nome = "Agendado", Quando = DateTime.Now.AddDays(1) } };
+                j.baixando = null;
+                j.MostrarTransferencia();
+                bool oculto = j.chipBaixa.Visibility == Visibility.Collapsed && j.chipBaixa.ToolTip == null;
+                j.baixando = new Download { Nome = "Alice", Feito = 42, Vel = 2097152 };
+                j.MostrarTransferencia();
+                o.Add((oculto && j.chipBaixa.Visibility == Visibility.Visible &&
+                       j.chipBaixa.ToolTip.ToString().Contains("Alice") && j.NotaBaixa().Contains("42%")
+                       ? "PASSOU  " : "FALHOU  ") + "downloads: só atividade real aparece no canto e mostra o jogo");
+                j.naFila = filaAntes;
+                j.baixando = baixaAntes;
+                j.MostrarTransferencia();
                 tela("sem arte", () => j.Ir(7));
                 tela("capa que chega",
                      () =>
