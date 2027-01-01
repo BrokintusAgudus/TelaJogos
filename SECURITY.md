@@ -5,13 +5,26 @@
 ---
 
 ## What TelaJogos NEVER Does
-- **No obfuscation or hidden payloads:** All 103 C# source files (`codigo/*.cs`) and the C++/HLSL frame generator (`codigo/gerador/peca.cpp`, `fluxo.hlsl`) are plain, standard-formatted, human-readable source code.
+- **No obfuscation or hidden payloads:** Every C# source file (`codigo/*.cs`) and the C++/HLSL frame generator (`codigo/gerador/peca.cpp`, `fluxo.hlsl`) are plain, human-readable source code.
 - **No credentials or store logins:** Never asks for Steam, Epic, GOG, Xbox, Discord, or Spotify passwords/tokens.
 - **No telemetry, analytics, or remote C2 servers:** Does not collect or send personal data. Optional network access is strictly limited to:
   - Checking `github.com/BrokintusAgudus/TelaJogos/releases` when you check for updates.
-  - Fetching public Steam store cover art by game title if enabled.
+  - Fetching game cover art and public game pages from Steam, GOG, Epic and Riot servers.
+  - Downloading achievement icons from Steam's image servers.
+  - Opening the sites and apps you choose yourself (browser, YouTube, Spotify and so on).
+  - Reading the public Steam store page data of a game, to confirm it is not an online game before frame generation is offered.
+  - Downloading frame generation parts, **only when you turn that option on** and only if the same file is not already on your PC (in the app folder or in another game). They come from the official pages of [MFG-Unlocker](https://github.com/dashdogy/MFG-Unlocker), NVIDIA DLSS and Intel XeSS on GitHub, and each one must match a fixed SHA-256 written in `codigo/Nivel.cs`.
   - Downloading official open-source Recompiled game binaries from their official GitHub releases with SHA-256 verification (never ROMs).
 - **No admin/UAC bypasses:** Never escalates privileges silently or modifies system security controls.
+
+## What TelaJogos changes in a game, and why an antivirus may complain
+Said plainly, so nobody has to guess:
+- **Graphics settings:** edits the game's own settings file. The original is copied first.
+- **Frame generation (optional, offline games only):** places a DLL such as `version.dll` or `winmm.dll` in the game folder, so the game loads it when it opens. This is how most game mods work, and it is also a technique some malware uses, so an antivirus may warn about it. If that worries you, leave the option off: everything else works without it.
+- **Old games:** the app reads the game program (year, 32 or 64 bits, DirectX, engine) without changing it. "Preparar jogo antigo" only sets the Windows compatibility option for high-DPI screens for that game.
+- **See it and undo it:** in the app, *Otimizar > Raio-x do jogo* lists the recorded files and settings for that game, and *Voltar como estava* puts the originals back.
+
+O mesmo em português: o app mostra, jogo por jogo, o que colocou e o que trocou, e devolve os originais. A criação de quadros põe uma peça na pasta do jogo, como os mods fazem, e por isso um antivírus pode avisar. Ela é opcional e só para jogos offline.
 
 ---
 

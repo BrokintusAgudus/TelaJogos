@@ -32,7 +32,10 @@ Press **Optimize** next to any game. The app reads your hardware and shows the t
 | **Many Unreal Engine games** | Also adjusts the graphics files to fit your PC |
 | **Many Unity games** | Also sets the resolution that fits your graphics card and display |
 | **Games with their own profile** | Also keeps one graphics profile per display. Today: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch and Resident Evil Requiem |
+| **Older games** | Detects the year, 32 or 64-bit and DirectX, and gives menus the right size without changing game files |
 | **Games that block outside changes** | Tells you the target to choose inside the game |
+
+**Game X-ray** shows what the app measured and what is worth changing: full graphics memory, a slow drive, stutters or FPS above what the screen shows. It also lists what the app changed in the game.
 
 If you turn on FPS measurement, the next sessions check the changes in supported games, and what didn't help is undone.
 

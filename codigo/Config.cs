@@ -719,6 +719,14 @@ partial class Inicio
                     Memoria.Soltar(false);
                 }
             };
+            yield return new Ajuste { Nome = "Raio-x dos jogos",
+                                      Sub = () => "Quais engasgaram na última partida e o que fazer",
+                                      Abre = () =>
+                                      {
+                                          Sumir(telaApps, 260);
+                                          Anima(frente, OpacityProperty, 1, 260);
+                                          VerRaios();
+                                      } };
             yield return new Ajuste { Nome = "Ver o PC agora", Sub = () => "Temperatura, uso e memória",
                                       Abre = () =>
                                       {

@@ -74,6 +74,22 @@ partial class Inicio
         {
             escritaJogo = a == null;
             para = a;
+            PrepararTecla();
+            tecla.Fala = escritaJogo ? (Idioma.Qual == "en" ?
+                new[] { "Type in game", "Up to 128 characters", "Insert" } :
+                new[] { "Digitar no jogo", "Até 128 caracteres", "Inserir" }) : Fala(a);
+            tecla.Busca = true;
+            tecla.Abrir("");
+            PeDaTecla();
+            if (teste)
+                return;
+            fMeio.Hide();
+            fBaixo.Hide();
+            LugarTecla();
+            VeuAtras();
+        }
+        void PrepararTecla()
+        {
             if (tecla == null)
             {
                 tecla = new Teclado();
@@ -103,17 +119,6 @@ partial class Inicio
                 if (!teste)
                     fTecla = new Faixa(tecla.Tela);
             }
-            tecla.Fala = escritaJogo ? (Idioma.Qual == "en" ?
-                new[] { "Type in game", "Up to 128 characters", "Insert" } :
-                new[] { "Digitar no jogo", "Até 128 caracteres", "Inserir" }) : Fala(a);
-            tecla.Busca = true;
-            tecla.Abrir("");
-            PeDaTecla();
-            if (teste)
-                return;
-            fMeio.Hide();
-            fBaixo.Hide();
-            LugarTecla();
         }
         void PeDaTecla()
         {

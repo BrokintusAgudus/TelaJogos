@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -21,6 +22,72 @@ partial class Inicio
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern short VkKeyScanW(char c);
 
+        EventWaitHandle parar;
+        bool digitando, mapeado, avisouMapa;
+        DateTime verMapa = DateTime.MinValue, clicou = DateTime.MinValue;
+        readonly ToqueCurto par = new ToqueCurto();
+        // Enquanto o menu ou o teclado esta na tela, o controle nao vira tecla dentro do jogo.
+        void PararTeclas(bool sim)
+        {
+            if (teste)
+                return;
+            if (parar == null)
+                parar = new EventWaitHandle(false, EventResetMode.ManualReset, Mapeador.PAUSA);
+            if (sim)
+                parar.Set();
+            else
+                parar.Reset();
+        }
+        // Jogo em que o controle imita o teclado: a caixa de texto e desenhada pelo jogo e o Windows nao a mostra.
+        // L3 + R3 abre o teclado na hora; clicar com o ponteiro de texto tambem abre.
+        bool AtalhoTexto()
+        {
+            var t = DateTime.Now;
+            if (t >= verMapa)
+            {
+                verMapa = t.AddSeconds(15);
+                Mapa mp;
+                mapeado = ctl.Ligado && Mapa.Todos(dir).TryGetValue(nome, out mp) && mp.Ligado;
+            }
+            if (!mapeado)
+            {
+                par.Zerar();
+                return false;
+            }
+            bool quer = par.Passo(ctl.Analogicos(), t);
+            if ((GetAsyncKeyState(1) & 1) != 0 && Rato.EmTexto())
+                clicou = t;
+            else if (clicou != DateTime.MinValue && (t - clicou).TotalMilliseconds > 200 &&
+                     GetAsyncKeyState(1) >= 0)
+            {
+                clicou = DateTime.MinValue;
+                quer |= Rato.EmTexto();
+            }
+            if (!avisouMapa && tique % 20 == 0 && DoJogo(Janelas.GetForegroundWindow()))
+            {
+                avisouMapa = true;
+                PrepararTecla(); // pronto antes, para o primeiro toque nao se perder
+                Avisar(Idioma.Qual == "en" ? "Press L3 + R3 to type" : "Para digitar, aperte L3 + R3");
+            }
+            return quer && AbrirTexto();
+        }
+        bool AbrirTexto()
+        {
+            var h = Janelas.GetForegroundWindow();
+            if (digitando || Ocupado() || !AceitaTexto(h))
+                return false;
+            ctl.Novas();
+            Mostrar(true);
+            if (!aberto || jogo != h)
+                return false;
+            if (alvoTexto == IntPtr.Zero)
+            {
+                Avisar(Idioma.Qual == "en" ? "Select the text field first" : "Selecione o campo de texto primeiro", false);
+                return true;
+            }
+            EscreverGente(null);
+            return true;
+        }
         IntPtr campoVisto, alvoTexto;
         int repeticoes;
         uint pidTexto;
@@ -125,7 +192,15 @@ partial class Inicio
             }
             Fechar(() => {
                 int tentativas = 0, indice = 0;
+                digitando = true;
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(65) };
+                Action acabou = () =>
+                {
+                    timer.Stop();
+                    digitando = false;
+                    if (!aberto)
+                        PararTeclas(false);
+                };
                 timer.Tick += (s, e) => {
                     uint atual;
                     bool edit;
@@ -135,16 +210,16 @@ partial class Inicio
                     if (aberto || !destino || (indice == 0 && !AceitaTexto(h)) ||
                         GetAsyncKeyState(0x11) < 0 || GetAsyncKeyState(0x12) < 0 || GetAsyncKeyState(0x10) < 0)
                     {
-                        timer.Stop();
+                        acabou();
                         if (!aberto) Avisar(Idioma.Qual == "en" ? "Typing interrupted" : "Digitação interrompida", false);
                         return;
                     }
                     char c = texto[indice++];
-                    if (indice == texto.Length) timer.Stop();
+                    if (indice == texto.Length) acabou();
                     short k = VkKeyScanW(c);
                     if (Janelas.GetForegroundWindow() != h || FocoAtual(h, out edit) != alvo)
                     {
-                        timer.Stop();
+                        acabou();
                         return;
                     }
                     if (k == -1 || (k & 0xfe00) != 0 || c > 127) Rato.Texto(c.ToString());
@@ -153,8 +228,7 @@ partial class Inicio
                         bool shift = (k & 256) != 0;
                         if (char.IsLetter(c) && System.Windows.Forms.Control.IsKeyLocked(System.Windows.Forms.Keys.CapsLock))
                             shift = !shift;
-                        if (shift) Rato.Tecla(k & 255, 16);
-                        else Rato.Tecla(k & 255);
+                        Rato.Digitar(k & 255, shift);
                     }
                 };
                 timer.Start();

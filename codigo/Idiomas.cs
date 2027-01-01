@@ -222,6 +222,30 @@ static class Idioma
                 File.WriteAllLines(f, Faltas.OrderBy(x => x).Select(x => x.Replace("\n", "\\n")).ToArray());
         };
     }
+    // So nos testes: o primeiro pedaco que ficou em portugues, ou vazio.
+    public static string SemTraducao(IEnumerable<string> l)
+    {
+        var velho = Qual;
+        var f0 = Faltas;
+        try
+        {
+            foreach (var x in Todos.Skip(1))
+            {
+                Usar(x[0]);
+                Faltas = new HashSet<string>();
+                foreach (var s in l)
+                    T(s);
+                if (Faltas.Count > 0)
+                    return x[0] + " " + string.Join(" / ", Faltas.Take(4));
+            }
+            return "";
+        }
+        finally
+        {
+            Usar(velho);
+            Faltas = f0;
+        }
+    }
     public static IEnumerable<string> Testar()
     {
         Func<string, bool, string> ok = (n, v) => (v ? "PASSOU  " : "FALHOU  ") + n;

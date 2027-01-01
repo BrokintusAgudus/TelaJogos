@@ -32,7 +32,10 @@ Aperte **Otimizar** ao lado de qualquer jogo. O app lê as suas peças e mostra 
 | **Muitos jogos feitos na Unreal** | Também ajusta os arquivos de gráficos para o seu PC |
 | **Muitos jogos feitos na Unity** | Também põe a resolução certa para a sua placa e a sua tela |
 | **Jogos com perfil próprio** | Também guarda um perfil de gráficos por tela. Hoje: No Man's Sky, Helldivers 2, Assassin's Creed Black Flag, League of Legends, Cyberpunk 2077, Deadlock, Overwatch e Resident Evil Requiem |
+| **Jogos antigos** | Reconhece o ano, 32 ou 64 bits e o DirectX, e deixa os menus no tamanho certo sem mudar arquivos do jogo |
 | **Jogos que não deixam mudar por fora** | Diz qual meta escolher dentro do jogo |
+
+O **Raio-x do jogo** mostra o que o app mediu e o que vale a pena mudar: memória de vídeo cheia, disco lento, travadas ou FPS acima do que a tela mostra. Ele também lista o que o app mudou no jogo.
 
 Se você ligar a medição de FPS, as partidas seguintes conferem as mudanças nos jogos compatíveis, e o que não ajudou é desfeito.
 

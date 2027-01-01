@@ -148,6 +148,18 @@ static class Rato
                    .Concat(junto.Reverse().Select(x => K(x, 0, 2)))
                    .ToArray());
     }
+    [DllImport("user32.dll")]
+    static extern uint MapVirtualKey(uint c, uint t);
+    // Para dentro de jogos: uns leem a letra, outros a posicao da tecla. Vai com as duas.
+    public static void Digitar(int vk, bool shift)
+    {
+        int p = (int)MapVirtualKey((uint)vk, 0), s = (int)MapVirtualKey(0x10, 0);
+        if (shift)
+            Mandar(K(0x10, s, 0));
+        Mandar(K(vk, p, 0), K(vk, p, 2));
+        if (shift)
+            Mandar(K(0x10, s, 2));
+    }
     public static void Texto(string s)
     {
         foreach (var c in s)

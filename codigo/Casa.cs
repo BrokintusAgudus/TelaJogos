@@ -653,6 +653,8 @@ partial class Inicio
     void VerOtimo(Ficha f, int qual = 0, string feito = null)
     {
         doisLados = false;
+        otimoDe = f;
+        otimoFeito = feito;
         Toque.Tocar("abrir");
         var g = f.G;
         var tela = Tela.Atual() ?? (Troca.Conectadas().Contains(g.Casa) ? g.Casa : g.Casa);
@@ -674,6 +676,11 @@ partial class Inicio
             a.Margin = new Thickness(0, -8, 0, 24);
             painel.Children.Add(a);
         }
+        var ex = Antigo.Guardado(g.Nome);
+        if (ex == null)
+            Examinar(f);
+        else if (ex.Texto != "")
+            Frase((ex.Velho ? Idioma.T("Jogo antigo") + "  ·  " : "") + ex.Texto, 18, FontWeights.Normal, 0.62, 20);
         if (!r.Mexe)
         {
             var a = Texto("Este jogo não deixa mudar os gráficos por fora. Dentro dele, use:", 21,
@@ -686,6 +693,8 @@ partial class Inicio
             c.Margin = new Thickness(0, 0, 0, 24);
             painel.Children.Add(c);
             PorNivel(f);
+            PorAntigo(f, ex);
+            PorMudou(f, u);
             Por("Entendi", Fechar, "Jogar", "O app já libera memória, processador e placa ao abrir o jogo");
             PeDoPainel();
             Marcar();
@@ -704,6 +713,8 @@ partial class Inicio
                     NivelConsole.Tirar(dir, g.Nome);
                 Todos.Largar(dir, g.Nome);
                 var s = Otimo.Aplicar(dir, g, u, tela, m);
+                if (Antigo.Preparar(dir, g.Nome, ex))
+                    s = (s == "" ? "" : s + " · ") + Idioma.T("menus no tamanho certo");
                 bool gpuOk = GpuWindows.ForcarDedicada(dir, g.Nome, PastaDe(f));
                 if (gpuOk)
                     s = (s == "" ? "" : s + " · ") + "GPU dedicada ativada";
@@ -748,6 +759,7 @@ partial class Inicio
                     {
                         NivelConsole.Desfazer(dir, g, u, tela);
                         GpuWindows.Voltar(dir, g.Nome);
+                        Antigo.Voltar(dir, g.Nome);
                         Todos.Largar(dir, g.Nome);
                         VerOtimo(f, 0, "Os seus ajustes voltaram.");
                     }
@@ -758,6 +770,8 @@ partial class Inicio
                 },
                 "Desfazer");
         }
+        PorAntigo(f, ex);
+        PorMudou(f, u);
         if (!(Permissao.Vale && Permissao.Estado(dir) != ""))
             Por(Permissao.Estado(dir) != "" ? "Medição de FPS: falta reiniciar o PC"
                                             : "Medir o FPS de verdade",
@@ -807,6 +821,167 @@ partial class Inicio
     static string NomeFator(int m)
     {
         return m == NivelConsole.AUTO ? Idioma.T("Automático") : m + "x";
+    }
+    // A analise le a pasta do jogo, que pode estar num disco lento: fora da linha da tela.
+    void Examinar(Ficha f)
+    {
+        if (Mapa.Teste != null)
+            return;
+        new Thread(() =>
+                   {
+                       try
+                       {
+                           Antigo.Olhar(f.G, PastaDe(f));
+                       }
+                       catch (Exception)
+                       {
+                           return;
+                       }
+                       Dispatcher.BeginInvoke((Action)(() =>
+                                                       {
+                                                           var e = Antigo.Guardado(f.G.Nome);
+                                                           if (modo == "otimo" && otimoDe == f && e != null &&
+                                                               e.Texto != "")
+                                                               VerOtimo(f, opcao, otimoFeito);
+                                                       }));
+                   }) { IsBackground = true }
+            .Start();
+    }
+    Ficha otimoDe;
+    string otimoFeito;
+    void PorAntigo(Ficha f, Exame e)
+    {
+        if (e == null || !e.Velho || e.Tipo == "online" || e.Exe == "")
+            return;
+        var g = f.G;
+        bool meu = Antigo.Meu(dir, g.Nome), ok = Antigo.Pronto(e);
+        if (ok && !meu)
+            return; // a pessoa ja tinha escolhido isto no Windows
+        int q = opcoes.Count;
+        Por(ok ? "Jogo antigo preparado" : "Preparar jogo antigo",
+            () =>
+            {
+                try
+                {
+                    if (ok)
+                        Antigo.Voltar(dir, g.Nome);
+                    else
+                        Antigo.Preparar(dir, g.Nome, e);
+                    VerOtimo(f, q, ok ? "Voltou como era." : "Pronto. Vale na próxima vez que o jogo abrir.");
+                }
+                catch (Exception x)
+                {
+                    VerOtimo(f, q, "Não consegui gravar: " + x.Message);
+                }
+            },
+            "Turbo", "Menus nítidos e no tamanho certo em qualquer tela. Nenhum arquivo do jogo muda", null,
+            ok ? "Ligado" : null);
+    }
+    void PorMudou(Ficha f, JogoUnreal u)
+    {
+        int q = opcoes.Count;
+        Por("Raio-x do jogo", () => VerMudou(f, u, q), "Medidor",
+            "Recomendações para este jogo e tudo o que o app mudou nele");
+    }
+    // Ler a pasta e o registro do Windows pode levar uns segundos num HD: fora da linha da tela.
+    void VerMudou(Ficha f, JogoUnreal u, int qual)
+    {
+        Toque.Tocar("abrir");
+        Painel("mudou", "Raio-x do jogo", "Olhando o jogo, o disco e a última partida...");
+        Por("Voltar", () => VerOtimo(f, qual), "Desfazer");
+        Marcar();
+        var hz = (Tela.De(Tela.Atual() ?? f.G.Casa) ?? Tela.Grande).Hz;
+        if (Mapa.Teste != null)
+            return;
+        new Thread(() =>
+                   {
+                       List<string> dicas;
+                       try
+                       {
+                           var p = PastaDe(f);
+                           dicas = Raiox.Pensar(Raiox.Juntar(dir, f.G, p, hz, Antigo.Olhar(f.G, p)));
+                       }
+                       catch (Exception)
+                       {
+                           dicas = new List<string>();
+                       }
+                       Dispatcher.BeginInvoke((Action)(() =>
+                                                       {
+                                                           if (modo == "mudou")
+                                                               MostrarRaiox(f, u, qual, dicas);
+                                                       }));
+                   }) { IsBackground = true }
+            .Start();
+    }
+    // Todos os jogos ja medidos, do que mais engasga para o que menos engasga.
+    class Medido
+    {
+        public Ficha F;
+        public Raiox.Dados D;
+    }
+    void VerRaios()
+    {
+        Toque.Tocar("abrir");
+        Painel("raios", "Raio-x dos jogos", "Lendo as últimas partidas...");
+        Por("Voltar", Fechar, "Desfazer");
+        Marcar();
+        if (Mapa.Teste != null)
+            return;
+        var todos = fichas.Where(x => x.App == null).ToList();
+        new Thread(() =>
+                   {
+                       var l = new List<Medido>();
+                       foreach (var f in todos)
+                           try
+                           {
+                               l.Add(new Medido { F = f, D = Raiox.Juntar(dir, f.G, PastaDe(f), 0, null, true) });
+                           }
+                           catch (Exception)
+                           {
+                           }
+                       Dispatcher.BeginInvoke((Action)(() =>
+                                                       {
+                                                           if (modo == "raios")
+                                                               MostrarRaios(l);
+                                                       }));
+                   }) { IsBackground = true }
+            .Start();
+    }
+    void MostrarRaios(List<Medido> todos)
+    {
+        var l = todos.Where(x => Raiox.Curto(x.D) != "").OrderByDescending(x => Raiox.Peso(x.D)).Take(6).ToList();
+        Painel("raios", "Raio-x dos jogos",
+               l.Count > 0 ? "Estes engasgaram na última partida. Escolha um para ver o que fazer."
+                           : "Nenhum jogo medido engasgou na última partida. Jogue um pouco e volte aqui.");
+        foreach (var x in l)
+        {
+            var f = x.F;
+            Por(f.G.Titulo,
+                () => VerMudou(f, string.IsNullOrEmpty(f.G.Arquivo) ? Otimo.DaUnreal(PastaDe(f)) : null, 0),
+                "Medidor", Raiox.Curto(x.D));
+        }
+        Por("Voltar", Fechar, "Desfazer");
+        PeDoPainel();
+        Marcar();
+    }
+    void MostrarRaiox(Ficha f, JogoUnreal u, int qual, List<string> dicas)
+    {
+        Painel("mudou", "Raio-x do jogo", f.G.Titulo);
+        Frase("Recomendações", 21, FontWeights.SemiBold, 1, 10);
+        foreach (var s in dicas.Take(4))
+            Frase(s, 18, FontWeights.Normal, 0.85, 12);
+        if (dicas.Count == 0)
+            Frase("Nada a mudar pelo que o app mediu até agora.", 18, FontWeights.Normal, 0.85, 12);
+        var l = Antigo.Mudou(dir, f.G.Nome, u);
+        Frase("O que o app mudou", 21, FontWeights.SemiBold, 1, 10);
+        foreach (var s in l)
+            Frase(s, 16, FontWeights.Normal, 0.75, 6);
+        Frase(l.Count == 0 ? "Nenhum arquivo colocado ou trocado neste jogo."
+                           : "Voltar como estava devolve os originais.",
+              16, FontWeights.Normal, 0.62, 16);
+        Por("Voltar", () => VerOtimo(f, qual), "Desfazer");
+        PeDoPainel();
+        Marcar();
     }
     void PorNivel(Ficha f)
     {
@@ -925,7 +1100,11 @@ partial class Inicio
             if (tipo != "outro")
                 Frase(
                     "Pode dar falha na imagem, atrasar um pouco o controle ou fechar o jogo. Nunca use em " +
-                    "jogo online. O gerador é o MFG-Unlocker, de dashdogy, baixado da página dele no GitHub.",
+                    "jogo online. " +
+                    (NivelConsole.Completo(dir, c)
+                         ? "O gerador é o MFG-Unlocker, de dashdogy. Ele já está neste PC, nada será baixado."
+                         : "O gerador é o MFG-Unlocker, de dashdogy. O app procura no PC e só baixa da página " +
+                           "oficial o que faltar."),
                     18, FontWeights.Normal, 0.62, 22);
         }
         else if (!NivelConsole.LigaSozinho(g, tipo))

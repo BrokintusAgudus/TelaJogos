@@ -3436,6 +3436,8 @@ partial class Inicio : Window
                     tela.casa.Opacity = 0;
                 }
             }
+            Travada.Onde = "modo imersao";
+            Travada.Vigiar("modo imersao", f => tela.Dispatcher.BeginInvoke(f), m.Log);
             app.Run(tela);
         }
     }
@@ -3689,6 +3691,33 @@ partial class Inicio : Window
                 foto("3_otimo");
                 ok("otimizar: painel com os dois jeitos cabe na tela",
                    j.opcoes.Count >= 1 && j.painel.ActualHeight < 880);
+                j.Fechar();
+                var camada = Antigo.LerCamada;
+                Antigo.LerCamada = x => null;
+                Antigo.Guardar(po.G.Nome, new Exame { Exe = "antigo.exe", Ano = 2012, Bits = 32, Velho = true,
+                                                      Dx = "DirectX 9", Motor = "Unreal Engine 3" });
+                j.VerOtimo(po);
+                foto("3_otimo_antigo");
+                ok("jogo antigo: analise e preparo cabem na tela",
+                   j.opcoes.Count >= 3 && j.painel.ActualHeight < 880);
+                j.MostrarRaiox(po, null, 0, Raiox.Pensar(new Raiox.Dados {
+                    Hz = 100, Fps = 136, Travadas = 39.8, Mem = 7.6, Cheia = true, Disco = "E", Tipo = "ssd",
+                    Melhor = "F|nvme", LivreMelhor = 124, Tam = 90, Livre = 325, Total = 953, Erros = 4,
+                    Criando = true }));
+                foto("3_mudou");
+                j.MostrarRaios(Enumerable.Range(0, 8).Select(k => new Medido {
+                    F = po, D = new Raiox.Dados { Travadas = 9 + k * 4, Cheia = k % 2 == 0, Tipo = "hdd" } }).ToList());
+                foto("3_raios");
+                ok("raio-x dos jogos: seis piores primeiro, e cabe",
+                   j.modo == "raios" && j.opcoes.Count == 7 && j.painel.ActualHeight < 880);
+                j.MostrarRaiox(po, null, 0, Raiox.Pensar(new Raiox.Dados {
+                    Hz = 100, Fps = 136, Travadas = 39.8, Mem = 7.6, Cheia = true, Disco = "E", Tipo = "ssd",
+                    Melhor = "F|nvme", LivreMelhor = 124, Tam = 90, Livre = 325, Total = 953, Erros = 4,
+                    Criando = true }));
+                ok("raio-x do jogo: abre e cabe com quatro dicas", j.modo == "mudou" && j.opcoes.Count == 1 &&
+                                                         j.painel.ActualHeight < 880);
+                Antigo.Guardar(po.G.Nome, null);
+                Antigo.LerCamada = camada;
                 j.Fechar();
                 j.VerMais(po);
                 foto("3_mais");

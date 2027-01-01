@@ -13,12 +13,15 @@ static class MotoresExtra
 {
     static readonly CultureInfo I = CultureInfo.InvariantCulture;
 
+    // So dentro de [SystemSettings]: as outras partes do arquivo tem as mesmas palavras.
+    const string UE3 = @"^(?<=(?:^|\n)\[SystemSettings\][^\[]*)";
+
     static string Limpo(string s)
     {
         return Regex.Replace(s ?? "jogo", @"[^\w \-]", "_");
     }
 
-    static string Backup(string dir, JogoUnreal u)
+    public static string Backup(string dir, JogoUnreal u)
     {
         return Path.Combine(dir, "originais", "otimo-" + Limpo(u.Nome) + ".bak");
     }
@@ -93,6 +96,8 @@ static class MotoresExtra
                     return new JogoUnreal { Nome = "src-" + Limpo(nomePasta), Arquivo = cand,
                                             Motor = "source" };
             }
+            // 6. Motores antigos: Unreal 3 e LEGO (Antigo.cs)
+            return Antigo.Ajustes(pasta);
         }
         catch (Exception)
         {
@@ -141,6 +146,17 @@ static class MotoresExtra
                 var mw = Regex.Match(txt, @"""setting\.defaultres""\s+""(\d+)""", RegexOptions.IgnoreCase);
                 var mh = Regex.Match(txt, @"""setting\.defaultresheight""\s+""(\d+)""",
                                      RegexOptions.IgnoreCase);
+                if (mw.Success && mh.Success && int.TryParse(mw.Groups[1].Value, out w) &&
+                    int.TryParse(mh.Groups[1].Value, out h))
+                    return new[] { w, h };
+            }
+            else if (u.Motor == "ue3" || u.Motor == "lego")
+            {
+                bool ue = u.Motor == "ue3";
+                var mw = Regex.Match(txt, ue ? UE3 + @"ResX=(\d+)" : @"^ScreenWidth[ \t]+(\d+)",
+                                     RegexOptions.Multiline);
+                var mh = Regex.Match(txt, ue ? UE3 + @"ResY=(\d+)" : @"^ScreenHeight[ \t]+(\d+)",
+                                     RegexOptions.Multiline);
                 if (mw.Success && mh.Success && int.TryParse(mw.Groups[1].Value, out w) &&
                     int.TryParse(mh.Groups[1].Value, out h))
                     return new[] { w, h };
@@ -254,6 +270,18 @@ static class MotoresExtra
             trocarRegex(@"(""setting\.mat_vsync""\s+"")(\d+)("")", "0", "VSync");
         }
 
+        else if (u.Motor == "ue3")
+        {
+            trocarRegex(UE3 + @"(ResX=)(\d+)()", w.ToString(I), "Largura");
+            trocarRegex(UE3 + @"(ResY=)(\d+)()", h.ToString(I), "Altura");
+            trocarRegex(UE3 + @"(MaxAnisotropy=)(\d+)()", "16", "Nitidez do chão");
+        }
+        else if (u.Motor == "lego")
+        {
+            trocarRegex(@"^(ScreenWidth[ \t]+)(\d+)()", w.ToString(I), "Largura");
+            trocarRegex(@"^(ScreenHeight[ \t]+)(\d+)()", h.ToString(I), "Altura");
+        }
+
         if (txt != orig)
             Motor.Gravar(u.Arquivo, Encoding.UTF8.GetBytes(txt));
         return mudou.Count == 0 ? ""
@@ -310,6 +338,16 @@ static class MotoresExtra
                 rep(@"(""setting\.defaultres""\s+"")(\d+)("")", w.ToString(I));
                 rep(@"(""setting\.defaultresheight""\s+"")(\d+)("")", h.ToString(I));
             }
+            else if (u.Motor == "ue3")
+            {
+                rep(UE3 + @"(ResX=)(\d+)()", w.ToString(I));
+                rep(UE3 + @"(ResY=)(\d+)()", h.ToString(I));
+            }
+            else if (u.Motor == "lego")
+            {
+                rep(@"^(ScreenWidth[ \t]+)(\d+)()", w.ToString(I));
+                rep(@"^(ScreenHeight[ \t]+)(\d+)()", h.ToString(I));
+            }
             if (txt == orig)
                 return false;
             var bak = Backup(dir, u);
@@ -339,7 +377,7 @@ static class GpuWindows
         return Regex.Replace(s ?? "jogo", @"[^\w \-]", "_");
     }
 
-    static string Bak(string dir, string nome)
+    public static string Bak(string dir, string nome)
     {
         return Path.Combine(dir, "originais", "gpu-" + Limpo(nome) + ".txt");
     }

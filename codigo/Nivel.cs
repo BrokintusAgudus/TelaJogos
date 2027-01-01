@@ -76,7 +76,64 @@ static class NivelConsole
             }
         }
     }
-    // Devolve o arquivo pronto e conferido. Baixa uma vez so.
+    // A mesma peca, ja conferida, num jogo que o app ajustou ou em outro jogo instalado. So vale se for
+    // identica a oficial: uma versao diferente nunca e aproveitada.
+    public static Func<IEnumerable<string>> Pastas = () => Programa.Instalados().Select(x => x.Pasta);
+    static string NoPc(string dir, string nome, string soma, long tam)
+    {
+        Func<string, bool> igual = f =>
+        {
+            try
+            {
+                return File.Exists(f) && Hash(f) == soma;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        };
+        var casa = Path.Combine(Mapa.Teste ?? dir, "nivel");
+        if (Directory.Exists(casa))
+            foreach (var t in Directory.GetFiles(casa, "*.txt"))
+                foreach (var x in File.ReadAllLines(t, Encoding.UTF8).Select(q => q.Split('\t')))
+                    if (x.Length == 4 &&
+                        (x[0] == "novo" && x[2] == soma || x[0] == "troca" && x[3] == soma) && igual(x[1]))
+                        return x[1];
+        string achei = null;
+        foreach (var p in Pastas().Where(x => !string.IsNullOrEmpty(x) && Directory.Exists(x)))
+        {
+            Juntar(new DirectoryInfo(p), 2,
+                   f =>
+                   {
+                       if (achei == null && f.Name.Equals(nome, StringComparison.OrdinalIgnoreCase) &&
+                           (tam == 0 || f.Length == tam) && igual(f.FullName))
+                           achei = f.FullName;
+                   });
+            if (achei != null)
+                break;
+        }
+        return achei;
+    }
+    static Action<string> aoBaixar = s => {};
+    // Falta baixar alguma peca para este caso?
+    public static bool Completo(string dir, Caso c)
+    {
+        var l = new List<string> { "MFGUnlocker.dll" };
+        if (c.Tipo == "xe")
+            l.AddRange(new[] { "libxess_fg.dll", "libxell.dll" });
+        if (c.Tipo == "entrada")
+            l.Add("sl.interposer.dll");
+        if (c.Gerador != null)
+            l.Add("nvngx_dlssg.dll");
+        return c.Tipo == "meu" || c.Tipo == "video" || c.Tipo == "outro" ||
+               l.All(x => File.Exists(Path.Combine(dir, "nivel", x)));
+    }
+    // Devolve o arquivo pronto e conferido: o guardado, o de outro jogo do PC ou, so em ultimo caso, o da
+    // pagina oficial.
     static string Trazer(string dir, string nome)
     {
         var p = pecas.First(x => x.Nome == nome);
@@ -89,7 +146,12 @@ static class NivelConsole
         var zip = Path.Combine(casa, "mod.zip.tmp");
         try
         {
-            if (p.Zip == null)
+            var ja = NoPc(dir, nome, p.Soma, p.Zip == null ? p.Tam : 0);
+            if (ja == null)
+                aoBaixar("Baixando da página oficial");
+            if (ja != null)
+                File.Copy(ja, tmp, true);
+            else if (p.Zip == null)
                 Descer(p.Link, tmp, p.Tam);
             else
             {
@@ -249,6 +311,25 @@ static class NivelConsole
                 if (m != null)
                     pede.UnionWith(m);
             }
+    }
+    public static HashSet<string> Importa(string arq, out int bits)
+    {
+        return Pede(arq, out bits);
+    }
+    // O que o app pos ou trocou neste jogo, pelas anotacoes dele.
+    public static List<string> Feito(string dir, string jogo)
+    {
+        var o = new List<string>();
+        foreach (var x in Linhas(dir, jogo))
+            if (x[0] == "novo")
+                o.Add(Idioma.T("Arquivo colocado") + ": " + x[1]);
+            else if (x[0] == "troca")
+                o.Add(Idioma.T("Arquivo trocado, com o original guardado") + ": " + x[1]);
+            else if (x[0] == "nv")
+                o.Add(Idioma.T("Perfil do jogo no driver da NVIDIA") + ": " + x[1]);
+            else if (x[0] == "outro")
+                o.Add(Idioma.T("Arquivo ajustado") + ": " + Path.Combine(x[1], "dlss-enabler.ini"));
+        return o;
     }
     // bits = 64, 32 ou 0 quando o arquivo e fechado (jogo do Xbox).
     static HashSet<string> Pede(string arq, out int bits)
@@ -810,7 +891,8 @@ static class NivelConsole
             }
             return;
         }
-        diz("Baixando");
+        diz("Usando o que já está no PC");
+        aoBaixar = diz;
         var mod = Buscar(dir, "MFGUnlocker.dll");
         string xf = null, xl = null, sl = null, dg = null;
         if (c.Tipo == "xe")
@@ -1217,7 +1299,10 @@ static class NivelConsole
         case "ocupado":
             return "Este jogo já tem outro mod na pasta. Para não estragar, o app só cuida dos gráficos.";
         case "velho":
-            return "Este jogo é antigo ou diferente demais para criar quadros. O app cuida dos gráficos.";
+            return c.So9 || c.Bits == 32
+                       ? "Este jogo é antigo (" + (c.Bits == 32 ? "32 bits" : "DirectX 9") +
+                             "). Ainda não existe aqui um gerador de quadros que funcione nele. O app cuida do resto."
+                       : "Este jogo é diferente demais para criar quadros. O app cuida dos gráficos.";
         case "placa":
             return "Esta placa de vídeo não cria quadros. O app cuida dos gráficos.";
         case "driver":
@@ -1520,6 +1605,27 @@ static class NivelConsole
                                      .OrderBy(q => q, StringComparer.Ordinal)
                                      .Select(q => q + (File.Exists(q) ? Hash(q) : ""))
                                      .ToArray());
+            {
+                var outro = Path.Combine(d, "Outro Jogo");
+                Directory.CreateDirectory(Path.Combine(outro, "bin"));
+                var pz = Path.Combine(outro, @"bin\peca.dll");
+                File.WriteAllText(pz, "peca certa");
+                var sm = Hash(pz);
+                var pa = Pastas;
+                Pastas = () => new[] { outro, null, Path.Combine(d, "nao existe") };
+                bool achou = NoPc(d, "peca.dll", sm, 0) == pz && NoPc(d, "peca.dll", sm, 999) == null;
+                File.WriteAllText(pz, "peca mexida");
+                bool nega = NoPc(d, "peca.dll", sm, 0) == null;
+                File.WriteAllText(pz, "peca certa");
+                Pastas = () => new string[0];
+                Anotar(d, "Vizinho", "novo", pz, sm, "");
+                bool diario = NoPc(d, "outro nome.dll", sm, 0) == pz &&
+                              Feito(d, "Vizinho").Count == 1;
+                File.Delete(Diario(d, "Vizinho"));
+                Pastas = pa;
+                Directory.Delete(outro, true);
+                o.Add(r("nivel: aproveita a peca de outro jogo, so se for identica", achou && nega && diario));
+            }
             var r0 = retrato();
             var c = Olhar(g, p, "rtx", 621.47);
             o.Add(r("nivel: acha o programa do jogo e a porta de entrada",

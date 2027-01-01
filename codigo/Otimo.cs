@@ -136,7 +136,7 @@ static class Otimo
     {
         if (modo == "console")
             return hz >= 120 ? hz / 2 : Math.Min(60, hz); // metade exata em 120Hz+ (60/72/90/120 FPS) ou 60 FPS cravados
-        return modo == "rapido" ? Math.Max(100, Math.Min(240, hz)) : hz;
+        return modo == "rapido" ? Math.Max(100, hz) : hz; // cada tela tem o seu ritmo, sem teto
     }
     // A meta de FPS regula efeitos e reconstrução interna, nunca a saída do monitor.
     public static int[] Res(string modo, int forca, int w, int h)
@@ -340,10 +340,15 @@ static class Otimo
                        ? 0
                        : Quantos(modo, p.Fps, p.Medido,
                                  d.Hz); // nele o degrau e a nitidez do DLSS: sem medir, fica no equilibrado
-        p.Resumo = (u != null || TemRes(g) ? Nome(r) + "  ·  " : "") + "meta de " + p.Fps + " FPS  ·  " +
+        p.Resumo = (u != null || TemRes(g) ? Nome(r) + "  ·  " : "") + Ritmo(p).ToLowerInvariant() + "  ·  " +
                    Milis(p.Ms) + " por quadro";
-        p.Meta = "Meta de " + p.Fps + " FPS" + (u != null || TemRes(g) ? "  ·  " + Nome(r) : "");
+        p.Meta = Ritmo(p) + (u != null || TemRes(g) ? "  ·  " + Nome(r) : "");
         return p;
+    }
+    // Sem numero: cada pessoa tem um monitor, e o Hz dela ja aparece no alto do painel.
+    static string Ritmo(Plano p)
+    {
+        return p.Fps > p.Hz ? "Além da tela" : p.Fps == p.Hz ? "Ritmo da tela" : "Ritmo firme";
     }
     static string Nome(int[] r)
     {
@@ -512,7 +517,7 @@ static class Otimo
         var t = Tela.TV;
         var tl = Tela.De(t);
         ok("otimizar: resposta rapida pede no maximo 10 ms",
-           FpsDo("rapido", 60) == 100 && FpsDo("rapido", 100) == 100 && FpsDo("rapido", 144) == 144 &&
+           FpsDo("rapido", 60) == 100 && FpsDo("rapido", 100) == 100 && FpsDo("rapido", 144) == 144 && FpsDo("rapido", 360) == 360 &&
                FpsDo("imagem", 60) == 60);
         Func<string, int, int, int, string> r = (mo, f, w, h) =>
             string.Join("x", Res(mo, f, w, h).Select(x => x + "").ToArray());

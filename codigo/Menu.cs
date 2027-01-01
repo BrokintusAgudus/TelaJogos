@@ -81,7 +81,8 @@ partial class Inicio
         static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
         [DllImport("user32.dll")]
         static extern short GetAsyncKeyState(int k);
-        [DllImport("user32.dll")]
+        // So pede: a versao comum espera o jogo responder, e um jogo engasgado prendia o menu junto.
+        [DllImport("user32.dll", EntryPoint = "ShowWindowAsync")]
         static extern bool ShowWindow(IntPtr h, int n);
         [DllImport("user32.dll")]
         static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
@@ -1486,11 +1487,10 @@ partial class Inicio
                 return;
             int w = areaMenu.Width, a = areaMenu.Height;
             double k = a / 1080.0;
-            Janelas.SetWindowPos(new WindowInteropHelper(fundo).Handle, new IntPtr(-1), areaMenu.X, areaMenu.Y, w, a,
-                                 0x10 | 0x40);
             if (Escrevendo)
             {
                 LugarTecla();
+                VeuAtras();
                 return;
             }
             if (Fmt == "barra" && Math.Abs(corpoW - Tela0()) > 2)
@@ -1502,13 +1502,29 @@ partial class Inicio
             double tw = w / k;
             Em(fBaixo, Corpo(tw), k);
             LugarToca(w, a);
-            if (sub == null)
-            {
-                RecadoNaFrente();
-                return;
-            }
-            Em(fMeio, Lista(tw), k);
+            if (sub != null)
+                Em(fMeio, Lista(tw), k);
+            VeuAtras();
             RecadoNaFrente();
+        }
+        // As pecas sobem primeiro e o veu entra logo abaixo da mais baixa. Antes ele subia por ultimo e, um
+        // segundo depois de abrir, escurecia o menu e o teclado inteiros.
+        void VeuAtras()
+        {
+            var depois = new IntPtr(-1);
+            bool primeira = true;
+            foreach (var f in new[] { fBaixo, fToca, fMeio, fTecla })
+            {
+                if (f == null || !f.IsVisible)
+                    continue;
+                Janelas.SetWindowPos(f.Alca, Janelas.Tampado == IntPtr.Zero ? new IntPtr(-1) : Janelas.Tampado,
+                                     0, 0, 0, 0, 0x13);
+                if (primeira)
+                    depois = f.Alca;
+                primeira = false;
+            }
+            Janelas.SetWindowPos(new WindowInteropHelper(fundo).Handle, depois, areaMenu.X, areaMenu.Y,
+                                 areaMenu.Width, areaMenu.Height, 0x10 | 0x40);
         }
         void RecadoNaFrente()
         {
@@ -1591,12 +1607,15 @@ partial class Inicio
             peloControle = controle;
             comboSaida = DateTime.MinValue;
             aberto = teclas = true;
+            PararTeclas(true);
             minimizou = false;
             abriu = DateTime.Now;
             tentou = abriu;
+            Travada.Onde = "abrir o menu: achar a janela do jogo";
             jogo = Janelas.GetForegroundWindow();
             if (!DoJogo(jogo))
                 jogo = AcharJogo(jogo);
+            Travada.Onde = "abrir o menu: montar";
             areaMenu = AreaDoJogo(jogo);
             bool editavel;
             alvoTexto = FocoAtual(jogo, out editavel);
@@ -1799,8 +1818,11 @@ partial class Inicio
             }
             catch (Exception x)
             {
+                digitando = false;
                 Avisar("Não consegui abrir: " + x.Message);
             }
+            if (!aberto && !digitando)
+                PararTeclas(false);
         }
         static bool Ocupado()
         {
@@ -1991,6 +2013,18 @@ partial class Inicio
         void Tique()
         {
             tique++;
+            Travada.Onde = aberto ? "menu aberto" + (sub == null ? "" : ", " + sub) : "menu escondido";
+            try
+            {
+                Tique1();
+            }
+            finally
+            {
+                Travada.Onde = "menu parado, desenhando";
+            }
+        }
+        void Tique1()
+        {
             if (SemSteam.Ativo && tique % (aberto ? 4 : 2) == 0 && SemSteam.Passo())
             {
                 if (aberto)
@@ -2050,6 +2084,7 @@ partial class Inicio
                 combo = ctl.ComboECasa(out casaJa) ? combo + 1 : 0;
                 bool toque = curto.Passo(casaJa, DateTime.Now);
                 Calma();
+                if (combo == 0 && !toque && AtalhoTexto()) return;
                 if (tique % 5 == 0 && ctl.Ligado && combo == 0 && !toque && CampoDoJogo()) return;
                 if ((combo == 10 || toque && AceitarPS()) && !Ocupado())
                 {
@@ -2529,6 +2564,8 @@ partial class Inicio
             var m = new MenuJogo(dir, a[1], a[2], a[3],
                                  a[4].Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries));
             m.Rodar(app);
+            Travada.Vigiar("menu do jogo", f => app.Dispatcher.BeginInvoke(f),
+                           new Motor(dir, new List<Jogo>()).Log);
             app.Run();
         }
     }

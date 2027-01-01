@@ -275,6 +275,27 @@ class Mapa
         mp.Trocar(new HashSet<string>());
         yield return r("controle no teclado: nenhuma tecla fica presa",
                        string.Join(",", saiu) == "+W,+Clique,-Clique,-W");
+        var pr = new Mapeador.Pares();
+        bool limpo = pr.Passo(0x100, 0) == 0 && pr.Passo(0x300, 40) == 0 && pr.Passo(0x300, 400) == 0 &&
+                     pr.Passo(0x200, 420) == 0 && pr.Passo(0, 440) == 0 && pr.Passo(0, 460) == 0;
+        bool sozinho = pr.Passo(0x100 | 1, 1000) == 1 && pr.Passo(0x100, 1080) == 0x100 && pr.Passo(0, 1100) == 0;
+        bool curto = pr.Passo(0x200, 2000) == 0 && pr.Passo(0, 2030) == 0x200 && pr.Passo(0, 2090) == 0 &&
+                     pr.Passo(0, 2100) == 0;
+        yield return r("controle no teclado: L3 + R3 nao solta tecla no jogo, e cada um sozinho funciona",
+                       limpo && sozinho && curto && pr.Passo(0x400, 3000) == 0 && pr.Passo(0xC00, 3050) == 0 &&
+                           pr.Passo(0, 3100) == 0 && pr.Passo(0, 3120) == 0);
+        bool antes = Mapeador.Pausado(), durante, depois;
+        using (var ev = new EventWaitHandle(false, EventResetMode.ManualReset, Mapeador.PAUSA))
+        {
+            bool era = ev.WaitOne(0);
+            ev.Set();
+            durante = Mapeador.Pausado();
+            if (!era)
+                ev.Reset();
+            depois = Mapeador.Pausado();
+            yield return r("controle no teclado: para com o menu ou o teclado aberto",
+                           durante && depois == era && antes == era);
+        }
     }
 }
 
@@ -295,6 +316,7 @@ class Mapeador
     readonly HashSet<string> seguras = new HashSet<string>();
     volatile Mapa alvo;
     volatile string jogo;
+    string pastaDe, pastaJogo;
     volatile bool fim;
     Thread fio;
     readonly Action<string> log;
@@ -397,7 +419,13 @@ class Mapeador
         if (m != null)
         {
             var procs = g.Procs ?? new string[0];
-            var pasta = File.Exists(g.Abrir ?? "") ? IOPath.GetDirectoryName(g.Abrir) + "\\" : null;
+            // So na troca de jogo: um disco lento nao pode segurar o app a cada segundo.
+            if (pastaDe != g.Nome + "|" + g.Abrir)
+            {
+                pastaDe = g.Nome + "|" + g.Abrir;
+                pastaJogo = File.Exists(g.Abrir ?? "") ? IOPath.GetDirectoryName(g.Abrir) + "\\" : null;
+            }
+            var pasta = pastaJogo;
             var nome = g.Nome;
             dele = c =>
                 c.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -424,6 +452,71 @@ class Mapeador
         if (fio != null)
             fio.Join(600);
     }
+    // O menu por cima do jogo nao tira o jogo da frente. Sem esta pausa, cada botao usado no menu ou no
+    // teclado da tela tambem virava letra dentro do jogo.
+    public const string PAUSA = "TelaJogos_teclas_paradas";
+    public static bool Pausado()
+    {
+        try
+        {
+            EventWaitHandle e;
+            if (!EventWaitHandle.TryOpenExisting(PAUSA, out e))
+                return false;
+            using (e) return e.WaitOne(0);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+    // L3 + R3 abre o teclado e Create + Options abre o menu. Os dois nunca descem no mesmo instante: o primeiro
+    // espera um pouco, para a tecla dele nao escapar para o jogo.
+    public class Pares
+    {
+        const int ESPERA = 70, TOQUE = 45;
+        readonly long[] desde = new long[2], ate = new long[2];
+        readonly int[] qual = new int[2];
+        readonly bool[] juntos = new bool[2];
+        static readonly int[] PAR = { 0x300, 0xC00 };
+        public int Passo(int bot, long ms)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                int p = bot & PAR[i], sai = p;
+                if (p == PAR[i])
+                    juntos[i] = true;
+                if (juntos[i])
+                {
+                    sai = 0;
+                    qual[i] = 0;
+                    ate[i] = 0;
+                    if (p == 0)
+                        juntos[i] = false;
+                }
+                else if (p != 0)
+                {
+                    if (qual[i] != p)
+                    {
+                        qual[i] = p;
+                        desde[i] = ms;
+                    }
+                    if (ms - desde[i] < ESPERA)
+                        sai = 0;
+                }
+                else if (qual[i] != 0)
+                {
+                    if (ms - desde[i] < ESPERA)
+                        ate[i] = ms + TOQUE; // toque curto: a tecla sai logo depois de soltar
+                    if (ms < ate[i])
+                        sai = qual[i];
+                    else
+                        qual[i] = 0;
+                }
+                bot = bot & ~PAR[i] | sai;
+            }
+            return bot;
+        }
+    }
     bool Meu()
     {
         uint p;
@@ -445,8 +538,10 @@ class Mapeador
         Controle.LerFolga(AppDomain.CurrentDomain.BaseDirectory);
         var ctl = new Controle { Espera = 5 };
         bool rapido = false;
-        DateTime ver = DateTime.MinValue;
-        bool meu = false;
+        DateTime ver = DateTime.MinValue, verPausa = DateTime.MinValue;
+        bool meu = false, parado = false;
+        var pares = new Pares();
+        var relogio = Stopwatch.StartNew();
         double sx = 0, sy = 0;
         var w = Stopwatch.StartNew();
         try
@@ -459,6 +554,19 @@ class Mapeador
                     {
                         ver = DateTime.Now.AddMilliseconds(120);
                         meu = Meu();
+                    }
+                    if (m != null && meu && DateTime.Now >= verPausa)
+                    {
+                        verPausa = DateTime.Now.AddMilliseconds(20);
+                        parado = Pausado() || AvisoFone.Aberto;
+                    }
+                    if (m != null && meu && parado)
+                    {
+                        Trocar(new HashSet<string>());
+                        pares = new Pares();
+                        w.Restart();
+                        Thread.Sleep(20);
+                        continue;
                     }
                     if (m == null || !meu)
                     {
@@ -481,7 +589,8 @@ class Mapeador
                     w.Restart();
                     var a = ctl.Olhar();
                     if ((a.Bot & 0xC00) == 0xC00)
-                        a.Bot = 0;
+                        a.Bot &= 0xC00;
+                    a.Bot = pares.Passo(a.Bot, relogio.ElapsedMilliseconds);
                     Trocar(m.Querer(a));
                     if (a.Tem)
                     {

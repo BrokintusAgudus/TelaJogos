@@ -1402,6 +1402,9 @@ static class Programa
                 () => ProgramaAberto.Testar().ToArray(),
                 () => Conquista.Testar(a[1]).ToArray(),
                 () => Mapa.Testar(a[1]).ToArray(),
+                () => Travada.Testar(),
+                () => Antigo.Testar(a[1]).ToArray(),
+                () => Raiox.Testar().ToArray(),
                 () => Toque.Testar(a[1]).ToArray(),
                 () => LolControle.Testar(a[1]).ToArray(),
                 () => Troca.Testar().ToArray(),
@@ -2164,8 +2167,10 @@ static class Programa
         var mo0 = new Motor(dir, li0);
         marca("motor");
         Janela.SemPagina = a.Contains("--minimizado");
+        Janela.Marca = marca;
         var jan = new Janela(mo0, dir);
         marca("janela");
+        Janela.Marca = null;
         jan.Ligar(ev, a.Contains("--minimizado"));
         marca("pronto");
         mo0.Log("Tempos (ms): " + string.Join(", ", passos.ToArray()));
@@ -2176,6 +2181,9 @@ static class Programa
             jan.VoltaConsole();
         Atualiza.Limpar(dir);
         Forca.Pode = true;
+        var fila = SynchronizationContext.Current;
+        if (fila != null)
+            Travada.Vigiar("app", f => fila.Post(_ => f(), null), mo0.Log);
         Application.Run();
         GC.KeepAlive(mx);
         return 0;

@@ -253,6 +253,12 @@ partial class Janela : Form
         }
         return s;
     }
+    public static Action<string> Marca; // ao abrir: anota quanto cada parte demorou
+    static void Parte(string n)
+    {
+        if (Marca != null)
+            Marca(n);
+    }
     public Janela(Motor m, string d)
     {
         motor = m;
@@ -506,6 +512,7 @@ partial class Janela : Form
                                    LigarAlexa();
                                } });
         ClientSize = new Size(LARGURA, ALTURA);
+        Parte("opcoes");
         var dica = new ToolTip();
         var peq = new Font("Segoe UI", 9);
         var titulo = new Font("Segoe UI Semibold", 18);
@@ -604,6 +611,7 @@ partial class Janela : Form
         mb.Items.Add("Pausar ou retomar na Steam", null, (s, e) => Abrir("steam://nav/downloads"));
         mb.Opening += (s, e) => MarcarFim(mb.Items);
         cartaoBaixar.Click += (s, e) => mb.Show(cartaoBaixar, 0, cartaoBaixar.Height + 4);
+        Parte("lado");
         // jogos: o escolhido em destaque, as capas embaixo
         var pj = new Panel { BackColor = Fundo };
         palco = new Palco { Location = new Point(X0, 78) };
@@ -673,6 +681,7 @@ partial class Janela : Form
         adianta.Tick += (s, e) => Adiantar();
         if (!SemPagina)
             Jogos();
+        Parte("pagina");
         pc = new PaginaPC(d, m.Log);
         pc.Mudou += () => Mostra();
         baixar = new PaginaBaixar(m.Log, () =>
@@ -681,6 +690,7 @@ partial class Janela : Form
                                              Pagina(0);
                                              Mostra();
                                          });
+        Parte("baixar");
         // ajustes: tres abas, cada uma com o que e dela
         var pa = new Panel { BackColor = Fundo };
         pa.Controls.Add(
@@ -2298,7 +2308,11 @@ partial class Janela : Form
             catch (IOException)
             {
             }
-            Avisar("Resumo da partida", r, ToolTipIcon.Info);
+            Avisar("Resumo da partida",
+                   r.Contains("Atenção: ")
+                       ? Idioma.T(r) + "\n" + Idioma.T("Veja o que fazer em Otimizar, no Raio-x do jogo.")
+                       : r,
+                   ToolTipIcon.Info);
         }
     }
 

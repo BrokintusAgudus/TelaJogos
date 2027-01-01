@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 static class Atualiza
 {
-    public const int VERSAO = 107, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
+    public const int VERSAO = 108, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
                                              // publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
     // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a
     // 78 e a 1.13
@@ -41,13 +41,17 @@ static class Atualiza
                  ANTIGO = "TelaJogos_antigo.exe";
     // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
     public static readonly string[] DESTA = {
-        "Em tela cheia exclusiva, os avisos aguardam o menu ou uma tela compatível para não minimizar o jogo.",
-        "O aviso de conquista acompanha a Steam mesmo quando a biblioteca é criada depois de abrir o jogo.",
-        "A luz do DualSense acompanha a seleção no modo imersão. Escolha a cor no painel DS5Dongle.",
-        "Em Mais, escolha Desinstalar jogo para abrir a confirmação na Steam ou os aplicativos instalados do Windows.",
-        "O canto mostra apenas transferências ativas. Passe o mouse ou selecione Downloads pelo controle.",
-        "A tela inicial prioriza o jogo selecionado e reduz animações e consultas em repouso.",
-        "Em Desempenho, consulte o tamanho do cache e libere imagens da memória sem apagar arquivos."
+        "O app analisa cada jogo e mostra o ano, o DirectX e o motor. Jogo antigo ganha um preparo próprio em Otimizar.",
+        "O gerador de quadros usa primeiro o que já está no PC, até de outro jogo, e só baixa o que faltar.",
+        "Raio-x do jogo, em Otimizar: recomendações pelo que o app mediu, como memória de vídeo cheia ou disco lento.",
+        "Raio-x dos jogos, em Configurações, Desempenho: mostra quais engasgaram na última partida e o que fazer.",
+        "Resposta rápida e Imagem bonita seguem o ritmo da sua tela, sem teto para monitores de 360 Hz ou mais.",
+        "O Raio-x também mostra cada arquivo e cada ajuste que o app fez no jogo.",
+        "Em jogos que usam o controle como teclado, aperte L3 + R3 para abrir o teclado e escrever dentro do jogo.",
+        "Os botões do controle não digitam mais letras no jogo enquanto o menu ou o teclado está aberto.",
+        "O menu do jogo não escurece mais sozinho um segundo depois de abrir.",
+        "O menu não espera mais por um jogo engasgado, e uma travada do app agora fica anotada no registro.",
+        "O resumo da partida avisa quando há algo a melhorar e mostra onde resolver."
     };
     static string Visto(string dir)
     {
