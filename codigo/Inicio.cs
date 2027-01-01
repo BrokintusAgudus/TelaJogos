@@ -344,7 +344,7 @@ partial class Inicio : Window
     const double X0 = 96, VAO = 16;
     const int MAX_IMAGENS = 48;
     readonly Dictionary<string, BitmapImage> imagens = new Dictionary<string, BitmapImage>();
-    const long LimiteArtes = 64L * 1024 * 1024;
+    const long LimiteArtes = 32L * 1024 * 1024;
     readonly LinkedList<string> ordemImagens = new LinkedList<string>();
     readonly Dictionary<string, BitmapSource> limpas = new Dictionary<string, BitmapSource>();
     readonly string dir;
@@ -467,6 +467,7 @@ partial class Inicio : Window
         programasTV = f.Where(x => x.App != null).ToList();
         f = f.Where(x => x.App == null).ToList();
         dir = d;
+        LerPreferenciasDS5();
         Controle.LerFolga(d);
         Toque.Ler(d);
         ThreadPool.QueueUserWorkItem(
@@ -797,14 +798,6 @@ partial class Inicio : Window
                 SobreJogo();
             else
             {
-                var ft = fichas.ToList();
-                ThreadPool.QueueUserWorkItem(
-                    _ =>
-                    {
-                        foreach (var f0 in ft)
-                            if (f0.Fundo != null)
-                                TomDe(f0);
-                    });
                 Adiantar();
                 BuscarCapas();
                 LerFotos();
@@ -1017,6 +1010,14 @@ partial class Inicio : Window
         a.BeginAnimation(OpacityProperty, some);
     }
 
+    // Limita apenas a textura decorativa. Nunca muda a resolução do monitor ou do jogo.
+    static int LarguraTextura(int alvo, int w, int h, int altura, string modoVisual)
+    {
+        double largura = altura * Math.Max(16.0 / 9, (double)w / h);
+        if (modoVisual == "completos") largura *= 1.06;
+        else largura = Math.Min(largura, modoVisual == "leves" ? 1600 : 2560);
+        return Math.Max(1, Math.Min(alvo, (int)Math.Ceiling(largura)));
+    }
     static long BytesArte(BitmapSource b)
     {
         return (long)b.PixelWidth * b.PixelHeight * 4;
@@ -1050,7 +1051,7 @@ partial class Inicio : Window
                 if (w <= 0 || h <= 0) return null;
                 int alvo = larg <= 0 ? w : Math.Min(w, larg);
                 if (larg >= 1920)
-                    alvo = Math.Min(alvo, (int)Math.Ceiling(AltTela * Math.Max(16.0 / 9, (double)w / h) * 1.06));
+                    alvo = LarguraTextura(alvo, w, h, AltTela, Efeitos.Modo);
                 s.Position = 0;
                 b = new BitmapImage();
                 b.BeginInit();
@@ -1195,8 +1196,10 @@ partial class Inicio : Window
         if (s < 0 || s >= fichas.Count) return;
         var selecionada = fichas[s];
         if (wpAtivo != null) return;
-        int inicio = Math.Max(0, s - 1);
-        var vizinhas = fichas.GetRange(inicio, Math.Min(fichas.Count, s + 2) - inicio);
+        // No automático só a arte em uso precisa de textura em tamanho de tela.
+        int raio = Efeitos.Modo == "completos" ? 1 : 0;
+        int inicio = Math.Max(0, s - raio);
+        var vizinhas = fichas.GetRange(inicio, Math.Min(fichas.Count, s + raio + 1) - inicio);
         int larguraArte = LARGURA;
         ThreadPool.QueueUserWorkItem(
             _ =>
@@ -1218,7 +1221,7 @@ partial class Inicio : Window
                         fica.Add(a + "|" + larguraArte);
                     }
                 if (vez != perto) return;
-                Cinza(selecionada.Fundo);
+                if (selecionada.Fundo != null) TomDe(selecionada);
                 if (vez != perto) return;
                 lock (imagens) foreach (var k in imagens.Keys
                                             .Where(k => k.EndsWith("|" + larguraArte) && !fica.Contains(k))
@@ -1534,9 +1537,9 @@ partial class Inicio : Window
             tg.Children.Add(passo);
         }
         nova.RenderTransform = tg;
-        if (!Calmo)
+        LargarZoom();
+        if (!Calmo && nova.Source != null && Efeitos.Modo == "completos")
         {
-            LargarZoom();
             foreach (var p in new[] { ScaleTransform.ScaleXProperty, ScaleTransform.ScaleYProperty })
                 doZoom.Add(Volta(zoom, p,
                                  new DoubleAnimation(1.015, 1.055, TimeSpan.FromSeconds(20)) {
@@ -1808,6 +1811,7 @@ partial class Inicio : Window
     void Tique()
     {
         Ritmo();
+        AtualizarLuz();
         if (tique % 30 == 0)
             EsconderRato();
         if (minha != null || pg.Segue)
@@ -1851,7 +1855,8 @@ partial class Inicio : Window
         }
         if (tique % 10 == 0)
             Adotar();
-        if (tique % 15 == 0 && !dormindo && abertura == null && abrindo == null && fichas.Count > 0)
+        if (tique % 15 == 0 && !dormindo && abertura == null && abrindo == null && fichas.Count > 0 &&
+            (tique % 60 == 0 || (DateTime.Now - mexeu).TotalSeconds < 3))
         {
             OlharMusica();
             OlharApps();

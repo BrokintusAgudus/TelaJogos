@@ -85,7 +85,7 @@ partial class Inicio
         RitmoWallpaper();
         bool v = Efeitos.Leve == 0 &&
                  Viva(dentro, modo, abrindo != null, dormindo, abertura != null, IsActive) &&
-                 (DateTime.Now - mexeu).TotalSeconds < 10;
+                 (DateTime.Now - mexeu).TotalSeconds < (Efeitos.Modo == "completos" ? 10 : 3);
         if (v == vivendo)
             return;
         vivendo = v;
@@ -180,10 +180,16 @@ partial class Inicio
     }
     // Com um programa na frente, ninguem ve as artes dos jogos vizinhos nem as da Biblioteca. Voltam sozinhas
     // quando a pagina aparece.
-    void EnxugarArtes()
+    long CacheVisual()
+    {
+        long bytes;
+        lock (imagens) bytes = imagens.Values.Sum(b => BytesArte(b));
+        lock (minis) return bytes + bytesMini;
+    }
+    void EnxugarArtes(bool tudo = false)
     {
         ++perto;
-        var a = sel >= 0 && sel < fichas.Count ? Melhor(fichas[sel]) : null;
+        var a = !tudo && sel >= 0 && sel < fichas.Count ? Melhor(fichas[sel]) : null;
         lock (imagens)
         {
             foreach (var k in imagens

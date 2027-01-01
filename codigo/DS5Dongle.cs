@@ -307,7 +307,81 @@ partial class Inicio
     System.Windows.Controls.TextBlock ds5Texto;
     DS5Dongle.Status ds5Estado = new DS5Dongle.Status();
     string ds5Aviso;
-    bool ds5Alerta = true, ds5Vermelho, ds5Lendo;
+    bool ds5Alerta = true, ds5Lendo;
+    string luzEnviada, luzPendente;
+    volatile int luzGeracao;
+    volatile bool luzOcupada;
+    DateTime luzProxima;
+    void ReiniciarLuz()
+    {
+        luzGeracao++;
+        luzEnviada = luzPendente = null;
+        luzProxima = DateTime.MinValue;
+    }
+    static string CorLed(string escolha, System.Windows.Media.Color cor, bool alerta, int nivel, bool carga)
+    {
+        if (escolha == "jogo") return null;
+        if (alerta && nivel >= 0 && nivel <= 20 && !carga) return "#E62323";
+        if (escolha != "layout") return escolha;
+        return string.Format("#{0:X2}{1:X2}{2:X2}", cor.R, cor.G, cor.B);
+    }
+    System.Windows.Media.Color CorDoLayout()
+    {
+        if (modo == "apps" && bl >= 0 && bl < blocos.Count && bc >= 0 && bc < blocos[bl].Count)
+            return Tom(blocos[bl][bc]);
+        if (modo == "biblioteca" && livro >= 0 && livro < estante.Count)
+        {
+            var capa = estante[livro].Capa;
+            System.Windows.Media.Imaging.BitmapSource mini;
+            if (capa != null)
+                lock (climas) if (climas.TryGetValue(capa, out mini)) return Media(mini);
+            return Calor.AMBAR;
+        }
+        var f = pagina ?? (sel >= 0 && sel < fichas.Count ? fichas[sel] : null);
+        if (f == null || modo == "ds5hub" || modo == "config") return Calor.AMBAR;
+        // O carregamento das artes já calcula os tons. Não decodificar imagens no tique.
+        System.Windows.Media.Color c;
+        if (f.Fundo != null)
+            lock (tonsJogo) if (tonsJogo.TryGetValue(f.Fundo, out c)) return c;
+        return f.Tinta ?? Calor.AMBAR;
+    }
+    void AtualizarLuz()
+    {
+        if (Mapa.Teste != null) return;
+        bool hub = modo == "ds5hub" && ds5Estado.Ativo;
+        if (!IsActive || !IsLoaded || fechou || emSaida || dentro || sobre != null || abrindo != null ||
+            vivo != IntPtr.Zero || (!hub && (!ctl.Sony || !ctl.Ligado)) || ds5CorIdx == 0)
+        {
+            if (luzPendente != null) ReiniciarLuz();
+            return;
+        }
+        var agora = DateTime.UtcNow;
+        if (luzOcupada || agora < luzProxima) return;
+        luzProxima = agora.AddMilliseconds(160);
+        var pilha = Bateria.Agora;
+        var escolha = DS5_CORES_HEX[ds5CorIdx];
+        var hex = CorLed(escolha, escolha == "layout" ? CorDoLayout() : Calor.AMBAR, ds5Alerta,
+                         hub ? ds5Estado.Bateria : pilha.Nivel, hub ? ds5Estado.Carregando : pilha.Carregando);
+        // Duas leituras iguais evitam piscar ao passar rapidamente pelas capas.
+        if (luzPendente != hex) { luzPendente = hex; return; }
+        if (hex == luzEnviada) return;
+        int geracao = luzGeracao;
+        luzOcupada = true;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            bool ok = false;
+            try { if (geracao == luzGeracao) ok = DS5Dongle.Cor(hex); }
+            catch (Exception) { }
+            if (Dispatcher.HasShutdownStarted) return;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                luzOcupada = false;
+                if (geracao != luzGeracao) return;
+                if (ok) luzEnviada = hex;
+                else luzProxima = DateTime.UtcNow.AddSeconds(5);
+            }));
+        });
+    }
     string ArquivoDS5 { get { return Path.Combine(Mapa.Teste ?? dir, "ds5dongle_config.txt"); } }
     bool SalvarDS5()
     {
@@ -333,7 +407,7 @@ partial class Inicio
         if (!string.IsNullOrEmpty(s.Firmware)) texto += "   ·   " + s.Firmware;
         ds5Texto.Text = texto + (string.IsNullOrEmpty(ds5Aviso) ? "" : "\n" + ds5Aviso);
     }
-    void IniciarPainelDS5()
+    void LerPreferenciasDS5()
     {
         try
         {
@@ -347,8 +421,10 @@ partial class Inicio
         }
         catch (IOException) {}
         catch (UnauthorizedAccessException) {}
+    }
+    void IniciarPainelDS5()
+    {
         ds5Estado = new DS5Dongle.Status();
-        ds5Vermelho = false;
         ds5Timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         ds5Timer.Tick += LerPainelDS5;
         ds5Timer.Start();
@@ -376,11 +452,7 @@ partial class Inicio
                 ds5Estado = novo;
                 MostrarSinalDS5();
                 if (!novo.Ativo) return;
-                bool vermelho = ds5Alerta && ds5CorIdx != 0 && !novo.Carregando &&
-                                novo.Bateria >= 0 && novo.Bateria <= 20;
-                if (reconectou || vermelho != ds5Vermelho)
-                    DS5Dongle.Cor(vermelho ? "#E62323" : DS5_CORES_HEX[ds5CorIdx]);
-                ds5Vermelho = vermelho;
+                if (reconectou) ReiniciarLuz();
                 if (reconectou && ds5GatIdx != 0) DS5Dongle.Gatilho(DS5_GAT_ID[ds5GatIdx]);
             }));
         });

@@ -2001,7 +2001,10 @@ partial class Inicio
             if (tique % (aberto ? 60 : 20) == 0)
                 PassoFps();
             if (tique % (aberto ? 6 : 4) == 0)
+            {
                 PassoTrofeu();
+                RetomarTrofeu();
+            }
             if (!aberto || tique % 3 == 0)
                 PiscoTrofeu();
             if (aberto && sub == "amigos" && tique % 1200 == 0)

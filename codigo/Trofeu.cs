@@ -44,6 +44,19 @@ class Feito
 
 static class Trofeus
 {
+    public class FilaDeAvisos
+    {
+        readonly Queue<Action> fila = new Queue<Action>();
+        DateTime proximo;
+        public bool Pendente { get { return fila.Count != 0; } }
+        public void Guardar(Action aviso) { fila.Enqueue(aviso); }
+        public void Retomar(DateTime agora, Func<bool> pode)
+        {
+            if (!Pendente || agora < proximo || !pode()) return;
+            proximo = agora.AddSeconds(5);
+            fila.Dequeue()();
+        }
+    }
     public static bool Ligado(string dir)
     {
         try
@@ -142,10 +155,25 @@ static class Trofeus
                        IOPath.Combine(pasta, "achievement_progress.json"), FileMode.Open, FileAccess.Read,
                        FileShare.ReadWrite | FileShare.Delete)) using (var s = new StreamReader(f))
             {
-                var m =
-                    Regex.Match(s.ReadToEnd(), "\"appid\":" + id + ",\"unlocked\":(\\d+),\"total\":(\\d+)");
-                return m.Success ? new[] { int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value) }
-                                 : new[] { -1, 0 };
+                string texto = s.ReadToEnd();
+                var m = Regex.Match(texto, "\"appid\":" + id + ",\"unlocked\":(\\d+),\"total\":(\\d+)");
+                int feitas, total;
+                if (m.Success && int.TryParse(m.Groups[1].Value, out feitas) &&
+                    int.TryParse(m.Groups[2].Value, out total) && feitas <= total)
+                    return new[] { feitas, total };
+                // Alguns clientes mudam a ordem e os espaços entre os campos.
+                var item = Regex.Match(texto, "\"appid\"\\s*:\\s*" + id + @"(?=\s*[,}])");
+                if (item.Success)
+                {
+                    int inicio = texto.LastIndexOf('{', item.Index), fim = texto.IndexOf('}', item.Index);
+                    if (inicio < 0 || fim < 0) return null;
+                    var bloco = texto.Substring(inicio, fim - inicio);
+                    if (int.TryParse(Regex.Match(bloco, "\"unlocked\"\\s*:\\s*(\\d+)").Groups[1].Value, out feitas) &&
+                        int.TryParse(Regex.Match(bloco, "\"total\"\\s*:\\s*(\\d+)").Groups[1].Value, out total) &&
+                        feitas <= total) return new[] { feitas, total };
+                    return null;
+                }
+                return new[] { -1, 0 };
             }
         }
         catch (IOException)
@@ -162,10 +190,29 @@ static class Trofeus
     // total da conta, que chega logo depois.
     public class Olheiro
     {
-        readonly string steam, pasta, id, jogo;
+        readonly string steam, id, jogo;
+        string pasta;
+        readonly DateTime inicio = DateTime.Now.AddSeconds(-1);
+        DateTime proximaConta, dataConta;
+        bool lerConta;
+        string ArquivoConta()
+        {
+            var u = Regex.Match(pasta ?? "", @"[\\/]userdata[\\/](\d+)[\\/]", RegexOptions.IgnoreCase);
+            return !u.Success ? null : IOPath.Combine(steam,
+                @"appcache\stats\UserGameStats_" + u.Groups[1].Value + "_" + id + ".bin");
+        }
         readonly Func<int, List<Feito>> qual;
         readonly EspiaSteam espia;
-        int tinha = -2, total, jaDitas;
+        int tinha = -2, total, jaDitas, semNome;
+        DateTime avisoSemNome;
+        // A Steam pode completar o nome depois de já termos mostrado o aumento no total.
+        bool JaContada(Feito f)
+        {
+            if (semNome == 0 || f.Quando > avisoSemNome) return false;
+            semNome--;
+            ditas.Add(f.Chave);
+            return true;
+        }
         public DateTime Viu;
         public bool Rapido;
         Dictionary<string, Feito> nomes;
@@ -193,9 +240,10 @@ static class Trofeus
             qual = q;
             espia = new EspiaSteam(s, i);
         }
+        DateTime tentarNomes;
         public bool Piscou()
         {
-            return tinha != -2 && espia.Mudou();
+            return DateTime.UtcNow >= tentarNomes && espia.Mudou();
         }
         // Olhada barata, sem acordar outra linha: so vale o trabalho completo quando o arquivo mudou. Se a
         // leitura nao deu certo (arquivo no meio da escrita, jogo ainda sem conquistas), tenta de novo a cada
@@ -203,8 +251,17 @@ static class Trofeus
         DateTime tentada = DateTime.MaxValue, tentouEm;
         public bool Mudou(DateTime agora)
         {
-            if (id == "" || pasta == null)
-                return false;
+            if (id == "") return false;
+            if (agora >= proximaConta)
+            {
+                proximaConta = agora.AddSeconds(2);
+                if (pasta == null || ArquivoConta() != null)
+                {
+                    lerConta = true;
+                    return true;
+                }
+            }
+            if (pasta == null) return false;
             DateTime d;
             try
             {
@@ -230,7 +287,10 @@ static class Trofeus
             try
             {
                 if (File.Exists(sq))
-                    nomes = Todas(Contas.Bytes(sq));
+                {
+                    var l = Todas(Contas.Bytes(sq));
+                    if (l.Count > 0) nomes = l;
+                }
             }
             catch (IOException)
             {
@@ -276,10 +336,14 @@ static class Trofeus
         public List<Feito> NaHora(DateTime agora)
         {
             var r = new List<Feito>();
-            if (tinha < -1)
+            if (nomes == null) LerNomes();
+            if (nomes == null)
+            {
+                tentarNomes = DateTime.UtcNow.AddSeconds(2);
                 return r;
+            }
             var im = espia.Ler(agora);
-            if (im.Count == 0 || nomes == null)
+            if (im.Count == 0)
                 return r;
             Viu = DateTime.Now;
             var m = EspiaSteam.Feitas(steam, pasta, id);
@@ -304,8 +368,49 @@ static class Trofeus
         public List<Feito> Passo()
         {
             var r = new List<Feito>();
-            if (id == "" || pasta == null)
-                return r;
+            if (id == "") return r;
+            if (pasta == null)
+            {
+                pasta = Conquista.Pasta(steam);
+                if (pasta == null)
+                {
+                    // Já observamos a ausência do resumo. A próxima leitura é uma mudança.
+                    tinha = -1;
+                    return r;
+                }
+            }
+            // Os horários podem chegar antes do resumo da biblioteca.
+            if (lerConta)
+            {
+                lerConta = false;
+                LerNomes();
+                var arq = ArquivoConta();
+                var marca = arq == null ? dataConta : File.GetLastWriteTimeUtc(arq);
+                if (marca != dataConta && nomes != null)
+                {
+                    var locais = NoPC();
+                    if (locais != null && locais.Count != 0)
+                    {
+                        dataConta = marca;
+                        var recentes = locais.Where(x => x.Quando >= inicio && x.Quando <= DateTime.Now.AddSeconds(2)
+                            && !ditas.Contains(x.Chave)).OrderBy(x => x.Quando).ToList();
+                        recentes.RemoveAll(JaContada);
+                        if (recentes.Count > 0)
+                        {
+                            var lista = Conquista.Lista(pasta, id);
+                            int numero = locais.Count - recentes.Count;
+                            foreach (var x in recentes)
+                            {
+                                ditas.Add(x.Chave);
+                                Completar(x, ++numero, lista);
+                            }
+                            Viu = DateTime.Now;
+                            jaDitas += recentes.Count;
+                            return recentes;
+                        }
+                    }
+                }
+            }
             var a = IOPath.Combine(pasta, "achievement_progress.json");
             var d = File.GetLastWriteTimeUtc(a);
             if (tinha != -2 && d == data)
@@ -314,7 +419,14 @@ static class Trofeus
             var viu = DateTime.Now;
             var c = Conta(pasta, id);
             if (c == null)
+            {
+                if (tinha == -2 && !File.Exists(a))
+                {
+                    tinha = -1;
+                    data = d;
+                }
                 return r;
+            }
             if (c[0] < 0)
             {
                 data = d;
@@ -324,8 +436,9 @@ static class Trofeus
             }
             total = c[1];
             int antes = tinha;
-            if (antes == -2 || c[0] <= antes)
+            if (antes == -2 || c[0] <= antes || c[0] == 0)
             {
+                if (antes == -2 && c[0] > 0) jaDitas = Math.Max(0, jaDitas - c[0]);
                 data = d;
                 tinha = c[0];
                 return r;
@@ -365,8 +478,10 @@ static class Trofeus
                         .ToList();
             if (r.Count == 0)
             {
-                if (antes < 0 || sabe)
+                if ((antes < 0 && c[0] != 1) || sabe)
                     return r;
+                semNome = novas;
+                avisoSemNome = DateTime.Now;
                 r.Add(new Feito { Chave = "?",
                                   Nome = novas == 1 ? "Nova conquista" : novas + " novas conquistas" });
             } // chegou de outro PC: nada. Sem saber qual: avisa assim mesmo
@@ -572,6 +687,20 @@ static class Trofeus
     static IEnumerable<string> TestarNaHora(string pasta)
     {
         Func<string, bool, string> ok = (n, b) => (b ? "PASSOU  " : "FALHOU  ") + n;
+        var fila = new FilaDeAvisos();
+        var agora = DateTime.UtcNow;
+        string vistos = "";
+        fila.Guardar(() => vistos += "A");
+        fila.Guardar(() => vistos += "B");
+        fila.Retomar(agora, () => false);
+        bool ficou = vistos == "";
+        fila.Retomar(agora, () => true);
+        fila.Retomar(agora.AddSeconds(1), () => true);
+        bool primeiro = vistos == "A";
+        fila.Retomar(agora.AddSeconds(5), () => true);
+        fila.Retomar(agora.AddSeconds(10), () => true);
+        yield return ok("tela exclusiva guarda os avisos até o menu e exibe cada um uma vez",
+                        ficou && primeiro && vistos == "AB" && !fila.Pendente);
         var st = IOPath.Combine(pasta, "steam_hora");
         var p = IOPath.Combine(st, @"appcache\stats");
         var cx = IOPath.Combine(st, @"userdata\5\config\librarycache");
@@ -677,6 +806,36 @@ static class Trofeus
         r = o.Passo();
         yield return ok("conquista na hora: sem o aviso da Steam, o total resolve sem perguntar",
                         calou && r.Count == 1 && r[0].Nome == "Win 3" && r[0].Tem == 3 && perguntas == 0);
+        o.Espia.Largar();
+        File.Delete(arq);
+        File.Delete(lg);
+        conta(new[] { 0 });
+        var novo = new Olheiro(st, null, "77", "Metal Gear (simulado)", null);
+        bool espera = novo.Mudou(DateTime.Now) && novo.Passo().Count == 0;
+        soma(1);
+        var depois = DateTime.Now.AddSeconds(3);
+        bool obteve = novo.Mudou(depois) && novo.Passo().Count == 0 && novo.Pasta == cx;
+        conta(new[] { 0, 2 });
+        File.SetLastWriteTimeUtc(IOPath.Combine(p, "UserGameStats_5_77.bin"), DateTime.UtcNow.AddSeconds(5));
+        r = novo.Mudou(depois.AddSeconds(3)) ? novo.Passo() : new List<Feito>();
+        soma(2);
+        yield return ok("Steam criada durante a partida, horário antes do resumo e sem duplicação",
+                        espera && obteve && r.Count == 1 && r[0].Nome == "Win 2" && novo.Passo().Count == 0);
+        avisa(1);
+        yield return ok("Steam cria o log depois do jogo e o primeiro aviso aparece",
+                        novo.Piscou() && novo.NaHora(DateTime.Now).Count == 1);
+        novo.Espia.Largar();
+        File.Delete(arq);
+        var estreia = new Olheiro(st, null, "99", "Novo", null);
+        estreia.Passo();
+        File.WriteAllText(arq, "[[99,{\"appid\":99,\"unlocked\":1,\"total\":9}]]");
+        File.SetLastWriteTimeUtc(arq, DateTime.UtcNow.AddSeconds(30));
+        yield return ok("primeira conquista do jogo sem catálogo avisa só uma vez",
+                        estreia.Passo().Count == 1 && estreia.Passo().Count == 0);
+        estreia.Espia.Largar();
+        File.WriteAllText(arq, "[[99,{\"total\": 9, \"appid\": 99, \"unlocked\": 2}]]");
+        yield return ok("Steam com campos reordenados não confunde o jogo",
+                        Conta(cx, "99").SequenceEqual(new[] { 2, 9 }) && Conta(cx, "9")[0] == -1);
     }
     public static IEnumerable<string> Testar(string pasta)
     {
@@ -903,20 +1062,39 @@ partial class Inicio
                                                  });
                                          })));
         }
+        readonly Trofeus.FilaDeAvisos trofeusPendentes = new Trofeus.FilaDeAvisos();
+        bool PodeMostrarTrofeu()
+        {
+            if (aberto) return fundo != null && fundo.IsVisible;
+            var frente = Janelas.GetForegroundWindow();
+            return frente != IntPtr.Zero && !Janelas.IsIconic(frente) &&
+                   (frente == jogoVisto || DoJogo(frente)) && !TelaExclusiva();
+        }
+        void RetomarTrofeu()
+        {
+            if (trofeusPendentes.Pendente)
+                trofeusPendentes.Retomar(DateTime.UtcNow, PodeMostrarTrofeu);
+        }
         void PorTrofeu(Feito f, BitmapSource im, string lugar, double w, double h, Action surgiu)
         {
-            bool pl = f.Tudo && f.Total > 1;
-            if (!aberto && TelaExclusiva())
+            if (!trofeusPendentes.Pendente && PodeMostrarTrofeu())
             {
-                Toque.Tocar(pl ? "platina" : AvisoConquista.SomDe(f));
+                MostrarTrofeu(f, im, lugar, w, h, surgiu, true);
                 return;
             }
+            // Não abrir janela sobre tela exclusiva nem sobre outro aplicativo.
+            trofeusPendentes.Guardar(() => MostrarTrofeu(f, im, lugar, 0, 0, surgiu, false));
+            Toque.Tocar(f.Tudo && f.Total > 1 ? "platina" : AvisoConquista.SomDe(f));
+        }
+        void MostrarTrofeu(Feito f, BitmapSource im, string lugar, double w, double h, Action surgiu, bool som)
+        {
+            bool pl = f.Tudo && f.Total > 1;
             double y = aberto ? 150 : fRecado != null ? 122 : 26;
-            new AvisoConquista(f, im, y, true, lugar) { SteamL = w, SteamA = h, Surgiu = surgiu }.Mostrar();
+            new AvisoConquista(f, im, y, som, lugar) { SteamL = w, SteamA = h, Surgiu = surgiu }.Mostrar();
             if (pl)
-                new AvisoConquista(AvisoConquista.DaPlatina(f), null, y, true, lugar) { SteamL = w,
+                new AvisoConquista(AvisoConquista.DaPlatina(f), null, y, som, lugar) { SteamL = w,
                                                                                         SteamA = h }
                     .Mostrar();
-        } // tela cheia exclusiva: so o som, para nao minimizar o jogo
+        }
     }
 }

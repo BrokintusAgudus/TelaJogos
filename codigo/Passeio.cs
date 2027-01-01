@@ -360,6 +360,37 @@ partial class Inicio
                     j.jBotoes[1].F();
                     if (Alice.Leve(j.dir) != antes) throw new Exception("não voltou ao perfil");
                 });
+                tela("Alice desinstalação com confirmação", () =>
+                {
+                    var f = j.fichas[2];
+                    var id = f.Id;
+                    var abrir = f.G.Abrir;
+                    try
+                    {
+                        f.Id = "19680";
+                        if (DestinoRemocao(f) != appsInstalados) throw new Exception("ID apenas de arte");
+                        f.G.Abrir = "steam://rungameid/19680";
+                        if (DestinoRemocao(f) != "steam://uninstall/19680") throw new Exception("destino");
+                        j.VerMais(f);
+                        j.opcoes.Last().F();
+                        if (j.modo != "removerjogo" || j.opcao != 0 || j.opcoes.Count != 2)
+                            throw new Exception("confirmação");
+                        j.opcoes[0].F();
+                        if (j.modo != "mais") throw new Exception("cancelamento");
+                        f.Id = "19680/1";
+                        if (DestinoRemocao(f) != appsInstalados) throw new Exception("ID inválido");
+                    }
+                    finally { f.Id = id; f.G.Abrir = abrir; }
+                });
+                tela("LED adaptativo e bateria", () =>
+                {
+                    if (CorLed("layout", Colors.Red, true, 50, false) != "#FF0000" ||
+                        CorLed("layout", Colors.Blue, true, 5, true) != "#0000FF" ||
+                        CorLed("layout", Colors.Blue, true, 20, false) != "#E62323" ||
+                        CorLed("jogo", Colors.Blue, true, 5, false) != null ||
+                        CorLed("#123456", Colors.Red, false, 5, false) != "#123456")
+                        throw new Exception("cor inesperada");
+                });
                 exemplo.Titulo = tituloAntes;
                 tela("pagina de outro jogo", () => j.VerJogo(j.fichas[2]));
                 tela("mais", () => j.VerMais(j.fichas[0]));
@@ -378,7 +409,16 @@ partial class Inicio
                 lock (j.imagens)
                     o.Add((j.imagens.Values.Sum(b => BytesArte(b)) <= LimiteArtes &&
                            j.ordemImagens.Count == j.imagens.Count ? "PASSOU  " : "FALHOU  ") +
-                          "memória: cache de artes até 64 MiB e sem chaves órfãs");
+                          "memória: cache de artes até 32 MiB e sem chaves órfãs");
+                o.Add((LarguraTextura(3840, 3840, 2160, 2160, "auto") == 2560 &&
+                       LarguraTextura(3840, 3840, 2160, 2160, "leves") == 1600 &&
+                       LarguraTextura(3840, 3840, 2160, 2160, "completos") == 3840 &&
+                       LarguraTextura(300, 300, 450, 2160, "auto") == 300 ? "PASSOU  " : "FALHOU  ") +
+                      "memória: texturas proporcionais ao modo visual");
+                j.EnxugarArtes(true);
+                o.Add((j.CacheVisual() == 0 && j.ordemImagens.Count == 0 && j.ordemMini.Count == 0 &&
+                       j.Img(j.fichas[0].Capa, 300) != null ? "PASSOU  " : "FALHOU  ") +
+                      "memória: liberar cache preserva a arte em disco");
                 tela("sem arte", () => j.Ir(7));
                 tela("capa que chega",
                      () =>

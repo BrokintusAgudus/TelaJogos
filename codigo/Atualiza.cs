@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 static class Atualiza
 {
-    public const int VERSAO = 106, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
+    public const int VERSAO = 107, PASSO = 0; // PASSO: melhorias em cima da VERSAO antes de
                                              // publicar, 1.8.0.1, 1.8.0.2...; volta a 0 na versao nova
     // VERSAO cresce de um em um; a pessoa ve 64 como 1.0, 65 como 1.1. A 77 foi uma correcao, 1.12.1.0, e a
     // 78 e a 1.13
@@ -41,13 +41,12 @@ static class Atualiza
                  ANTIGO = "TelaJogos_antigo.exe";
     // O que mudou nesta versao, para mostrar uma vez depois de atualizar. Trocar junto com o numero.
     public static readonly string[] DESTA = {
-        "O modo imersão limita a memória das artes e libera fundos depois das transições.",
-        "O console só prepara a volta quando a janela do jogo fecha.",
-        "A abertura mostra o tempo de espera e avisa se o jogo parou de responder.",
-        "Se você cancelar antes de o pedido chegar à loja, o jogo nem começa a abrir.",
-        "O controle mantém a ordem dos comandos rápidos, inclusive ao trocar de aplicativo.",
-        "Em tela cheia, a barra sai do vídeo. Ao trocar de janela, o teclado fica oculto.",
-        "As confirmações do jogo aparecem à frente da tela de carregamento."
+        "Em tela cheia exclusiva, os avisos aguardam o menu ou uma tela compatível para não minimizar o jogo.",
+        "O aviso de conquista acompanha a Steam mesmo quando a biblioteca é criada depois de abrir o jogo.",
+        "A luz do DualSense acompanha a seleção no modo imersão. Escolha a cor no painel DS5Dongle.",
+        "Em Mais, escolha Desinstalar jogo para abrir a confirmação na Steam ou os aplicativos instalados do Windows.",
+        "A tela inicial prioriza o jogo selecionado e reduz animações e consultas em repouso.",
+        "Em Desempenho, consulte o tamanho do cache e libere imagens da memória sem apagar arquivos."
     };
     static string Visto(string dir)
     {

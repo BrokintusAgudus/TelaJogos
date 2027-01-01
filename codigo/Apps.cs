@@ -1649,7 +1649,7 @@ partial class Inicio
         {
             if (cinzaDe == f)
                 return cinza;
-            var a = Abre(f, 1920);
+            var a = Abre(f, Efeitos.Modo == "completos" ? 1920 : 960);
             if (a != null)
             {
                 var c = new System.Windows.Media.Imaging.CachedBitmap(

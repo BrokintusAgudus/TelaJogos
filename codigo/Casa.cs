@@ -453,8 +453,54 @@ partial class Inicio
         if (f.App == null)
             Por("Organizar", () => VerGosto(f), "Estrela",
                 f.Fav ? "Está nos favoritos" : "Favoritos, coleções e esconder");
+        if (f.App == null)
+            Por(Idioma.Qual == "en" ? "Uninstall game" : "Desinstalar jogo",
+                () => VerRemocao(f), "Janela", DestinoRemocao(f) == appsInstalados ? "Windows" : "Steam");
         if (opcoes.Count == 0)
             Por("Voltar", Fechar);
+        PeDoPainel();
+        Marcar();
+    }
+    const string appsInstalados = "ms-settings:appsfeatures";
+    static string DestinoRemocao(Ficha f)
+    {
+        // Numero() também resolve IDs de arte para outras lojas. Só usar a instalação real.
+        uint id;
+        if (f.App != null || !uint.TryParse(f.Id, out id) || id == 0 ||
+            f.Id != id.ToString(CultureInfo.InvariantCulture) || f.G.Abrir != "steam://rungameid/" + f.Id)
+            return appsInstalados;
+        return "steam://uninstall/" + f.Id;
+    }
+    void VerRemocao(Ficha f, string erro = null)
+    {
+        bool en = Idioma.Qual == "en";
+        string destino = DestinoRemocao(f);
+        bool steam = destino != appsInstalados;
+        bool ocupado = EhVivo(f) || abrindo != null || sobre != null ||
+            (Mapa.Teste == null && Rodando(f.G, null));
+        Painel("removerjogo", f.G.Titulo, erro ?? (ocupado ?
+            (en ? "Close the game first." : "Feche o jogo antes de desinstalar.") : steam ?
+            (en ? "Confirm removal in Steam." : "A Steam vai pedir a confirmação da desinstalação.") :
+            (en ? "Find the game in Installed apps or use its store." :
+                  "Procure o jogo nos aplicativos instalados do Windows. Se não aparecer, use a loja de origem.")));
+        Por(en ? "Cancel" : "Cancelar", () => VerMais(f), "Desfazer");
+        if (!ocupado && erro == null)
+            Por(steam ? (en ? "Continue in Steam" : "Continuar na Steam") :
+                        (en ? "Open installed apps" : "Abrir aplicativos instalados"), () =>
+            {
+                if (Mapa.Teste != null) return;
+                if (EhVivo(f) || abrindo != null || sobre != null || Rodando(f.G, null) ||
+                    destino != DestinoRemocao(f)) { VerRemocao(f); return; }
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(destino)
+                        { UseShellExecute = true });
+                    Close();
+                }
+                catch (Exception) { VerRemocao(f, en ? "Could not open the uninstaller." :
+                                                       "Não foi possível abrir o desinstalador."); }
+            }, "Janela");
+        opcao = 0;
         PeDoPainel();
         Marcar();
     }
@@ -1765,7 +1811,7 @@ partial class Inicio
     Ficha soDele;
     readonly List<Border> quadros = new List<Border>();
     readonly Dictionary<string, BitmapSource> minis = new Dictionary<string, BitmapSource>();
-    const long LimiteMiniaturas = 24L * 1024 * 1024;
+    const long LimiteMiniaturas = 12L * 1024 * 1024;
     readonly Queue<string> ordemMini = new Queue<string>();
     long bytesMini;
     void GuardarMini(string chave, BitmapSource b)

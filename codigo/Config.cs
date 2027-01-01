@@ -705,6 +705,20 @@ partial class Inicio
                     PorEfeitos();
                 }
             };
+            yield return new Ajuste {
+                Nome = Idioma.Qual == "en" ? "Clear image cache" : "Liberar cache de imagens",
+                Sub = () => Idioma.Qual == "en" ? "Removes cached artwork from memory only" :
+                    "Libera o cache da RAM. Capas e capturas ficam no disco.",
+                Valor = () => (CacheVisual() / 1048576.0).ToString("0.0") + " MiB",
+                Abre = () =>
+                {
+                    daConfig = false;
+                    EnxugarArtes(true);
+                    MarcarConfig(false);
+                    cfgAviso.Text = Idioma.Qual == "en" ? "Image cache cleared" : "Cache de imagens liberado";
+                    Memoria.Soltar(false);
+                }
+            };
             yield return new Ajuste { Nome = "Ver o PC agora", Sub = () => "Temperatura, uso e memória",
                                       Abre = () =>
                                       {
@@ -945,13 +959,13 @@ partial class Inicio
             };
         }
     }
-    static readonly string[] DS5_CORES_NOME = { "Deixar o jogo escolher", "Âmbar", "Azul PS", "Vermelho", "Verde", "Roxo", "Branco", "Apagado" };
-    static readonly string[] DS5_CORES_EN = { "Let game decide", "Amber", "PS Blue", "Red", "Green", "Purple", "White", "Off" };
-    static readonly string[] DS5_CORES_HEX = { "jogo", "#FFB254", "#0070FF", "#F03232", "#32DC6E", "#AA46FF", "#F0F0F0", "#000000" };
+    static readonly string[] DS5_CORES_NOME = { "Deixar o jogo escolher", "Âmbar", "Azul PS", "Vermelho", "Verde", "Roxo", "Branco", "Apagado", "Acompanhar o layout" };
+    static readonly string[] DS5_CORES_EN = { "Let game decide", "Amber", "PS Blue", "Red", "Green", "Purple", "White", "Off", "Follow layout" };
+    static readonly string[] DS5_CORES_HEX = { "jogo", "#FFB254", "#0070FF", "#F03232", "#32DC6E", "#AA46FF", "#F0F0F0", "#000000", "layout" };
     static readonly string[] DS5_GAT_NOME = { "Deixar o jogo escolher", "Normal", "Resistência", "Arma (Clique)", "Arco & Flecha" };
     static readonly string[] DS5_GAT_EN = { "Let game decide", "Normal", "Resistance", "Weapon (Click)", "Bow & Arrow" };
     static readonly string[] DS5_GAT_ID = { "jogo", "normal", "resistencia", "arma", "arco" };
-    int ds5CorIdx, ds5GatIdx;
+    int ds5CorIdx = Array.IndexOf(DS5_CORES_HEX, "layout"), ds5GatIdx;
     string origemDS5;
     void SairDS5()
     {
@@ -975,10 +989,9 @@ partial class Inicio
             () =>
             {
                 ds5CorIdx = (ds5CorIdx + 1) % DS5_CORES_HEX.Length;
-                ds5Vermelho = false;
-                bool ok = DS5Dongle.Cor(DS5_CORES_HEX[ds5CorIdx]);
+                bool ok = SalvarDS5();
                 if (!ok) ds5CorIdx = (ds5CorIdx + DS5_CORES_HEX.Length - 1) % DS5_CORES_HEX.Length;
-                else ok = SalvarDS5();
+                else ReiniciarLuz();
                 var cn = en ? DS5_CORES_EN[ds5CorIdx] : DS5_CORES_NOME[ds5CorIdx];
                 VerDS5Hub(0,
                           ok ? (en ? "LED set to: " + cn : "Cor do LED: " + cn)
@@ -1143,7 +1156,7 @@ partial class Inicio
         if (dentro || abrindo != null || Visibility != Visibility.Visible)
             alvo = 0; // descarrega decodificador de video e VRAM durante jogos/apps
         else if (Efeitos.Leve > 0 || dormindo || !IsActive || abertura != null ||
-                 (modo != "" && modo != "wallpaper") || (DateTime.Now - mexeu).TotalSeconds >= 60)
+                 (modo != "" && modo != "wallpaper") || (DateTime.Now - mexeu).TotalSeconds >= (Efeitos.Modo == "completos" ? 60 : 15))
             alvo = 1; // pausa instantanea sem gastar GPU
         else
             alvo = 2; // tela inicial ou preview ativo

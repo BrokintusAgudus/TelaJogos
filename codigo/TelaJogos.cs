@@ -713,6 +713,8 @@ static class Programa
     }
     public static string PastaSteam()
     {
+        if (Mapa.Teste != null && Directory.Exists(Path.Combine(Mapa.Teste, "steam_simulada")))
+            return Path.Combine(Mapa.Teste, "steam_simulada");
         const string padrao = @"C:\Program Files (x86)\Steam";
         try
         {

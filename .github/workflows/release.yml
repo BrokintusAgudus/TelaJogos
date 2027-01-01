@@ -26,18 +26,18 @@ jobs:
           $ver = if ($num -gt 77) { "1." + ($num - 65) } elseif ($num -eq 77) { "1.12.1.0" } else { "1." + ($num - 64) }
           $linhas = @(
             '**Português**'
-            '- Modo Imersão mais leve. As capas e os fundos têm limites de memória. O fundo anterior é liberado depois da transição e o console só prepara a volta quando a janela do jogo fecha.'
-            '- A abertura mostra o tempo de espera. Comandos rápidos entram em uma fila para preservar o cancelamento e evitar pedidos de abertura duplicados no mesmo lote.'
-            '- A barra sai dos vídeos em tela cheia. Ao mudar de janela, o teclado e a moldura de navegação ficam ocultos.'
-            '- Novos perfis preservam a resolução da tela. Melhorias para Alice: Madness Returns e configurações compatíveis de outros jogos.'
-            '- O menu PS aceita toques curtos pelo adaptador. O TelaJogos identifica o aviso de Game Bar ausente durante o modo imersão.'
+            '- A tela inicial prioriza a arte selecionada. Os caches de fundos e miniaturas passam a 32 e 12 MiB. O modo Automático reduz animações em repouso e o tamanho das texturas decorativas. A resolução dos jogos não muda.'
+            '- Em Desempenho, consulte e libere o cache de imagens sem apagar arquivos.'
+            '- A luz do DualSense por USB ou DS5Dongle acompanha a seleção. Configure no painel DS5Dongle.'
+            '- O menu Mais permite iniciar a desinstalação pela Steam ou abrir Aplicativos instalados no Windows.'
+            '- Melhor detecção da primeira conquista Steam. Em tela cheia exclusiva, os avisos visuais aguardam o menu ou uma tela compatível.'
             ''
             '**English**'
-            '- Lighter immersive mode. Artwork caches are bounded, old backgrounds are released after transitions, and the console prepares to return only once the game window closes.'
-            '- Game launches show elapsed time. Queued commands preserve cancellations and prevent duplicate launches in the same batch.'
-            '- Full-screen videos hide the toolbar. Switching windows hides the keyboard and navigation highlight.'
-            '- New profiles preserve display resolution. Improved handling for Alice: Madness Returns and other supported game configurations.'
-            '- The PS menu recognizes short adapter presses. Immersive mode detects the missing Game Bar prompt.'
+            '- Home prioritizes selected artwork. Artwork and thumbnail caches are limited to 32 and 12 MiB. Automatic mode reduces idle animation and decorative texture size, leaving game resolution unchanged.'
+            '- Inspect and clear the image cache under Performance without deleting files.'
+            '- Adaptive DualSense lighting over USB or DS5Dongle. Configure it in the DS5Dongle panel.'
+            '- More offers Steam uninstall confirmation or a shortcut to Windows Installed apps.'
+            '- Improved detection of first Steam achievements. Exclusive fullscreen defers visual notifications until the menu or a compatible screen is available.'
             ''
             "SHA-256 (``TelaJogos.exe``): ``$hash``"
           )

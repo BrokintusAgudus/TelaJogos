@@ -23,6 +23,7 @@ class EspiaSteam
         arq = IOPath.Combine(steam, @"logs\webhelper.txt");
         id = jogo;
         Mudou();
+        if (pos < 0) pos = 0; // arquivo criado depois de abrir o jogo
     }
     // So o tamanho do arquivo, por uma porta que fica aberta (so leitura; a Steam segue livre para escrever,
     // trocar e apagar): abrir a cada olhada custava caro. A cada 2 segundos confere se ele foi trocado.
